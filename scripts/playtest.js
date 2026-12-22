@@ -1,7 +1,7 @@
 // Run `npm run dev`, then run this file's contents in the page (Chrome console
 // or javascript_tool). It starts a fresh level by itself (`__level`
 // 0 día, 1 tarde, 2 noche) and waits for Panda to hop out of the starting Caja; set
-// `__botFrom = x` (tarde 6300 or 14400,
+// `__botFrom = x` (tarde 6300,
 // noche 4620: just before a Derrumbe)
 // first to start further along. `await __bot.done` waits for the Camita (over
 // 2 minutes from the start, so poll `__bot` if the tool times out sooner).
