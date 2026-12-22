@@ -10,6 +10,9 @@ export const JUMP_SPEED = 620;
 
 export const START_X = 120;
 
+// The Cortadora's speed and the size of what hurts: the man and his mower.
+export const CORTADORA = { speed: 50, width: 60, height: 56 };
+
 // Everything that changes from one level to the next. Add a field here and its entries to the levels below.
 type LevelData = {
   width: number;
@@ -24,6 +27,7 @@ type LevelData = {
   arbustos: { x: number; walk?: number }[];
   bandurrias: { fromX: number; toX: number }[][];
   teros: { x: number; y: number }[];
+  cortadoras: { fromX: number; toX: number }[];
 };
 export type Level = LevelData & {
   name: string;
@@ -124,6 +128,7 @@ const DIA: LevelData = {
     { x: 29050, y: 170 },
     { x: 30700, y: 160 },
   ],
+  cortadoras: [],
 };
 
 // Self-check, run on import (so by `npm test` too): a broken layout fails loudly.
@@ -176,12 +181,31 @@ function defineLevel(name: string, data: LevelData): Level {
     check(safe, `respawn at ${c} is not safe`);
   }
 
+  // Jumping over a Cortadora that moves away is the tight case: the time above it has to cover both bodies.
+  const airtime = (2 * Math.sqrt(JUMP_SPEED ** 2 - 2 * GRAVITY * CORTADORA.height)) / GRAVITY;
+  check((SPEED - CORTADORA.speed) * airtime > 52 + CORTADORA.width, 'a Cortadora is too big to jump');
+  // Nothing within this of where one mows, so there is always room to jump it.
+  const ROOM = 180;
+  for (const { fromX, toX } of data.cortadoras) {
+    const [from, to] = [fromX - ROOM, toX + ROOM];
+    const busy = [
+      ...platforms.map((p) => [p.x, p.x + p.width]),
+      ...thorns.map((x) => [x - 30, x + 30]),
+      ...[...WALKS, ...bandurrias.flat()].map((w) => [w.fromX, w.toX]),
+      ...[START_X, ...puntosDeControl].map((c) => [c, c]),
+    ];
+    const ok = onPath(from, to) && busy.every(([a, b]) => b <= from || a >= to);
+    check(ok, `no room to jump the Cortadora at ${fromX}`);
+  }
+
   return { ...data, name, bedX, ground };
 }
 
 // Plain copies of the day for now: each ticket adds its own fields here.
 const TARDE: LevelData = {
   ...DIA,
+  // Each Cortadora mows back and forth between fromX and toX.
+  cortadoras: [{ fromX: 14110, toX: 14290 }, { fromX: 18930, toX: 19080 }, { fromX: 24830, toX: 25080 }],
 };
 
 const NOCHE: LevelData = {
