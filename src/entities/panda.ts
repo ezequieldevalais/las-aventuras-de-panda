@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
+import { IDLE, PALETTE, WALK } from '../art/panda';
 import { JUMP_SPEED, SPEED } from '../level';
 import { salto } from '../sounds';
 
+// The sleeping Panda is still vector art.
 const BLACK = 0x1c1c22;
 const WHITE = 0xffffff;
 const PINK = 0xf2a0ac;
@@ -15,11 +17,11 @@ export class Panda extends Phaser.Physics.Arcade.Sprite {
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     drawTextures(scene);
-    super(scene, x, y, 'panda');
+    super(scene, x, y, 'panda-idle-0');
     scene.add.existing(this);
     scene.physics.add.existing(this);
     this.setDepth(10).setCollideWorldBounds(true);
-    this.body!.setSize(48, 48).setOffset(16, 12);
+    this.body!.setSize(52, 52).setOffset(18, 12);
     this.cursors = scene.input.keyboard!.createCursorKeys();
     this.wasd = scene.input.keyboard!.addKeys('A,D') as Panda['wasd'];
   }
@@ -30,6 +32,9 @@ export class Panda extends Phaser.Physics.Arcade.Sprite {
     const dir = Number(right.isDown || this.wasd.D.isDown) - Number(left.isDown || this.wasd.A.isDown);
     this.setVelocityX(dir * SPEED);
     if (dir) this.setFlipX(dir < 0);
+    if (this.body!.blocked.down) this.play(dir ? 'panda-walk' : 'panda-idle', true);
+    // In the air: hold a stride.
+    else this.stop().setTexture('panda-walk-0');
 
     // Both keys are read every frame so neither keeps a stale "just pressed" flag.
     const pressedSpace = Phaser.Input.Keyboard.JustDown(space);
@@ -47,29 +52,31 @@ export class Panda extends Phaser.Physics.Arcade.Sprite {
 
   sleepAt(x: number, y: number) {
     (this.body as Phaser.Physics.Arcade.Body).enable = false;
-    this.setTexture('panda-dormido').setFlipX(false).setPosition(x, y);
+    this.stop().setTexture('panda-dormido').setFlipX(false).setPosition(x, y);
   }
 }
 
-// Both textures are 80x60, Panda facing right, feet on the bottom edge.
+// Panda facing right, feet on the bottom edge.
 function drawTextures(scene: Phaser.Scene) {
-  if (scene.textures.exists('panda')) return;
+  if (scene.textures.exists('panda-dormido')) return;
   const g = scene.make.graphics({}, false);
 
-  // Black tail, raised.
-  g.lineStyle(10, BLACK);
-  g.strokePoints([{ x: 20, y: 38 }, { x: 9, y: 30 }, { x: 8, y: 16 }, { x: 14, y: 9 }] as Phaser.Math.Vector2[]);
-  g.fillStyle(BLACK).fillCircle(14, 9, 5);
-  // Legs.
-  for (const x of [20, 30, 48, 58]) g.fillRoundedRect(x, 44, 8, 16, 3);
-  body(g, 40, 38);
-  head(g, 61, 25);
-  // Eyes.
-  g.fillStyle(0xf2c53d).fillCircle(58, 23, 3.5).fillCircle(70, 23, 3.5);
-  g.fillStyle(BLACK).fillEllipse(58.5, 23, 2, 6).fillEllipse(70.5, 23, 2, 6);
-  g.generateTexture('panda', 80, 60);
+  // Pixel art frames, each pixel 2x2: 88x64.
+  for (const [name, frames, frameRate] of [['panda-idle', IDLE, 5], ['panda-walk', WALK, 10]] as const) {
+    frames.forEach((grid, i) => {
+      g.clear();
+      grid.forEach((row, y) =>
+        [...row].forEach((c, x) => {
+          if (c !== '.') g.fillStyle(PALETTE[c]).fillRect(x * 2, y * 2, 2, 2);
+        }),
+      );
+      g.generateTexture(`${name}-${i}`, 88, 64);
+      scene.textures.get(`${name}-${i}`).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    });
+    scene.anims.create({ key: name, frames: frames.map((_, i) => ({ key: `${name}-${i}` })), frameRate, repeat: -1 });
+  }
 
-  // Curled up, eyes closed.
+  // Curled up, eyes closed. 80x60.
   g.clear();
   body(g, 36, 43);
   head(g, 58, 42);
