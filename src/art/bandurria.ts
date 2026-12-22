@@ -72,7 +72,22 @@ const DOWN = [
   '....KK...',
 ];
 
-const HEADS = { up: [UP, 19, 3], mid: [MID, 19, 10], down: [DOWN, 20, 14] } as const;
+// Out of breath: beak open, tongue out. Stamped low, at (19, 7) and (19, 8).
+const GASP = [
+  ...UP.slice(0, 5),
+  '..KooKKK.....KK',
+  '..KooKKee.....K',
+  '.KooK.KKKK.....',
+  ...UP.slice(8),
+];
+
+const HEADS = {
+  up: [UP, 19, 3],
+  mid: [MID, 19, 10],
+  down: [DOWN, 20, 14],
+  gasp: [GASP, 19, 7],
+  slump: [GASP, 19, 8],
+} as const;
 
 // Far and near leg: [foot forward, foot up].
 type Legs = [number, number][];
@@ -106,3 +121,11 @@ export const WALK = [
 // Two jabs at the ground.
 export const PECK = [frame('mid'), frame('down'), frame('mid'), frame('down'), frame('down')];
 export const LOOK = [frame('up')];
+// Running after Panda, jabbing as it goes.
+export const CHASE = [
+  frame('mid', [[-4, 0], [4, 0]]),
+  frame('down', [[0, 3], [0, 0]]),
+  frame('mid', [[4, 0], [-4, 0]]),
+  frame('down', [[0, 0], [0, 3]]),
+];
+export const PANT = [frame('gasp'), frame('slump')];

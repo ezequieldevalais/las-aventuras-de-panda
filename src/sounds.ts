@@ -69,3 +69,18 @@ export function ronroneo(scene: Phaser.Scene) {
   muffle.connect(flutter);
   tone(ctx, 'sawtooth', [55, 48], seconds).connect(muffle);
 }
+
+// An angry Bandurria: two metallic honks.
+export function graznido(scene: Phaser.Scene) {
+  const ctx = audio(scene);
+  const honk = () => {
+    const nose = ctx.createBiquadFilter();
+    nose.type = 'bandpass';
+    nose.frequency.value = 1100;
+    nose.Q.value = 2;
+    nose.connect(envelope(ctx, 0.16, 0.4));
+    tone(ctx, 'square', [420, 520, 330], 0.16).connect(nose);
+  };
+  honk();
+  setTimeout(honk, 200);
+}
