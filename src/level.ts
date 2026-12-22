@@ -37,3 +37,10 @@ export const GATITOS: [number, number][] = [
   [2500, 2800],
   [3520, 3700],
 ];
+// Where each Tero hovers, far enough from the Puntos de control not to dive on a respawn.
+// shortcut: provisional spots, ticket 09 places them for good.
+export const TEROS = [
+  { x: 1280, y: 170 },
+  { x: 2620, y: 160 },
+  { x: 3560, y: 190 },
+];
