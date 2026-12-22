@@ -9,6 +9,8 @@ export const SPEED = 260;
 export const JUMP_SPEED = 620;
 
 export const START_X = 120;
+// A Chimango takes off when Panda is this close behind its x: off screen.
+export const CHIMANGO_SIGHT = 600;
 
 // Everything that changes from one level to the next. Add a field here and its entries to the levels below.
 type LevelData = {
@@ -24,6 +26,8 @@ type LevelData = {
   arbustos: { x: number; walk?: number }[];
   bandurrias: { fromX: number; toX: number }[][];
   teros: { x: number; y: number }[];
+  // Where each takes off, flying left in a straight line at height y.
+  chimangos: { x: number; y: number }[];
 };
 export type Level = LevelData & {
   name: string;
@@ -124,11 +128,12 @@ const DIA: LevelData = {
     { x: 29050, y: 170 },
     { x: 30700, y: 160 },
   ],
+  chimangos: [],
 };
 
 // Self-check, run on import (so by `npm test` too): a broken layout fails loudly.
 function defineLevel(name: string, data: LevelData): Level {
-  const { width, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros } = data;
+  const { width, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, chimangos } = data;
   const bedX = width - 180;
   const end = { x: width, width: 0 };
   const ground = [...pozos, end].map(({ x }, i) => ({
@@ -174,18 +179,38 @@ function defineLevel(name: string, data: LevelData): Level {
       teros.every(({ x }) => Math.abs(x - c) >= 300) &&
       bandurrias.flat().every(({ fromX, toX }) => c <= fromX - 150 || c >= toX + 150);
     check(safe, `respawn at ${c} is not safe`);
+    check(chimangos.every(({ x }) => x <= c || x - c >= CHIMANGO_SIGHT), `a Chimango takes off on the respawn at ${c}`);
   }
 
   return { ...data, name, bedX, ground };
 }
 
 // Plain copies of the day for now: each ticket adds its own fields here.
+// Chimangos: at y 445 Panda jumps over them; at 340 and 250 she stays down.
+const CHIMANGOS_TARDE = [
+  { x: 1900, y: 445 },
+  { x: 5600, y: 340 },
+  { x: 7900, y: 250 },
+  { x: 10000, y: 340 },
+  { x: 14400, y: 445 },
+  { x: 18600, y: 250 },
+  { x: 25100, y: 340 },
+];
+
 const TARDE: LevelData = {
   ...DIA,
+  chimangos: CHIMANGOS_TARDE,
 };
 
 const NOCHE: LevelData = {
   ...DIA,
+  chimangos: [
+    ...CHIMANGOS_TARDE,
+    { x: 3000, y: 340 },
+    { x: 11500, y: 445 },
+    { x: 21100, y: 250 },
+    { x: 27700, y: 445 },
+  ],
 };
 
 export const LEVELS: Level[] = [
