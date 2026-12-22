@@ -100,6 +100,15 @@ const WING_REST = [
   '............KK',
 ];
 
+// Folded along her back while she is on the ground.
+const WING_FOLD = [
+  '.......KKKKKKK',
+  '...KKKKVVVvVVK',
+  '.KKVVVvVVVVVVK',
+  'KVVKKVVKKVVKK.',
+  'KK..KK..KK....',
+];
+
 const WING_UP = [
   'KK..............',
   'KVKK............',
@@ -184,9 +193,9 @@ function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lyin
 
   const wings = () => {
     if (!wing) return;
-    const part = { rest: WING_REST, up: WING_UP, flat: WING_FLAT, down: WING_DOWN }[wing];
+    const part = { rest: WING_FOLD, up: WING_UP, flat: WING_FLAT, down: WING_DOWN }[wing];
     // Where the bottom right corner goes.
-    const [right, bottom] = { rest: [22, 16], up: [23, 16], flat: [23, 15], down: [22, 26] }[wing];
+    const [right, bottom] = { rest: [22, 18], up: [23, 16], flat: [23, 15], down: [22, 26] }[wing];
     stamp(part, right - part[0].length, bottom - part.length + body);
   };
   const face = blink ? HEAD.map((row, j) => BLINK[j - 7] ?? row) : HEAD;
@@ -243,8 +252,8 @@ function animations(alas: boolean): Record<string, Anim> {
         return draw({ legs: [a, b, b, a], body: i % 2 ? -1 : 0, head: i % 2 ? -1 : 0, sway: [1, 0, -1, 0][i] });
       }),
     },
-    jump: { rate: 1, frames: [draw({ legs: LEAP, body: -1, head: -2, sway: -2 })] },
-    fall: { rate: 1, frames: [draw({ legs: DROP, head: 1, sway: 3 })] },
+    jump: { rate: 1, frames: [draw({ wing: alas ? 'up' : undefined, legs: LEAP, body: -1, head: -2, sway: -2 })] },
+    fall: { rate: 1, frames: [draw({ wing: alas ? 'flat' : undefined, legs: DROP, head: 1, sway: 3 })] },
     land: { rate: 16, frames: [draw({ crouch: 3, sway: 2 }), draw({ crouch: 1, sway: 1 })] },
     swipe: {
       rate: 20,
