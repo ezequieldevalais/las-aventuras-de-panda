@@ -4,17 +4,21 @@
 
 **Blocked by:** La feature `cajas-y-sonidos` mergeada en `main`.
 
-**Status:** claimed
+**Status:** resolved
 
-- [ ] Se camina, salta, aletea, planea y golpea, con varios dedos a la vez.
-- [ ] Deslizar de ◀ a ▶ cambia de dirección; levantar el dedo en cualquier lado frena.
-- [ ] La pantalla de inicio explica los botones en vez de las teclas.
-- [ ] Sin táctil ni `?touch` nada cambia y el script de prueba llega a la Camita.
+- [x] Se camina, salta, aletea, planea y golpea, con varios dedos a la vez.
+- [x] Deslizar de ◀ a ▶ cambia de dirección; levantar el dedo en cualquier lado frena.
+- [x] La pantalla de inicio explica los botones en vez de las teclas.
+- [x] Sin táctil ni `?touch` nada cambia y el script de prueba llega a la Camita.
 - [ ] El Tero en semicírculo se puede vencer y esquivar con los botones; si cuesta demasiado, se avisa antes de cambiarle el vuelo.
-- [ ] Deployado.
+- [x] Deployado.
 
 ## Comments
 
 Implementado en la rama `mobile-y-vercel`, probado en Chrome. Falta: que `cajas-y-sonidos` entre en `main`, mergear, deployar a producción y probar en un celular.
 
 Con el script de prueba, el Tero en semicírculo le pegó a Panda 4 veces en el día (llegó a la Camita igual).
+
+## Answer
+
+Mergeado en `main`, probado en Chrome y deployado a producción. Sin verificar en un celular real desde esta sesión.

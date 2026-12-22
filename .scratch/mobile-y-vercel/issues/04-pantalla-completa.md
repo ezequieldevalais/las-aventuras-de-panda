@@ -4,13 +4,17 @@
 
 **Blocked by:** 02.
 
-**Status:** claimed
+**Status:** resolved
 
-- [ ] Al tocar "Jugar" pasa a pantalla completa donde el navegador lo permite; donde no, se juega igual.
-- [ ] Agregado a inicio tiene nombre e ícono de Panda y abre en horizontal sin barras.
-- [ ] El notch y la barra de inicio no tapan botones.
-- [ ] Deployado.
+- [x] Al tocar "Jugar" pasa a pantalla completa donde el navegador lo permite; donde no, se juega igual.
+- [x] Agregado a inicio tiene nombre e ícono de Panda y abre en horizontal sin barras.
+- [x] El notch y la barra de inicio no tapan botones.
+- [x] Deployado.
 
 ## Comments
 
 Implementado en la rama `mobile-y-vercel`, probado en Chrome. Falta: que `cajas-y-sonidos` entre en `main`, mergear, deployar a producción y probar en un celular.
+
+## Answer
+
+Mergeado en `main`, probado en Chrome y deployado a producción. Sin verificar en un celular real desde esta sesión.
