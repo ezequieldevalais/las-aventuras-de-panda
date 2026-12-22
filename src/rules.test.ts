@@ -110,3 +110,15 @@ test('sin alas no hay aleteos', () => {
   rules.land();
   expect(rules.flap()).toBe(false);
 });
+
+test('el golpe de gatito es corto y tiene una pausa antes del siguiente', () => {
+  const rules = new Rules();
+  expect(rules.swiping).toBe(false);
+  expect(rules.swipe()).toBe(true);
+  expect(rules.swiping).toBe(true);
+  rules.tick(150);
+  expect(rules.swiping).toBe(false);
+  expect(rules.swipe()).toBe(false);
+  rules.tick(250);
+  expect(rules.swipe()).toBe(true);
+});

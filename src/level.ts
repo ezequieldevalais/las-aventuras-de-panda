@@ -30,3 +30,10 @@ export const CHURROS = [
   { x: 1480, y: 250 },
   { x: 2620, y: 320 },
 ];
+// Each Gatito bebé walks back and forth between [fromX, toX].
+export const GATITOS: [number, number][] = [
+  [420, 640],
+  [1150, 1550],
+  [2500, 2800],
+  [3520, 3700],
+];
