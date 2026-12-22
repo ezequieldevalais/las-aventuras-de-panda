@@ -7,11 +7,13 @@ import type { LevelScene } from '../scenes/LevelScene';
 import { bufido } from '../sounds';
 import { isTouch } from '../touch';
 import condor from './jefeCondor';
+import mochilero from './jefeMochilero';
 import veterinario from './jefeVeterinario';
 
 // Each Jefe: its name on the marker, and what builds it on screen.
 const JEFES = {
   condor: { nombre: 'Cóndor', crear: condor },
+  mochilero: { nombre: 'Mochilero', crear: mochilero },
   veterinario: { nombre: 'Veterinario', crear: veterinario },
 };
 

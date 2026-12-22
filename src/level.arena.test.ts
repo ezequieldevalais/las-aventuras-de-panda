@@ -36,12 +36,11 @@ test.each<[string, Partial<Level>, string]>([
   expect(control(arena(changes))).toThrow(error);
 });
 
-test('el día termina en una Arena con su Caja, y las dos primeras no se mueven', () => {
-  const [dia, tarde] = LEVELS;
+test('el día termina en una Arena con su Caja', () => {
+  const [dia] = LEVELS;
   expect(dia.cajas).toEqual([10750, 21650, 31300]);
   expect(dia.arena).toEqual({ x: 31350, jefe: 'condor' });
   expect(dia.width).toBe(31600 + WIDTH);
-  expect([tarde.cajas.length, tarde.arena]).toEqual([2, undefined]);
 });
 
 test('la Arena del día tiene Ramas firmes, a las que se llega sin Alas de vampiro', () => {

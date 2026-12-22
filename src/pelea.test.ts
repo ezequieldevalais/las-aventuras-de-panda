@@ -29,12 +29,6 @@ test('la pelea empieza al entrar Panda a la Arena, una sola vez', () => {
   expect([rules.pelea!.golpes, rules.pelea!.paso]).toEqual([3, 'entrada']);
 });
 
-test('un nivel sin Jefe no tiene pelea', () => {
-  const rules = new Rules(1);
-  rules.leaveCaja();
-  expect(rules.enterArena(40000)).toBe(false);
-});
-
 test('cada picada se avisa, apunta adonde estaba Panda y queda clavado', () => {
   const { pelea } = pelear();
   hasta(pelea, 'aviso', ARENA + 200);

@@ -26,8 +26,10 @@ test('cada nivel tiene claramente más amenazas que el anterior', () => {
 test.each(LEVELS)('las Cajas de $name están en los Puntos de control más cercanos a un tercio y a dos tercios', (level) => {
   // Only those on the path: a Caja cannot go in a Sector de Ramas or on the Agua.
   const onPath = level.puntosDeControl.filter((x) => !enHueco(level, x));
+  // The way without the Arena, which was added at the end.
+  const meta = level.arena ? level.bedX - WIDTH : level.bedX;
   const nearest = (third: number) => {
-    const at = START_X + ((level.bedX - START_X) * third) / 3;
+    const at = START_X + ((meta - START_X) * third) / 3;
     return [...onPath].sort((a, b) => Math.abs(a - at) - Math.abs(b - at))[0];
   };
   expect(level.cajas.slice(0, 2)).toEqual([nearest(1), nearest(2)]);

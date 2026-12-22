@@ -22,6 +22,10 @@ export type Fase = {
   retirada?: string;
   // Touching it in the open step hurts, unless it is a Pisotón.
   hiere?: boolean;
+  // A golpe only counts from behind, and touching it from the front hurts.
+  espalda?: boolean;
+  // Moves the Jefe each frame of this Fase.
+  anda?: (pelea: Pelea, ms: number, pandaX: number) => void;
 };
 
 export class Pelea {
@@ -32,6 +36,10 @@ export class Pelea {
   // Where the current attack aims, and where the one before did.
   blanco: number;
   desde: number;
+  // Where a Jefe that walks is, which way it faces and what is left of its turning around.
+  x: number;
+  mira: -1 | 1 = -1;
+  girando = 0;
   // Into the current attack; negative during the entrance and the change of Fase.
   private ms = -ENTRADA_MS;
   private golpeado = false;
@@ -40,7 +48,7 @@ export class Pelea {
     private fases: readonly Fase[],
     readonly arenaX: number,
   ) {
-    this.blanco = this.desde = arenaX + WIDTH - 260;
+    this.blanco = this.desde = this.x = arenaX + WIDTH - 260;
   }
 
   // 'entrada', a step of the attack, 'cambio' or 'vencido'.
@@ -62,6 +70,7 @@ export class Pelea {
     if (!this.golpes) return;
     const entrando = this.ms < 0;
     this.ms += ms;
+    if (this.ms >= 0) this.actual.anda?.(this, ms, pandaX);
     const total = this.actual.ataque.reduce((sum, [, dura]) => sum + dura, 0);
     if (this.ms < (entrando ? 0 : total)) return;
     if (!entrando) {
@@ -70,12 +79,28 @@ export class Pelea {
     }
     this.golpeado = false;
     this.desde = this.blanco;
-    this.blanco = Math.min(Math.max(pandaX, this.arenaX + MARGEN), this.arenaX + WIDTH - MARGEN);
+    this.blanco = this.dentro(pandaX);
   }
 
-  // Returns whether it counted.
-  golpear(con: Golpe) {
+  // As close to x as the Arena lets an attack get.
+  dentro(x: number) {
+    return Math.min(Math.max(x, this.arenaX + MARGEN), this.arenaX + WIDTH - MARGEN);
+  }
+
+  // Whether x is on the side of its back.
+  detras(x: number) {
+    return (x - this.x) * this.mira < 0;
+  }
+
+  // The next chance to hit it, before the attack starts over.
+  oportunidad() {
+    this.golpeado = false;
+  }
+
+  // `desde`: where Panda is. Returns whether it counted.
+  golpear(con: Golpe, desde = this.x) {
     if (this.golpeado || this.paso !== this.actual.abierto || !this.actual.con.includes(con)) return false;
+    if (this.actual.espalda && !this.detras(desde)) return false;
     this.golpes--;
     this.golpeado = true;
     if (!this.golpes && this.fase < this.fases.length - 1) {
@@ -88,11 +113,11 @@ export class Pelea {
   }
 
   // Panda is touching the Jefe; pisando, coming down on top of it. 'dano' is the same as an Enemigo's.
-  contacto(pisando: boolean) {
+  contacto(pisando: boolean, desde = this.x) {
     const paso = this.paso;
     if (this.golpeado || paso === 'entrada' || paso === 'cambio' || paso === 'vencido') return 'nada';
-    if (paso !== this.actual.abierto) return 'dano';
-    if (pisando && this.golpear('pisoton')) return 'golpe';
+    if (paso !== this.actual.abierto || (this.actual.espalda && !this.detras(desde))) return 'dano';
+    if (pisando && this.golpear('pisoton', desde)) return 'golpe';
     return this.actual.hiere ? 'dano' : 'nada';
   }
 
