@@ -23,7 +23,7 @@ export const ESTORBOS = {
 };
 
 // The Cortadora's speed and the size of what hurts: the man and his mower.
-export const CORTADORA = { speed: 50, width: 60, height: 70 };
+export const CORTADORA = { speed: 50, width: 52, height: 66 };
 
 // A support over the Agua: x, y is the top-left corner of its deck, which goes to x + dx, y + dy (both positive)
 // and back every `seconds`.

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { MOW, PALETTE } from '../art/cortadora';
+import { hits, MOW, PALETTE } from '../art/cortadora';
 import { PALETTE as PASTO, pasto } from '../art/decorado';
 import { PAISAJES } from '../art/paisaje';
 import { animate } from '../art/texture';
@@ -18,16 +18,19 @@ export default function cortadoras(level: LevelScene) {
     animate(level, `pasto-${strip}`, [pasto(strip / 2, tall / 2)], PASTO, 1);
     level.add.image(fromX - reach - tall, GROUND_Y, `pasto-${strip}-0`).setOrigin(0, 1).setDepth(1).setTint(terrain);
     const mower = level.physics.add.sprite(fromX, GROUND_Y - MOW[0].length, 'cortadora-0').setDepth(5).play('cortadora');
-    // Centred, so it still fits when flipped; its bottom is the path.
-    const { width, height, speed } = CORTADORA;
-    (mower.body as Phaser.Physics.Arcade.Body).setAllowGravity(false).setSize(width, height).setOffset(2, 2 * MOW[0].length - height);
-    level.physics.add.overlap(level.panda, mower, () => hurt(level));
+    const body = mower.body as Phaser.Physics.Arcade.Body;
+    body.setAllowGravity(false);
+    // The body is the whole frame; only the man and the mower drawn in it hurt.
+    level.physics.add.overlap(level.panda, mower, () => hurt(level), () => {
+      const panda = level.panda.body as Phaser.Physics.Arcade.Body;
+      return hits(panda.left - body.left, panda.right - body.left, GROUND_Y - panda.bottom, mower.flipX);
+    });
 
     let dir = 1;
     level.onUpdate(() => {
       if (mower.x <= fromX) dir = 1;
       else if (mower.x >= toX) dir = -1;
-      mower.setVelocityX(dir * speed).setFlipX(dir < 0);
+      mower.setVelocityX(dir * CORTADORA.speed).setFlipX(dir < 0);
     });
   }
 }
