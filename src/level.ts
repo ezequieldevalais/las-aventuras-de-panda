@@ -70,7 +70,7 @@ type LevelData = {
   // The two Puntos de control nearest a third and two thirds of the way; with an Arena, then the one just before it.
   cajas: number[];
   // Where the Jefe is fought: a screen of flat, clear path from x on, before the Camita.
-  arena?: { x: number; jefe: 'condor' };
+  arena?: { x: number; jefe: 'condor' | 'veterinario' };
   churros: { x: number; y: number }[];
   atunes: { x: number; y: number }[];
   gatitos: { fromX: number; toX: number }[];
@@ -787,7 +787,8 @@ const TARDE: LevelData = {
 const flota = (x: number, y: number) => ({ kind: 'tronco' as const, x, y, width: 130, dx: 40, seconds: 2.6 });
 
 const NOCHE: LevelData = {
-  width: 31600,
+  // The last screen is the Arena.
+  width: 31600 + WIDTH,
   suelo: [
     [0, 470],
     // Pilares, then la cornisa.
@@ -865,9 +866,10 @@ const NOCHE: LevelData = {
   ],
   puntosDeControl: [
     880, 1300, 2280, 3650, 4620, 6250, 8980, 9830, 11180, 12640, 14120, 15500, 16215, 17400, 19000, 20390, 21150, 22772, 24180,
-    24800, 26280, 27360, 28850,
+    24800, 26280, 27360, 28850, 31300,
   ],
-  cajas: [11180, 21150],
+  cajas: [11180, 21150, 31300],
+  arena: { x: 31350, jefe: 'veterinario' },
   churros: [{ x: 8900, y: 170 }, { x: 13565, y: 200 }, { x: 19470, y: 130 }, { x: 25515, y: 100 }, { x: 29640, y: 60 }],
   secreto: { x: 15000, y: 140, kind: 'baculo' },
   atunes: [
@@ -902,7 +904,7 @@ const NOCHE: LevelData = {
       [21834, 300], [22268, 300], [23276, 200], [23710, 300], [25040, 200], [26020, 200], [26575, 390], [27085, 390], [27360, 360],
       [27630, 390], [28140, 390], [29140, 270], [30130, 320],
     ].map(([x, y]) => ({ x, y })),
-    ...row(31180),
+    ...row(31150),
   ],
   gatitos: [
     { fromX: 350, toX: 500 }, { fromX: 2950, toX: 3050 }, { fromX: 5550, toX: 5650 }, { fromX: 6600, toX: 6750 },

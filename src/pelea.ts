@@ -10,7 +10,7 @@ export const CAMBIO_MS = 2000;
 // The closest to the edges of the Arena that an attack aims.
 const MARGEN = 90;
 
-export type Golpe = 'pisoton' | 'zarpazo';
+export type Golpe = 'pisoton' | 'zarpazo' | 'vacuna';
 
 export type Fase = {
   // One attack, step by step with its ms; it repeats.
