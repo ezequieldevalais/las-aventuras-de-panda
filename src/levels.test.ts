@@ -1,6 +1,6 @@
 // What every redesign of the three real levels has to keep. None of it depends on where things are.
 import { expect, test } from 'vitest';
-import { alturaEn, defineLevel, enHueco, GROUND_Y, LEVELS, START_X } from './level';
+import { alturaEn, defineLevel, enHueco, GROUND_Y, LEVELS, START_X, WIDTH } from './level';
 
 const [dia, tarde, noche] = LEVELS;
 
@@ -102,4 +102,9 @@ test('la noche es una sierra: cuatro alturas de suelo, el río partido en cinco 
   expect(new Set(noche.ground.map(({ y }) => y))).toEqual(new Set([470, 400, 330, 260]));
   expect(noche.aguas).toHaveLength(5);
   expect(noche.liebres).toEqual([]);
+});
+
+test('el Show del Mate tiene el suelo bajo en toda la pantalla', () => {
+  const { x } = tarde.secreto!;
+  for (let at = x - WIDTH / 2; at <= x + WIDTH / 2; at += 40) expect(alturaEn(tarde, at)).toBe(GROUND_Y);
 });

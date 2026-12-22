@@ -624,8 +624,8 @@ const TARDE: LevelData = {
     [3200, 400], [3500, 330], [4680, 400], [5130, 330], [5500, 470],
     // El acantilado, over the muelles.
     [8850, 400], [9150, 330],
-    // La isla alta.
-    [12000, 400], [12400, 330], [12800, 260], [13300, 330], [13700, 400],
+    // La isla alta, low under the Mate so its Show has the whole screen.
+    [12000, 400], [12450, 470], [13700, 400],
     // La playa.
     [16370, 470], [17500, 400],
     // Terrazas.
@@ -662,8 +662,8 @@ const TARDE: LevelData = {
       [6640, 370, 140], [6890, 290, 140],
       // Entre las copas.
       [7750, 370, 160], [8030, 300, 160], [8320, 300, 150], [8600, 240, 150],
-      // On top of la isla alta, under the Mate.
-      [12950, 190, 150],
+      // Up to the Mate, on la isla alta.
+      [12650, 370, 140], [12800, 270, 140], [12950, 190, 150],
       // La playa.
       [17120, 370, 140], [17350, 300, 140],
       // Puente sobre el campamento. The second one is firm: there are espinas under it.
@@ -680,7 +680,7 @@ const TARDE: LevelData = {
   ],
   cajas: [9460, 21460],
   churros: [{ x: 8690, y: 160 }, { x: 14780, y: 100 }, { x: 26900, y: 170 }],
-  // High on la isla alta: only a jump from its Rama gets there.
+  // High on la isla alta: only a jump from the top Rama gets there.
   secreto: { x: 13025, y: 50, kind: 'mate' },
   // Most mark a high way, one over each Rama without a Churro.
   atunes: [
