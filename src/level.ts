@@ -179,9 +179,17 @@ function defineLevel(name: string, data: LevelData): Level {
   return { ...data, name, bedX, ground };
 }
 
-// Plain copies of the day for now: override fields as in `{ ...DIA, thorns: [...] }`.
+// Plain copies of the day for now: each ticket adds its own fields here.
+const TARDE: LevelData = {
+  ...DIA,
+};
+
+const NOCHE: LevelData = {
+  ...DIA,
+};
+
 export const LEVELS: Level[] = [
   defineLevel('día', DIA),
-  defineLevel('tarde', { ...DIA }),
-  defineLevel('noche', { ...DIA }),
+  defineLevel('tarde', TARDE),
+  defineLevel('noche', NOCHE),
 ];

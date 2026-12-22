@@ -46,16 +46,16 @@ export class EndScene extends Phaser.Scene {
   create({ rules }: { rules: Rules }) {
     const { atunes, wings, level, isLastLevel } = rules;
     this.cameras.main.setBackgroundColor(NIGHT);
-    label(this, 395, `juntaste ${atunes} de ${level.atunes.length}`, 2);
+    label(this, isLastLevel ? 400 : 395, `juntaste ${atunes} de ${level.atunes.length}`, 2);
     if (isLastLevel) {
       const all = LEVELS.reduce((sum, l) => sum + l.atunes.length, 0);
-      label(this, 425, `en total ${rules.totalAtunes} de ${all}`, 2);
+      label(this, 440, `en total ${rules.totalAtunes} de ${all}`, 2);
     }
     label(this, 90, '¡Panda se durmió!', 3);
     for (const part of drawCamita(this, WIDTH / 2, 370)) part.setScale(2);
     this.add.sprite(WIDTH / 2, 290, 'panda-sleep-0').setScale(2).play(animationKey('sleep', wings));
     label(this, 210, 'Zzz', 2).setX(WIDTH / 2 + 100);
-    button(this, 475, isLastLevel ? 'Jugar de nuevo' : 'Seguir', ['ENTER'], rules.next());
+    button(this, isLastLevel ? 495 : 475, isLastLevel ? 'Jugar de nuevo' : 'Seguir', ['ENTER'], rules.next());
   }
 }
 
