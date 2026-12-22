@@ -15,7 +15,8 @@ type Caja = { x: number; eaten: number[] };
 
 export class Rules {
   // Panda is getting in or out of a Caja: no control and nothing hurts her.
-  inCaja: boolean;
+  // Every level starts in one, and so does coming back without Corazones.
+  inCaja = true;
   won = false;
   hearts = MAX_HEARTS;
   puntoDeControlX: number;
@@ -33,8 +34,6 @@ export class Rules {
   ) {
     this.puntoDeControlX = caja?.x ?? START_X;
     this.eaten = [...(caja?.eaten ?? [])];
-    // Back without Corazones: she comes out of it.
-    this.inCaja = !!caja;
   }
 
   get atunes() {

@@ -2,22 +2,39 @@ import { expect, test } from 'vitest';
 import { START_X } from './level';
 import { Bandurria, Rules, fogonPhase, teroAttack } from './rules';
 
+// A level with Panda already out of the Caja it starts in.
+function outside(...args: ConstructorParameters<typeof Rules>) {
+  const rules = new Rules(...args);
+  rules.leaveCaja();
+  return rules;
+}
+
+test('cada nivel empieza dentro de una Caja, y nada daña a Panda hasta que sale', () => {
+  for (const levelIndex of [0, 1, 2]) {
+    const rules = new Rules(levelIndex);
+    expect([rules.inCaja, rules.puntoDeControlX]).toEqual([true, START_X]);
+    expect([rules.hit(), rules.fall(), rules.swipe(), rules.hearts]).toEqual(['ignored', 'ignored', false, 3]);
+    rules.leaveCaja();
+    expect(rules.hit()).toBe('hurt');
+  }
+});
+
 test('Panda gana al llegar a la camita', () => {
-  const rules = new Rules();
+  const rules = outside();
   expect(rules.won).toBe(false);
   rules.reachBed();
   expect(rules.won).toBe(true);
 });
 
 test('un golpe quita un corazón', () => {
-  const rules = new Rules();
+  const rules = outside();
   expect(rules.hearts).toBe(3);
   expect(rules.hit()).toBe('hurt');
   expect(rules.hearts).toBe(2);
 });
 
 test('tras un golpe Panda es invulnerable un instante', () => {
-  const rules = new Rules();
+  const rules = outside();
   rules.hit();
   rules.tick(1400);
   expect(rules.invulnerable).toBe(true);
@@ -30,7 +47,7 @@ test('tras un golpe Panda es invulnerable un instante', () => {
 });
 
 test('caer en un pozo quita un corazón aunque Panda sea invulnerable', () => {
-  const rules = new Rules();
+  const rules = outside();
   rules.hit();
   expect(rules.fall()).toBe('respawn');
   expect(rules.hearts).toBe(1);
@@ -38,7 +55,7 @@ test('caer en un pozo quita un corazón aunque Panda sea invulnerable', () => {
 });
 
 test('Panda reaparece en el último punto de control, que nunca retrocede', () => {
-  const rules = new Rules();
+  const rules = outside();
   expect(rules.puntoDeControlX).toBe(START_X);
   rules.passPuntoDeControl(950);
   rules.passPuntoDeControl(500);
@@ -46,7 +63,7 @@ test('Panda reaparece en el último punto de control, que nunca retrocede', () =
 });
 
 test.each(['hit', 'fall'] as const)('sin corazones el nivel se reinicia (%s)', (damage) => {
-  const rules = new Rules();
+  const rules = outside();
   for (let i = 0; i < 2; i++) {
     rules[damage]();
     rules.tick(2000);
@@ -58,7 +75,7 @@ test.each(['hit', 'fall'] as const)('sin corazones el nivel se reinicia (%s)', (
 });
 
 test('después de ganar ya no hay daño', () => {
-  const rules = new Rules();
+  const rules = outside();
   rules.reachBed();
   expect(rules.hit()).toBe('ignored');
   expect(rules.fall()).toBe('ignored');
@@ -66,7 +83,7 @@ test('después de ganar ya no hay daño', () => {
 });
 
 test('comer un churro da alas; con alas recupera un corazón, hasta 3', () => {
-  const rules = new Rules();
+  const rules = outside();
   rules.hit();
   rules.eatChurro();
   expect(rules.wings).toBe(true);
@@ -78,7 +95,7 @@ test('comer un churro da alas; con alas recupera un corazón, hasta 3', () => {
 });
 
 test('un golpe quita las alas sin quitar corazón', () => {
-  const rules = new Rules();
+  const rules = outside();
   rules.eatChurro();
   expect(rules.hit()).toBe('wingsLost');
   expect(rules.wings).toBe(false);
@@ -87,7 +104,7 @@ test('un golpe quita las alas sin quitar corazón', () => {
 });
 
 test('un pozo quita las alas y un corazón', () => {
-  const rules = new Rules();
+  const rules = outside();
   rules.eatChurro();
   expect(rules.fall()).toBe('respawn');
   expect(rules.wings).toBe(false);
@@ -95,7 +112,7 @@ test('un pozo quita las alas y un corazón', () => {
 });
 
 test('con alas, Panda aletea hasta 3 veces antes de tocar el piso', () => {
-  const rules = new Rules();
+  const rules = outside();
   expect(rules.flap()).toBe(false);
   rules.eatChurro();
   expect([rules.flap(), rules.flap(), rules.flap(), rules.flap()]).toEqual([true, true, true, false]);
@@ -104,7 +121,7 @@ test('con alas, Panda aletea hasta 3 veces antes de tocar el piso', () => {
 });
 
 test('sin alas no hay aleteos', () => {
-  const rules = new Rules();
+  const rules = outside();
   rules.eatChurro();
   rules.hit();
   rules.land();
@@ -112,7 +129,7 @@ test('sin alas no hay aleteos', () => {
 });
 
 test('el golpe de gatito es corto y tiene una pausa antes del siguiente', () => {
-  const rules = new Rules();
+  const rules = outside();
   expect(rules.swiping).toBe(false);
   expect(rules.swipe()).toBe(true);
   expect(rules.swiping).toBe(true);
@@ -124,7 +141,7 @@ test('el golpe de gatito es corto y tiene una pausa antes del siguiente', () => 
 });
 
 test('cada Atún suma uno, y se conservan al caer en un Pozo', () => {
-  const rules = new Rules();
+  const rules = outside();
   expect(rules.atunes).toBe(0);
   rules.eatAtun(100);
   rules.eatAtun(101);
@@ -193,14 +210,14 @@ test('al reaparecer Panda, una Bandurria enojada o jadeando vuelve a estar tranq
 });
 
 test('un nivel nuevo empieza con cero Atunes', () => {
-  const rules = new Rules();
+  const rules = outside();
   rules.eatAtun(102);
   while (rules.hit() !== 'restart') rules.tick(2000);
-  expect(new Rules().atunes).toBe(0);
+  expect(outside().atunes).toBe(0);
 });
 
 test('Panda está Pompuda mientras nada que la toque la daña, y avisa antes de dejar de estarlo', () => {
-  const rules = new Rules();
+  const rules = outside();
   expect(rules.pompuda).toBe(false);
   rules.hit();
   expect(rules.pompuda).toBe(true);
@@ -217,11 +234,11 @@ test('Panda está Pompuda mientras nada que la toque la daña, y avisa antes de 
 });
 
 test('Panda queda Pompuda al perder las Alas de vampiro y al caer en un Pozo', () => {
-  const conAlas = new Rules();
+  const conAlas = outside();
   conAlas.eatChurro();
   conAlas.hit();
   expect(conAlas.pompuda).toBe(true);
-  const caida = new Rules();
+  const caida = outside();
   caida.fall();
   expect(caida.pompuda).toBe(true);
 });
@@ -231,11 +248,11 @@ function finish(rules: Rules, atunes: number) {
   for (let i = 0; i < atunes; i++) rules.eatAtun(i);
   rules.reachBed();
   const { levelIndex, previousAtunes } = rules.next();
-  return new Rules(levelIndex, previousAtunes);
+  return outside(levelIndex, previousAtunes);
 }
 
 test('tras el día viene la tarde, luego la noche y de nuevo el día', () => {
-  const day = new Rules();
+  const day = outside();
   const afternoon = finish(day, 0);
   const night = finish(afternoon, 0);
   const again = finish(night, 0);
@@ -244,7 +261,7 @@ test('tras el día viene la tarde, luego la noche y de nuevo el día', () => {
 });
 
 test('cada nivel empieza con tres Corazones, sin Alas y sin Atunes', () => {
-  const day = new Rules();
+  const day = outside();
   day.hit();
   day.tick(2000);
   day.eatChurro();
@@ -253,7 +270,7 @@ test('cada nivel empieza con tres Corazones, sin Alas y sin Atunes', () => {
 });
 
 test('el total suma los Atunes de los tres niveles y vuelve a cero al jugar de nuevo', () => {
-  const night = finish(finish(new Rules(), 4), 5);
+  const night = finish(finish(outside(), 4), 5);
   night.eatAtun(103);
   expect(night.atunes).toBe(1);
   expect(night.totalAtunes).toBe(10);
@@ -261,7 +278,7 @@ test('el total suma los Atunes de los tres niveles y vuelve a cero al jugar de n
 });
 
 test('sin Corazones se reinicia solo el nivel actual, sin perder los Atunes de los anteriores', () => {
-  const afternoon = finish(new Rules(), 4);
+  const afternoon = finish(outside(), 4);
   afternoon.eatAtun(104);
   while (afternoon.hit() !== 'restart') afternoon.tick(2000);
   const { levelIndex, previousAtunes } = afternoon.retry();
@@ -298,7 +315,7 @@ test('sin Corazones Panda sale de la última Caja, con tres Corazones, sin Alas 
 });
 
 test('se puede volver desde la Caja todas las veces, y la animación es solo la primera', () => {
-  const rules = new Rules();
+  const rules = outside();
   rules.reachCaja(9000);
   rules.leaveCaja();
   rules.reachCaja(21000);
@@ -309,17 +326,17 @@ test('se puede volver desde la Caja todas las veces, y la animación es solo la 
 });
 
 test('en la Caja nada daña a Panda ni sale el Golpe de gatito', () => {
-  const rules = new Rules();
+  const rules = outside();
   rules.reachCaja(9000);
   expect([rules.hit(), rules.fall(), rules.swipe(), rules.hearts]).toEqual(['ignored', 'ignored', false, 3]);
   rules.leaveCaja();
   expect(rules.hit()).toBe('hurt');
 });
 
-test('sin Caja, en otro nivel o en una partida nueva se empieza desde el principio', () => {
-  const back = lose(new Rules());
-  expect([back.puntoDeControlX, back.atunes, back.inCaja]).toEqual([START_X, 0, false]);
-  const rules = new Rules();
+test('sin Caja del camino, en otro nivel o en una partida nueva se sale de la Caja del comienzo', () => {
+  const back = lose(outside());
+  expect([back.puntoDeControlX, back.atunes, back.inCaja]).toEqual([START_X, 0, true]);
+  const rules = outside();
   rules.reachCaja(9000);
   rules.leaveCaja();
   const afternoon = finish(rules, 0);

@@ -1,7 +1,7 @@
 import { BACK, FRONT, PALETTE } from '../art/caja';
 import { animate } from '../art/texture';
 import { animationKey } from '../entities/panda';
-import { GROUND_Y } from '../level';
+import { GROUND_Y, START_X } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 import { addZone } from '../zone';
 
@@ -10,7 +10,8 @@ const STANDING_Y = GROUND_Y - 32;
 // How far past the Caja she lands.
 const OUT = 70;
 
-// Cajas: Panda gets in the first time she reaches one and hops out; without Corazones she comes out of the last.
+// Cajas: Panda starts in one. She gets in the first time she reaches another and hops out; without Corazones
+// she comes out of the last.
 export default function cajas(level: LevelScene) {
   animate(level, 'caja', [BACK], PALETTE, 1);
   animate(level, 'caja-frente', [FRONT], PALETTE, 1);
@@ -49,13 +50,15 @@ export default function cajas(level: LevelScene) {
     else jump(x, 0, out);
   };
 
-  for (const x of level.layout.cajas) {
+  for (const x of [START_X, ...level.layout.cajas]) {
     level.add.image(x, GROUND_Y, 'caja-0').setOrigin(0.5, 1).setDepth(2);
     const front = level.add.image(x, GROUND_Y, 'caja-frente-0').setOrigin(0.5, 1).setDepth(3);
     // As tall as the level, so no jump or flap goes over it.
-    addZone(level, x, GROUND_Y / 2, 40, GROUND_Y, () => {
-      if (rules.reachCaja(x)) hopThrough(x, front, false);
-    });
+    // She never gets back into the one at the start.
+    if (x !== START_X)
+      addZone(level, x, GROUND_Y / 2, 40, GROUND_Y, () => {
+        if (rules.reachCaja(x)) hopThrough(x, front, false);
+      });
     if (rules.inCaja && x === rules.puntoDeControlX) {
       panda.setPosition(x, STANDING_Y);
       hopThrough(x, front, true);
