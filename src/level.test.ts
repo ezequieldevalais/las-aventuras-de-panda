@@ -126,14 +126,14 @@ test('el tramo de la tarde necesita cada uno de sus árboles', () => {
   expect(new Set(tramo.map((p) => p.x)).size).toBe(2);
   for (const rama of tramo) {
     const platforms = tarde.platforms.filter((p) => p !== rama);
-    expect(() => defineLevel('tarde', { ...tarde, platforms })).toThrow('cannot be climbed');
+    expect(() => defineLevel('tarde', { ...tarde, platforms, secreto: undefined })).toThrow('cannot be climbed');
   }
 });
 
-test('a la noche queda un tramo, con las tres alturas y espinas debajo', () => {
+test('a la noche queda un tramo, con las tres alturas, la Rama del Secreto y espinas debajo', () => {
   const [tramo, ...otros] = noche.estorbos.filter((e) => e.kind === 'derrumbe').map(({ x }) => tramoHasta(noche, x));
   expect(otros).toEqual([]);
-  expect(new Set(tramo.map((p) => p.y)).size).toBe(3);
+  expect(new Set(tramo.map((p) => p.y)).size).toBe(4);
   expect(noche.thorns.some((x) => tramo.some((p) => x > p.x && x < p.x + p.width))).toBe(true);
 });
 
@@ -238,6 +238,11 @@ test.each([
   const check = control({ secreto: { ...at, kind: 'lentes' } });
   if (falla) expect(check).toThrow(/Secreto .* out of reach/);
   else expect(check).not.toThrow();
+});
+
+test('cada nivel esconde su Secreto en lo alto, fuera del alcance de un salto desde el camino', () => {
+  expect(LEVELS.map(({ secreto }) => secreto?.kind)).toEqual(['lentes', 'mate', 'baculo']);
+  for (const { secreto } of LEVELS) expect(secreto!.y).toBeLessThan(150);
 });
 
 test('una Rama a la que no se llega no sirve para alcanzar el Secreto', () => {

@@ -141,6 +141,8 @@ const DIA: LevelData = {
     ...RAMAS_DIA,
     { kind: 'saliente', x: 4300, y: 370, width: 200 },
     { kind: 'rama', x: 4580, y: 290, width: 160 },
+    // Back over the saliente, up to the Secreto.
+    { kind: 'rama', x: 4370, y: 205, width: 130 },
     { kind: 'rama', x: 7150, y: 360, width: 240 },
     { kind: 'saliente', x: 10450, y: 370, width: 200 },
     { kind: 'saliente', x: 22260, y: 360, width: 200 },
@@ -164,6 +166,7 @@ const DIA: LevelData = {
     { x: 17860, y: 140 },
     { x: 22360, y: 320 },
   ],
+  secreto: { x: 4435, y: 115, kind: 'lentes' },
   // Centre of each Atún. Rows on the path, arcs that follow a jump, and high arcs only the Alas reach.
   atunes: [
     ...[350, 5450, 7600, 10150, 24800].flatMap(row),
@@ -536,6 +539,8 @@ const TARDE: LevelData = {
     // First climb: two trees, then over the Derrumbe.
     { kind: 'rama', x: 6640, y: 370, width: 140 },
     { kind: 'rama', x: 6890, y: 290, width: 140 },
+    // From the top of the Derrumbe, instead of dropping off it, up to the Secreto.
+    { kind: 'rama', x: 7230, y: 150, width: 130 },
     { kind: 'saliente', x: 8410, y: 370, width: 200 },
     { kind: 'rama', x: 8690, y: 290, width: 160 },
     { kind: 'saliente', x: 26230, y: 370, width: 200 },
@@ -552,6 +557,7 @@ const TARDE: LevelData = {
   ],
   cajas: [9460, 21460],
   churros: [{ x: 8770, y: 250 }, { x: ROCA_CHURRO.x + 55, y: 230 }, { x: 26590, y: 250 }],
+  secreto: { x: 7295, y: 60, kind: 'mate' },
   atunes: [
     ...[530, 6470, 22140, 29380, 30900].flatMap(row),
     // Over Pozos.
@@ -668,6 +674,8 @@ const NOCHE: LevelData = {
     { kind: 'rama', x: 4720, y: 370, width: 150 },
     { kind: 'rama', x: 4950, y: 290, width: 140 },
     { kind: 'rama', x: 5150, y: 210, width: 130 },
+    // From the last one, back and up to the Secreto.
+    { kind: 'rama', x: 4960, y: 125, width: 120 },
     { kind: 'saliente', x: 7720, y: 370, width: 200 },
     { kind: 'rama', x: 8000, y: 290, width: 160 },
   ],
@@ -689,6 +697,7 @@ const NOCHE: LevelData = {
     { x: 17700, y: 140 },
     ...CHURROS_RIO,
   ],
+  secreto: { x: 5020, y: 50, kind: 'baculo' },
   atunes: [
     ...[530, 6380].flatMap(row),
     // Over every third Rama, clear of the espinas.

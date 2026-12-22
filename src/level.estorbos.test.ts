@@ -1,11 +1,12 @@
 import { expect, test } from 'vitest';
 import { defineLevel, LEVELS, type Level } from './level';
 
-// The día without its Sector de Ramas: these cases are about the path.
+// The día without its Sector de Ramas nor its Secreto, which needs its Ramas: these cases are about the path.
 const [ramas] = LEVELS[0].sectoresDeRamas;
 const fuera = (x: number) => x < ramas.x || x > ramas.x + ramas.width;
 const dia = {
   ...LEVELS[0],
+  secreto: undefined,
   sectoresDeRamas: [],
   platforms: LEVELS[0].platforms.filter((p) => fuera(p.x)),
   puntosDeControl: LEVELS[0].puntosDeControl.filter(fuera),

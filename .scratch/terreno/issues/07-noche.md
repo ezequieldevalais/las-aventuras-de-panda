@@ -1,6 +1,6 @@
 # 07: La Noche nueva
 
-**What to build:** La Noche se rearma según `diseno.md`: sierra de pilares y abismos y un río que trepa, sin Liebres, con sus Atunes y los Lentes.
+**What to build:** La Noche se rearma según `diseno.md`: sierra de pilares y abismos y un río que trepa, sin Liebres, con sus Atunes y el Báculo.
 
 **Blocked by:** 05, y que el usuario haya jugado el Día
 
