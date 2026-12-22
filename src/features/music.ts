@@ -1,0 +1,62 @@
+import type Phaser from 'phaser';
+import type { Level } from '../level';
+import type { LevelScene } from '../scenes/LevelScene';
+
+// One original loop per level, one step per entry: MIDI notes, 0 is a rest.
+const MELODIES: Record<Level['name'], { type: OscillatorType; stepMs: number; notes: number[] }> = {
+  día: {
+    type: 'triangle',
+    stepMs: 190,
+    notes: [72, 76, 79, 76, 81, 79, 76, 0, 77, 81, 84, 81, 79, 0, 76, 0, 74, 77, 81, 77, 79, 76, 72, 0, 74, 76, 77, 74, 72, 0, 67, 0],
+  },
+  tarde: {
+    type: 'triangle',
+    stepMs: 340,
+    notes: [65, 69, 72, 0, 74, 72, 69, 0, 70, 74, 77, 0, 76, 72, 0, 0, 69, 72, 76, 0, 74, 70, 67, 0, 69, 67, 64, 0, 65, 0, 0, 0],
+  },
+  noche: {
+    type: 'sine',
+    stepMs: 480,
+    notes: [69, 0, 76, 0, 72, 0, 0, 0, 67, 0, 74, 0, 71, 0, 0, 0, 65, 0, 72, 0, 69, 0, 67, 0, 64, 0, 71, 0, 69, 0, 0, 0],
+  },
+};
+// Below the quietest effect.
+const VOLUME = 0.04;
+
+// Kept outside the scene: the choice survives restarts and level changes.
+let off = false;
+// On the window, so that M also works on the pause screen.
+window.addEventListener('keydown', (event) => {
+  if (event.key.toLowerCase() === 'm' && !event.repeat) off = !off;
+});
+
+function pluck(ctx: AudioContext, type: OscillatorType, note: number, seconds: number) {
+  const now = ctx.currentTime;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(VOLUME, now + 0.02);
+  gain.gain.linearRampToValueAtTime(0, now + seconds);
+  gain.connect(ctx.destination);
+  const osc = ctx.createOscillator();
+  osc.type = type;
+  osc.frequency.value = 440 * 2 ** ((note - 69) / 12);
+  osc.connect(gain);
+  osc.start(now);
+  osc.stop(now + seconds);
+}
+
+export default function music(level: LevelScene) {
+  const { context } = level.sound as Phaser.Sound.WebAudioSoundManager;
+  const { type, stepMs, notes } = MELODIES[level.layout.name];
+  let step = 0;
+  // shortcut: notes land on frame ticks (~16 ms jitter); schedule ahead on the audio clock if it is heard.
+  // The scene's clock: it stops with the pause and is cleared on restart.
+  level.time.addEvent({
+    delay: stepMs,
+    loop: true,
+    callback: () => {
+      const note = notes[step++ % notes.length];
+      if (note && !off && !level.rules.won) pluck(context, type, note, (stepMs / 1000) * 1.5);
+    },
+  });
+}

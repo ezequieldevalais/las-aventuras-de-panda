@@ -3,52 +3,53 @@ import { stamp } from './stamp';
 
 export const PALETTE: Record<string, number> = {
   K: 0x1c1c22, // outline
-  O: 0xe8993f, // fur
-  o: 0xbf7430, // fur in shadow
-  s: 0x8a4a1c, // stripes
-  W: 0xffffff,
+  O: 0xf0dfc0, // cream fur
+  o: 0xcdb48c, // cream in shadow, closed eyelids
+  D: 0x5e3a26, // siamese points: face, ears, paws and tail
+  d: 0x442a1c, // points in shadow
+  B: 0x6cc8f0, // eyes
   P: 0xf2a0ac,
   w: 0x74748a, // whiskers and snore
 };
 
 const HEAD = [
   '..K.........K..',
-  '.KPK.......KPK.',
-  '.KPOKKKKKKKOPK.',
-  '.KOOOsOsOsOOOK.',
-  '.KOOOOsOsOOOOK.',
-  '.KOOWKOOOWKOOK.',
-  '.KOOKKOOOKKOOK.',
-  'wwOOWWWPWWWOOww',
-  '.KOWWWKWKWWWOK.',
-  'w.KWWWWWWWWWK.w',
+  '.KDK.......KDK.',
+  '.KDDKKKKKKKDDK.',
+  '.KOOOOOOOOOOOK.',
+  '.KOOODDDDDOOOK.',
+  '.KODBKDDDBKDOK.',
+  '.KODBBDDDBBDOK.',
+  'wwODDDDPDDDDOww',
+  '.KOODDKDKDDOOK.',
+  'w.KOOOOOOOOOK.w',
   '...KKKKKKKKK...',
 ];
 // Drawn over rows 5 and 6 of the head.
-const HALF = ['.KOOOOOOOOOOOK.', '.KOOKKOOOKKOOK.'];
-const CLOSED = ['.KOOOOOOOOOOOK.', '.KOKKKOOOKKKOK.'];
+const HALF = ['.KODDDDDDDDDOK.', '.KODBKDDDBKDOK.'];
+const CLOSED = ['.KODDDDDDDDDOK.', '.KOoooDDDoooOK.'];
 
 const BODY = [
   '...KKKKKKKK...',
-  '.KKOsOOsOOOKK.',
-  'KOOOsOOsOOOOOK',
+  '.KKOOOOOOOOOK.',
+  'KOOOOOOOOOOOOK',
   'KOOOOOOOOOOOOK',
   'KoOOOOOOOOOOoK',
-  '.KooWWWWWWooK.',
+  '.KooOOOOOOooK.',
   '..KKKKKKKKKK..',
 ];
 
 const TAIL = [
   '.KK..',
-  'KsOK.',
-  'KOOK.',
-  'KsOK.',
-  '.KOOK',
-  '..KOK',
+  'KDDK.',
+  'KDDK.',
+  'KDDK.',
+  '.KDDK',
+  '..KDK',
 ];
 
-const LEG = ['KOK', 'KOK', 'KWK', 'KKK'];
-const FAR_LEG = ['KoK', 'KoK', 'KoK', 'KKK'];
+const LEG = ['KDK', 'KDK', 'KDK', 'KKK'];
+const FAR_LEG = ['KdK', 'KdK', 'KdK', 'KKK'];
 
 const head = (eyes?: string[]) => (eyes ? HEAD.map((row, j) => eyes[j - 5] ?? row) : HEAD);
 
@@ -75,7 +76,7 @@ export const FALL_ASLEEP = [
 ];
 
 // Curled up, the tail around it.
-const CURL = ['..KKKKKKKKKKKKKKK..', '.KsOOsOOsOOOOOOOOK.', '..KKKKKKKKKKKKKKK..'];
+const CURL = ['..KKKKKKKKKKKKKKK..', '.KDDDDDDDDDDDDDDDK.', '..KKKKKKKKKKKKKKK..'];
 const Z = ['www', '.w.', 'www'];
 
 // Breathing, with a z drifting up.

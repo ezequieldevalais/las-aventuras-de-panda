@@ -1,9 +1,9 @@
 import type { LevelScene } from './scenes/LevelScene';
-import { maullido } from './sounds';
+import { bufido } from './sounds';
 
-// What any damage does: a maullido and, without Corazones, the level starts over.
+// What any damage does: a bufido and, without Corazones, the level starts over.
 function react(level: LevelScene, outcome: 'ignored' | 'hurt' | 'wingsLost' | 'respawn' | 'restart') {
-  if (outcome !== 'ignored') maullido(level);
+  if (outcome !== 'ignored') bufido(level);
   if (outcome === 'restart') level.scene.restart(level.rules.retry());
   else if (outcome !== 'ignored') level.panda.act('hurt', 400);
 }

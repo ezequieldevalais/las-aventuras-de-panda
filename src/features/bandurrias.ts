@@ -7,7 +7,7 @@ import { swipeArea } from '../enemy';
 import { GROUND_Y } from '../level';
 import { Bandurria } from '../rules';
 import type { LevelScene } from '../scenes/LevelScene';
-import { graznido } from '../sounds';
+import { boing, graznido, pum } from '../sounds';
 
 const SPEED = 30;
 // Slower than Panda, so she can get away.
@@ -60,11 +60,14 @@ export default function bandurrias(level: LevelScene) {
         if (!level.rules.invulnerable && body.velocity.y > 0 && body.prev.y + body.height <= bird.body.top + 8) {
           bouncing = true;
           panda.setVelocityY(-420);
+          boing(level);
           bother();
         } else if (!bouncing) hurt(level);
       });
 
       let dir = 1;
+      // One pum per swipe, though it reaches the bird for several frames.
+      let swiped = false;
       // So that two of them do not move in step.
       let elapsed = i++ * 700;
       level.onRespawn(() => {
@@ -74,7 +77,11 @@ export default function bandurrias(level: LevelScene) {
       level.onUpdate((_time, delta) => {
         const { x, y, width, height } = bird.body;
         const bounds = new Phaser.Geom.Rectangle(x, y, width, height);
-        if (level.rules.swiping && Phaser.Geom.Intersects.RectangleToRectangle(swipeArea(panda), bounds)) bother();
+        if (level.rules.swiping && Phaser.Geom.Intersects.RectangleToRectangle(swipeArea(panda), bounds)) {
+          if (!swiped) pum(level);
+          swiped = true;
+          bother();
+        } else if (!level.rules.swiping) swiped = false;
         mood.tick(delta);
 
         let anim = 'bandurria-pant';

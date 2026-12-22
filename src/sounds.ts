@@ -1,4 +1,4 @@
-// Every sound is synthesized here with WebAudio: no music, no audio files.
+// Every sound is synthesized here with WebAudio: no audio files. The music is in features/music.ts.
 import Phaser from 'phaser';
 
 // Phaser's own context: it is already unlocked by the first key press and suspended with the game.
@@ -39,16 +39,53 @@ export function golpe(scene: Phaser.Scene) {
   tone(ctx, 'sawtooth', [900, 120], 0.12).connect(envelope(ctx, 0.12, 0.15));
 }
 
-export function maullido(scene: Phaser.Scene) {
+// Panda hurt: "fffh!", a sharp hiss.
+export function bufido(scene: Phaser.Scene) {
   const ctx = audio(scene);
-  // The filter opens and closes like a mouth: "mi-a-u".
+  const seconds = 0.45;
+  const sharp = ctx.createBiquadFilter();
+  sharp.type = 'highpass';
+  sharp.frequency.setValueAtTime(3500, ctx.currentTime);
+  sharp.frequency.linearRampToValueAtTime(1800, ctx.currentTime + seconds);
+  sharp.connect(envelope(ctx, seconds, 0.35));
+  noise(ctx, seconds).connect(sharp);
+}
+
+// The Golpe de gatito reaching a bicho.
+export function pum(scene: Phaser.Scene) {
+  const ctx = audio(scene);
+  tone(ctx, 'sine', [180, 45], 0.18).connect(envelope(ctx, 0.18, 0.6));
+}
+
+// Panda bouncing off a bicho.
+export function boing(scene: Phaser.Scene) {
+  const ctx = audio(scene);
+  tone(ctx, 'triangle', [160, 620, 320, 520, 400], 0.3).connect(envelope(ctx, 0.3, 0.3));
+}
+
+// A defeated Gatito bebé: a tiny "miu".
+export function mewito(scene: Phaser.Scene) {
+  const ctx = audio(scene);
+  tone(ctx, 'triangle', [800, 1300, 900], 0.3).connect(envelope(ctx, 0.3, 0.25));
+}
+
+// A defeated Tero: a shrill two-peak screech.
+export function chillido(scene: Phaser.Scene) {
+  const ctx = audio(scene);
+  tone(ctx, 'square', [1700, 2600, 1800, 2700, 1400], 0.35).connect(envelope(ctx, 0.35, 0.1));
+}
+
+// A defeated Niño: "¡uaah!".
+export function uaah(scene: Phaser.Scene) {
+  const ctx = audio(scene);
+  // The filter opens like a mouth: "u" to "a".
   const mouth = ctx.createBiquadFilter();
   mouth.type = 'bandpass';
   mouth.Q.value = 3;
-  mouth.frequency.setValueAtTime(2000, ctx.currentTime);
-  mouth.frequency.linearRampToValueAtTime(700, ctx.currentTime + 0.6);
-  mouth.connect(envelope(ctx, 0.6, 0.5));
-  tone(ctx, 'sawtooth', [550, 800, 420], 0.6).connect(mouth);
+  mouth.frequency.setValueAtTime(400, ctx.currentTime);
+  mouth.frequency.linearRampToValueAtTime(1200, ctx.currentTime + 0.25);
+  mouth.connect(envelope(ctx, 0.7, 0.6));
+  tone(ctx, 'sawtooth', [320, 480, 430, 260], 0.7).connect(mouth);
 }
 
 export function ronroneo(scene: Phaser.Scene) {
@@ -70,6 +107,16 @@ export function ronroneo(scene: Phaser.Scene) {
   tone(ctx, 'sawtooth', [55, 48], seconds).connect(muffle);
 }
 
+// White noise, already playing.
+function noise(ctx: AudioContext, seconds: number) {
+  const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
+  buffer.getChannelData(0).forEach((_, i, data) => (data[i] = Math.random() * 2 - 1));
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  source.start();
+  return source;
+}
+
 // An angry Bandurria: two metallic honks.
 export function graznido(scene: Phaser.Scene) {
   const ctx = audio(scene);
@@ -89,15 +136,10 @@ export function graznido(scene: Phaser.Scene) {
 export function chapuzon(scene: Phaser.Scene) {
   const ctx = audio(scene);
   const seconds = 0.5;
-  const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
-  buffer.getChannelData(0).forEach((_, i, data) => (data[i] = Math.random() * 2 - 1));
-  const noise = ctx.createBufferSource();
-  noise.buffer = buffer;
   const muffle = ctx.createBiquadFilter();
   muffle.type = 'lowpass';
   muffle.frequency.setValueAtTime(3000, ctx.currentTime);
   muffle.frequency.linearRampToValueAtTime(300, ctx.currentTime + seconds);
   muffle.connect(envelope(ctx, seconds, 0.4));
-  noise.connect(muffle);
-  noise.start();
+  noise(ctx, seconds).connect(muffle);
 }

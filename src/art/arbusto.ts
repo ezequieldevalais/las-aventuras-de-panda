@@ -6,8 +6,7 @@ export const PALETTE: Record<string, number> = {
   G: 0x3f8a45, // leaves
   g: 0x2f6b3a, // leaves in shadow
   l: 0x6cb356, // leaves in light
-  O: 0xe8993f, // the Gatito's fur, as in ./gatito
-  s: 0x8a4a1c,
+  D: 0x5e3a26, // the Gatito's points, as in ./gatito
   P: 0xf2a0ac,
 };
 
@@ -36,23 +35,23 @@ const BUSH = [
 const EARS = [
   '.K.........K.',
   'KPK.......KPK',
-  'KPOK.....KOPK',
-  'KPOOK...KOOPK',
-  'KOOOOK.KOOOOK',
-  'KOOOOOKOOOOOK',
-  'KOOOOOOOOOOOK',
-  'KOOOOOOOOOOOK',
+  'KPDK.....KDPK',
+  'KPDDK...KDDPK',
+  'KDDDDK.KDDDDK',
+  'KDDDDDKDDDDDK',
+  'KDDDDDDDDDDDK',
+  'KDDDDDDDDDDDK',
 ];
 
 const TAIL = [
   '..KK..',
-  '.KsOK.',
-  '.KOOK.',
-  '.KsOK.',
-  '.KOOK.',
-  'KOOK..',
-  'KOK...',
-  'KOK...',
+  '.KDDK.',
+  '.KDDK.',
+  '.KDDK.',
+  '.KDDK.',
+  'KDDK..',
+  'KDK...',
+  'KDK...',
 ];
 
 export const QUIET = stamp(36, 26, [[BUSH, 0, 7]]);

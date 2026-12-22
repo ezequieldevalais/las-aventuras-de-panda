@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { START_X } from './level';
-import { Bandurria, Rules, fogonPhase } from './rules';
+import { Bandurria, Rules, fogonPhase, teroAttack } from './rules';
 
 test('Panda gana al llegar a la camita', () => {
   const rules = new Rules();
@@ -324,4 +324,27 @@ test('sin Caja, en otro nivel o en una partida nueva se empieza desde el princip
   rules.leaveCaja();
   const afternoon = finish(rules, 0);
   expect([afternoon.puntoDeControlX, afternoon.retry().caja]).toEqual([START_X, undefined]);
+});
+
+const from = { x: 500, y: 160 };
+const panda = { x: 300, y: 460 };
+
+test('a Tero comes down to Panda and climbs the other side, to the height it left from', () => {
+  const at = teroAttack(from, panda)!;
+  expect(at(0)).toEqual(from);
+  expect(at(0.5).x).toBeCloseTo(300);
+  expect(at(0.5).y).toBeCloseTo(460);
+  expect(at(1).x).toBeCloseTo(100);
+  expect(at(1).y).toBeCloseTo(160);
+});
+
+test('a Tero arrives in front of her, nearly level', () => {
+  const at = teroAttack(from, panda)!;
+  const before = at(0.4);
+  expect(panda.y - before.y).toBeLessThan((before.x - panda.x) / 2);
+});
+
+test('a Tero does not attack with Panda almost below or out of reach', () => {
+  for (const dx of [0, 149, -149, 241, -241]) expect(teroAttack(from, { x: 500 + dx, y: 460 })).toBeUndefined();
+  for (const dx of [150, -150, 240, -240]) expect(teroAttack(from, { x: 500 + dx, y: 460 })).toBeDefined();
 });

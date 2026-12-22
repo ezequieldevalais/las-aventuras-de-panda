@@ -3,6 +3,7 @@ import { animate } from '../art/texture';
 import { addEnemy } from '../enemy';
 import { GROUND_Y } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
+import { uaah } from '../sounds';
 
 const SIGHT = 280;
 // Slower than Panda, so she can get away.
@@ -19,7 +20,10 @@ export default function ninos(level: LevelScene) {
     const nino = level.physics.add.sprite(toX, GROUND_Y - 28, 'nino-espera-0').setDepth(5).setFlipX(true);
     nino.body.setAllowGravity(false).setSize(28, 46).setOffset(6, 10);
 
-    addEnemy(level, nino, () => nino.play('nino-puchero'));
+    addEnemy(level, nino, () => {
+      uaah(level);
+      nino.play('nino-puchero');
+    });
 
     level.onUpdate(() => {
       if (!nino.body.enable) return;
