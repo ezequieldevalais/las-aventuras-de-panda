@@ -80,6 +80,11 @@ export const GATITOS: { fromX: number; toX: number }[] = [
   { fromX: 27300, toX: 27550 }, { fromX: 28500, toX: 28750 }, { fromX: 29200, toX: 29450 },
   { fromX: 30650, toX: 30900 },
 ];
+// Each Arbusto; with `walk`, a Gatito bebé hides in it and then walks that far to its left and back.
+export const ARBUSTOS: { x: number; walk?: number }[] = [
+  { x: 1150, walk: 200 }, { x: 7980 }, { x: 11500, walk: 200 },
+  { x: 16700 }, { x: 21450, walk: 200 }, { x: 26950, walk: 200 },
+];
 // Where each Tero hovers, far enough from the Puntos de control not to dive on a respawn.
 export const TEROS = [
   { x: 5150, y: 170 },
@@ -117,7 +122,9 @@ for (const p of PLATFORMS) {
   check(ok, `platform at ${p.x} blocks a jump`);
 }
 for (const x of THORNS) check(onPath(x - 30, x + 30), `plant at ${x} is over a Pozo`);
-for (const { fromX, toX } of GATITOS) check(onPath(fromX - 18, toX + 18), `Gatito at ${fromX} walks over a Pozo`);
+const WALKS = [...GATITOS, ...ARBUSTOS.flatMap(({ x, walk }) => (walk ? [{ fromX: x - walk, toX: x }] : []))];
+for (const { x } of ARBUSTOS) check(onPath(x - 36, x + 36), `Arbusto at ${x} is over a Pozo`);
+for (const { fromX, toX } of WALKS) check(onPath(fromX - 18, toX + 18), `Gatito at ${fromX} walks over a Pozo`);
 for (const { x } of [...CHURROS, ...TEROS]) check(onPath(x), `something at ${x} is over a Pozo`);
 for (const { x, y } of ATUNES) {
   // One at walking height must not lead into a plant or a Pozo.
@@ -127,7 +134,7 @@ for (const c of [START_X, ...PUNTOS_DE_CONTROL]) {
   const safe =
     onPath(c - 40, c + 40) &&
     THORNS.every((x) => Math.abs(x - c) >= 150) &&
-    GATITOS.every(({ fromX, toX }) => c <= fromX - 150 || c >= toX + 150) &&
+    WALKS.every(({ fromX, toX }) => c <= fromX - 150 || c >= toX + 150) &&
     TEROS.every(({ x }) => Math.abs(x - c) >= 300);
   check(safe, `respawn at ${c} is not safe`);
 }
