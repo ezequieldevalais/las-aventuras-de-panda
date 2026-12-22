@@ -10,6 +10,13 @@ export const JUMP_SPEED = 620;
 
 export const START_X = 120;
 
+// Estorbos stand on the path, centred on x. The pino is taller than a jump.
+export const ESTORBOS = {
+  piedra: { width: 50, height: 40 },
+  tronco: { width: 90, height: 34 },
+  pino: { width: 60, height: 160 },
+};
+
 // Everything that changes from one level to the next. Add a field here and its entries to the levels below.
 type LevelData = {
   width: number;
@@ -24,6 +31,7 @@ type LevelData = {
   arbustos: { x: number; walk?: number }[];
   bandurrias: { fromX: number; toX: number }[][];
   teros: { x: number; y: number }[];
+  estorbos: { kind: keyof typeof ESTORBOS; x: number }[];
 };
 export type Level = LevelData & {
   name: string;
@@ -35,6 +43,8 @@ export type Level = LevelData & {
 const row = (x: number) => [0, 45, 90].map((dx) => ({ x: x + dx, y: 440 }));
 const arc = (x: number, y: number, rise: number) => [-70, 0, 70].map((dx) => ({ x: x + dx, y: dx ? y : y - rise }));
 
+// How high a jump reaches.
+const jumpHeight = JUMP_SPEED ** 2 / (2 * GRAVITY);
 // How far a jump from the ground carries.
 const jumpDistance = SPEED * ((2 * JUMP_SPEED) / GRAVITY);
 
@@ -124,11 +134,19 @@ const DIA: LevelData = {
     { x: 29050, y: 170 },
     { x: 30700, y: 160 },
   ],
+  estorbos: [
+    { kind: 'tronco', x: 1500 },
+    { kind: 'piedra', x: 2050 },
+    { kind: 'tronco', x: 3300 },
+    { kind: 'piedra', x: 5820 },
+    { kind: 'tronco', x: 19100 },
+    { kind: 'piedra', x: 27800 },
+  ],
 };
 
 // Self-check, run on import (so by `npm test` too): a broken layout fails loudly.
-function defineLevel(name: string, data: LevelData): Level {
-  const { width, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros } = data;
+export function defineLevel(name: string, data: LevelData): Level {
+  const { width, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, estorbos } = data;
   const bedX = width - 180;
   const end = { x: width, width: 0 };
   const ground = [...pozos, end].map(({ x }, i) => ({
@@ -176,12 +194,48 @@ function defineLevel(name: string, data: LevelData): Level {
     check(safe, `respawn at ${c} is not safe`);
   }
 
+  const solids = estorbos.map(({ kind, x }) => {
+    const { width, height } = ESTORBOS[kind];
+    return { kind, from: x - width / 2, to: x + width / 2, height };
+  });
+  // What Panda can stand on, with its height above the path.
+  const steps = [...solids, ...platforms.map((p) => ({ from: p.x, to: p.x + p.width, height: GROUND_Y - p.y }))];
+  for (const { kind, from, to, height } of solids) {
+    // Whether something `margin` wide around x1..x2 stays off the Estorbo.
+    const off = (x1: number, x2: number, margin: number) => to + margin <= x1 || from - margin >= x2;
+    const at = `Estorbo at ${from}`;
+    check(onPath(from - 120, to + 120), `${at} is too close to a Pozo`);
+    check(
+      thorns.every((x) => off(x, x, 150)) &&
+        [START_X, ...puntosDeControl].every((c) => off(c, c, 60)) &&
+        WALKS.every((w) => off(w.fromX, w.toX, 30)) &&
+        arbustos.every(({ x }) => off(x, x, 60)) &&
+        bandurrias.flat().every((w) => off(w.fromX, w.toX, 60)) &&
+        atunes.every(({ x, y }) => y < GROUND_Y - height - 10 || off(x, x, 15)),
+      `${at} is on top of something`,
+    );
+    // Platforms are not to be in the way of the jump; next to a pino they are its step.
+    const margin = kind === 'pino' ? 0 : 60;
+    check(platforms.every((p) => off(p.x, p.x + p.width, margin)), `${at} is under a platform`);
+    // Either a jump from the path clears it, or one from a step that is just before it.
+    const climbable =
+      height <= jumpHeight * 0.9 ||
+      steps.some(
+        (s) => s.to <= from && from - s.to <= 80 && s.height <= jumpHeight * 0.9 && height - s.height <= jumpHeight * 0.9,
+      );
+    check(climbable, `${at} cannot be climbed`);
+  }
+
   return { ...data, name, bedX, ground };
 }
 
 // Plain copies of the day for now: each ticket adds its own fields here.
+// A piedra right before each pino, to climb it from.
+const pinoConPiedra = (x: number) => [{ kind: 'piedra', x: x - 55 }, { kind: 'pino', x }] as const;
+
 const TARDE: LevelData = {
   ...DIA,
+  estorbos: [...DIA.estorbos, ...[4045, 21155, 25005].flatMap(pinoConPiedra)],
 };
 
 const NOCHE: LevelData = {

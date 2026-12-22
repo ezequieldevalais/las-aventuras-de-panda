@@ -30,7 +30,12 @@
     const near = (o) => o !== panda && !o.texture?.key.startsWith('bandurria') && o.body?.enable && o.body.moves && o.x > panda.x && o.x - panda.x < 105 && Math.abs(o.y - panda.y) < 70;
     if (now - lastSwipe > 150 && level.children.list.some(near)) { tap(88); lastSwipe = now; }
     const bird = level.children.list.some((o) => o.texture?.key.startsWith('bandurria') && o.x - panda.x > 70 && o.x - panda.x < 110);
-    const hazard = bird || pits.some((x) => panda.x > x - 45 && panda.x < x + 10) || layout.thorns.some((x) => panda.x > x - 110 && panda.x < x - 75);
+    // Jumps at each Estorbo; pressed against a pino, again from the piedra.
+    const wall = layout.estorbos.some((e) => {
+      const d = e.x - (e.kind === 'tronco' ? 45 : e.kind === 'pino' ? 30 : 25) - panda.x;
+      return d > 0 && d < 80;
+    });
+    const hazard = wall || bird || pits.some((x) => panda.x > x - 45 && panda.x < x + 10) || layout.thorns.some((x) => panda.x > x - 110 && panda.x < x - 75);
     if (hazard && panda.body.blocked.down && now - lastJump > 300) { tap(32); lastJump = now; }
   };
   key('keydown', 39);
