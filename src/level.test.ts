@@ -29,11 +29,18 @@ test('entre apoyos siempre queda Agua: no se cruza caminando', () => {
   expect(() => defineLevel('prueba', { ...tarde, plataformasMoviles })).toThrow(/walk/);
 });
 
+const estorbo = (kind: string) => tarde.estorbos.find((e) => e.kind === kind)!.x;
+const [cortadora] = tarde.cortadoras;
+const [fogon] = tarde.fogones;
+
 test.each([
-  ['Cortadora sobre un Estorbo', { cortadoras: [{ fromX: 13700, toX: 13850 }] }, /Cortadora/],
-  ['Fogón sobre un Estorbo', { fogones: [1500] }, /Fogón/],
-  ['Cortadora junto a un Fogón', { fogones: [19300], cortadoras: [{ fromX: 18930, toX: 19080 }] }, /Cortadora|Fogón/],
-])('el control del nivel rechaza una %s', (_what, changes, error) => {
+  ['Cortadora sobre un Estorbo', { cortadoras: [{ fromX: estorbo('pino'), toX: estorbo('pino') + 150 }] }, /Cortadora/],
+  ['Fogón sobre un Estorbo', { fogones: [estorbo('tronco')] }, /Fogón/],
+  ['Cortadora junto a un Fogón', { fogones: [cortadora.toX + 200] }, /Cortadora|Fogón/],
+  ['Fogón encima de un Arbusto', { arbustos: [{ x: fogon + 30 }] }, /Fogón/],
+  ['Atún del camino en un Fogón', { atunes: [{ x: fogon, y: 440 }] }, /Atún/],
+  ['Atún del camino en el paso de una Cortadora', { atunes: [{ x: cortadora.toX, y: 440 }] }, /Atún/],
+])('el control del nivel rechaza: %s', (_what, changes, error) => {
   expect(() => defineLevel('prueba', { ...tarde, ...changes })).toThrow(error);
 });
 
