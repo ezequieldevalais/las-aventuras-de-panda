@@ -64,3 +64,49 @@ test('después de ganar ya no hay daño', () => {
   expect(rules.fall()).toBe('ignored');
   expect(rules.hearts).toBe(3);
 });
+
+test('comer un churro da alas; con alas recupera un corazón, hasta 3', () => {
+  const rules = new Rules();
+  rules.hit();
+  rules.eatChurro();
+  expect(rules.wings).toBe(true);
+  expect(rules.hearts).toBe(2);
+  rules.eatChurro();
+  expect(rules.hearts).toBe(3);
+  rules.eatChurro();
+  expect(rules.hearts).toBe(3);
+});
+
+test('un golpe quita las alas sin quitar corazón', () => {
+  const rules = new Rules();
+  rules.eatChurro();
+  expect(rules.hit()).toBe('wingsLost');
+  expect(rules.wings).toBe(false);
+  expect(rules.hearts).toBe(3);
+  expect(rules.hit()).toBe('ignored');
+});
+
+test('un pozo quita las alas y un corazón', () => {
+  const rules = new Rules();
+  rules.eatChurro();
+  expect(rules.fall()).toBe('respawn');
+  expect(rules.wings).toBe(false);
+  expect(rules.hearts).toBe(2);
+});
+
+test('con alas, Panda aletea hasta 3 veces antes de tocar el piso', () => {
+  const rules = new Rules();
+  expect(rules.flap()).toBe(false);
+  rules.eatChurro();
+  expect([rules.flap(), rules.flap(), rules.flap(), rules.flap()]).toEqual([true, true, true, false]);
+  rules.land();
+  expect(rules.flap()).toBe(true);
+});
+
+test('sin alas no hay aleteos', () => {
+  const rules = new Rules();
+  rules.eatChurro();
+  rules.hit();
+  rules.land();
+  expect(rules.flap()).toBe(false);
+});

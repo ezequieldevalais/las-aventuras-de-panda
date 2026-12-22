@@ -24,3 +24,9 @@ export const BED_X = LEVEL_WIDTH - 180;
 export const THORNS = [1700, 2320, 3400];
 // Where Panda reappears after falling into a Pozo.
 export const CHECKPOINTS = [900, 2120, 3100];
+// Centre of each Churro. shortcut: provisional spots, ticket 09 places them for good.
+export const CHURROS = [
+  { x: 420, y: 430 },
+  { x: 1480, y: 250 },
+  { x: 2620, y: 320 },
+];

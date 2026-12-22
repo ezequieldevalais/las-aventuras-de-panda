@@ -11,6 +11,9 @@ export class Panda extends Phaser.Physics.Arcade.Sprite {
   private cursors: Phaser.Types.Input.Keyboard.CursorKeys;
   private wasd: { A: Phaser.Input.Keyboard.Key; D: Phaser.Input.Keyboard.Key };
 
+  // Set by a feature: jump pressed while in the air.
+  onAirJump?: () => void;
+
   constructor(scene: Phaser.Scene, x: number, y: number) {
     drawTextures(scene);
     super(scene, x, y, 'panda');
@@ -32,7 +35,13 @@ export class Panda extends Phaser.Physics.Arcade.Sprite {
     // Both keys are read every frame so neither keeps a stale "just pressed" flag.
     const pressedSpace = Phaser.Input.Keyboard.JustDown(space);
     const pressedUp = Phaser.Input.Keyboard.JustDown(up);
-    if ((pressedSpace || pressedUp) && this.body!.blocked.down) this.setVelocityY(-JUMP_SPEED);
+    if (!pressedSpace && !pressedUp) return;
+    if (this.body!.blocked.down) this.setVelocityY(-JUMP_SPEED);
+    else this.onAirJump?.();
+  }
+
+  get jumpHeld() {
+    return this.cursors.space.isDown || this.cursors.up.isDown;
   }
 
   sleepAt(x: number, y: number) {

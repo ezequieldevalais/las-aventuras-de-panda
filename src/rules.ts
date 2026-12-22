@@ -1,13 +1,17 @@
 // Game rules. No Phaser imports: scenes report what happens to Panda, this decides the outcome.
 import { START_X } from './level';
 
+export const MAX_HEARTS = 3;
 const INVULNERABLE_MS = 1500;
+const MAX_FLAPS = 3;
 
 export class Rules {
   won = false;
-  hearts = 3;
+  hearts = MAX_HEARTS;
   checkpointX = START_X;
+  wings = false;
   private invulnerableMs = 0;
+  private flaps = MAX_FLAPS;
 
   get invulnerable() {
     return this.invulnerableMs > 0;
@@ -21,13 +25,37 @@ export class Rules {
   // Touched by an Enemigo or a Planta con espinas.
   hit() {
     if (this.invulnerable || this.over) return 'ignored';
+    if (this.wings) {
+      this.wings = false;
+      this.invulnerableMs = INVULNERABLE_MS;
+      return 'wingsLost';
+    }
     return this.loseHeart() ? 'hurt' : 'restart';
   }
 
   // Fell into a Pozo: invulnerability does not save him.
   fall() {
     if (this.over) return 'ignored';
+    this.wings = false;
     return this.loseHeart() ? 'respawn' : 'restart';
+  }
+
+  eatChurro() {
+    if (this.over) return;
+    if (this.wings) this.hearts = Math.min(MAX_HEARTS, this.hearts + 1);
+    this.wings = true;
+  }
+
+  // Returns whether Panda flapped.
+  flap() {
+    if (!this.wings || this.flaps === 0) return false;
+    this.flaps--;
+    return true;
+  }
+
+  // Touched the ground.
+  land() {
+    this.flaps = MAX_FLAPS;
   }
 
   passCheckpoint(x: number) {

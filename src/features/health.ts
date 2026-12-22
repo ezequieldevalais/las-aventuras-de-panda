@@ -1,4 +1,5 @@
 import { CHECKPOINTS, GROUND_Y, HEIGHT } from '../level';
+import { MAX_HEARTS } from '../rules';
 import type { LevelScene } from '../scenes/LevelScene';
 
 // Corazones on screen, invulnerability blink, Puntos de control and falling into a Pozo.
@@ -9,7 +10,7 @@ export default function health(level: LevelScene) {
     .setScrollFactor(0)
     .setDepth(100);
 
-  const draw = () => hearts.setText('♥'.repeat(rules.hearts) + '♡'.repeat(3 - rules.hearts));
+  const draw = () => hearts.setText('♥'.repeat(rules.hearts) + '♡'.repeat(MAX_HEARTS - rules.hearts));
   draw();
 
   level.onUpdate((time, delta) => {
