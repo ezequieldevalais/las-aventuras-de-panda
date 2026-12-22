@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- Throwaway: pick the bufido by ear (npm run dev, then /bufido.html). Not part of the build. -->
+<html lang="es">
+  <meta charset="utf-8" />
+  <title>Bufidos</title>
+  <body style="font: 24px sans-serif; display: grid; gap: 12px; justify-content: start; padding: 24px">
+    <button id="bufidoA">A: kh + fffhh claro (el que suena en el juego)</button>
+    <button id="bufidoB">B: escupida corta y seca</button>
+    <button id="bufidoC">C: largo, rasposo, con más gruñido</button>
+    <button id="bufidoActual">El de antes (para comparar)</button>
+    <script type="module">
+      import * as sounds from '/src/sounds.ts';
+      let ctx;
+      for (const button of document.querySelectorAll('button'))
+        button.onclick = () => sounds[button.id]((ctx ??= new AudioContext()));
+    </script>
+  </body>
+</html>

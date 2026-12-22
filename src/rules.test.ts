@@ -356,3 +356,13 @@ test('a Tero flight does not drift when the Tero it left from moves along it', (
   expect(at(1).x).toBeCloseTo(100);
   expect(at(1).y).toBeCloseTo(160);
 });
+
+test('Rebote: caerle encima a un pájaro; subiendo, de costado o Pompuda no', () => {
+  const rules = new Rules();
+  // vy, where her feet were a step ago, and the top of the bird.
+  expect(rules.rebote(100, 400, 400)).toBe(true);
+  expect(rules.rebote(-100, 400, 400)).toBe(false);
+  expect(rules.rebote(100, 420, 400)).toBe(false);
+  rules.hit();
+  expect(rules.rebote(100, 400, 400)).toBe(false);
+});
