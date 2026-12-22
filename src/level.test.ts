@@ -55,9 +55,21 @@ test('ningún Punto de control reaparece a Panda encima de una Chaqueta amarilla
 const noche = LEVELS[2];
 const [rio] = noche.aguas;
 
-test('el río de la noche es largo, con su Punto de control justo antes', () => {
-  expect(rio.width).toBeGreaterThan(2 * lago.width);
-  expect(noche.puntosDeControl.some((x) => x < rio.x && rio.x - x <= 400)).toBe(true);
+test('el río ocupa el Sector 3 de la noche, con orillas y sus Puntos de control en el camino', () => {
+  const [, segunda] = noche.cajas;
+  expect(noche.aguas.every((a) => a.x > segunda)).toBe(true);
+  expect(noche.aguas.reduce((total, a) => total + a.width, 0)).toBeGreaterThan(8000);
+  expect(noche.pozos.every(({ x }) => x < segunda)).toBe(true);
+  for (const { x } of noche.aguas) expect(noche.puntosDeControl.some((c) => c < x && x - c <= 400)).toBe(true);
+});
+
+test('una Trucha que sale por debajo de un apoyo se rechaza', () => {
+  const [{ x }] = noche.rocas;
+  expect(() => defineLevel('noche', { ...noche, truchas: [{ x: x + 50, y: 330 }] })).toThrow('Trucha');
+});
+
+test('una Trucha fuera del Agua se rechaza', () => {
+  expect(() => defineLevel('noche', { ...noche, truchas: [{ x: rio.x - 100, y: 330 }] })).toThrow('Trucha');
 });
 
 test('una roca cuenta como apoyo para cruzar el Agua', () => {
@@ -92,6 +104,7 @@ test('cada nivel tiene claramente más amenazas que el anterior', () => {
     ...[...l.gatitos, ...l.bandurrias.flat(), ...l.ninos, ...l.cortadoras].map(({ fromX }) => fromX),
     ...l.thorns,
     ...l.fogones,
+    ...l.truchas.map(({ x }) => x),
   ];
   const [dia, deTarde, deNoche] = LEVELS.map((l) => amenazas(l).length);
   expect(deTarde).toBeGreaterThanOrEqual(dia + 10);
@@ -255,4 +268,23 @@ test('un Punto de control sobre una Rama con espinas se rechaza, aunque esté le
   const platforms = noche.platforms.map((p) => (p === ancha ? larga : p));
   const puntosDeControl = [...noche.puntosDeControl, ancha.x + 400];
   expect(controlNoche({ platforms, puntosDeControl })).toThrow('has espinas');
+});
+
+const churrosDelRio = noche.churros.filter(({ x }) => noche.aguas.some((a) => x > a.x && x < a.x + a.width));
+
+test('la noche tiene cinco Churros: uno en el Sector 1, dos en las Ramas y dos en el río con su Chaqueta amarilla', () => {
+  expect(noche.churros).toHaveLength(5);
+  expect(noche.churros.filter(({ x }) => x < noche.cajas[0])).toHaveLength(1);
+  expect(churrosDelRio).toHaveLength(2);
+  for (const c of churrosDelRio) expect(noche.chaquetas.some((w) => Math.abs(w.x - c.x) <= 100 && Math.abs(w.y - c.y) <= 60)).toBe(true);
+});
+
+test('un Churro del río fuera del alcance de un salto sin Alas de vampiro se rechaza', () => {
+  const [{ x }] = churrosDelRio;
+  expect(controlNoche({ churros: [{ x, y: 20 }] })).toThrow('out of reach');
+});
+
+test('una Chaqueta amarilla del río no baja hasta Panda parada en la roca', () => {
+  const [{ x }] = churrosDelRio;
+  expect(controlNoche({ chaquetas: [{ x, y: 200 }] })).toThrow('the Chaqueta');
 });

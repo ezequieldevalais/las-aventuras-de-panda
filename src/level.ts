@@ -75,6 +75,8 @@ type LevelData = {
   ninos: { fromX: number; toX: number }[];
   // Where each takes off, flying left in a straight line at height y.
   chimangos: { x: number; y: number }[];
+  // In the Agua: x is where each Trucha jumps, y how high its arc gets.
+  truchas: { x: number; y: number }[];
 };
 export type Level = LevelData & {
   name: 'día' | 'tarde' | 'noche';
@@ -203,6 +205,7 @@ const DIA: LevelData = {
   fogones: [],
   ninos: [],
   chimangos: [],
+  truchas: [],
 };
 
 export const enRamas = ({ sectoresDeRamas }: Pick<LevelData, 'sectoresDeRamas'>, x: number) =>
@@ -237,7 +240,7 @@ const RAMAS_SIN_CONTROL = 1600;
 
 // Self-check, run on import (so by `npm test` too): a broken layout fails loudly.
 export function defineLevel(name: Level['name'], data: LevelData): Level {
-  const { width, aguas, sectoresDeRamas, plataformasMoviles, rocas, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, chaquetas, estorbos, ninos, chimangos, cajas } = data;
+  const { width, aguas, sectoresDeRamas, plataformasMoviles, rocas, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, chaquetas, estorbos, ninos, chimangos, truchas, cajas } = data;
   const bedX = width - 180;
   const end = { x: width, width: 0 };
   const gaps = [...pozos, ...aguas, ...sectoresDeRamas].sort((a, b) => a.x - b.x);
@@ -343,19 +346,29 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
     check(onPath(fromX - 34, toX + 34), `Bandurria at ${fromX} walks over a Pozo`);
     check(thorns.every((x) => x <= fromX - 100 || x >= toX + 100), `Bandurria at ${fromX} is on a plant`);
   }
+  const enAgua = (x: number, margin = 0) => aguas.some((a) => x - margin > a.x && x + margin < a.x + a.width);
+  // What Panda can wait on over a gap: a firm Rama or a roca.
+  const firmes = [...platforms.filter((p) => !p.floja), ...rocas];
   // A standing Panda's body is 52 tall.
   for (const { x, y } of churros) {
-    // The sachet's zone reaches 22 below it: a jump straight up from a firm Rama must touch that.
-    const ok = enRamas(data, x)
-      ? platforms.some((p) => !p.floja && x >= p.x && x <= p.x + p.width && p.y > y && canRise(p.y - 52 - (y + 22)))
+    // The sachet's zone reaches 22 below it: a jump straight up from there must touch that.
+    const ok = enRamas(data, x) || enAgua(x)
+      ? firmes.some((p) => x >= p.x && x <= p.x + p.width && p.y > y && canRise(p.y - 52 - (y + 22)))
       : onPath(x);
     check(ok, `the Churro at ${x} is out of reach`);
   }
-  // Over the Ramas, a Chaqueta amarilla stays above whoever waits there: its flight and body reach 74 to each side and 42 down.
-  for (const { x, y } of chaquetas.filter((c) => enRamas(data, c.x)))
+  // Over the Ramas and the Agua, a Chaqueta amarilla stays above whoever waits there: its flight and body reach 74 to each side and 42 down.
+  for (const { x, y } of chaquetas.filter((c) => enRamas(data, c.x) || enAgua(c.x)))
     check(
-      platforms.every((p) => p.x >= x + 74 || p.x + p.width <= x - 74 || y + 42 <= p.y - 52),
-      `the Chaqueta at ${x} comes down on a Rama`,
+      [...platforms, ...rocas].every((p) => p.x >= x + 74 || p.x + p.width <= x - 74 || y + 42 <= p.y - 52),
+      `the Chaqueta at ${x} comes down on a support`,
+    );
+  // Its arc and body reach 34 to each side: water no support ever covers.
+  const apoyosEnAgua = [...plataformasMoviles, ...rocas.map((r) => ({ dx: 0, ...r }))];
+  for (const { x } of truchas)
+    check(
+      enAgua(x, 40) && apoyosEnAgua.every((p) => x + 34 <= p.x || x - 34 >= p.x + p.width + (p.dx ?? 0)),
+      `the Trucha at ${x} has no open Agua to jump from`,
     );
   for (const { x } of teros) check(onPath(x), `something at ${x} is over a Pozo`);
   for (const { x, y } of atunes) {
@@ -552,14 +565,36 @@ const TARDE: LevelData = {
     { x: 24246, y: 250 },
     { x: 28906, y: 340 },
   ],
+  truchas: [],
 };
 
-// The night river: long, with cascadas that take the way up and down between three heights.
+// The night river, the whole of the Sector 3: stretches of Agua with a bank and its Punto de control between them.
 // Climbed by rocas and troncos, left by dropping off.
-const RIO = { x: 27940, width: 3372 };
 const [BAJO, MEDIO, ALTO] = [456, 360, 260];
-const flota = (x: number, y: number) => ({ kind: 'tronco' as const, x, y, width: 130, dx: 40, seconds: 3.4 });
+const flota = (x: number, y: number) => ({ kind: 'tronco' as const, x, y, width: 130, dx: 40, seconds: 2.6 });
 const roca = (x: number, y: number) => ({ x, y, width: 100 });
+// The heights of each stretch's supports: tronco, roca, tronco, roca, tronco.
+const TRAMOS_RIO = [
+  [BAJO, MEDIO, ALTO, MEDIO, BAJO], [MEDIO, ALTO, ALTO, MEDIO, BAJO], [BAJO, MEDIO, ALTO, ALTO, MEDIO],
+  [MEDIO, ALTO, MEDIO, BAJO, MEDIO], [BAJO, MEDIO, ALTO, MEDIO, ALTO], [MEDIO, ALTO, MEDIO, ALTO, MEDIO],
+  [BAJO, MEDIO, ALTO, MEDIO, BAJO],
+];
+// Where each support goes from the start of its stretch.
+const EN_EL_TRAMO = [82, 334, 516, 768, 950];
+const RIO = TRAMOS_RIO.map((_, i) => ({ x: 21450 + i * 1442, width: 1202 }));
+const APOYOS_RIO = TRAMOS_RIO.flatMap((ys, i) => ys.map((y, j) => ({ x: RIO[i].x + EN_EL_TRAMO[j], y, j })));
+// In the middle of each bank.
+const ORILLAS = RIO.slice(1).map(({ x }) => x - 120);
+// Truchas jump between two supports, in water that is never covered, and meet Panda in mid jump.
+const truchaEntre = (tramo: number, i: number) => ({
+  x: RIO[tramo].x + [293, 475, 727, 909][i],
+  y: Math.min(TRAMOS_RIO[tramo][i], TRAMOS_RIO[tramo][i + 1]) - 30,
+});
+const TRUCHAS = [[1], [0, 2], [1, 2], [0, 3], [1, 2], [0, 2], [0, 1, 3]].flatMap((saltos, tramo) =>
+  saltos.map((i) => truchaEntre(tramo, i)),
+);
+// High over a roca at ALTO, each with its Chaqueta amarilla.
+const CHURROS_RIO = [[2, 768], [5, 334]].map(([tramo, dx]) => ({ x: RIO[tramo].x + dx + 50, y: 90 }));
 
 // The Noche's Sector de Ramas: more flojas, and Plantas con espinas in the middle of the longest ones.
 const RAMAS_NOCHE = ramas([
@@ -574,24 +609,15 @@ const RAMAS_NOCHE = ramas([
 
 const NOCHE: LevelData = {
   width: 31600,
-  aguas: [RIO],
+  aguas: RIO,
   sectoresDeRamas: [{ x: 11330, width: 9620 }],
-  plataformasMoviles: [
-    flota(28022, BAJO), flota(28456, MEDIO), flota(28890, ALTO), flota(29324, MEDIO),
-    flota(29758, BAJO), flota(30192, MEDIO), flota(30626, ALTO), flota(31060, BAJO),
-  ],
-  rocas: [
-    roca(28274, MEDIO), roca(28708, ALTO), roca(29142, ALTO), roca(29576, BAJO),
-    roca(30010, MEDIO), roca(30444, ALTO), roca(30878, MEDIO),
-  ],
-  cascadas: [
-    { x: 28250, y: MEDIO, width: 400 }, { x: 28684, y: ALTO, width: 580 }, { x: 29300, y: MEDIO, width: 250 },
-    { x: 29985, y: MEDIO, width: 390 }, { x: 30420, y: ALTO, width: 390 }, { x: 30850, y: MEDIO, width: 160 },
-  ],
+  plataformasMoviles: APOYOS_RIO.filter(({ j }) => j % 2 === 0).map(({ x, y }) => flota(x, y)),
+  rocas: APOYOS_RIO.filter(({ j }) => j % 2).map(({ x, y }) => roca(x, y)),
+  // A waterfall behind the high part of each stretch.
+  cascadas: TRAMOS_RIO.map((ys, i) => ({ x: RIO[i].x + 300, y: Math.min(...ys), width: 520 })),
   pozos: [
     { x: 1060, width: 150 }, { x: 3390, width: 160 }, { x: 5960, width: 150 }, { x: 8960, width: 150 },
-    { x: 9360, width: 150 }, { x: 21360, width: 170 }, { x: 23930, width: 160 }, { x: 25980, width: 170 },
-    { x: 26400, width: 170 }, { x: 27600, width: 140 },
+    { x: 9360, width: 150 },
   ],
   platforms: [
     ...RAMAS_NOCHE,
@@ -603,16 +629,14 @@ const NOCHE: LevelData = {
     { kind: 'rama', x: 8000, y: 290, width: 160 },
   ],
   thorns: [
-    2120, 4390, 8310, 8570, 9720, 10990, 21800, 23470, 24300, 24840,
-    26850,
+    2120, 4390, 8310, 8570, 9720, 10990,
     // On the Ramas.
     12070, 13770, 14980, 15930, 16800, 18270, 19230, 20440,
     // Under the first climb.
     4830, 5060,
   ],
   puntosDeControl: [
-    880, 3180, 4620, 5750, 8750, 11180, 12660, 14120, 15570, 17150, 18620, 20080, 21150, 23730, 25770,
-    27030, 27850,
+    880, 3180, 4620, 5750, 8750, 11180, 12660, 14120, 15570, 17150, 18620, 20080, 21150, ...ORILLAS,
   ],
   cajas: [11180, 21150],
   churros: [
@@ -620,19 +644,20 @@ const NOCHE: LevelData = {
     // In the Sector de Ramas, high over a narrow firm Rama between two flojas.
     { x: 13200, y: 140 },
     { x: 17700, y: 140 },
+    ...CHURROS_RIO,
   ],
   atunes: [
-    ...[530, 6380, 25010].flatMap(row),
+    ...[530, 6380].flatMap(row),
     // Over every third Rama, clear of the espinas.
     ...RAMAS_NOCHE.filter((_, i) => i % 3 === 1).map((p) => ({ x: p.x + p.width / 2, y: p.y - 40 })),
     // Over Pozos.
-    ...[1135, 6035, 9435, 24010, 26485].flatMap((x) => arc(x, 380, 50)),
+    ...[1135, 6035, 9435].flatMap((x) => arc(x, 380, 50)),
     // Over Plantas con espinas.
-    ...[2120, 21800].flatMap((x) => arc(x, 370, 50)),
+    ...arc(2120, 370, 50),
     // After the Churro, for the Alas.
     ...arc(8620, 150, 30),
-    // Over the high stretches of the river.
-    ...[28955, 30690].flatMap((x) => arc(x, 200, 30)),
+    // Over the rocas of the river.
+    ...APOYOS_RIO.filter(({ j }) => j % 2).map(({ x, y }) => ({ x: x + 50, y: y - 60 })),
     // From tree to tree and over each Derrumbe.
     { x: 4800, y: 340 }, { x: 5020, y: 260 }, { x: 5215, y: 180 }, { x: 5340, y: 190 },
   ],
@@ -640,8 +665,6 @@ const NOCHE: LevelData = {
     { fromX: 1270, toX: 1370 }, { fromX: 1420, toX: 1520 }, { fromX: 1930, toX: 2030 },
     { fromX: 6170, toX: 6270 }, { fromX: 6590, toX: 6690 }, { fromX: 9170, toX: 9270 },
     { fromX: 9860, toX: 10110 }, { fromX: 10160, toX: 10260 },
-    { fromX: 21610, toX: 21710 }, { fromX: 26210, toX: 26310 }, { fromX: 26660, toX: 26760 },
-    { fromX: 27220, toX: 27470 },
   ],
   arbustos: [{ x: 3010, walk: 200 }],
   bandurrias: [
@@ -650,26 +673,22 @@ const NOCHE: LevelData = {
   teros: [
     { x: 2010, y: 170 }, { x: 3630, y: 160 }, { x: 6440, y: 170 }, { x: 8000, y: 160 }, { x: 10240, y: 160 },
   ],
-  // One guards each Churro of the Ramas, above her head.
-  chaquetas: [{ x: 13270, y: 170 }, { x: 17770, y: 170 }],
+  // Two on the path of the Sector 1; then one guards each Churro of the Ramas and the river, above her head.
+  chaquetas: [
+    { x: 1750, y: 420 }, { x: 7150, y: 420 }, { x: 13270, y: 170 }, { x: 17770, y: 170 },
+    ...CHURROS_RIO.map(({ x }) => ({ x: x + 70, y: 130 })),
+  ],
   estorbos: [{ kind: 'derrumbe', x: 5340 }],
-  cortadoras: [
-    { fromX: 3890, toX: 4060 }, { fromX: 10500, toX: 10670 },
-    { fromX: 22970, toX: 23140 },
-  ],
-  fogones: [2530, 7390, 22210, 25470],
-  ninos: [
-    { fromX: 490, toX: 710 }, { fromX: 6340, toX: 6560 },
-    { fromX: 22510, toX: 22730 }, { fromX: 24970, toX: 25190 },
-  ],
+  cortadoras: [{ fromX: 3890, toX: 4060 }, { fromX: 10500, toX: 10670 }],
+  fogones: [2530, 7390],
+  ninos: [{ fromX: 490, toX: 710 }, { fromX: 6340, toX: 6560 }],
   chimangos: [
     { x: 1966, y: 445 },
     // Crosses the first climb.
     { x: 5346, y: 250 },
     { x: 10276, y: 250 },
-    { x: 24856, y: 445 },
-    { x: 27636, y: 340 },
   ],
+  truchas: TRUCHAS,
 };
 
 export const LEVELS: Level[] = [

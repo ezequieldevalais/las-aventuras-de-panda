@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { START_X } from './level';
-import { Bandurria, Rules, chaquetaFlight, fogonPhase, teroAttack, RamaFloja } from './rules';
+import { Bandurria, Rules, chaquetaFlight, fogonPhase, teroAttack, RamaFloja, truchaJump } from './rules';
 
 // A level with Panda already out of the Caja it starts in.
 function outside(...args: ConstructorParameters<typeof Rules>) {
@@ -462,4 +462,17 @@ test('al reaparecer Panda, la Rama floja está en su lugar', () => {
   rama.tick(600);
   rama.reset();
   expect(rama.phase).toBe('firme');
+});
+
+test('la Trucha está quieta bajo el Agua, avisa y después salta, una y otra vez', () => {
+  const at = (ms: number) => truchaJump({ x: 500, y: 300 }, ms).phase;
+  expect([0, 1599, 1600, 2399, 2400, 3499, 3500].map(at)).toEqual(['quieta', 'quieta', 'aviso', 'aviso', 'salto', 'salto', 'quieta']);
+});
+
+test('la Trucha salta en arco: sale del Agua, llega a su altura a mitad de camino y vuelve a caer', () => {
+  const at = (ms: number) => truchaJump({ x: 500, y: 300 }, 2400 + ms);
+  expect(at(0)).toMatchObject({ x: 520, y: 500 });
+  expect(at(550)).toMatchObject({ x: 500, y: 300 });
+  expect(at(1099).x).toBeCloseTo(480, 0);
+  expect(at(1099).y).toBeGreaterThan(490);
 });
