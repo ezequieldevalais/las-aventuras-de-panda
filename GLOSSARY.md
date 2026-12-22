@@ -144,9 +144,6 @@ Un apoyo que se mueve sobre el Agua: el kayak, la tabla de muelle y el tronco fl
 **Roca**:
 Un apoyo quieto sobre el Agua, para trepar entre troncos; solo es sólido desde arriba.
 
-**Cóndor**:
-El pájaro grande que planea entre las montañas; es solo decorado.
-
 **Bandada**:
 Grupo de pájaros chicos que vuela en el fondo; es solo decorado.
 
@@ -176,8 +173,30 @@ El lugar del nivel donde Panda reaparece después de caer en un Pozo.
 _Avoid_: checkpoint
 
 **Caja**:
-La caja de cartón en la que Panda se mete al llegar, donde recupera todos sus Corazones, y de la que vuelve a salir si los pierde después. Cada nivel empieza dentro de una y tiene otras dos en el camino. De todas sale de un salto, haciéndose la que asusta.
+La caja de cartón en la que Panda se mete al llegar, donde recupera todos sus Corazones, y de la que vuelve a salir si los pierde después. Cada nivel empieza dentro de una y tiene otras tres en el camino; la última está justo antes del Jefe. De todas sale de un salto, haciéndose la que asusta.
 _Avoid_: checkpoint, mitad
+
+### Jefes
+
+**Jefe**:
+El rival que cierra cada nivel, antes de la Camita, y que se ve más grande que cualquier Enemigo; se le gana en dos Fases y, vencido, se va.
+_Avoid_: boss, enemigo final
+
+**Fase**:
+Cada una de las dos partes de la pelea con un Jefe, con su propia forma de atacar y de vencerlo.
+_Avoid_: etapa, ronda
+
+**Arena**:
+El lugar al final del nivel donde se pelea con el Jefe, y del que no se sale hasta vencerlo.
+
+**Cóndor**:
+El Jefe del primer nivel: el pájaro grande que planea entre las montañas y baja a pelear.
+
+**Mochilero**:
+El Jefe del segundo nivel: un señor con una mochila, que a Panda le da miedo.
+
+**Veterinario**:
+El Jefe del tercer nivel, que también le da miedo a Panda; ataca con una red y tirando vacunas.
 
 **Camita**:
 La meta del nivel, al final del camino, donde Panda se duerme.
