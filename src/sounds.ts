@@ -113,7 +113,7 @@ export function pum(scene: Phaser.Scene) {
   tone(ctx, 'sine', [180, 45], 0.18).connect(envelope(ctx, 0.18, 0.6));
 }
 
-// Panda bouncing off an Enemigo or a Bandurria.
+// Panda bouncing off an Enemigo, a Bandurria or a Chimango.
 export function boing(scene: Phaser.Scene) {
   const ctx = audio(scene);
   tone(ctx, 'triangle', [160, 620, 320, 520, 400], 0.3).connect(envelope(ctx, 0.3, 0.3));
@@ -129,6 +129,12 @@ export function mewito(scene: Phaser.Scene) {
 export function chillido(scene: Phaser.Scene) {
   const ctx = audio(scene);
   tone(ctx, 'square', [1700, 2600, 1800, 2700, 1400], 0.35).connect(envelope(ctx, 0.35, 0.1));
+}
+
+// A Chimango taking off: a long, rough cry that falls away.
+export function grito(scene: Phaser.Scene) {
+  const ctx = audio(scene);
+  tone(ctx, 'sawtooth', [1100, 1400, 1300, 1000, 600], 0.8).connect(envelope(ctx, 0.8, 0.15));
 }
 
 // A defeated Niño: "¡uaah!".

@@ -2,12 +2,12 @@ import Phaser from 'phaser';
 import { ALERT, CHASE, LOOK, PALETTE, PANT, PECK, WALK } from '../art/bandurria';
 import { pixelText } from '../art/text';
 import { animate } from '../art/texture';
-import { hurt } from '../damage';
+import { rebotes } from '../damage';
 import { swipeArea } from '../enemy';
 import { GROUND_Y } from '../level';
 import { Bandurria } from '../rules';
 import type { LevelScene } from '../scenes/LevelScene';
-import { boing, graznido, pum } from '../sounds';
+import { graznido, pum } from '../sounds';
 
 const SPEED = 30;
 // Slower than Panda, so she can get away.
@@ -31,9 +31,7 @@ export default function bandurrias(level: LevelScene) {
   animate(level, 'bandurria-pant', PANT, PALETTE, 5);
 
   const { panda } = level;
-  // Panda is bouncing off a Bandurria: still overlapping, but it does not hurt.
-  let bouncing = false;
-  const birds: Phaser.Physics.Arcade.Sprite[] = [];
+  const rebotable = rebotes(level);
 
   let i = 0;
   for (const group of level.layout.bandurrias) {
@@ -46,24 +44,13 @@ export default function bandurrias(level: LevelScene) {
     group.forEach(({ fromX, toX }, j) => {
       const mood = moods[j];
       const bird = level.physics.add.sprite(fromX, GROUND_Y - 30, 'bandurria-walk-0').setDepth(5);
-      birds.push(bird);
       const warning = pixelText(level, fromX, GROUND_Y - 78, '!', 3, 0xe0404a).setDepth(6).setVisible(false);
       // Centred, so it still fits when flipped.
       bird.body.setAllowGravity(false).setSize(40, 36).setOffset(14, 24);
       // The stretch of path it lives on: a chase stops at the edge of a Pozo.
       const path = level.layout.ground.find((g) => fromX >= g.fromX && toX <= g.toX)!;
 
-      level.physics.add.overlap(panda, bird, () => {
-        const body = panda.body as Phaser.Physics.Arcade.Body;
-        // Falling, and her feet were above the Bandurria a step ago. Still invulnerable
-        // means she is falling from a knockback, which must not anger it.
-        if (!level.rules.invulnerable && body.velocity.y > 0 && body.prev.y + body.height <= bird.body.top + 8) {
-          bouncing = true;
-          panda.setVelocityY(-420);
-          boing(level);
-          bother();
-        } else if (!bouncing) hurt(level);
-      });
+      rebotable(bird, bother);
 
       let dir = 1;
       // One pum per swipe, though it reaches the bird for several frames.
@@ -113,7 +100,4 @@ export default function bandurrias(level: LevelScene) {
     });
   }
 
-  level.onUpdate(() => {
-    if (bouncing) bouncing = birds.some((bird) => level.physics.overlap(panda, bird));
-  });
 }
