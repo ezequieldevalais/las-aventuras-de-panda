@@ -4,11 +4,11 @@
 
 **Blocked by:** 02, 07
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 Spec: `.scratch/tarde-y-noche/spec.md`, historias 33, 36.
 
-- [ ] Se sube por rocas y troncos y se baja dejándose caer
-- [ ] Las cascadas no empujan ni dañan
-- [ ] El control del nivel pasa
-- [ ] Probado en Chrome
+- [x] Se sube por rocas y troncos y se baja dejándose caer
+- [x] Las cascadas no empujan ni dañan
+- [x] El control del nivel pasa
+- [x] Probado en Chrome
