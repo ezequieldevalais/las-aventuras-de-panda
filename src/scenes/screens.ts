@@ -4,10 +4,13 @@ import { animationKey } from '../entities/panda';
 import { drawCamita } from '../features/bed';
 import { HEIGHT, LEVELS, WIDTH } from '../level';
 import type { Rules } from '../rules';
+import { isTouch } from '../touch';
 
 export const PAUSE_KEYS = ['P', 'ESC'];
 const NIGHT = 0x1d2b36;
-const CONTROLS = '← → o A / D: caminar\nEspacio o ↑: saltar\nX: golpe de gatito\nM: música\nP o Esc: pausa';
+const CONTROLS = isTouch
+  ? 'Botones ← →: caminar\nBotón ↑: saltar\nBotón del zarpazo: golpe de gatito'
+  : '← → o A / D: caminar\nEspacio o ↑: saltar\nX: golpe de gatito\nM: música\nP o Esc: pausa';
 
 export class StartScene extends Phaser.Scene {
   constructor() {

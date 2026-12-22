@@ -1,0 +1,39 @@
+body.touch {
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[class^='touch-'] {
+  --size: 18vmin;
+  position: fixed;
+  bottom: 3vmin;
+  width: var(--size);
+  height: var(--size);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: #b3505f;
+  opacity: 0.55;
+  /* Notched corners, like the screens' buttons. */
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, calc(100% - 8px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 8px), 0 calc(100% - 8px), 0 8px, 8px 8px);
+}
+
+[class^='touch-'].held { opacity: 0.85; }
+
+[class^='touch-'] canvas {
+  width: 55%;
+  height: 55%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.touch-left { left: 3vmin; }
+.touch-right { left: calc(5vmin + var(--size)); }
+.touch-jump { right: 3vmin; }
+.touch-swipe { right: calc(5vmin + var(--size)); }
