@@ -4,10 +4,10 @@
 
 **Blocked by:** 09
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Saltarle encima rebota a Panda sin daño; el Golpe de gatito tampoco la lastima; ambos la enojan, con un graznido
-- [ ] Se enoja también su compañera
-- [ ] Persigue unos 4 s, más lenta que Panda, sin cruzar Pozos
-- [ ] Jadea unos 2 s y vuelve a lo suyo; tocarla mientras jadea daña
-- [ ] El ciclo tranquila, persiguiendo, jadeando tiene tests en las reglas
+- [x] Saltarle encima rebota a Panda sin daño; el Golpe de gatito tampoco la lastima; ambos la enojan, con un graznido
+- [x] Se enoja también su compañera
+- [x] Persigue unos 4 s, más lenta que Panda, sin cruzar Pozos
+- [x] Jadea unos 2 s y vuelve a lo suyo; tocarla mientras jadea daña
+- [x] El ciclo tranquila, persiguiendo, jadeando tiene tests en las reglas

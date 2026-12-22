@@ -4,8 +4,8 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Montañas, lago, abetos, matas y flores en capas a distinta velocidad
-- [ ] Camino y Pozos en pixel art
-- [ ] No se ven cortes entre repeticiones del fondo
+- [x] Montañas, lago, abetos, matas y flores en capas a distinta velocidad
+- [x] Camino y Pozos en pixel art
+- [x] No se ven cortes entre repeticiones del fondo

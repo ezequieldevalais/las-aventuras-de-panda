@@ -4,8 +4,8 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Gatito bebé: caminando, quedándose dormido y dormido
-- [ ] Tero: volando, en picada y huyendo
-- [ ] Daño, Golpe de gatito y Pisotón funcionan como antes
+- [x] Gatito bebé: caminando, quedándose dormido y dormido
+- [x] Tero: volando, en picada y huyendo
+- [x] Daño, Golpe de gatito y Pisotón funcionan como antes

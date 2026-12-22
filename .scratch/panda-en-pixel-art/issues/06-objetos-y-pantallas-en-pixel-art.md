@@ -4,7 +4,7 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Las Plantas con espinas se mecen y los churros flotan y brillan
-- [ ] Camita, Corazones, textos y pantallas de inicio, pausa y final en pixel art
+- [x] Las Plantas con espinas se mecen y los churros flotan y brillan
+- [x] Camita, Corazones, textos y pantallas de inicio, pausa y final en pixel art

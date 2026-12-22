@@ -4,8 +4,8 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Dan unos pasos, picotean y levantan la cabeza, sin volar
-- [ ] Tocarlas saca las alas o un Corazón, con la invulnerabilidad de siempre
-- [ ] No pueden ser vencidas; tocarlas de costado no las enoja
+- [x] Dan unos pasos, picotean y levantan la cabeza, sin volar
+- [x] Tocarlas saca las alas o un Corazón, con la invulnerabilidad de siempre
+- [x] No pueden ser vencidas; tocarlas de costado no las enoja

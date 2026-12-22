@@ -4,9 +4,9 @@
 
 **Blocked by:** 03, 04, 05, 06, 07, 08, 09, 10
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Se llega a la Camita en Chrome sin errores en consola
-- [ ] Los Atunes que piden alas se alcanzan con alas
-- [ ] Ningún Arbusto, Bandurria o Pozo queda puesto de forma imposible de esquivar
-- [ ] No queda arte vectorial
+- [x] Se llega a la Camita en Chrome sin errores en consola
+- [x] Los Atunes que piden alas se alcanzan con alas
+- [x] Ningún Arbusto, Bandurria o Pozo queda puesto de forma imposible de esquivar
+- [x] No queda arte vectorial

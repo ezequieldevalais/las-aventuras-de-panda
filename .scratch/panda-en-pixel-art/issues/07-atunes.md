@@ -4,11 +4,11 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Unos 60 Atunes en filas y en arcos sobre Pozos y saltos, algunos solo alcanzables con alas
-- [ ] Latita con un pececito en la etiqueta, sin marca, que flota y brilla; sin sonido al juntarla
-- [ ] Contador en pantalla
-- [ ] Se conservan al caer en un Pozo y vuelven a cero al reiniciar el nivel
-- [ ] La pantalla final muestra "juntaste X de Y"
-- [ ] Las reglas de la cuenta tienen tests
+- [x] Unos 60 Atunes en filas y en arcos sobre Pozos y saltos, algunos solo alcanzables con alas
+- [x] Latita con un pececito en la etiqueta, sin marca, que flota y brilla; sin sonido al juntarla
+- [x] Contador en pantalla
+- [x] Se conservan al caer en un Pozo y vuelven a cero al reiniciar el nivel
+- [x] La pantalla final muestra "juntaste X de Y"
+- [x] Las reglas de la cuenta tienen tests

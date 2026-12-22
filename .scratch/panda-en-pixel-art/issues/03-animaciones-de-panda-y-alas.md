@@ -4,7 +4,7 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Saltar, caer, aterrizar, Golpe de gatito, recibir daño y dormirse, sin alas y con alas
-- [ ] Con alas, además: quieto, caminando, aletear y planear
+- [x] Saltar, caer, aterrizar, Golpe de gatito, recibir daño y dormirse, sin alas y con alas
+- [x] Con alas, además: quieto, caminando, aletear y planear
