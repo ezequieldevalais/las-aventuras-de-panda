@@ -88,7 +88,7 @@ export const ARBUSTOS: { x: number; walk?: number }[] = [
 // Bandurrias, alone or in pairs; each walks back and forth between fromX and toX.
 export const BANDURRIAS: { fromX: number; toX: number }[][] = [
   [{ fromX: 1000, toX: 1100 }],
-  [{ fromX: 9650, toX: 9720 }, { fromX: 9900, toX: 9970 }],
+  [{ fromX: 9780, toX: 9850 }, { fromX: 9990, toX: 10060 }],
   [{ fromX: 16450, toX: 16520 }, { fromX: 16750, toX: 16820 }],
 ];
 // Where each Tero hovers, far enough from the Puntos de control not to dive on a respawn.
