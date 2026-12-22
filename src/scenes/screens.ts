@@ -34,16 +34,17 @@ export class PauseScene extends Phaser.Scene {
     this.add.rectangle(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT, NIGHT, 0.6);
     label(this, 90, 'Pausa', 3);
     label(this, 260, CONTROLS, 2);
-    label(this, 430, 'P o Esc para seguir', 2);
-    const resume = (event: KeyboardEvent) => {
+    const resume = (event?: KeyboardEvent) => {
       // A held key repeats and would pause again at once.
-      if (event.repeat) return;
+      if (event?.repeat) return;
       // Otherwise the just-resumed level reads this same key and pauses again.
-      event.stopPropagation();
+      event?.stopPropagation();
       this.scene.resume('level');
       this.scene.stop();
     };
     for (const key of PAUSE_KEYS) this.input.keyboard!.on(`keydown-${key}`, resume);
+    if (isTouch) button(this, 430, 'Seguir', [], {}, () => resume());
+    else label(this, 430, 'P o Esc para seguir', 2);
   }
 }
 
@@ -80,8 +81,7 @@ function label(scene: Phaser.Scene, y: number, text: string, scale: number) {
 }
 
 // Starts a fresh level (the day, without `next`): everything LevelScene.create() sets up is built again.
-function button(scene: Phaser.Scene, y: number, text: string, keys: string[], next = {}) {
-  const play = () => scene.scene.start('level', next);
+function button(scene: Phaser.Scene, y: number, text: string, keys: string[], next = {}, play: () => void = () => scene.scene.start('level', next)) {
   const caption = label(scene, y, text, 2);
   const width = caption.displayWidth + 48;
   const height = caption.displayHeight + 24;
