@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { PAISAJES, type Paisaje } from '../art/paisaje';
 import { GROUND_Y, HEIGHT, WIDTH } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 
@@ -7,13 +8,79 @@ type Point = [number, number];
 
 // The Bariloche forest in pixel art. Far layers are pale and bluish so that whatever moves in front stands out.
 export default function forest(level: LevelScene) {
-  layer(level, 'bosque-montanas', -40, 0.1, mountains);
-  layer(level, 'bosque-abetos-lejos', -30, 0.25, (p, rnd) => firs(p, rnd, 24, 418, 60, 115, 0x8fb8ae, 0x7aa59d, 0x86afa7));
-  layer(level, 'bosque-abetos-cerca', -20, 0.5, (p, rnd) => firs(p, rnd, 11, 440, 130, 230, 0x6a9c7e, 0x55866a, 0x609074));
-  layer(level, 'bosque-matas', -10, 0.75, bushes);
-  path(level);
-  pozos(level);
-  platforms(level);
+  const { name } = level.layout;
+  const c = PAISAJES[name];
+  if (c.sky.length) sky(level, c.sky);
+  if (name === 'tarde') sunset(level);
+  if (name === 'noche') night(level);
+  layer(level, 'bosque-montanas', -40, 0.1, (p) => mountains(p, c));
+  layer(level, 'bosque-abetos-lejos', -30, 0.25, (p, rnd) => firs(p, rnd, 24, 418, 60, 115, c.farFirs, c.trunk));
+  layer(level, 'bosque-abetos-cerca', -20, 0.5, (p, rnd) => firs(p, rnd, 11, 440, 130, 230, c.nearFirs, c.trunk));
+  layer(level, 'bosque-matas', -10, 0.75, (p, rnd) => bushes(p, rnd, c));
+  path(level, c.terrain);
+  pozos(level, c.terrain);
+  platforms(level, c.terrain);
+}
+
+// Fixed to the screen, behind everything.
+function sky(level: LevelScene, bands: number[]) {
+  const band = Math.ceil(360 / bands.length);
+  sprite(level, `cielo-${level.layout.name}`, 0, 0, WIDTH, HEIGHT, (p) => {
+    bands.forEach((color, i) => p.rect(0, i * band, WIDTH, i === bands.length - 1 ? HEIGHT - i * band : band, color));
+  })
+    .setScrollFactor(0)
+    .setDepth(-50);
+}
+
+// The sun going down behind the mountains.
+function sunset(level: LevelScene) {
+  sprite(level, 'sol', 390, 150, 140, 140, (p) => {
+    p.disc(70, 70, 66, 0xfdc88a);
+    p.disc(70, 70, 52, 0xffdf8e);
+    p.disc(70, 70, 42, 0xfff0b0);
+  })
+    .setScrollFactor(0)
+    .setDepth(-45);
+}
+
+// Stars, the moon and, every so often, a shooting star.
+function night(level: LevelScene) {
+  sprite(level, 'estrellas', 0, 0, WIDTH, 300, (p) => {
+    const rnd = new Phaser.Math.RandomDataGenerator(['estrellas']);
+    for (let i = 0; i < 90; i++) {
+      const x = rnd.between(4, WIDTH - 8);
+      const y = rnd.between(4, 290);
+      p.rect(x, y, 2, 2, i % 3 ? 0x9fb0d8 : 0xffffff);
+      if (i % 15 === 0) {
+        p.rect(x - 2, y, 6, 2, 0xdfe6ff);
+        p.rect(x, y - 2, 2, 6, 0xdfe6ff);
+      }
+    }
+  })
+    .setScrollFactor(0)
+    .setDepth(-47);
+
+  sprite(level, 'luna', 700, 50, 88, 88, (p) => {
+    p.disc(44, 44, 43, 0x2c3d66);
+    p.disc(44, 44, 34, 0xf4f2dc);
+    for (const [x, y, r] of [[32, 34, 7], [54, 52, 9], [52, 28, 4], [34, 60, 4]]) p.disc(x, y, r, 0xd8d6c0);
+  })
+    .setScrollFactor(0)
+    .setDepth(-46);
+
+  const shoot = () => {
+    const star = sprite(level, 'estrella-fugaz', Phaser.Math.Between(150, 850), Phaser.Math.Between(20, 90), 72, 36, (p) => {
+      p.line(0, 0, 40, 20, 0x6f86bc);
+      p.line(40, 20, 64, 32, 0xdfe6ff);
+      p.rect(64, 30, 6, 4, 0xffffff);
+    })
+      .setScrollFactor(0)
+      .setDepth(-45);
+    level.tweens.add({ targets: star, x: star.x + 200, y: star.y + 100, alpha: 0, duration: 900, onComplete: () => star.destroy() });
+    // The scene's clock: it stops with the pause and is cleared on restart.
+    level.time.delayedCall(Phaser.Math.Between(4000, 9000), shoot);
+  };
+  level.time.delayedCall(2000, shoot);
 }
 
 // Draws into a texture at half size, so that shown at scale 2 each art pixel is 2x2 in game.
@@ -86,17 +153,18 @@ function sprite(level: LevelScene, key: string, x: number, y: number, width: num
 }
 
 // Draws one screen-wide tile and repeats it as far as the camera can see at this scroll factor.
-function layer(level: LevelScene, key: string, depth: number, factor: number, draw: (p: Pixels, rnd: Rnd) => void) {
+// `seed` shapes it, the same in every level; the level's name keys its colours.
+function layer(level: LevelScene, seed: string, depth: number, factor: number, draw: (p: Pixels, rnd: Rnd) => void) {
   const reach = WIDTH + (level.layout.width - WIDTH) * factor;
   for (let x = 0; x < reach; x += WIDTH) {
-    sprite(level, key, x, 0, WIDTH, HEIGHT, (p) => draw(p, new Phaser.Math.RandomDataGenerator([key])))
+    sprite(level, `${seed}-${level.layout.name}`, x, 0, WIDTH, HEIGHT, (p) => draw(p, new Phaser.Math.RandomDataGenerator([seed])))
       .setScrollFactor(factor, 0)
       .setDepth(depth);
   }
 }
 
 // Snowy Andes with the lake at their feet.
-function mountains(p: Pixels) {
+function mountains(p: Pixels, { mountain: [fill, shade, edge, snowFill, snowShade], lake: [water, shine, ripple] }: Paisaje) {
   const peaks = [
     [90, 190, 230],
     [330, 130, 260],
@@ -104,11 +172,11 @@ function mountains(p: Pixels) {
     [780, 160, 250],
   ];
   for (const [x, top, half] of peaks) {
-    p.polygon([[x - half, 360], [x, top], [x + half, 360]], 0x93abc9);
+    p.polygon([[x - half, 360], [x, top], [x + half, 360]], fill);
     // The shaded side of the mountain.
-    p.polygon([[x, top], [x + half, 360], [x + half * 0.25, 360]], 0x89a1c1);
-    p.line(x - half, 360, x, top, 0x7f97b8);
-    p.line(x, top, x + half, 360, 0x7f97b8);
+    p.polygon([[x, top], [x + half, 360], [x + half * 0.25, 360]], shade);
+    p.line(x - half, 360, x, top, edge);
+    p.line(x, top, x + half, 360, edge);
     const snow = 55;
     const w = snow / ((360 - top) / half);
     const bottom: Point[] = [
@@ -117,25 +185,25 @@ function mountains(p: Pixels) {
       [x - w * 0.45, top + snow - 12],
       [x - w, top + snow],
     ];
-    p.polygon([[x, top], [x + w, top + snow], ...bottom], 0xf4f8fc);
-    p.polygon([[x, top], [x + w, top + snow], bottom[0]], 0xd9e6f2);
+    p.polygon([[x, top], [x + w, top + snow], ...bottom], snowFill);
+    p.polygon([[x, top], [x + w, top + snow], bottom[0]], snowShade);
   }
-  p.rect(0, 356, WIDTH, GROUND_Y - 356, 0x86bfdc);
-  p.rect(0, 356, WIDTH, 2, 0xa6d2e8);
+  p.rect(0, 356, WIDTH, GROUND_Y - 356, water);
+  p.rect(0, 356, WIDTH, 2, shine);
   for (let x = 40; x < WIDTH; x += 120) {
     const y = 368 + (x % 3) * 5;
-    p.rect(x, y, 46, 2, 0xc4e2f0);
-    p.rect(x + 14, y + 6, 18, 2, 0xa6d2e8);
+    p.rect(x, y, 46, 2, ripple);
+    p.rect(x + 14, y + 6, 18, 2, shine);
   }
 }
 
 // A band of abetos standing on `base`, over a strip of undergrowth that reaches the path.
-function firs(p: Pixels, rnd: Rnd, count: number, base: number, min: number, max: number, fill: number, edge: number, shade: number) {
+function firs(p: Pixels, rnd: Rnd, count: number, base: number, min: number, max: number, [fill, edge, shade]: Paisaje['farFirs'], trunk: number) {
   p.rect(0, base - 8, WIDTH, GROUND_Y - base + 8, fill);
   for (let i = 0; i < count; i++) {
     const x = ((i + rnd.realInRange(0.1, 0.9)) * WIDTH) / count;
     const h = rnd.between(min, max);
-    p.rect(x - h * 0.03, base - h * 0.15, h * 0.06, h * 0.15, 0x8a7466);
+    p.rect(x - h * 0.03, base - h * 0.15, h * 0.06, h * 0.15, trunk);
     // Three tiers, widest at the bottom.
     for (let tier = 0; tier < 3; tier++) {
       const bottom = base - h * (0.1 + tier * 0.25);
@@ -151,35 +219,35 @@ function firs(p: Pixels, rnd: Rnd, count: number, base: number, min: number, max
 }
 
 // Low shrubs with lupinos and amancay flowers.
-function bushes(p: Pixels, rnd: Rnd) {
+function bushes(p: Pixels, rnd: Rnd, { bush, lupin: petals, amancay }: Paisaje) {
   for (let i = 0; i < 12; i++) {
     const x = ((i + rnd.realInRange(0, 1)) * WIDTH) / 12;
     const r = rnd.between(16, 28);
     const lupin = rnd.frac() < 0.5;
     const leaves = [[-r, 0, 0.8], [r, 0, 0.8], [0, -r * 0.5, 1]];
     // All the contours first, so only the outer one of the shrub remains.
-    for (const [dx, dy, size] of leaves) p.disc(x + dx, GROUND_Y - 8 + dy, r * size + 2, 0x739a68);
-    for (const [dx, dy, size] of leaves) p.disc(x + dx, GROUND_Y - 8 + dy, r * size, 0x8cb57c);
-    for (const [dx, dy, size] of leaves) p.disc(x + dx - 4, GROUND_Y - 12 + dy, r * size * 0.35, 0x9dc48b);
+    for (const [dx, dy, size] of leaves) p.disc(x + dx, GROUND_Y - 8 + dy, r * size + 2, bush[0]);
+    for (const [dx, dy, size] of leaves) p.disc(x + dx, GROUND_Y - 8 + dy, r * size, bush[1]);
+    for (const [dx, dy, size] of leaves) p.disc(x + dx - 4, GROUND_Y - 12 + dy, r * size * 0.35, bush[2]);
     if (lupin) {
       for (const [dx, h] of [[-12, 34], [4, 46], [18, 30]]) {
-        p.rect(x + dx, GROUND_Y - 10 - h, 2, h, 0x739a68);
+        p.rect(x + dx, GROUND_Y - 10 - h, 2, h, bush[0]);
         for (let k = 0; k < 4; k++) {
-          p.disc(x + dx + 1, GROUND_Y - 10 - h + k * 6, 2.5 + k, 0xab9bd0);
-          p.rect(x + dx - 2, GROUND_Y - 12 - h + k * 6, 2, 2, 0xc9bde4);
+          p.disc(x + dx + 1, GROUND_Y - 10 - h + k * 6, 2.5 + k, petals[0]);
+          p.rect(x + dx - 2, GROUND_Y - 12 - h + k * 6, 2, 2, petals[1]);
         }
       }
     } else {
       for (const [dx, dy] of [[-18, -10], [2, -30], [20, -14]]) {
-        p.disc(x + dx, GROUND_Y + dy, 6, 0xf0cf7a);
-        p.rect(x + dx - 1, GROUND_Y + dy - 1, 2, 2, 0xc98a4a);
+        p.disc(x + dx, GROUND_Y + dy, 6, amancay[0]);
+        p.rect(x + dx - 1, GROUND_Y + dy - 1, 2, 2, amancay[1]);
       }
     }
   }
 }
 
 // The dirt camino over each stretch of ground, leaving the Pozos open.
-function path(level: LevelScene) {
+function path(level: LevelScene, tint: number) {
   const height = HEIGHT - GROUND_Y;
   level.layout.ground.forEach(({ fromX, toX }) => {
     const width = toX - fromX;
@@ -197,12 +265,14 @@ function path(level: LevelScene) {
         p.rect(x - 10, 34 + (x % 5) * 6, 6, 4, 0x74482a);
         p.rect(x + 12, 40 + (x % 4) * 6, 4, 2, 0xa06d45);
       }
-    }).setDepth(1);
+    })
+      .setDepth(1)
+      .setTint(tint);
   });
 }
 
 // The gap between two stretches: broken earth walls and darkness below.
-function pozos(level: LevelScene) {
+function pozos(level: LevelScene, tint: number) {
   const height = HEIGHT - GROUND_Y;
   level.layout.ground.slice(1).forEach(({ fromX }, i) => {
     const left = level.layout.ground[i].toX;
@@ -218,12 +288,14 @@ function pozos(level: LevelScene) {
           p.rect(side > 0 ? edge + jag : edge - jag - 2, y, 2, 2, 0x3f2a22);
         }
       }
-    }).setDepth(1);
+    })
+      .setDepth(1)
+      .setTint(tint);
   });
 }
 
 // Floating ledges of earth with grass on top, exactly the size of their solid.
-function platforms(level: LevelScene) {
+function platforms(level: LevelScene, tint: number) {
   for (const { x, y, width } of level.layout.platforms) {
     sprite(level, `plataforma-${width}`, x, y, width, 24, (p) => {
       p.rect(0, 0, width, 24, 0x8a5a36);
@@ -238,6 +310,6 @@ function platforms(level: LevelScene) {
       }
       p.rect(0, 0, 2, 24, 0x4a2f1e);
       p.rect(width - 2, 0, 2, 24, 0x4a2f1e);
-    });
+    }).setTint(tint);
   }
 }

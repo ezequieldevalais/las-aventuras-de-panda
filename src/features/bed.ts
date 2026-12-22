@@ -27,7 +27,7 @@ export default function bed(level: LevelScene) {
     level.rules.reachBed();
     ronroneo(level);
     level.panda.sleepAt(bedX, GROUND_Y - 40);
-    const zzz = pixelText(level, bedX + 50, GROUND_Y - 80, 'Zzz', 1, 0x1c1c22).setDepth(12);
+    const zzz = pixelText(level, bedX + 50, GROUND_Y - 80, 'Zzz', 1, level.layout.name === 'noche' ? 0xffffff : 0x1c1c22).setDepth(12);
     level.tweens.add({ targets: zzz, y: zzz.y - 30, alpha: 0.2, duration: 1500, repeat: -1 });
   });
 }
