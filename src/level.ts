@@ -5,7 +5,12 @@ export const LEVEL_WIDTH = 4000;
 export const GROUND_Y = 470;
 
 // Stretches of path as [fromX, toX]; a gap between two is a Pozo.
-export const GROUND: [number, number][] = [[0, LEVEL_WIDTH]];
+export const GROUND: [number, number][] = [
+  [0, 700],
+  [830, 1900],
+  [2050, 2900],
+  [3040, LEVEL_WIDTH],
+];
 
 export const PLATFORMS: { x: number; y: number; width: number }[] = [
   { x: 1100, y: 370, width: 200 },
@@ -15,3 +20,7 @@ export const PLATFORMS: { x: number; y: number; width: number }[] = [
 
 export const START_X = 120;
 export const BED_X = LEVEL_WIDTH - 180;
+// Each Planta con espinas is centred on its x.
+export const THORNS = [1700, 2320, 3400];
+// Where Panda reappears after falling into a Pozo.
+export const CHECKPOINTS = [900, 2120, 3100];
