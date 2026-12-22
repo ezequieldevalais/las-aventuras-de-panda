@@ -1,4 +1,4 @@
-// Every sound is synthesized here with WebAudio: no music, no audio files.
+// Every sound is synthesized here with WebAudio: no audio files. The music is in features/music.ts.
 import Phaser from 'phaser';
 
 // Phaser's own context: it is already unlocked by the first key press and suspended with the game.
