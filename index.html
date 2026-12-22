@@ -12,10 +12,11 @@
     <style>
       html, body { margin: 0; height: 100%; background: #1d2b36; }
       /* The game fits inside the notch and the home bar. */
-      body { position: fixed; height: auto; inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+      #game { position: fixed; inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
     </style>
   </head>
   <body>
+    <div id="game"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
