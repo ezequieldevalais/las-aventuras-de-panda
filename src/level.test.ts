@@ -28,3 +28,11 @@ test('entre apoyos siempre queda Agua: no se cruza caminando', () => {
   const plataformasMoviles = tarde.plataformasMoviles.map((p, i) => (i === 0 ? { ...p, width: p.width + 80 } : p));
   expect(() => defineLevel('prueba', { ...tarde, plataformasMoviles })).toThrow(/walk/);
 });
+
+test.each([
+  ['Cortadora sobre un Estorbo', { cortadoras: [{ fromX: 13700, toX: 13850 }] }, /Cortadora/],
+  ['Fogón sobre un Estorbo', { fogones: [1500] }, /Fogón/],
+  ['Cortadora junto a un Fogón', { fogones: [19300], cortadoras: [{ fromX: 18930, toX: 19080 }] }, /Cortadora|Fogón/],
+])('el control del nivel rechaza una %s', (_what, changes, error) => {
+  expect(() => defineLevel('prueba', { ...tarde, ...changes })).toThrow(error);
+});

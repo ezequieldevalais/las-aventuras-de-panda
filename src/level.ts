@@ -166,7 +166,7 @@ const DIA: LevelData = {
     { kind: 'piedra', x: 2050 },
     { kind: 'tronco', x: 3300 },
     { kind: 'piedra', x: 5820 },
-    { kind: 'tronco', x: 19100 },
+    { kind: 'tronco', x: 19500 },
     { kind: 'piedra', x: 27900 },
   ],
   cortadoras: [],
@@ -222,7 +222,7 @@ export function defineLevel(name: string, data: LevelData): Level {
   for (const p of platforms) {
     const clear = (from: number, to: number) => p.x >= to + 120 || p.x + p.width <= from - 120;
     const ok =
-      pozos.every(({ x: from, width }) => clear(from, from + width)) && thorns.every((x) => clear(x - 30, x + 30));
+      gaps.every(({ x: from, width }) => clear(from, from + width)) && thorns.every((x) => clear(x - 30, x + 30));
     check(ok, `platform at ${p.x} blocks a jump`);
   }
   for (const x of thorns) check(onPath(x - 30, x + 30), `plant at ${x} is over a Pozo`);
@@ -293,6 +293,9 @@ export function defineLevel(name: string, data: LevelData): Level {
       ...thorns.map((x) => [x - 30, x + 30]),
       ...[...WALKS, ...bandurrias.flat()].map((w) => [w.fromX, w.toX]),
       ...[START_X, ...puntosDeControl].map((c) => [c, c]),
+      ...solids.map((s) => [s.from, s.to]),
+      // A Fogón needs its own room to wait before it.
+      ...data.fogones.map((x) => [x - 150, x + 150]),
     ];
     const ok = onPath(from, to) && busy.every(([a, b]) => b <= from || a >= to);
     check(ok, `no room to jump the Cortadora at ${fromX}`);
@@ -304,7 +307,8 @@ export function defineLevel(name: string, data: LevelData): Level {
       thorns.every((t) => Math.abs(t - x) >= 200) &&
       platforms.every((p) => p.x >= x + 150 || p.x + p.width <= x - 150) &&
       [...WALKS, ...bandurrias.flat()].every(({ fromX, toX }) => x <= fromX - 150 || x >= toX + 150) &&
-      [START_X, ...puntosDeControl].every((c) => Math.abs(c - x) >= 150);
+      [START_X, ...puntosDeControl].every((c) => Math.abs(c - x) >= 150) &&
+      solids.every(({ from, to }) => to <= x - 150 || from >= x + 150);
     check(open, `no room to wait and jump at the Fogón at ${x}`);
   }
 
@@ -343,7 +347,7 @@ const TARDE: LevelData = {
   plataformasMoviles: [kayak(31665), tabla(31950), kayak(32125), tabla(32410), kayak(32585)],
   puntosDeControl: [...DIA.puntosDeControl, 31450],
   atunes: [...DIA.atunes, ...[31950, 32410].flatMap((x) => arc(x + 55, 350, 40))],
-  estorbos: [...DIA.estorbos, ...[14175, 21155, 23405].flatMap(pinoConPiedra)],
+  estorbos: [...DIA.estorbos, ...[13700, 21155, 23405].flatMap(pinoConPiedra)],
   // Each Cortadora mows back and forth between fromX and toX.
   cortadoras: [{ fromX: 14110, toX: 14290 }, { fromX: 18930, toX: 19080 }],
   ninos: NINOS_TARDE,
@@ -353,7 +357,7 @@ const TARDE: LevelData = {
 const NOCHE: LevelData = {
   ...DIA,
   // Centre of each Fogón, with open path around it to wait and jump.
-  fogones: [1500, 5800, 11900, 13700, 23400],
+  fogones: [7950, 11900, 13700, 18900, 23400],
   ninos: [...NINOS_TARDE, { fromX: 6380, toX: 6560 }, { fromX: 20420, toX: 20660 }],
   chimangos: [
     ...CHIMANGOS_TARDE,
