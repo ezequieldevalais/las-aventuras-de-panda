@@ -1,4 +1,4 @@
-// The Fogón and its fogonero. No Phaser here.
+// The Fogón. No Phaser here.
 import { outlined } from './outline';
 import { stamp } from './stamp';
 
@@ -9,10 +9,6 @@ export const PALETTE: Record<string, number> = {
   O: 0xf26b1d,
   Y: 0xffd23f,
   W: 0xfff3b0,
-  S: 0xe0a878, // skin
-  B: 0x2f6b3a, // boina
-  C: 0xc25563, // sweater
-  J: 0x3f7fbf, // trousers
 };
 
 // All fire frames are 22x105 (210 px tall in game), logs on the bottom row.
@@ -44,26 +40,3 @@ function fire(height: number, t: number, sparks = 0) {
 export const BRASA = [0, 1, 2].map((t) => fire(5, t));
 export const AVISO = [0, 1, 2].map((t) => fire(t % 2 ? 11 : 8, t, 10));
 export const LLAMARADA = [0, 1, 2].map((t) => fire(100, t));
-
-// Crouched by the fire with a stick, facing left.
-export const FOGONERO = [
-  [
-    '.......BBBBB....',
-    '......BBBBBBBB..',
-    '......KSSSSSK...',
-    '......SKSSSSK...',
-    '......SSSSSSK...',
-    '.......KKSSK....',
-    '......CCCCCCK...',
-    '.....CCCCCCCCK..',
-    '....CCCCCCCCCK..',
-    '...SSCCCCCCCCK..',
-    '..LSSKCCCCCCCK..',
-    '.L....CCCCCCCK..',
-    'L...JJJJJJJJJK..',
-    '....JJJJJJJJJK..',
-    '....JJK...JJJK..',
-    '....JJK...JJK...',
-    '...KKKK..KKKK...',
-  ],
-];
