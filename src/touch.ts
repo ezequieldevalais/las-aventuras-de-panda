@@ -65,24 +65,33 @@ export function touchControls(game: Phaser.Game) {
   });
 
   // Where each finger that started on a button is now: it may slide to another, or off all of them.
-  const fingers = new Map<number, Button | undefined>();
-  let held = new Set<Button>();
+  const fingers = new Map<number, Element | null | undefined>();
+  let held = new Set<Element>();
+  const keysOf = (elements: Set<Element>) => new Set([...elements].map((element) => buttons.get(element)!));
   const press = (type: string, { keyCode, key }: Button) => window.dispatchEvent(new KeyboardEvent(type, { keyCode, key }));
   const sync = () => {
-    const now = new Set([...fingers.values()].filter((b) => b !== undefined));
-    for (const b of held) if (!now.has(b)) press('keyup', b);
-    for (const b of now) if (!held.has(b)) press('keydown', b);
+    const now = new Set([...fingers.values()].filter((element): element is Element => buttons.has(element)));
+    const before = keysOf(held);
+    const after = keysOf(now);
+    for (const b of before) if (!after.has(b)) press('keyup', b);
+    for (const element of now) {
+      if (held.has(element)) continue;
+      const b = buttons.get(element)!;
+      // The other Saltar holds the key: let go first, or the game never hears this press.
+      if (before.has(b)) press('keyup', b);
+      press('keydown', b);
+    }
     held = now;
-    for (const button of controls.children) button.classList.toggle('held', now.has(buttons.get(button)!));
+    for (const button of controls.children) button.classList.toggle('held', after.has(buttons.get(button)!));
   };
   // Phaser forgets its keys on pause, restart and level change: press again the arrows still under a finger.
   // Not the others: they would jump, swipe or pause by themselves.
   const repress = () => {
-    for (const b of held) if (b.name === 'left' || b.name === 'right') press('keydown', b);
+    for (const b of keysOf(held)) if (b.name === 'left' || b.name === 'right') press('keydown', b);
   };
   game.events.once('ready', () => game.scene.getScene('level').events.on('create', repress).on('resume', repress));
   const track = ({ pointerId, clientX, clientY }: PointerEvent) => {
-    fingers.set(pointerId, buttons.get(document.elementFromPoint(clientX, clientY)?.closest('button')));
+    fingers.set(pointerId, document.elementFromPoint(clientX, clientY)?.closest('button'));
     sync();
   };
   const lift = ({ pointerId }: PointerEvent) => {

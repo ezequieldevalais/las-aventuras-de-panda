@@ -23,6 +23,7 @@ export class Panda extends Phaser.Physics.Arcade.Sprite {
   private action = '';
   private actionUntil = 0;
   private wasOnGround = true;
+  private jumpPressed = false;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     drawTextures(scene);
@@ -33,20 +34,26 @@ export class Panda extends Phaser.Physics.Arcade.Sprite {
     this.body!.setSize(52, 52).setOffset(18, 12);
     this.cursors = scene.input.keyboard!.createCursorKeys();
     this.wasd = scene.input.keyboard!.addKeys('A,D') as Panda['wasd'];
+    // The event, not JustDown: releasing before the next frame clears that flag.
+    for (const key of ['SPACE', 'UP']) {
+      scene.input.keyboard!.on(`keydown-${key}`, (event: KeyboardEvent) => {
+        if (!event.repeat) this.jumpPressed = true;
+      });
+    }
   }
 
   control(enabled: boolean) {
-    const { left, right, up, space } = this.cursors;
-    // Read every frame, even without control, so no key keeps a stale "just pressed" flag.
-    const pressedSpace = Phaser.Input.Keyboard.JustDown(space);
-    const pressedUp = Phaser.Input.Keyboard.JustDown(up);
+    const { left, right } = this.cursors;
+    // Cleared every frame, even without control, so no press waits for it to come back.
+    const jump = this.jumpPressed;
+    this.jumpPressed = false;
     if (!enabled) return;
     const dir = Number(right.isDown || this.wasd.D.isDown) - Number(left.isDown || this.wasd.A.isDown);
     this.setVelocityX(dir * SPEED);
     if (dir) this.setFlipX(dir < 0);
     this.animateMove(dir);
 
-    if (!pressedSpace && !pressedUp) return;
+    if (!jump) return;
     if (this.body!.blocked.down) {
       this.setVelocityY(-JUMP_SPEED);
       salto(this.scene);
