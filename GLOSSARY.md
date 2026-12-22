@@ -1,0 +1,52 @@
+# El juego de Panda
+
+Un plataformero 2D en el que el gato Panda cruza un bosque de Bariloche para irse a dormir.
+
+## Language
+
+### Personaje y poder
+
+**Panda**:
+El gato que controla el jugador, blanco y negro, con una mancha en forma de corazón.
+
+**Churro**:
+El premio cremoso para gatos que, al comerlo, le da a Panda las Alas de vampiro.
+_Avoid_: churu, snack
+
+**Alas de vampiro**:
+El único poder del juego: permite aletear en el aire y planear hasta que Panda recibe un golpe.
+
+**Corazón**:
+Cada unidad de resistencia de Panda; empieza con tres.
+_Avoid_: vida
+
+### Ataques
+
+**Golpe de gatito**:
+El zarpazo corto de Panda.
+_Avoid_: piña, ataque
+
+**Pisotón**:
+Vencer a un enemigo cayéndole encima.
+
+### Mundo
+
+**Enemigo**:
+Un personaje que daña a Panda y que puede ser vencido: el Gatito bebé y el Tero.
+
+**Gatito bebé**:
+Enemigo que camina y molesta; al ser vencido se queda dormido.
+
+**Tero**:
+Pájaro enemigo que se lanza en picada; al ser vencido se va volando.
+
+**Obstáculo**:
+Un peligro que no puede ser vencido, solo esquivado: la Planta con espinas y el Pozo.
+_Avoid_: enemigo
+
+**Punto de control**:
+El lugar del nivel donde Panda reaparece después de caer en un Pozo.
+_Avoid_: checkpoint
+
+**Camita**:
+La meta del nivel, al final del camino, donde Panda se duerme.
