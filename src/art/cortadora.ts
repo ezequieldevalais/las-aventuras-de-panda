@@ -71,3 +71,17 @@ function frame(step: number) {
 }
 
 export const MOW = [0, 1].map(frame);
+
+// What hurts, in game px from the frame's left edge, facing right: the man and the mower, both standing on the
+// path and a little smaller than the drawing.
+export const HIT = [
+  { x: 8, width: 20, height: 66 },
+  { x: 34, width: 26, height: 22 },
+];
+
+// Whether a body from left to right, with its bottom `above` px over the path, touches either of them.
+export const hits = (left: number, right: number, above: number, flip: boolean) =>
+  HIT.some(({ x, width, height }) => {
+    const from = flip ? 2 * MOW[0][0].length - x - width : x;
+    return right > from && left < from + width && above < height;
+  });
