@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "test": "vitest run --dir src",
-    "prepare": "git config core.hooksPath .githooks || true"
+    "prepare": "git config core.hooksPath .githooks || true",
+    "deploy": "[ \"$(git branch --show-current)\" = main ] && [ -z \"$(git status --porcelain)\" ] && [ -f .vercel/project.json ] || { echo 'deploy: desde el checkout principal, en main limpio y vinculado (vercel link)' >&2; exit 1; }; vercel deploy --prod --scope bosquedeabetos"
   },
   "dependencies": {
     "phaser": "^3.90.0"
