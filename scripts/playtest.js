@@ -35,7 +35,9 @@
       const d = e.x - (e.kind === 'tronco' ? 45 : e.kind === 'pino' ? 30 : 25) - panda.x;
       return d > 0 && d < 80;
     });
-    const hazard = wall || bird || pits.some((x) => panda.x > x - 45 && panda.x < x + 10) || layout.thorns.some((x) => panda.x > x - 110 && panda.x < x - 75);
+    // Only the low Chimangos are jumped; the others fly over her.
+    const chimango = level.children.list.some((o) => o.texture?.key.startsWith('chimango') && o.body.enable && o.y > 400 && o.x - panda.x > 70 && o.x - panda.x < 140);
+    const hazard = wall || chimango || bird || pits.some((x) => panda.x > x - 45 && panda.x < x + 10) || layout.thorns.some((x) => panda.x > x - 110 && panda.x < x - 75);
     if (hazard && panda.body.blocked.down && now - lastJump > 300) { tap(32); lastJump = now; }
   };
   key('keydown', 39);
