@@ -4,9 +4,13 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Caricatura vectorial dibujada en código, con contornos suaves
-- [ ] Varias capas de fondo se mueven a distinta velocidad
-- [ ] Panda, enemigos y obstáculos se distinguen bien del fondo
-- [ ] Mergeado a `main` y probado en Chrome
+- [x] Caricatura vectorial dibujada en código, con contornos suaves
+- [x] Varias capas de fondo se mueven a distinta velocidad
+- [x] Panda, enemigos y obstáculos se distinguen bien del fondo
+- [x] Mergeado a `main` y probado en Chrome
+
+## Answer
+
+Implementado, mergeado a `main` y probado en Chrome.

@@ -4,9 +4,13 @@
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] El tero se lanza en picada cuando Panda se acerca
-- [ ] Tocarlo daña igual que los demás enemigos
-- [ ] Se vence con Golpe de gatito o Pisotón y se va volando
-- [ ] Mergeado a `main` y probado en Chrome
+- [x] El tero se lanza en picada cuando Panda se acerca
+- [x] Tocarlo daña igual que los demás enemigos
+- [x] Se vence con Golpe de gatito o Pisotón y se va volando
+- [x] Mergeado a `main` y probado en Chrome
+
+## Answer
+
+Implementado, mergeado a `main` y probado en Chrome.

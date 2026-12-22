@@ -4,11 +4,15 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Se ven 3 corazones en pantalla
-- [ ] Tocar una planta con espinas quita un corazón y da invulnerabilidad breve
-- [ ] Caer en un pozo quita un corazón y devuelve a Panda al último punto de control
-- [ ] Sin corazones, el nivel se reinicia entero
-- [ ] El módulo de reglas tiene tests de daño, invulnerabilidad, pozos, punto de control, reinicio y victoria
-- [ ] Mergeado a `main` y probado en Chrome
+- [x] Se ven 3 corazones en pantalla
+- [x] Tocar una planta con espinas quita un corazón y da invulnerabilidad breve
+- [x] Caer en un pozo quita un corazón y devuelve a Panda al último punto de control
+- [x] Sin corazones, el nivel se reinicia entero
+- [x] El módulo de reglas tiene tests de daño, invulnerabilidad, pozos, punto de control, reinicio y victoria
+- [x] Mergeado a `main` y probado en Chrome
+
+## Answer
+
+Implementado, mergeado a `main` y probado en Chrome.

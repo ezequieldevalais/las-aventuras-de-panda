@@ -4,9 +4,13 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] La pantalla de inicio muestra "Las aventuras de Panda" y los controles (incluido X para el golpe de gatito)
-- [ ] Esc pausa y reanuda
-- [ ] La pantalla final muestra a Panda durmiendo y un botón para jugar de nuevo, que reinicia todo
-- [ ] Mergeado a `main` y probado en Chrome
+- [x] La pantalla de inicio muestra "Las aventuras de Panda" y los controles (incluido X para el golpe de gatito)
+- [x] Esc pausa y reanuda
+- [x] La pantalla final muestra a Panda durmiendo y un botón para jugar de nuevo, que reinicia todo
+- [x] Mergeado a `main` y probado en Chrome
+
+## Answer
+
+Implementado, mergeado a `main` y probado en Chrome.

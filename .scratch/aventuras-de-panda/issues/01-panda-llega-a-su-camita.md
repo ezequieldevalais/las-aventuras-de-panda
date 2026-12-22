@@ -4,10 +4,14 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Flechas o A/D mueven a Panda; Espacio o flecha arriba saltan
-- [ ] Panda se reconoce: blanco y negro, cola negra, mancha en forma de corazón en el lomo, dibujado en código
-- [ ] La cámara sigue a Panda
-- [ ] Al llegar a la camita Panda se duerme y deja de responder a los controles
-- [ ] Mergeado a `main` y probado en Chrome
+- [x] Flechas o A/D mueven a Panda; Espacio o flecha arriba saltan
+- [x] Panda se reconoce: blanco y negro, cola negra, mancha en forma de corazón en el lomo, dibujado en código
+- [x] La cámara sigue a Panda
+- [x] Al llegar a la camita Panda se duerme y deja de responder a los controles
+- [x] Mergeado a `main` y probado en Chrome
+
+## Answer
+
+Implementado, mergeado a `main` y probado en Chrome.
