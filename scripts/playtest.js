@@ -60,13 +60,15 @@
     const start = Math.min(...ramas.map((p) => p.x));
     const { bottom } = panda.body;
     if (panda.x > start && bottom > L.GROUND_Y - L.ESTORBOS.derrumbe.height + 2) {
-      let right = true;
+      // A jump straight up stays straight until she lands, or she overshoots a narrow Rama.
+      let right = !bot.up;
       if (panda.body.blocked.down) {
         const onPath = bottom >= L.GROUND_Y - 2;
         // A Rama over her, within a jump and with room for her body.
         const above = ramas.some((p) => p.y < bottom - 2 && p.y > bottom - 130 && panda.x > p.x + 30 && panda.x < p.x + p.width - 20);
         const edge = !onPath && ramas.some((p) => Math.abs(p.y - bottom) < 2 && panda.x > p.x + p.width - 15 && panda.x < p.x + p.width + 26);
         right = !above;
+        if (above || edge) bot.up = above;
         if ((above || edge) && now - lastJump > 300) { tap(32); lastJump = now; }
         // Fell and ran into the Derrumbe: back to the first tree.
         if (onPath && panda.body.blocked.right) {
