@@ -11,7 +11,7 @@ export function swipeArea({ x, y, flipX }: Phaser.Physics.Arcade.Sprite) {
 // Defeated: it tumbles out of the screen.
 export function tumble(level: LevelScene, enemy: Phaser.Physics.Arcade.Sprite) {
   enemy.setFlipY(true);
-  level.tweens.add({ targets: enemy, y: 600, duration: 700, ease: 'Sine.easeIn' });
+  level.tweens.add({ targets: enemy, y: level.cameras.main.worldView.bottom + 60, duration: 700, ease: 'Sine.easeIn' });
 }
 
 // What every Enemigo shares: touching hurts, a Golpe de gatito or a Pisotón defeats.

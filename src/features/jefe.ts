@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import { pixelText } from '../art/text';
 import { animationKey } from '../entities/panda';
-import { HEIGHT, WIDTH } from '../level';
+import { WIDTH } from '../level';
 import { CAMBIO_MS, GOLPES_POR_FASE, type Pelea } from '../pelea';
 import type { LevelScene } from '../scenes/LevelScene';
 import { bufido } from '../sounds';
@@ -23,7 +23,6 @@ export default function jefe(level: LevelScene) {
   if (!arena) return;
   const { rules, panda } = level;
   const camera = level.cameras.main;
-  const walls = (x: number, width: number) => level.physics.world.setBounds(x, 0, width, HEIGHT, true, true, true, false);
 
   // What the fight updates each frame, once it starts.
   let update: ((delta: number) => void) | undefined;
@@ -65,10 +64,10 @@ export default function jefe(level: LevelScene) {
     if (update) return update(delta);
     if (!rules.enterArena(panda.x)) return;
     const pelea = rules.pelea!;
-    // The screen stays put and there is no way back or through.
+    // The screen stays put, at the bottom of the level even if she comes flying, and there is no way back or through.
     camera.stopFollow();
-    level.tweens.add({ targets: camera, scrollX: arena.x, duration: 600, ease: 'Sine.easeInOut' });
-    walls(arena.x, WIDTH);
+    level.tweens.add({ targets: camera, scrollX: arena.x, scrollY: 0, duration: 600, ease: 'Sine.easeInOut' });
+    level.setWalls(arena.x, WIDTH);
     bufido(level);
     const { nombre, crear } = JEFES[arena.jefe];
     const marca = marker(nombre, pelea);
@@ -86,11 +85,11 @@ export default function jefe(level: LevelScene) {
       }
       if (pelea.paso !== 'vencido') return;
       fin = true;
-      walls(0, width);
-      // startFollow jumps to Panda: put the camera back so that it glides.
-      const { scrollX } = camera;
-      camera.startFollow(panda, true, 0.1, 0.1);
-      camera.scrollX = scrollX;
+      level.setWalls(0, width);
+      // Following jumps to Panda: put the camera back so that it glides.
+      const { scrollX, scrollY } = camera;
+      level.followPanda();
+      camera.setScroll(scrollX, scrollY);
     };
     marca();
   });
