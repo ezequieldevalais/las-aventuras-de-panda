@@ -6,10 +6,10 @@
 
 **Status:** resolved
 
-- [ ] Pantalla final con puesto, nombre y Tiempo, y los Atunes que faltaron si no junté suficientes
-- [ ] Botón en el inicio con las tablas de los tres niveles, y vuelta al inicio
-- [ ] Una tabla vacía lo dice; sin conexión, un aviso
-- [ ] Probado en Chrome, también a 844×390 con `?touch`
+- [x] Pantalla final con puesto, nombre y Tiempo, y los Atunes que faltaron si no junté suficientes
+- [x] Botón en el inicio con las tablas de los tres niveles, y vuelta al inicio
+- [x] Una tabla vacía lo dice; sin conexión, un aviso
+- [x] Probado en Chrome, también a 844×390 con `?touch`
 
 ## Answer
 
