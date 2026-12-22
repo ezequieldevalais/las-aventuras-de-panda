@@ -1,15 +1,13 @@
 import type Phaser from 'phaser';
+import { alturaEn } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 
 type Puppet = Phaser.GameObjects.Sprite;
 type Prop = Phaser.GameObjects.GameObject;
 
-// The top of what is under her feet, so she does not perform in mid air. Over nothing solid, where she is.
+// The level's ground under her, past any Rama, so she does not perform up there. Over no ground, where she is.
 export function floorUnder(level: LevelScene, x: number, feet: number) {
-  const tops = (level.solids.getChildren() as Phaser.GameObjects.Rectangle[])
-    .filter((s) => Math.abs(s.x - x) <= s.width / 2 && s.y - s.height / 2 >= feet - 4)
-    .map((s) => s.y - s.height / 2);
-  return tops.length ? Math.min(...tops) : feet;
+  return Math.max(feet, alturaEn(level.layout, x) ?? feet);
 }
 
 type Spark = {
