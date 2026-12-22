@@ -4,10 +4,10 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 Spec: `.scratch/tarde-y-noche/spec.md`, historias 8, 14-16.
 
-- [ ] Hay algunas piedras y troncos en el nivel de día
-- [ ] El control del nivel verifica que los Estorbos se puedan superar
-- [ ] Probado en Chrome
+- [x] Hay algunas piedras y troncos en el nivel de día
+- [x] El control del nivel verifica que los Estorbos se puedan superar
+- [x] Probado en Chrome
