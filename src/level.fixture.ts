@@ -1,0 +1,35 @@
+// An invented level for the tests of the control: empty, flat and just long enough to pass.
+// Each case adds only what it needs, so redesigning a real level breaks none of them.
+import { defineLevel, type Level } from './level';
+
+export const VACIO: Parameters<typeof defineLevel>[1] = {
+  width: 31600,
+  aguas: [],
+  plataformasMoviles: [],
+  sectoresDeRamas: [],
+  rocas: [],
+  cascadas: [],
+  pozos: [],
+  platforms: [],
+  thorns: [],
+  puntosDeControl: [10000, 20000],
+  cajas: [10000, 20000],
+  churros: [],
+  atunes: [],
+  gatitos: [],
+  arbustos: [],
+  bandurrias: [],
+  teros: [],
+  chaquetas: [],
+  estorbos: [],
+  cortadoras: [],
+  fogones: [],
+  ninos: [],
+  chimangos: [],
+  liebres: [],
+  truchas: [],
+};
+
+export const control = (changes: Partial<Level> = {}) => () => defineLevel('día', { ...VACIO, ...changes });
+
+export const rama = (x: number, y = 370, width = 180) => ({ kind: 'rama' as const, x, y, width });

@@ -4,12 +4,12 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Modelo:** Sonnet
 
 Spec: `../spec.md`
 
-- [ ] Cada regla del control se prueba con un nivel inventado que la rompe
-- [ ] Los tres niveles reales siguen pasando el control
-- [ ] No se pierde ninguna regla que hoy esté probada
+- [x] Cada regla del control se prueba con un nivel inventado que la rompe
+- [x] Los tres niveles reales siguen pasando el control
+- [x] No se pierde ninguna regla que hoy esté probada

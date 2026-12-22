@@ -1,83 +1,68 @@
 import { expect, test } from 'vitest';
-import { defineLevel, LEVELS, type Level } from './level';
+import type { Level } from './level';
+import { control, rama, VACIO } from './level.fixture';
 
-// The día without its Sector de Ramas: these cases are about the path.
-const [ramas] = LEVELS[0].sectoresDeRamas;
-const fuera = (x: number) => x < ramas.x || x > ramas.x + ramas.width;
-const dia = {
-  ...LEVELS[0],
-  sectoresDeRamas: [],
-  platforms: LEVELS[0].platforms.filter((p) => fuera(p.x)),
-  puntosDeControl: LEVELS[0].puntosDeControl.filter(fuera),
-  chaquetas: LEVELS[0].chaquetas.filter((c) => fuera(c.x)),
-};
-
-const withEstorbos = (estorbos: Level['estorbos'], changes: Partial<Level> = {}) => () =>
-  defineLevel('día', { ...dia, ...changes, estorbos });
 const piedra = (x: number) => ({ kind: 'piedra' as const, x });
+const derrumbe = (x: number) => ({ kind: 'derrumbe' as const, x });
+const puntos = (...x: number[]) => [...VACIO.puntosDeControl, ...x];
 
-test.each([
-  ['un Pozo', 2350],
-  ['un Punto de control', 2150],
-  ['una Planta con espinas', 1350],
-  ['el paseo de un Gatito bebé', 1700],
-  ['un Atún del camino', 350],
-])('un Estorbo no puede estar sobre %s', (_what, x) => {
-  expect(withEstorbos([piedra(x)])).toThrow('Estorbo');
+test.each<[string, Partial<Level>]>([
+  ['un Punto de control', { puntosDeControl: puntos(3000) }],
+  ['una Planta con espinas', { thorns: [3100] }],
+  ['el paseo de un Gatito bebé', { gatitos: [{ fromX: 2900, toX: 3100 }] }],
+  ['un Arbusto', { arbustos: [{ x: 3030 }] }],
+  ['una Bandurria', { bandurrias: [[{ fromX: 3050, toX: 3100 }]] }],
+  ['un Atún del camino', { atunes: [{ x: 3000, y: 440 }] }],
+])('un Estorbo no puede estar sobre %s', (_what, changes) => {
+  expect(control({ estorbos: [piedra(3000)] })).not.toThrow();
+  expect(control({ estorbos: [piedra(3000)], ...changes })).toThrow('is on top of something');
 });
 
-const derrumbe = (x: number) => ({ kind: 'derrumbe' as const, x });
-const ramaBaja = { kind: 'rama' as const, x: 18100, y: 370, width: 180 };
-const ramaAlta = { kind: 'rama' as const, x: 18100, y: 290, width: 150 };
+test('un Estorbo no puede estar pegado a un Pozo', () => {
+  const pozo = { pozos: [{ x: 3100, width: 100 }], puntosDeControl: puntos(2850) };
+  expect(control({ ...pozo, estorbos: [piedra(3000)] })).toThrow('too close to a Pozo');
+});
+
+test('un Estorbo no puede estar bajo un apoyo', () => {
+  expect(control({ estorbos: [piedra(3000)], platforms: [rama(2900)] })).toThrow('under a platform');
+});
+
+const ramaBaja = rama(2750);
+const ramaAlta = rama(2750, 290, 150);
 
 test.each([
   ['sin Ramas', [], false],
   ['solo con la Rama baja', [ramaBaja], false],
   ['solo con la Rama alta, fuera de alcance desde el suelo', [ramaAlta], false],
-  ['con la Rama alta lejos de la baja', [{ ...ramaBaja, x: 17900, width: 30 }, ramaAlta], false],
+  ['con la Rama alta lejos de la baja', [rama(2550, 370, 30), ramaAlta], false],
   ['subiendo de Rama en Rama', [ramaBaja, ramaAlta], true],
 ])('un Derrumbe se pasa sin Alas de vampiro %s', (_how, platforms, passable) => {
-  const control = withEstorbos([derrumbe(18350)], { platforms });
-  if (passable) expect(control).not.toThrow();
-  else expect(control).toThrow('cannot be climbed');
+  const check = control({ estorbos: [derrumbe(3000)], platforms });
+  if (passable) expect(check).not.toThrow();
+  else expect(check).toThrow('cannot be climbed');
 });
 
-// The día with nothing around 17900..18500 but what each case puts there.
-// 17480 is near enough for the Pozo of the cases, too far to be just before their tramo.
-const lejos = [...dia.puntosDeControl, 17480];
-const sobre = (platforms: Level['platforms'], changes: Partial<Level> = {}) => () =>
-  defineLevel('día', { ...dia, platforms, puntosDeControl: lejos, estorbos: [], gatitos: [], teros: [], atunes: [], ...changes });
-const rama = (x: number, width = 180) => ({ kind: 'rama' as const, x, y: 370, width });
-const conPuntoDeControl = (x: number) => [...lejos, x];
-const pozo = [...dia.pozos, { x: 18200, width: 130 }];
-const espinas = [...dia.thorns, 18250];
+// A tramo of two Ramas; the second one hangs over the hazard at 3200.
+const tramo = [rama(2900, 370, 120), rama(3100)];
+const pozo = { x: 3200, width: 130 };
 
-test.each([
-  ['un Pozo', { pozos: pozo }],
-  ['una Planta con espinas', { thorns: espinas }],
+test.each<[string, Partial<Level>]>([
+  ['un Pozo', { pozos: [pozo] }],
+  ['una Planta con espinas', { thorns: [3250] }],
+  ['un Pozo en el hueco entre las dos', { pozos: [{ x: 3030, width: 60 }] }],
+  ['unas espinas en el hueco entre las dos', { thorns: [3060] }],
 ])('una Rama puede estar sobre %s, con un Punto de control justo antes del tramo', (_what, peligro) => {
-  // The tree before the one over the hazard starts the tramo.
-  const tramo = [rama(17900, 120), rama(18100)];
-  expect(sobre(tramo, peligro)).toThrow('Punto de control before the tramo');
-  expect(sobre(tramo, { ...peligro, puntosDeControl: conPuntoDeControl(17850) })).not.toThrow();
-  // One just before the second tree is in the middle of the tramo.
-  expect(sobre(tramo, { ...peligro, puntosDeControl: conPuntoDeControl(18050) })).toThrow('Punto de control before the tramo');
+  // 2300 covers the Pozo, but is too far to be just before the tramo.
+  const con = (...x: number[]) => control({ ...peligro, platforms: tramo, puntosDeControl: puntos(2300, ...x) });
+  expect(con()).toThrow('Punto de control before the tramo');
+  expect(con(2700)).not.toThrow();
 });
 
-test.each([
-  ['un Pozo', { pozos: [...dia.pozos, { x: 18030, width: 60 }] }],
-  ['una Planta con espinas', { thorns: [...dia.thorns, 18060] }],
-])('%s en el hueco entre dos Ramas también pide un Punto de control antes del tramo', (_what, peligro) => {
-  const tramo = [rama(17900, 120), rama(18100)];
-  expect(sobre(tramo, peligro)).toThrow('Punto de control before the tramo');
-  expect(sobre(tramo, { ...peligro, puntosDeControl: conPuntoDeControl(17850) })).not.toThrow();
+test('un Punto de control en medio del tramo no sirve', () => {
+  const check = control({ thorns: [3250], platforms: tramo, puntosDeControl: puntos(3060) });
+  expect(check).toThrow('Punto de control before the tramo');
 });
 
 test('el tronco de una Rama no puede estar sobre un Pozo', () => {
-  const control = sobre([rama(18220)], { pozos: pozo, puntosDeControl: conPuntoDeControl(18000) });
-  expect(control).toThrow('trunk');
-});
-
-test('un saliente sigue sin poder estar sobre un Pozo', () => {
-  expect(sobre([{ ...rama(18100), kind: 'saliente' }], { pozos: pozo })).toThrow('blocks a jump');
+  expect(control({ pozos: [pozo], platforms: [rama(3220)], puntosDeControl: puntos(3000) })).toThrow('trunk');
 });

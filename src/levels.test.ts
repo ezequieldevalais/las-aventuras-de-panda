@@ -1,0 +1,64 @@
+// What every redesign of the three real levels has to keep. None of it depends on where things are.
+import { expect, test } from 'vitest';
+import { defineLevel, enHueco, LEVELS, START_X } from './level';
+
+const [dia, tarde, noche] = LEVELS;
+
+test.each(LEVELS)('$name pasa el control', (level) => {
+  expect(() => defineLevel(level.name, level)).not.toThrow();
+});
+
+test('cada nivel tiene claramente más amenazas que el anterior', () => {
+  // The x of each one.
+  const amenazas = (l: typeof tarde) => [
+    ...[...l.pozos, ...l.arbustos.filter((a) => a.walk), ...l.teros, ...l.chimangos].map(({ x }) => x),
+    ...[...l.gatitos, ...l.bandurrias.flat(), ...l.ninos, ...l.cortadoras].map(({ fromX }) => fromX),
+    ...l.thorns,
+    ...l.fogones,
+    ...l.liebres,
+    ...l.truchas.map(({ x }) => x),
+  ];
+  const [deDia, deTarde, deNoche] = LEVELS.map((l) => amenazas(l).length);
+  expect(deTarde).toBeGreaterThanOrEqual(deDia + 10);
+  expect(deNoche).toBeGreaterThanOrEqual(deTarde + 10);
+});
+
+test.each(LEVELS)('las Cajas de $name están en los Puntos de control más cercanos a un tercio y a dos tercios', (level) => {
+  // Only those on the path: a Caja cannot go in a Sector de Ramas or on the Agua.
+  const onPath = level.puntosDeControl.filter((x) => !enHueco(level, x));
+  const nearest = (third: number) => {
+    const at = START_X + ((level.bedX - START_X) * third) / 3;
+    return [...onPath].sort((a, b) => Math.abs(a - at) - Math.abs(b - at))[0];
+  };
+  expect(level.cajas).toEqual([nearest(1), nearest(2)]);
+});
+
+test('el día tiene 4 Churros, la tarde 3 y la noche 5', () => {
+  expect(LEVELS.map((l) => l.churros.length)).toEqual([4, 3, 5]);
+});
+
+test.each(LEVELS)('en $name, cada Churro sobre un hueco tiene su Chaqueta amarilla al lado', (level) => {
+  for (const c of level.churros.filter(({ x }) => enHueco(level, x)))
+    expect(level.chaquetas.some((w) => Math.abs(w.x - c.x) <= 150 && Math.abs(w.y - c.y) <= 60)).toBe(true);
+});
+
+test('el día y la noche tienen Ramas flojas, más a la noche', () => {
+  const flojas = (l: typeof dia) => l.platforms.filter((p) => p.floja).length;
+  expect(flojas(dia)).toBeGreaterThan(0);
+  expect(flojas(noche)).toBeGreaterThan(flojas(dia));
+});
+
+test('a la noche hay espinas sobre algunas Ramas', () => {
+  expect(noche.thorns.some((x) => enHueco(noche, x))).toBe(true);
+});
+
+test.each([tarde, noche])('el Derrumbe de $name necesita cada uno de sus apoyos', (level) => {
+  const derrumbes = level.estorbos.filter((e) => e.kind === 'derrumbe');
+  expect(derrumbes).toHaveLength(1);
+  const tramo = level.platforms.filter((p) => p.x < derrumbes[0].x && derrumbes[0].x - p.x < 800);
+  expect(tramo.length).toBeGreaterThan(1);
+  for (const apoyo of tramo) {
+    const platforms = level.platforms.filter((p) => p !== apoyo);
+    expect(() => defineLevel(level.name, { ...level, platforms })).toThrow('cannot be climbed');
+  }
+});
