@@ -51,6 +51,10 @@ type LevelData = {
   width: number;
   // [x, y]: from this x on, the ground is at this height. A change in the middle of the path is an Escalón.
   suelo: [number, number][];
+  // The same for the rock overhead: from this x on, it comes down to this height. None: open sky.
+  techo: [number, number][];
+  // x, y is the top-left corner; `punta` is where they point, away from the rock they grow out of.
+  pinchos: { x: number; y: number; width: number; height: number; punta: 'abajo' | 'izquierda' | 'derecha' }[];
   // Lake or river: gaps in the path, only crossed on the Plataformas móviles.
   aguas: { x: number; width: number }[];
   plataformasMoviles: PlataformaMovil[];
@@ -91,12 +95,16 @@ type LevelData = {
   liebres: number[];
   // In the Agua: x is where each Trucha jumps, y how high its arc gets.
   truchas: { x: number; y: number }[];
+  // From this x on the level is still to be built: flat path that the checks of length skip.
+  hechoHasta?: number;
 };
 export type Level = LevelData & {
-  name: 'día' | 'tarde' | 'noche';
+  name: 'día' | 'tarde' | 'noche' | 'cueva';
   bedX: number;
   // Even stretches of path, with their height; between two there is a gap or an Escalón.
   ground: { fromX: number; toX: number; y: number }[];
+  // The stretches of the techo.
+  roof: { fromX: number; toX: number; y: number }[];
 };
 
 const rowAt = (x: number, y: number) => [0, 45, 90].map((dx) => ({ x: x + dx, y }));
@@ -155,6 +163,8 @@ const DIA: LevelData = {
     // A dormir.
     [29700, 400], [30200, 470],
   ],
+  techo: [],
+  pinchos: [],
   aguas: [],
   sectoresDeRamas: [{ x: 10900, width: 2400 }, { x: 19000, width: 2370 }],
   plataformasMoviles: [],
@@ -279,6 +289,9 @@ const firmes = (data: Pick<LevelData, 'sectoresDeRamas' | 'platforms' | 'rocas'>
 // The height of the ground at x, as if there were no gaps.
 const sueloEn = ({ suelo }: Pick<LevelData, 'suelo'>, x: number) => (suelo.filter(([from]) => from <= x).at(-1) ?? suelo[0])[1];
 
+// How far down the rock overhead comes at x.
+export const techoEn = ({ techo }: Pick<LevelData, 'techo'>, x: number) => techo.filter(([from]) => from <= x).at(-1)?.[1] ?? -Infinity;
+
 // The height of the path at x: over a gap, that of the firm support there (undefined over none).
 // The only place that answers it: whatever stands on the ground asks here.
 export function alturaEn(data: Pick<LevelData, 'suelo' | 'sectoresDeRamas' | 'aguas' | 'platforms' | 'rocas'>, x: number) {
@@ -321,11 +334,13 @@ const RAMAS_SIN_CONTROL = 1600;
 
 // The longest stretch with no Escalón, apoyo or Agua: about 6 seconds.
 const LLANO = 1500;
+// With a techo, whose changes break it too. The first Trecho of the Cueva, with its first Topo, needs the room.
+const LLANO_CON_TECHO = 1700;
 
 // Self-check, run on import (so by `npm test` too): a broken layout fails loudly.
 // `llano` is only for the invented levels of the tests, which are flat.
-export function defineLevel(name: Level['name'], data: LevelData, llano = LLANO): Level {
-  const { width, suelo, aguas, sectoresDeRamas, plataformasMoviles, rocas, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, chaquetas, estorbos, ninos, chimangos, liebres, truchas, cajas, arena } = data;
+export function defineLevel(name: Level['name'], data: LevelData, llano = data.techo.length ? LLANO_CON_TECHO : LLANO): Level {
+  const { width, suelo, techo, pinchos, hechoHasta, aguas, sectoresDeRamas, plataformasMoviles, rocas, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, chaquetas, estorbos, ninos, chimangos, liebres, truchas, cajas, arena } = data;
   const bedX = width - 180;
   const end = { x: width, width: 0 };
   const gaps = [...pozos, ...aguas, ...sectoresDeRamas].sort((a, b) => a.x - b.x);
@@ -333,7 +348,9 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = LLANO)
   function check(ok: boolean, what: string) {
     if (!ok) throw new Error(`Level ${name}: ${what}`);
   }
-  check(suelo[0]?.[0] === 0 && suelo.every(([x], i) => !i || x > suelo[i - 1][0]), 'the suelo must go from 0 on, in path order');
+  const ordered = (list: [number, number][]) => list[0]?.[0] === 0 && list.every(([x], i) => !i || x > list[i - 1][0]);
+  check(ordered(suelo), 'the suelo must go from 0 on, in path order');
+  check(!techo.length || ordered(techo), 'the techo must go from 0 on, in path order');
   for (const [x, y] of suelo) check(y >= GROUND_TOP && y <= GROUND_Y, `the ground at ${x} is out of range`);
   for (const { x, y } of [...platforms, ...rocas, ...plataformasMoviles]) check(y >= APOYO_TOP, `the apoyo at ${x} is too high`);
 
@@ -344,6 +361,8 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = LLANO)
   });
   const cambios = [
     ...suelo.filter(([, y], i) => i && y !== suelo[i - 1][1]).map(([x]) => ({ x, width: 0 })),
+    ...techo.slice(1).map(([x]) => ({ x, width: 0 })),
+    ...(hechoHasta ? [{ x: hechoHasta, width: width - hechoHasta }] : []),
     ...platforms, ...aguas, ...(arena ? [{ x: arena.x, width: WIDTH }] : []), end,
   ].sort((a, b) => a.x - b.x);
   let from = 0;
@@ -353,7 +372,7 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = LLANO)
   }
   const onPath = (from: number, to = from) => ground.some(({ fromX, toX }) => from >= fromX && to <= toX);
   // The spec asks for 2 to 3 minutes: the walk alone covers the minimum.
-  check((bedX - START_X) / SPEED >= 120, 'the walk takes under 2 minutes');
+  check(!!hechoHasta || (bedX - START_X) / SPEED >= 120, 'the walk takes under 2 minutes');
   if (arena) check(cajas.length === 3, 'a level with a Jefe needs three Cajas');
   else check(cajas.length === 2, 'a level needs two Cajas');
   check(cajas.every((x, i) => !i || x > cajas[i - 1]), 'the Cajas must be different and in path order');
@@ -390,6 +409,31 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = LLANO)
       check(narrowest >= 80, `Panda could walk from ${x} to ${next.x}`);
     });
   }
+  const roof = techo.map(([fromX, y], i) => ({ fromX, toX: techo[i + 1]?.[0] ?? width, y }));
+  // Whether the rock overhead leaves this much free over height y, all the way from..to.
+  const headroom = (from: number, to: number, y: number, free: number) =>
+    roof.every((r) => r.toX <= from || r.fromX >= to || y - r.y >= free);
+  for (const g of ground) check(headroom(g.fromX, g.toX, g.y, 120), `the techo after ${g.fromX} is too low to walk`);
+  // A jump rises 137 and Panda's body is 52 tall.
+  const JUMP_ROOM = 200;
+  for (const { x, width } of [...pozos, ...suelo.slice(1).map(([x]) => ({ x, width: 0 }))]) {
+    const [before, after] = [sueloEn(data, x - 1), sueloEn(data, x + width)];
+    if (width || after < before) check(headroom(x - 80, x + width + 60, Math.min(before, after), JUMP_ROOM), `no room to jump at ${x}`);
+  }
+  for (const p of platforms) check(headroom(p.x, p.x + p.width, p.y, 195), `no room over the apoyo at ${p.x}`);
+  // Whether it is all rock at x, from height `top` down to `bottom`.
+  const rock = (x: number, top: number, bottom: number) => top >= sueloEn(data, x) || bottom <= techoEn(data, x);
+  for (const { x, y, width, height, punta } of pinchos) {
+    const [left, right] = [x, x + width];
+    const rooted =
+      punta === 'abajo'
+        ? roof.some((r) => left >= r.fromX && right <= r.toX && r.y === y)
+        : rock(punta === 'derecha' ? left - 1 : right, y, y + height) && !rock(punta === 'derecha' ? left : right - 1, y, y + height);
+    check(rooted, `the Pinchos at ${x} grow out of no rock`);
+    const passable = punta !== 'abajo' || ground.every((g) => g.toX <= left || g.fromX >= right || y + height + 10 <= g.y - 52);
+    check(passable, `the Pinchos at ${x} block the way`);
+  }
+
   const asStep = (p: { x: number; y: number; width: number; floja?: boolean }) => ({ from: p.x, to: p.x + p.width, y: p.y, firm: !p.floja });
   for (const { x: from, width } of sectoresDeRamas) {
     const to = from + width;
@@ -493,6 +537,7 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = LLANO)
   for (const { x, y } of churros) {
     const ok = inReach(x, y, 22, firm);
     check(ok, `the Churro at ${x} is out of reach`);
+    check(y - 22 >= techoEn(data, x), `the Churro at ${x} is in the rock`);
   }
   // Over a gap, a Chaqueta amarilla stays above whoever waits there: its flight and body reach 74 to each side and 42 down.
   const supports = [...platforms, ...rocas, ...plataformasMoviles.map((p) => ({ ...p, width: p.width + (p.dx ?? 0) }))];
@@ -513,11 +558,14 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = LLANO)
     // Over a gap there is only the Agua or the void, always at the bottom.
     const floorY = enHueco(data, x) ? GROUND_Y : sueloEn(data, x);
     check(y < floorY, `Atún at ${x} is under the ground`);
+    check(y - 11 >= techoEn(data, x), `Atún at ${x} is in the rock`);
     // One at walking height must not lead into a plant or a Pozo.
     if (y > floorY - 70)
       check(
         onPath(x) &&
           thorns.every((t) => Math.abs(t - x) >= 80) &&
+          // Those of the techo stay over a walking Panda.
+          pinchos.every((p) => p.punta === 'abajo' || x <= p.x - 80 || x >= p.x + p.width + 80) &&
           data.fogones.every((f) => Math.abs(f - x) >= 80) &&
           data.cortadoras.every((c) => x <= c.fromX - 50 || x >= c.toX + 50),
         `Atún at ${x} is a trap`,
@@ -527,6 +575,7 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = LLANO)
     const safe =
       (enHueco(data, c) || onPath(c - 40, c + 40)) &&
       thorns.every((x) => Math.abs(x - c) >= 150) &&
+      pinchos.every((p) => c <= p.x - 150 || c >= p.x + p.width + 150) &&
       WALKS.every(({ fromX, toX }) => c <= fromX - 150 || c >= toX + 150) &&
       teros.every(({ x }) => Math.abs(x - c) >= 300) &&
       chaquetas.every(({ x }) => Math.abs(x - c) >= 150) &&
@@ -551,6 +600,7 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = LLANO)
     // All that each thing covers; firm Ramas are the only ones allowed in.
     const cosas = [
       ...thorns.map((x) => [x - 30, x + 30]),
+      ...pinchos.map((p) => [p.x, p.x + p.width]),
       ...[...atunes, ...churros, ...(data.secreto ? [data.secreto] : [])].map(({ x }) => [x, x]),
       ...[...WALKS, ...bandurrias.flat(), ...data.cortadoras].map((w) => [w.fromX, w.toX]),
       ...arbustos.map(({ x }) => [x - 36, x + 36]),
@@ -633,7 +683,7 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = LLANO)
     check(open, `no room to wait and jump at the Fogón at ${x}`);
   }
 
-  return { ...data, name, bedX, ground };
+  return { ...data, name, bedX, ground, roof };
 }
 
 // Tarde and noche give each feature its own stretch, so that no landing ends on the next one.
@@ -669,6 +719,8 @@ const TARDE: LevelData = {
     // Camping de abajo, then último fuego.
     [27950, 330], [28400, 400], [29300, 470], [29640, 400], [30480, 470],
   ],
+  techo: [],
+  pinchos: [],
   aguas: [{ x: 9850, width: 2150 }, { x: 14000, width: 2370 }, { x: 18000, width: 3060 }],
   sectoresDeRamas: [],
   plataformasMoviles: [
@@ -810,6 +862,8 @@ const NOCHE: LevelData = {
     // A dormir.
     [30535, 470],
   ],
+  techo: [],
+  pinchos: [],
   aguas: [
     { x: 21450, width: 1202 }, { x: 22892, width: 1202 }, { x: 24900, width: 1260 }, { x: 26400, width: 1910 }, { x: 29000, width: 1535 },
   ],
@@ -933,8 +987,84 @@ const NOCHE: LevelData = {
   ],
 };
 
+// The approved map, with what is still to be built: .scratch/cueva/diseno.md.
+const CUEVA: LevelData = {
+  width: 29760,
+  // shortcut: only the Sector 1 is built; the climb and the gas replace the rest.
+  hechoHasta: 11000,
+  suelo: [
+    // La boca, then techo bajo.
+    [0, 470], [2250, 400],
+    // Columnas.
+    [3940, 330], [4520, 400],
+    // La pared con dientes, el jardín de hongos and colgados.
+    [5700, 260], [6300, 330], [7300, 400],
+    // La corrida.
+    [8670, 470],
+    // Flat until it is built. Cut in pieces, each drawn as one texture: a longer one would be too big for a phone.
+    ...[11860, 13760, 15800, 17450, 20100, 22600, 24300, 26800, 28000].map((x): [number, number] => [x, 470]),
+  ],
+  // Above 0 it is out of sight.
+  techo: [
+    [0, 150], [1700, 300], [2100, 120], [2640, 230], [2900, 60], [4150, 120], [4230, 30], [5300, -60], [6400, -200], [7300, 120],
+    [9300, 300], [9700, 150], [11000, -300],
+  ],
+  pinchos: [
+    { x: 1720, y: 300, width: 360, height: 20, punta: 'abajo' },
+    { x: 2660, y: 230, width: 220, height: 20, punta: 'abajo' },
+    // Before the third Pozo: jump from the very edge.
+    { x: 4160, y: 120, width: 65, height: 30, punta: 'abajo' },
+    // At the foot of the pared.
+    { x: 5680, y: 345, width: 20, height: 50, punta: 'izquierda' },
+    { x: 9320, y: 300, width: 360, height: 20, punta: 'abajo' },
+  ],
+  aguas: [],
+  sectoresDeRamas: [],
+  plataformasMoviles: [],
+  rocas: [],
+  cascadas: [],
+  pozos: [{ x: 3250, width: 150 }, { x: 3800, width: 140 }, { x: 4340, width: 180 }, { x: 8500, width: 170 }],
+  platforms: [
+    // Up the pared, then el jardín.
+    { kind: 'saliente', x: 5450, y: 330, width: 160 },
+    { kind: 'saliente', x: 6450, y: 225, width: 160 },
+  ],
+  thorns: [],
+  puntosDeControl: [3050, 3590, 4660, 5400, 6250, 7150, 8370, 10700, 18000],
+  cajas: [10700, 18000],
+  churros: [],
+  atunes: [
+    ...row(400), ...row(1150),
+    // At walking height, under the Pinchos.
+    ...row(1980), ...rowAt(2720, 370),
+    // Over the first two Pozos.
+    ...arc(3325, 330, 50), { x: 3830, y: 290 }, { x: 3900, y: 250 },
+    // Up the pared.
+    { x: 5490, y: 290 }, { x: 5570, y: 290 }, { x: 5655, y: 230 }, { x: 5790, y: 230 },
+    // El jardín.
+    { x: 6500, y: 185 }, { x: 6560, y: 185 }, ...rowAt(6950, 300),
+    // Colgados, and over its Pozo.
+    ...rowAt(7400, 370), { x: 8585, y: 290 },
+    ...row(10480),
+  ],
+  gatitos: [],
+  arbustos: [],
+  bandurrias: [],
+  teros: [],
+  chaquetas: [],
+  estorbos: [],
+  cortadoras: [],
+  fogones: [],
+  ninos: [{ fromX: 4900, toX: 5250 }, { fromX: 10250, toX: 10420 }],
+  chimangos: [],
+  // Under the Pinchos: no jumping it.
+  liebres: [10050],
+  truchas: [],
+};
+
 export const LEVELS: Level[] = [
   defineLevel('día', DIA),
   defineLevel('tarde', TARDE),
   defineLevel('noche', NOCHE),
+  defineLevel('cueva', CUEVA),
 ];

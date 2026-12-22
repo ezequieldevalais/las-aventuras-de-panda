@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { START_X } from './level';
+import { LEVELS, START_X } from './level';
 import { Bandurria, Rules, chaquetaFlight, liebreRun, fogonPhase, teroAttack, RamaFloja, truchaJump } from './rules';
 
 // A level with Panda already out of the Caja it starts in.
@@ -10,7 +10,7 @@ function outside(...args: ConstructorParameters<typeof Rules>) {
 }
 
 test('cada nivel empieza dentro de una Caja, y nada daña a Panda hasta que sale', () => {
-  for (const levelIndex of [0, 1, 2]) {
+  for (const levelIndex of LEVELS.keys()) {
     const rules = new Rules(levelIndex);
     expect([rules.inCaja, rules.puntoDeControlX]).toEqual([true, START_X]);
     expect([rules.hit(), rules.fall(), rules.swipe(), rules.hearts]).toEqual(['ignored', 'ignored', false, 3]);
@@ -251,13 +251,14 @@ function finish(rules: Rules, atunes: number) {
   return outside(levelIndex, previousAtunes);
 }
 
-test('tras el día viene la tarde, luego la noche y de nuevo el día', () => {
+test('tras el día viene la tarde, luego la noche, la Cueva y de nuevo el día', () => {
   const day = outside();
   const afternoon = finish(day, 0);
   const night = finish(afternoon, 0);
-  const again = finish(night, 0);
-  expect([day, afternoon, night, again].map((rules) => rules.level.name)).toEqual(['día', 'tarde', 'noche', 'día']);
-  expect([day, afternoon, night].map((rules) => rules.isLastLevel)).toEqual([false, false, true]);
+  const cave = finish(night, 0);
+  const again = finish(cave, 0);
+  expect([day, afternoon, night, cave, again].map((rules) => rules.level.name)).toEqual(['día', 'tarde', 'noche', 'cueva', 'día']);
+  expect([day, afternoon, night, cave].map((rules) => rules.isLastLevel)).toEqual([false, false, false, true]);
 });
 
 test('cada nivel empieza con tres Corazones, sin Alas y sin Atunes', () => {
@@ -269,12 +270,12 @@ test('cada nivel empieza con tres Corazones, sin Alas y sin Atunes', () => {
   expect([afternoon.hearts, afternoon.wings, afternoon.atunes, afternoon.won]).toEqual([3, false, 0, false]);
 });
 
-test('el total suma los Atunes de los tres niveles y vuelve a cero al jugar de nuevo', () => {
-  const night = finish(finish(outside(), 4), 5);
-  night.eatAtun(103);
-  expect(night.atunes).toBe(1);
-  expect(night.totalAtunes).toBe(10);
-  expect(finish(night, 0).totalAtunes).toBe(0);
+test('el total suma los Atunes de los cuatro niveles y vuelve a cero al jugar de nuevo', () => {
+  const cave = finish(finish(finish(outside(), 4), 5), 6);
+  cave.eatAtun(103);
+  expect(cave.atunes).toBe(1);
+  expect(cave.totalAtunes).toBe(16);
+  expect(finish(cave, 0).totalAtunes).toBe(0);
 });
 
 test('sin Corazones se reinicia solo el nivel actual, sin perder los Atunes de los anteriores', () => {

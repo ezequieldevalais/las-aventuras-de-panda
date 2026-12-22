@@ -1,5 +1,5 @@
 // A film strip of a Show, to see an animation in one screenshot. In the page of `npm run dev`:
-//   await import('/scripts/film.js'); await film(0)   // 0 día, 1 tarde, 2 noche
+//   await import('/scripts/film.js'); await film(0)   // 0 día, 1 tarde, 2 noche, 3 cueva
 // then take a screenshot. `times` are ms into the Show; `zoom: [360, 240]` frames Panda from close.
 // Returns how long the Show took, where she was before and after, and what the level was left with.
 // Reload the page to play again: the game's own loop stays asleep.

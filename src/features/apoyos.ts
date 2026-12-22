@@ -1,4 +1,4 @@
-import { PAISAJES } from '../art/paisaje';
+import { BOSQUES, PAISAJES, type Paisaje } from '../art/paisaje';
 import { alturaEn, APOYO_HEIGHT, enRamas, HEIGHT, type Level } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 import { sprite, type Pixels } from './forest';
@@ -11,7 +11,7 @@ export default function apoyos(level: LevelScene) {
     if (apoyo.kind === 'saliente') saliente(level, apoyo, PAISAJES[name]);
     else {
       // Ramas with the same x come out of one trunk: only the highest brings the tree.
-      if (!platforms.some((o) => o.kind === 'rama' && o.x === apoyo.x && o.y < apoyo.y)) arbol(level, apoyo, PAISAJES[name]);
+      if (name !== 'cueva' && !platforms.some((o) => o.kind === 'rama' && o.x === apoyo.x && o.y < apoyo.y)) arbol(level, apoyo, BOSQUES[name]);
       // A floja one is drawn by its feature, which shakes it and lets it fall.
       if (!apoyo.floja) rama(level, apoyo, PAISAJES[name]);
     }
@@ -22,7 +22,7 @@ type Apoyo = Level['platforms'][number];
 type Colours = (typeof PAISAJES)[Level['name']];
 
 // A whole tree, its trunk under the start of the branch.
-function arbol(level: LevelScene, { x, y }: Apoyo, { bush: [edge, fill, light], terrain }: Colours) {
+function arbol(level: LevelScene, { x, y }: Apoyo, { bush: [edge, fill, light], terrain }: Paisaje) {
   const top = y - 130;
   // In a Sector de Ramas there is no ground: the trunk comes from below the screen.
   const height = (enRamas(level.layout, x) ? HEIGHT : alturaEn(level.layout, x)!) - top;
