@@ -1,0 +1,12 @@
+# 02: Panda camina en pixel art
+
+**What to build:** Panda se ve en pixel art (2×2, dibujado en código), quieto respirando, parpadeando y moviendo la cola, y al caminar mueve patas y cuerpo. Es la muestra de estilo para el resto.
+
+**Blocked by:** 01
+
+**Status:** ready-for-agent
+
+- [ ] Se reconoce a Panda: blanco y negro, cola negra, mancha de corazón
+- [ ] Animaciones de quieto y caminando en ambas direcciones
+- [ ] Las zonas de colisión se ajustan al nuevo tamaño y el nivel sigue siendo superable
+- [ ] El autor aprueba el estilo antes de empezar los tickets que dependen de este

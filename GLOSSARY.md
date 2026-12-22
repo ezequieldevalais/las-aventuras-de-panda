@@ -20,6 +20,10 @@ El único poder del juego: permite aletear en el aire y planear hasta que Panda 
 Cada unidad de resistencia de Panda; empieza con tres.
 _Avoid_: vida
 
+**Atún**:
+La latita que Panda junta por el camino; cada una vale un punto y no da nada más.
+_Avoid_: moneda, pez
+
 ### Ataques
 
 **Golpe de gatito**:
@@ -39,6 +43,13 @@ Enemigo que camina y molesta; al ser vencido se queda dormido.
 
 **Tero**:
 Pájaro enemigo que se lanza en picada; al ser vencido se va volando.
+
+**Bandurria**:
+Pájaro que anda en la suya y no puede ser vencido; tocarlo daña a Panda. Si Panda le salta encima o le da un Golpe de gatito, lo persigue a picotazos hasta cansarse.
+_Avoid_: enemigo, obstáculo
+
+**Arbusto**:
+Mata del camino detrás de la cual puede haber un Gatito bebé escondido.
 
 **Obstáculo**:
 Un peligro que no puede ser vencido, solo esquivado: la Planta con espinas y el Pozo.
