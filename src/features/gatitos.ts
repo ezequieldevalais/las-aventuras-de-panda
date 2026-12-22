@@ -1,7 +1,7 @@
 import { FALL_ASLEEP, PALETTE, SLEEP, WALK } from '../art/gatito';
 import { animate } from '../art/texture';
 import { addEnemy } from '../enemy';
-import { GROUND_Y } from '../level';
+import { alturaEn } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 import { mewito } from '../sounds';
 
@@ -17,7 +17,7 @@ export function spawnGatito(level: LevelScene, fromX: number, toX: number) {
   animate(level, 'gatito-camina', WALK, PALETTE, 8);
   animate(level, 'gatito-se-duerme', FALL_ASLEEP, PALETTE, 4);
   animate(level, 'gatito-duerme', SLEEP, PALETTE, 2);
-  const gatito = level.physics.add.sprite(toX, GROUND_Y - 18, 'gatito-camina-0').setDepth(5).setFlipX(true);
+  const gatito = level.physics.add.sprite(toX, alturaEn(level.layout, toX)! - 18, 'gatito-camina-0').setDepth(5).setFlipX(true);
   gatito.body.setAllowGravity(false).setSize(36, 30).setOffset(6, 6);
   gatito.setVelocityX(-GATITO_SPEED).play('gatito-camina');
 

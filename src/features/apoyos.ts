@@ -1,5 +1,5 @@
 import { PAISAJES } from '../art/paisaje';
-import { APOYO_HEIGHT, enRamas, GROUND_Y, HEIGHT, type Level } from '../level';
+import { alturaEn, APOYO_HEIGHT, enRamas, HEIGHT, type Level } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 import { sprite, type Pixels } from './forest';
 
@@ -25,7 +25,7 @@ type Colours = (typeof PAISAJES)[Level['name']];
 function arbol(level: LevelScene, { x, y }: Apoyo, { bush: [edge, fill, light], terrain }: Colours) {
   const top = y - 130;
   // In a Sector de Ramas there is no ground: the trunk comes from below the screen.
-  const height = (enRamas(level.layout, x) ? HEIGHT : GROUND_Y) - top;
+  const height = (enRamas(level.layout, x) ? HEIGHT : alturaEn(level.layout, x)!) - top;
   sprite(level, `arbol-${level.layout.name}-${height}`, x - 44, top, 128, height, (p) => {
     p.polygon([[46, height], [54, height - 30], [54, 50], [74, 50], [74, height - 30], [82, height]], 0x4a2f1e);
     p.rect(56, 50, 16, height - 52, 0x6e4a32);
@@ -53,7 +53,7 @@ function rama(level: LevelScene, { x, y, width }: Apoyo, { terrain }: Colours) {
 
 // A rock ledge that juts out from a crag standing on the ground.
 function saliente(level: LevelScene, { x, y, width }: Apoyo, { terrain }: Colours) {
-  const height = GROUND_Y - y;
+  const height = alturaEn(level.layout, x)! - y;
   sprite(level, `saliente-${width}-${height}`, x, y, width, height, (p) => {
     // Darker than the ledge, so that it reads as background.
     p.polygon([[24, 20], [width - 20, 20], [width - 34, height * 0.55], [width - 14, height], [12, height], [34, height * 0.5]], 0x3f4250);

@@ -336,7 +336,12 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
       check(c - marks[i] <= RAMAS_SIN_CONTROL, `too long without a Punto de control after ${marks[i]}`);
     });
   }
-  for (const x of cajas) check(onPath(x), `the Caja at ${x} is not on firm ground`);
+  // Whole on one stretch: the Caja (84 wide) with where Panda lands out of it, and the Camita (132 wide).
+  for (const x of [START_X, ...cajas]) check(onPath(x - 42, x + 96), `the Caja at ${x} is not on firm ground`);
+  check(onPath(bedX - 66, bedX + 66), 'the Camita is not on firm ground');
+  // What holds up an apoyo comes out of one stretch, below its top.
+  const rooted = (p: LevelData['platforms'][number], to: number) =>
+    ground.some((g) => p.x >= g.fromX && to <= g.toX && p.y < g.y);
   const hazards = [...gaps.map((g) => [g.x, g.x + g.width]), ...thorns.map((x) => [x - 30, x + 30])];
   // The x of the first apoyo of the chain that leads to x.
   function tramoStart(x: number) {
@@ -352,10 +357,12 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
       hazards.every(([a, b]) => from >= b + margin || to <= a - margin);
     if (p.kind === 'saliente') {
       check(clear(120), `platform at ${p.x} blocks a jump`);
+      check(rooted(p, p.x + p.width), `the Saliente at ${p.x} does not stand on one stretch of ground`);
       continue;
     }
     // A Rama is passed through from below, so it may hang over a hazard; its tree may not stand on one.
     check(clear(0, p.x, p.x + 40), `the trunk of the Rama at ${p.x} is on a hazard`);
+    check(rooted(p, p.x + 40), `the trunk of the Rama at ${p.x} does not stand on one stretch of ground`);
     // Hazards in the gaps before this Rama count too.
     const start = tramoStart(p.x);
     if (clear(0, start)) continue;
@@ -424,6 +431,13 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
     check(safe, `respawn at ${c} is not safe`);
     check(chimangos.every(({ x }) => x <= c || x - c >= CHIMANGO_SIGHT), `a Chimango takes off on the respawn at ${c}`);
   }
+
+  // From where it takes off to the farthest back Panda can be when they cross; 20 is its body under its middle.
+  for (const { x, y } of chimangos)
+    check(
+      ground.every((g) => g.toX <= x - CHIMANGO_SIGHT || g.fromX >= x || y + 20 <= g.y),
+      `the Chimango at ${x} flies through the ground`,
+    );
 
   const solids = estorbos.map(({ kind, x }) => {
     const { width, height } = ESTORBOS[kind];

@@ -3,7 +3,7 @@ import { AVISO, BRASA, FOGONERO, LLAMARADA, PALETTE } from '../art/fogon';
 import { PAISAJES } from '../art/paisaje';
 import { animate } from '../art/texture';
 import { hurt } from '../damage';
-import { GROUND_Y } from '../level';
+import { alturaEn } from '../level';
 import { fogonPhase } from '../rules';
 import type { LevelScene } from '../scenes/LevelScene';
 import { addZone } from '../zone';
@@ -25,17 +25,18 @@ export default function fogones(level: LevelScene) {
   level.onUpdate((_time, delta) => (ms += delta));
 
   level.layout.fogones.forEach((x, i) => {
+    const ground = alturaEn(level.layout, x)!;
     // Decoration only, within the open path every Fogón has around it.
-    level.add.image(x - 96, GROUND_Y, 'carpa-0').setOrigin(0.5, 1).setDepth(1).setTint(terrain);
-    level.add.image(x + 94, GROUND_Y, 'lena-0').setOrigin(0.5, 1).setDepth(1).setTint(terrain);
-    level.add.image(x + 46, GROUND_Y, 'fogonero-0').setOrigin(0.5, 1).setDepth(1);
-    const sprite = level.add.sprite(x, GROUND_Y, 'fogon-brasa-0').setOrigin(0.5, 1).setDepth(2);
+    level.add.image(x - 96, ground, 'carpa-0').setOrigin(0.5, 1).setDepth(1).setTint(terrain);
+    level.add.image(x + 94, ground, 'lena-0').setOrigin(0.5, 1).setDepth(1).setTint(terrain);
+    level.add.image(x + 46, ground, 'fogonero-0').setOrigin(0.5, 1).setDepth(1);
+    const sprite = level.add.sprite(x, ground, 'fogon-brasa-0').setOrigin(0.5, 1).setDepth(2);
     // So that they do not all flare at once.
     const phase = () => fogonPhase(ms + i * 1700);
     level.onUpdate(() => sprite.play(`fogon-${phase()}`, true));
 
-    addZone(level, x, GROUND_Y - FLAME_HEIGHT / 2, 36, FLAME_HEIGHT, () => {
-      if (phase() === 'llamarada' || panda.body!.bottom > GROUND_Y - EMBERS_HEIGHT) hurt(level);
+    addZone(level, x, ground - FLAME_HEIGHT / 2, 36, FLAME_HEIGHT, () => {
+      if (phase() === 'llamarada' || panda.body!.bottom > ground - EMBERS_HEIGHT) hurt(level);
     });
   });
 }

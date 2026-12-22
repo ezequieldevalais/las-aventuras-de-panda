@@ -1,7 +1,7 @@
 import { OREJAS, PALETTE, RUN } from '../art/liebre';
 import { animate } from '../art/texture';
 import { addEnemy, tumble } from '../enemy';
-import { GROUND_Y, LIEBRE_RUN, LIEBRE_SIGHT } from '../level';
+import { alturaEn, LIEBRE_RUN, LIEBRE_SIGHT } from '../level';
 import { liebreRun } from '../rules';
 import type { LevelScene } from '../scenes/LevelScene';
 
@@ -13,7 +13,7 @@ export default function liebres(level: LevelScene) {
 
   for (const x of level.layout.liebres) {
     // The grid is 32 tall: this far up, its bottom is on the path.
-    const home = { x, y: GROUND_Y - 16 };
+    const home = { x, y: alturaEn(level.layout, x)! - 16 };
     const liebre = level.physics.add.sprite(x, home.y, 'liebre-orejas-0').setDepth(5);
     liebre.body.setAllowGravity(false).setSize(30, 20).setOffset(5, 10);
     // Since its ears showed.
