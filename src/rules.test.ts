@@ -425,3 +425,17 @@ test('no hay Lavado dentro de una Caja ni después de ganar', () => {
   still(won, 6000);
   expect(won.lavado).toBe(false);
 });
+
+test('llegar a una Caja devuelve los tres Corazones, solo la primera vez', () => {
+  const rules = outside();
+  rules.hit();
+  rules.tick(1500);
+  rules.hit();
+  expect(rules.hearts).toBe(1);
+  rules.reachCaja(9000);
+  expect(rules.hearts).toBe(3);
+  rules.leaveCaja();
+  rules.tick(1500);
+  rules.hit();
+  expect([rules.reachCaja(9000), rules.hearts]).toEqual([false, 2]);
+});

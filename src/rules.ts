@@ -163,6 +163,7 @@ export class Rules {
   reachCaja(x: number) {
     if (this.over || (this.caja && x <= this.caja.x)) return false;
     this.caja = { x, eaten: [...this.eaten] };
+    this.hearts = MAX_HEARTS;
     this.inCaja = true;
     return true;
   }

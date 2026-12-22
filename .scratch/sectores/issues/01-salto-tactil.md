@@ -10,3 +10,7 @@
 - [ ] Con un botón Saltar sostenido, tocar el otro salta o aletea
 - [ ] Aletear y planear funcionan con teclado y con `?touch` a 844×390
 - [ ] Queda anotado que falta que el usuario lo pruebe en el Moto G72
+
+## Comments
+
+- Falta que el usuario pruebe el salto táctil en el Moto G72.
