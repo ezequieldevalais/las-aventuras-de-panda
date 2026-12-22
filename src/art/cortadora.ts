@@ -53,7 +53,7 @@ function frame(step: number) {
     // The handle, up to his hands.
     if (x >= 15 && x <= 18 && y === x + 4) return 'M';
     // Grass flying out in front.
-    return x === 31 && y % 3 === step ? 'G' : '.';
+    return x === 31 && y > 28 && y % 3 === step ? 'G' : '.';
   });
   const legs = outlined(16, 15, (x, y) => {
     // Shoes, toes forward.
