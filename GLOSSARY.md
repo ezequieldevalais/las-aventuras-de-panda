@@ -77,6 +77,15 @@ El lago o el río; caer en ella es como caer en un Pozo.
 **Plataforma móvil**:
 Un apoyo que se mueve sobre el Agua: el kayak, la tabla de muelle y el tronco flotante.
 
+**Roca**:
+Un apoyo quieto sobre el Agua, para trepar entre troncos; solo es sólido desde arriba.
+
+**Cascada**:
+La caída de agua detrás del río, que marca los cambios de altura; es solo decorado.
+
+**Fogonero**:
+El señor que acompaña cada Fogón; es parte del dibujo y no interactúa.
+
 **Punto de control**:
 El lugar del nivel donde Panda reaparece después de caer en un Pozo.
 _Avoid_: checkpoint
