@@ -107,3 +107,16 @@ test('con tres vacunas devueltas está vencido', () => {
   }
   expect(pelea.paso).toBe('vencido');
 });
+
+test('recién tirada no se puede devolver: primero tiene que volar lejos de él', () => {
+  const pelea = fase2();
+  hasta(pelea, 'tirada');
+  const vacuna = new Vacuna(ARENA);
+  const salio = vacuna.x;
+  expect([vacuna.devolver(), vacuna.devuelta]).toEqual([false, false]);
+  volar(pelea, vacuna, () => vacuna.x <= salio - 200);
+  expect(vacuna.devolver()).toBe(false);
+  // Well before it gets to where Panda normally waits.
+  volar(pelea, vacuna, () => vacuna.x <= ARENA + 400);
+  expect([vacuna.devolver(), vacuna.devuelta]).toEqual([true, true]);
+});

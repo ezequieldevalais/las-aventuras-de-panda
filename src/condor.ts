@@ -1,6 +1,6 @@
 // The Cóndor's own part of the fight. No Phaser.
 import { WIDTH } from './level';
-import type { Fase } from './pelea';
+import { sentido, type Fase } from './pelea';
 
 // Fase 1: it warns where, dives, stays stuck in the ground and climbs back.
 export const PICADA: Fase = {
@@ -23,9 +23,6 @@ export const VUELO: Fase = {
 export const VUELO_Y = 322;
 // How far beyond the Arena it lurks.
 const FUERA = 90;
-
-// +1 if that attack of the Fase 2 flies to the right. The first comes from the right, and then they take turns.
-export const sentido = (turno: number) => (turno % 2 ? 1 : -1);
 
 // The height it hovers at, and from its middle down to the ground when stuck.
 export const ALTO_Y = 110;

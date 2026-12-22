@@ -28,6 +28,9 @@ export type Fase = {
   anda?: (pelea: Pelea, ms: number, pandaX: number) => void;
 };
 
+// The side an attack goes to, -1 left and 1 right: the first one goes left, and then they take turns.
+export const sentido = (turno: number) => (turno % 2 ? 1 : -1);
+
 export class Pelea {
   golpes = GOLPES_POR_FASE;
   // Which Fase, from 0, and how many of its attacks are over.

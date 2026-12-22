@@ -3,12 +3,12 @@ import Phaser from 'phaser';
 import { ANDA, MOCHILA, PALETTE, SIN_MOCHILA, TERMO, ZAPATILLA } from '../art/mochilero';
 import { animate } from '../art/texture';
 import { hurt } from '../damage';
-import { swipeArea } from '../enemy';
 import { alturaEn, WIDTH } from '../level';
 import { caeMochila, cosasEn, mochilaEn } from '../mochilero';
 import type { Pelea } from '../pelea';
 import type { LevelScene } from '../scenes/LevelScene';
-import { boing, bufido, pum } from '../sounds';
+import { bufido } from '../sounds';
+import { alcanza, golpeado, pisando, rebotar } from './jefeComun';
 
 // Returns how to draw it each frame.
 export default function mochilero(level: LevelScene, pelea: Pelea) {
@@ -36,20 +36,11 @@ export default function mochilero(level: LevelScene, pelea: Pelea) {
 
   // In the Fase 2 the mochila is what can be hit, apart from him.
   const blanco = () => (pelea.fase ? mochila : senor);
-  const golpeado = () => {
-    const sprite = blanco();
-    pum(level);
-    sprite.setTintFill(0xffffff);
-    level.time.delayedCall(120, () => sprite.clearTint());
-  };
   const tocar = (sprite: typeof senor) => {
-    const body = panda.body as Phaser.Physics.Arcade.Body;
-    // Falling, and her feet were above it a step ago.
-    const resultado = pelea.contacto(body.velocity.y > 0 && body.prev.y + body.height <= sprite.body.top + 8, panda.x);
+    const resultado = pelea.contacto(pisando(level, sprite), panda.x);
     if (resultado === 'golpe') {
-      boing(level);
-      panda.setVelocityY(-420);
-      golpeado();
+      rebotar(level);
+      golpeado(level, blanco());
     } else if (resultado === 'dano') hurt(level);
   };
   level.physics.add.overlap(panda, senor, () => {
@@ -110,7 +101,6 @@ export default function mochilero(level: LevelScene, pelea: Pelea) {
     const sprite = blanco();
     const { width, height, offset } = sprite.body;
     const caja = new Phaser.Geom.Rectangle(sprite.x - sprite.displayOriginX + offset.x, sprite.y - sprite.displayOriginY + offset.y, width, height);
-    const zarpazo = rules.swiping && sprite.visible && Phaser.Geom.Intersects.RectangleToRectangle(swipeArea(panda), caja);
-    if (zarpazo && pelea.golpear('zarpazo', panda.x)) golpeado();
+    if (sprite.visible && alcanza(level, caja) && pelea.golpear('zarpazo', panda.x)) golpeado(level, blanco());
   };
 }

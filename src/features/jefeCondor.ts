@@ -2,13 +2,12 @@
 import Phaser from 'phaser';
 import { CLAVADO, PALETTE, PICADA, VUELA } from '../art/condor';
 import { animate } from '../art/texture';
-import { condorEn, sentido, VUELO_Y } from '../condor';
+import { condorEn, VUELO_Y } from '../condor';
 import { hurt } from '../damage';
-import { swipeArea } from '../enemy';
 import { alturaEn, WIDTH } from '../level';
-import type { Pelea } from '../pelea';
+import { sentido, type Pelea } from '../pelea';
 import type { LevelScene } from '../scenes/LevelScene';
-import { boing, pum } from '../sounds';
+import { alcanza, flechaRoja, golpeado, pisando, rebotar } from './jefeComun';
 
 // Returns how to draw it each frame.
 export default function condor(level: LevelScene, pelea: Pelea) {
@@ -29,25 +28,13 @@ export default function condor(level: LevelScene, pelea: Pelea) {
   const sombra = level.add.ellipse(0, suelo, 100, 16, 0x14141a, 0.45).setStrokeStyle(3, 0xe8504f).setDepth(2).setVisible(false);
   // Fase 2: the height it is going to fly across at, and from which side.
   const franja = level.add.rectangle(arena.x + WIDTH / 2, VUELO_Y + 16, WIDTH, 56, 0xe8504f, 0.25).setDepth(2).setVisible(false);
-  const flecha = level.add
-    .triangle(0, franja.y, 0, 22, 38, 0, 38, 44, 0xe8504f)
-    .setStrokeStyle(4, 0x1c1c22)
-    .setDepth(7)
-    .setVisible(false);
+  const flecha = flechaRoja(level, franja.y);
 
-  const golpeado = () => {
-    pum(level);
-    sprite.setTintFill(0xffffff);
-    level.time.delayedCall(120, () => sprite.clearTint());
-  };
   level.physics.add.overlap(panda, sprite, () => {
-    const body = panda.body as Phaser.Physics.Arcade.Body;
-    // Falling, and her feet were above it a step ago.
-    const resultado = pelea.contacto(body.velocity.y > 0 && body.prev.y + body.height <= sprite.body.top + 8);
+    const resultado = pelea.contacto(pisando(level, sprite));
     if (resultado === 'golpe') {
-      boing(level);
-      panda.setVelocityY(-420);
-      golpeado();
+      rebotar(level);
+      golpeado(level, sprite);
     } else if (resultado === 'dano') {
       if (!rules.invulnerable) pelea.retirar();
       hurt(level);
@@ -83,8 +70,6 @@ export default function condor(level: LevelScene, pelea: Pelea) {
       .setVisible(parpadea)
       .setX(arena.x + (hacia < 0 ? WIDTH - 40 : 40))
       .setScale(-hacia, 1);
-    const { x, y, width, height } = sprite.body;
-    const zarpazo = rules.swiping && Phaser.Geom.Intersects.RectangleToRectangle(swipeArea(panda), new Phaser.Geom.Rectangle(x, y, width, height));
-    if (zarpazo && pelea.golpear('zarpazo')) golpeado();
+    if (alcanza(level, sprite.body) && pelea.golpear('zarpazo')) golpeado(level, sprite);
   };
 }

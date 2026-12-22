@@ -1,6 +1,6 @@
 // The Veterinario's own part of the fight. No Phaser.
 import { WIDTH } from './level';
-import type { Fase } from './pelea';
+import { sentido, type Fase } from './pelea';
 
 // Fase 1: he raises the net, charges across the Arena and, if Panda jumped it, the net gets stuck.
 export const EMBESTIDA: Fase = {
@@ -22,9 +22,6 @@ export const VACUNAS: Fase = {
 // His middle at each end of the Arena: close enough that Panda does not fit behind him.
 const EXTREMO = 70;
 
-// -1 if that embestida of the Fase 1 goes to the left. The first one does, and then they take turns.
-export const sentido = (turno: number) => (turno % 2 ? 1 : -1);
-
 // Where the middle of the Veterinario is, `t` (0 to 1) through `paso`.
 export function veterinarioEn(paso: string, t: number, turno: number, arenaX: number) {
   const extremo = (s: number) => arenaX + (s < 0 ? EXTREMO : WIDTH - EXTREMO);
@@ -38,18 +35,24 @@ export function veterinarioEn(paso: string, t: number, turno: number, arenaX: nu
 
 const IDA = 400;
 const VUELTA = 700;
+// How far it has to fly before it can be sent back: otherwise, next to him, it counts the moment it is thrown.
+const VUELO_MINIMO = 300;
 
 // A thrown vacuna: it flies to the left until a Golpe de gatito sends it back to him.
 export class Vacuna {
   x: number;
   devuelta = false;
+  private readonly salio: number;
 
   constructor(private arenaX: number) {
-    this.x = arenaX + WIDTH - EXTREMO - 50;
+    this.x = this.salio = arenaX + WIDTH - EXTREMO - 50;
   }
 
+  // Returns whether it went back: not before it has flown.
   devolver() {
+    if (this.salio - this.x < VUELO_MINIMO) return false;
     this.devuelta = true;
+    return true;
   }
 
   tick(ms: number) {

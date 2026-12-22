@@ -3,12 +3,12 @@ import Phaser from 'phaser';
 import { ARRIBA, CAMINA, CARGA, JERINGA, PALETTE, TRABADO, VACUNA } from '../art/veterinario';
 import { animate } from '../art/texture';
 import { hurt } from '../damage';
-import { swipeArea } from '../enemy';
 import { alturaEn, WIDTH } from '../level';
-import type { Pelea } from '../pelea';
+import { sentido, type Pelea } from '../pelea';
 import type { LevelScene } from '../scenes/LevelScene';
-import { boing, pum } from '../sounds';
-import { sentido, Vacuna, veterinarioEn } from '../veterinario';
+import { boing } from '../sounds';
+import { Vacuna, veterinarioEn } from '../veterinario';
+import { alcanza, flechaRoja, golpeado, pisando, rebotar } from './jefeComun';
 
 // The animation of each paso; walking in the rest.
 const POSES: Record<string, string> = {
@@ -32,11 +32,7 @@ export default function veterinario(level: LevelScene, pelea: Pelea) {
   // The man and the red, from 92 over the path down: what Panda jumps over.
   sprite.body.setAllowGravity(false).setSize(80, 92).setOffset(12, 20);
   // Which way the embestida is coming.
-  const flecha = level.add
-    .triangle(0, suelo - 140, 0, 22, 38, 0, 38, 44, 0xe8504f)
-    .setStrokeStyle(4, 0x1c1c22)
-    .setDepth(7)
-    .setVisible(false);
+  const flecha = flechaRoja(level, suelo - 140);
   let vacuna: { regla: Vacuna; image: Phaser.GameObjects.Image } | undefined;
   // The turno whose vacuna was already thrown.
   let tirada = -1;
@@ -45,19 +41,11 @@ export default function veterinario(level: LevelScene, pelea: Pelea) {
     vacuna?.image.destroy();
     vacuna = undefined;
   };
-  const golpeado = () => {
-    pum(level);
-    sprite.setTintFill(0xffffff);
-    level.time.delayedCall(120, () => sprite.clearTint());
-  };
   level.physics.add.overlap(panda, sprite, () => {
-    const body = panda.body as Phaser.Physics.Arcade.Body;
-    // Falling, and her feet were above him a step ago.
-    const resultado = pelea.contacto(body.velocity.y > 0 && body.prev.y + body.height <= sprite.body.top + 8);
+    const resultado = pelea.contacto(pisando(level, sprite));
     if (resultado === 'golpe') {
-      boing(level);
-      panda.setVelocityY(-420);
-      golpeado();
+      rebotar(level);
+      golpeado(level, sprite);
     } else if (resultado === 'dano') {
       // The red got her: it does not get stuck.
       if (pelea.paso === 'embestida' && !rules.invulnerable) pelea.retirar();
@@ -71,11 +59,11 @@ export default function veterinario(level: LevelScene, pelea: Pelea) {
     image.setX(regla.x).setFlipX(regla.devuelta);
     const caja = image.getBounds();
     if (regla.llego) {
-      if (pelea.golpear('vacuna')) golpeado();
+      if (pelea.golpear('vacuna')) golpeado(level, sprite);
       tirar();
     } else if (regla.devuelta) return;
-    else if (rules.swiping && Phaser.Geom.Intersects.RectangleToRectangle(swipeArea(panda), caja)) {
-      regla.devolver();
+    // Too close to him it cannot be sent back, swipe or not: it hits her.
+    else if (alcanza(level, caja) && regla.devolver()) {
       boing(level);
     } else if (!rules.invulnerable) {
       const { x, y, width, height } = panda.body as Phaser.Physics.Arcade.Body;
@@ -97,8 +85,8 @@ export default function veterinario(level: LevelScene, pelea: Pelea) {
       return;
     }
     const x = veterinarioEn(paso, pelea.t, turno, arena.x);
-    const tramo = (APURO * ms) / 1000;
-    sprite.x += Phaser.Math.Clamp(x - sprite.x, -tramo, tramo);
+    const avance = (APURO * ms) / 1000;
+    sprite.x += Phaser.Math.Clamp(x - sprite.x, -avance, avance);
     // He faces the way he charges; with the vacunas, to the left.
     const hacia = pelea.fase || paso === 'entrada' ? -1 : sentido(turno);
     sprite
@@ -120,9 +108,6 @@ export default function veterinario(level: LevelScene, pelea: Pelea) {
       tirar();
     }
     if (vacuna) volar(ms);
-    const { body } = sprite;
-    const zarpazo =
-      rules.swiping && Phaser.Geom.Intersects.RectangleToRectangle(swipeArea(panda), new Phaser.Geom.Rectangle(body.x, body.y, body.width, body.height));
-    if (zarpazo && pelea.golpear('zarpazo')) golpeado();
+    if (alcanza(level, sprite.body) && pelea.golpear('zarpazo')) golpeado(level, sprite);
   };
 }
