@@ -24,3 +24,10 @@ export const BED_X = LEVEL_WIDTH - 180;
 export const THORNS = [1700, 2320, 3400];
 // Where Panda reappears after falling into a Pozo.
 export const CHECKPOINTS = [900, 2120, 3100];
+// Each Gatito bebé walks back and forth between [fromX, toX].
+export const GATITOS: [number, number][] = [
+  [420, 640],
+  [1150, 1550],
+  [2500, 2800],
+  [3520, 3700],
+];

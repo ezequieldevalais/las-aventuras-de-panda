@@ -2,12 +2,16 @@
 import { START_X } from './level';
 
 const INVULNERABLE_MS = 1500;
+const SWIPE_MS = 150;
+// From the start of one Golpe de gatito to the next.
+const SWIPE_EVERY_MS = 400;
 
 export class Rules {
   won = false;
   hearts = 3;
   checkpointX = START_X;
   private invulnerableMs = 0;
+  private swipeWaitMs = 0;
 
   get invulnerable() {
     return this.invulnerableMs > 0;
@@ -16,6 +20,19 @@ export class Rules {
   // Game time, so a paused scene does not use up invulnerability.
   tick(ms: number) {
     this.invulnerableMs -= ms;
+    this.swipeWaitMs -= ms;
+  }
+
+  // The Golpe de gatito is out and can defeat an Enemigo.
+  get swiping() {
+    return this.swipeWaitMs > SWIPE_EVERY_MS - SWIPE_MS;
+  }
+
+  // Returns whether a new Golpe de gatito came out.
+  swipe() {
+    if (this.swipeWaitMs > 0 || this.over) return false;
+    this.swipeWaitMs = SWIPE_EVERY_MS;
+    return true;
   }
 
   // Touched by an Enemigo or a Planta con espinas.
