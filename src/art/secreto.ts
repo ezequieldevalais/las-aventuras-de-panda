@@ -42,7 +42,7 @@ export const MATE = [
   '...KKKKKK...',
 ];
 
-// The wizard's staff: an orb held by golden claws.
+// The Báculo, a wizard's staff: an orb held by golden claws.
 export const BACULO = [
   '...KKKKK...',
   '..KRRRRrK..',

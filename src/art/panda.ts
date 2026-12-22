@@ -359,8 +359,7 @@ function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lyin
       stamp(WING_REST, 2, 11 + body);
       stamp(WING_REST.map((row) => [...row].reverse().join('')), 28, 11 + body);
     }
-    const tail = puffed ? PUFFED_TAIL : TAIL;
-    stamp(tail, 17 - tail[0].length, 26 - tail.length + body, (row) => Math.round((sway * (tail.length - 1 - row)) / (tail.length - 1)));
+    stamp(TAIL, 17 - TAIL[0].length, 26 - TAIL.length + body, (row) => Math.round((sway * (TAIL.length - 1 - row)) / (TAIL.length - 1)));
     limb([18, 24 + body], up.feet[0]);
     limb([25, 24 + body], up.feet[1]);
     stamp(UP_BODY, 14, 15 + body);
@@ -570,7 +569,8 @@ function showPoses(alas: boolean): Record<string, Anim> {
     wall: { rate: 1, frames: [plain([[35, 12], [36, 20]], [[33, 24], [34, 29]], { sway: 3 })] },
     star: { rate: 1, frames: [plain([[6, 9], [37, 9]], [[10, 28], [33, 28]], { sway: 3 })] },
 
-    // The rayo, the báculo always in the paw ahead of her: beside her, up high, and aiming with her feet apart.
+    // The rayo, the Báculo always in the paw ahead of her: beside her, up high, and aiming with her feet
+    // apart. shows/rayo.ts holds it where that paw ends (PAWS).
     mage: { rate: 3, frames: [0, 1, 0, -1].map((sway, i) => plain([[10, 24], [34, 20]], stand, { sway, blink: i === 3 })) },
     'mage-up': { rate: 8, frames: [0, 1].map((i) => plain([[8, 15 + i], [35, 8]], [[14, 29], [29, 29]], { sway: 2 - i * 3 })) },
     'mage-aim': { rate: 12, frames: [0, 1].map((i) => plain([[9, 23 + i], [37, 16]], [[11, 29], [30, 29]], { sway: 3 - i * 2 })) },

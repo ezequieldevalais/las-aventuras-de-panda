@@ -44,7 +44,7 @@ const ENERGY = [0xffd23f, 0x9dff6b, 0xffffff];
 const parkour: Show = (level, puppet) => {
   const { wings } = level.rules;
   const view = level.cameras.main.worldView;
-  const { keep, tween, chain, spark, burst, ring, ghost, dust, shake, every, clear } = stage(level, puppet);
+  const { keep, tween, chain, spark, burst, ring, ghost, dust, every, clear } = stage(level, puppet);
   const start = { x: puppet.x, y: puppet.y };
   const pose = (name: string) => void puppet.play(animationKey(name, wings));
 
@@ -135,7 +135,6 @@ const parkour: Show = (level, puppet) => {
         ease: 'Elastic.easeOut',
         onStart: () => {
           pose('star');
-          shake(180, 0.008);
           dust(start.x, start.y + 30, 12);
           ring(start.x, start.y + 20, 120, 0xffffff, 500);
           burst(start.x, start.y, 16, 140, ENERGY, { ms: 800, scale: 2 });

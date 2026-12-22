@@ -23,7 +23,7 @@ const MAGIC = [0xffffff, 0xff7a9a, 0xffe46b, 0xc58bff];
 // The Báculo: where it is held, in its drawing, and how far the orb is from there.
 const GRIP = 22 / 33;
 const ORB = 36;
-// The paw that holds it, from the middle of the puppet, in each pose of Panda.
+// The paw that holds it in each pose of art/panda.ts, from the middle of the puppet: (its x - 21.5, its y - 15.5) * 2.
 const PAWS = { mage: [25, 9], 'mage-up': [27, -15], 'mage-aim': [31, 1] };
 // The brim of the hat over her eyes.
 const BRIM = -15;
@@ -33,7 +33,7 @@ const BRIM = -15;
 const rayo: Show = (level, puppet) => {
   const { wings } = level.rules;
   const camera = level.cameras.main;
-  const { keep, tween, chain, fade, spark, burst, ring, dust, shake, dim, at, every, frame, clear } = stage(level, puppet);
+  const { keep, tween, chain, fade, spark, burst, ring, dust, dim, at, every, frame, clear } = stage(level, puppet);
   const target = peakOnScreen(camera.scrollX);
   // Where the mountain will be hit, a bit below the summit.
   const hit = { x: camera.scrollX + target.x, y: target.y + 45 };
@@ -145,7 +145,6 @@ const rayo: Show = (level, puppet) => {
   const crash = () => {
     breakMountain(level, target.tile, target.peak);
     pum(level);
-    shake(500, 0.012);
     ring(hit.x, hit.y, 150, 0xffffff, 700);
     ring(hit.x, hit.y, 90, LAYERS[1][2], 500);
     dust(hit.x, hit.y, 14, snow);
@@ -158,12 +157,11 @@ const rayo: Show = (level, puppet) => {
   };
 
   // The spell: twirls the Báculo, raises it and charges the orb.
-  const dark = dim(0);
+  const dark = dim(0.45, 2050);
   at(1500, () => void tween({ targets: hold, angle: dir * 360, duration: 500, onComplete: () => void (hold.angle = 0) }));
   at(2050, () => {
     pose('mage-up', 200);
     charging = true;
-    tween({ targets: dark, alpha: 0.45, duration: 500 });
     tween({ targets: circle, scaleX: 1, scaleY: 0.28, duration: 500, ease: 'Back.easeOut' });
     tween({ targets: glow, scale: { from: 0.4, to: 1.3 }, duration: 260, yoyo: true, repeat: 1 });
   });
@@ -185,7 +183,6 @@ const rayo: Show = (level, puppet) => {
           boing(level);
           ring(orb.x, orb.y, 140, 0xffffff, 500);
           dust(x, feet, 10);
-          shake(300, 0.005);
         },
       },
       // Its tip lands on the mountain.

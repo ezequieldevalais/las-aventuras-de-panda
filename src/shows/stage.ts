@@ -1,5 +1,4 @@
 import type Phaser from 'phaser';
-import { PAISAJES } from '../art/paisaje';
 import type { LevelScene } from '../scenes/LevelScene';
 
 type Puppet = Phaser.GameObjects.Sprite;
@@ -99,20 +98,11 @@ export function stage(level: LevelScene, puppet: Puppet) {
       return true;
     },
 
-    shake(ms: number, force: number) {
-      const camera = level.cameras.main;
-      const { x, y, width, height } = camera.worldView;
-      // The sky stops at the edges of the screen: this shows past them instead of the page's colour.
-      const [sky] = PAISAJES[level.layout.name].sky;
-      if (sky !== undefined) keep(level.add.rectangle(x - 20, y - 20, width + 40, height + 40, sky).setOrigin(0).setDepth(-51));
-      camera.shake(ms, force);
-    },
-
     // Everything behind her goes darker.
-    dim(alpha: number, ms = 400) {
+    dim(alpha: number, delay = 0) {
       const { x, y, width, height } = level.cameras.main.worldView;
       const dark = keep(level.add.rectangle(x, y, width, height, 0x0c0820).setOrigin(0).setDepth(8).setAlpha(0));
-      tween({ targets: dark, alpha, duration: ms });
+      tween({ targets: dark, alpha, delay, duration: 400 });
       return dark;
     },
 
