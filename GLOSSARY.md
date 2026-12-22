@@ -46,7 +46,7 @@ Un personaje que daña a Panda y que puede ser vencido: el Gatito bebé, el Tero
 Enemigo que camina y molesta; al ser vencido se queda dormido.
 
 **Tero**:
-Pájaro enemigo que se lanza en picada; al ser vencido se va volando.
+Pájaro enemigo que ataca bajando en semicírculo hasta la altura de Panda y sube del otro lado, donde se queda; al ser vencido se va volando.
 
 **Niño**:
 Enemigo: un chico pequeño que molesta a Panda.
@@ -107,6 +107,10 @@ El señor que acompaña cada Fogón; es parte del dibujo y no interactúa.
 **Punto de control**:
 El lugar del nivel donde Panda reaparece después de caer en un Pozo.
 _Avoid_: checkpoint
+
+**Caja**:
+La caja de cartón en la que Panda se mete al llegar y de la que vuelve a salir, con todos sus Corazones, si los pierde después. Hay dos por nivel.
+_Avoid_: checkpoint, mitad
 
 **Camita**:
 La meta del nivel, al final del camino, donde Panda se duerme.
