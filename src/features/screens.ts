@@ -1,5 +1,6 @@
 import type { LevelScene } from '../scenes/LevelScene';
 import { PAUSE_KEYS } from '../scenes/screens';
+import { califica, tiempoRazonable } from '../tabla';
 
 // Level side of the screens: P or Esc pauses, winning leads to the end screen.
 export default function screens(level: LevelScene) {
@@ -15,6 +16,10 @@ export default function screens(level: LevelScene) {
     if (ending || !level.rules.won) return;
     ending = true;
     // Long enough to see Panda fall asleep in the Camita.
-    level.time.delayedCall(2500, () => level.scene.start('end', { rules: level.rules }));
+    level.time.delayedCall(2500, () => {
+      const { rules } = level;
+      const nombre = califica(rules.atunes, rules.level.atunes.length) && tiempoRazonable(rules.tiempoMs);
+      level.scene.start(nombre ? 'nombre' : 'end', { rules });
+    });
   });
 }

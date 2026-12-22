@@ -4,6 +4,7 @@ import { animationKey } from '../entities/panda';
 import { drawCamita } from '../features/bed';
 import { HEIGHT, LEVELS, WIDTH } from '../level';
 import { formatTiempo, type Rules } from '../rules';
+import type { Fila } from '../tabla';
 import { isTouch } from '../touch';
 
 export const PAUSE_KEYS = ['P', 'ESC'];
@@ -57,21 +58,39 @@ export class EndScene extends Phaser.Scene {
     super('end');
   }
 
-  create({ rules }: { rules: Rules }) {
+  // tabla and puesto: just saved by NombreScene. aviso: why there is no table.
+  create({ rules, tabla, puesto, aviso }: { rules: Rules; tabla?: Fila[]; puesto?: number; aviso?: string }) {
     const { atunes, wings, level, isLastLevel } = rules;
+    // With a table, everything about this Partida moves to the left half.
+    const x = tabla ? WIDTH * 0.25 : WIDTH / 2;
     this.cameras.main.setBackgroundColor(NIGHT);
-    label(this, isLastLevel ? 400 : 395, `juntaste ${atunes} de ${level.atunes.length}`, 2);
+    label(this, isLastLevel ? 400 : 395, `juntaste ${atunes} de ${level.atunes.length}`, 2).setX(x);
     if (isLastLevel) {
       const all = LEVELS.reduce((sum, l) => sum + l.atunes.length, 0);
-      label(this, 440, `en total ${rules.totalAtunes} de ${all}`, 2);
+      label(this, 440, `en total ${rules.totalAtunes} de ${all}`, 2).setX(x);
     }
     label(this, 90, '¡Panda se durmió!', 3);
-    label(this, 150, `Tiempo ${formatTiempo(rules.tiempoMs)}`, 2);
-    for (const part of drawCamita(this, WIDTH / 2, 370)) part.setScale(2);
-    this.add.sprite(WIDTH / 2, 290, 'panda-sleep-0').setScale(2).play(animationKey('sleep', wings));
-    label(this, 210, 'Zzz', 2).setX(WIDTH / 2 + 100);
-    button(this, isLastLevel ? 495 : 475, isLastLevel ? 'Jugar de nuevo' : 'Seguir', ['ENTER'], rules.next());
+    label(this, 150, `Tiempo ${formatTiempo(rules.tiempoMs)}`, 2).setX(x);
+    for (const part of drawCamita(this, x, 370)) part.setScale(2);
+    this.add.sprite(x, 290, 'panda-sleep-0').setScale(2).play(animationKey('sleep', wings));
+    label(this, 210, 'Zzz', 2).setX(x + 100);
+    if (tabla) drawTabla(this, tabla, puesto);
+    if (aviso) label(this, 36, aviso, 1);
+    button(this, isLastLevel ? 495 : 475, isLastLevel ? 'Jugar de nuevo' : 'Seguir', ['ENTER'], rules.next(), undefined, x);
   }
+}
+
+// Rows of puesto, name and Tiempo on the right half; `destacado` is the row just saved.
+function drawTabla(scene: Phaser.Scene, tabla: Fila[], destacado?: number) {
+  const left = WIDTH / 2;
+  pixelText(scene, WIDTH * 0.74, 145, 'Tabla de tiempos', 2);
+  tabla.forEach(({ nombre, tiempoMs }, i) => {
+    const color = i === destacado ? 0xffd54a : 0xffffff;
+    const cell = (x: number, text: string, origin: number) => pixelText(scene, x, 180 + i * 34, text, 2, color).setOrigin(origin, 0.5);
+    cell(left + 48, `${i + 1}.`, 1);
+    cell(left + 64, nombre, 0);
+    cell(WIDTH - 16, formatTiempo(tiempoMs), 1);
+  });
 }
 
 // A finger only counts as permission once it lifts. Where the browser has no fullscreen (iPhone), nothing happens.
