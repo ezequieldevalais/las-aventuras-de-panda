@@ -83,6 +83,35 @@ const TAIL = [
   '......KKK',
 ];
 
+// A Pompuda Panda arches her back, three pixels higher.
+const PUFFED_BODY = [
+  '..........KKKKKKK.........',
+  '.......KKKWWWWWWWKKK......',
+  '.....KKWWWWWWWWWWWWWKK....',
+  ...BODY.slice(1),
+];
+
+// The tail of a Pompuda Panda: a feather duster.
+const PUFFED_TAIL = [
+  '....K.K......',
+  '...KKKKK.K...',
+  '..KKhKKKKK...',
+  'KKKhhKKKKKK..',
+  '.KKhhKKKKKKK.',
+  'KKhhKKKKKKK..',
+  '.KhhKKKKKK...',
+  'KKhhKKKKKKK..',
+  '.KKhhKKKKK...',
+  'KKKhhKKKKKK..',
+  '.KKKhhKKKKKK.',
+  'KKKKhhKKKKKK.',
+  '.KKKKhhKKKKKK',
+  '..KKKKKKKKKKK',
+  '.K.KKKKKKKKKK',
+  '....K.KKKKKKK',
+  '......K.KKKK.',
+];
+
 const LEG = ['KWWWK', 'KWWWK', 'KWWWK', 'KWWWK', 'KWWWK', 'KWWWWK', 'KKKKKK'];
 
 // Alas de vampiro, rooted at their bottom right corner.
@@ -167,11 +196,12 @@ type Pose = {
   crouch?: number; // pixels the body sinks while the paws stay on the ground
   paw?: [number, number]; // front near leg reaching out: [x, y] of the paw
   lying?: boolean;
+  puffed?: boolean;
   // Back far, front far, back near, front near: [foot forward, foot up].
   legs?: [number, number][];
 };
 
-function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lying = false, ...pose }: Pose) {
+function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lying = false, puffed = false, ...pose }: Pose) {
   const body = (pose.body ?? 0) + crouch;
   const head = pose.head ?? body;
   const canvas = Array.from({ length: 32 }, () => Array<string>(44).fill('.'));
@@ -196,7 +226,9 @@ function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lyin
     const part = { rest: WING_FOLD, up: WING_UP, flat: WING_FLAT, down: WING_DOWN }[wing];
     // Where the bottom right corner goes.
     const [right, bottom] = { rest: [22, 18], up: [23, 16], flat: [23, 15], down: [22, 26] }[wing];
-    stamp(part, right - part[0].length, bottom - part.length + body);
+    // Folded, they ride on top of an arched back.
+    const arch = puffed && wing === 'rest' ? 3 : 0;
+    stamp(part, right - part[0].length, bottom - part.length + body - arch);
   };
   const face = blink ? HEAD.map((row, j) => BLINK[j - 7] ?? row) : HEAD;
   const drawHead = () => {
@@ -211,17 +243,38 @@ function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lyin
     stamp(CURLED_TAIL, 5, 28);
   } else {
     // The tail bends more the higher it is; its root does not move.
-    stamp(TAIL, 2, 6 + body, (row) => Math.round((sway * (TAIL.length - 1 - row)) / (TAIL.length - 1)));
+    const tail = puffed ? PUFFED_TAIL : TAIL;
+    stamp(tail, puffed ? 1 : 2, 21 - tail.length + body, (row) => Math.round((sway * (tail.length - 1 - row)) / (tail.length - 1)));
     leg(0, 15, true);
     leg(1, 29, true);
-    stamp(BODY, 8, 15 + body);
+    if (puffed) stamp(PUFFED_BODY, 8, 13 + body);
+    else stamp(BODY, 8, 15 + body);
     if (wing === 'down') wings();
     leg(2, 9, false);
     if (!paw) leg(3, 25, false);
     drawHead();
     if (paw) stamp(PAW, ...paw);
   }
+  if (puffed) bristle(canvas);
   return canvas.map((row) => row.join(''));
+}
+
+// Tufts of fur sticking out of the outline, above the paws and never off the Alas de vampiro.
+function bristle(canvas: string[][]) {
+  const tufts: [number, number][] = [];
+  for (let y = 1; y < 25; y++)
+    for (let x = 1; x < 43; x++) {
+      if (canvas[y][x] !== '.' || (x + 2 * y) % 3) continue;
+      const fur = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(
+        ([dx, dy]) => canvas[y + dy][x + dx] === 'K' && !'Vv.w'.includes(canvas[y + 2 * dy]?.[x + 2 * dx] ?? '.'),
+      );
+      if (!fur) continue;
+      tufts.push([x, y]);
+      // Every other tuft is a pixel longer.
+      const [farX, farY] = [x - fur[0], y - fur[1]];
+      if (x % 2 && canvas[farY]?.[farX] === '.') tufts.push([farX, farY]);
+    }
+  for (const [x, y] of tufts) canvas[y][x] = 'K';
 }
 
 // Diagonal pairs of legs move together; the body rises as they cross.
@@ -232,9 +285,9 @@ const DROP: [number, number][] = [[-1, 0], [2, 0], [-2, 0], [3, 0]];
 
 type Anim = { frames: string[][]; rate: number; repeat?: number };
 
-function animations(alas: boolean): Record<string, Anim> {
+function animations(alas: boolean, puffed: boolean): Record<string, Anim> {
   const wing: Wing | undefined = alas ? 'rest' : undefined;
-  const draw = (pose: Pose) => frame({ wing, ...pose });
+  const draw = (pose: Pose) => frame({ wing, puffed, ...pose });
   const asleep = (body: number) => draw({ lying: true, blink: true, body, head: 9 });
 
   return {
@@ -279,10 +332,15 @@ function animations(alas: boolean): Record<string, Anim> {
   };
 }
 
-// Texture animation names: panda-<name>, plus -alas with the Alas de vampiro.
+// Texture animation names: panda-<name>, plus -alas with the Alas de vampiro and -pompuda bristled.
 export const PANDA: Record<string, Anim> = Object.fromEntries(
   [false, true].flatMap((alas) =>
-    Object.entries(animations(alas)).map(([name, anim]) => [`panda-${name}${alas ? '-alas' : ''}`, anim]),
+    [false, true].flatMap((puffed) =>
+      Object.entries(animations(alas, puffed)).map(([name, anim]) => [
+        `panda-${name}${alas ? '-alas' : ''}${puffed ? '-pompuda' : ''}`,
+        anim,
+      ]),
+    ),
   ),
 );
 

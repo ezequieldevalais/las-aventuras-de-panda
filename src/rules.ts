@@ -3,6 +3,8 @@ import { START_X } from './level';
 
 export const MAX_HEARTS = 3;
 const INVULNERABLE_MS = 1500;
+// The end of invulnerability, when Panda flickers out of being Pompuda.
+const WARNING_MS = 400;
 const MAX_FLAPS = 3;
 const SWIPE_MS = 150;
 // From the start of one Golpe de gatito to the next.
@@ -20,6 +22,12 @@ export class Rules {
 
   get invulnerable() {
     return this.invulnerableMs > 0;
+  }
+
+  // Bristled while invulnerable; in the warning, every other tenth of a second.
+  get pompuda() {
+    const ms = this.invulnerableMs;
+    return ms > WARNING_MS || (ms > 0 && Math.floor(ms / 100) % 2 === 0);
   }
 
   // Game time, so a paused scene does not use up invulnerability.

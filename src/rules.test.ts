@@ -198,3 +198,30 @@ test('un nivel nuevo empieza con cero Atunes', () => {
   while (rules.hit() !== 'restart') rules.tick(2000);
   expect(new Rules().atunes).toBe(0);
 });
+
+test('Panda está Pompuda mientras nada que la toque la daña, y avisa antes de dejar de estarlo', () => {
+  const rules = new Rules();
+  expect(rules.pompuda).toBe(false);
+  rules.hit();
+  expect(rules.pompuda).toBe(true);
+  rules.tick(1050);
+  const seen = [];
+  for (let i = 0; i < 5; i++) {
+    seen.push(rules.pompuda);
+    rules.tick(100);
+  }
+  // Quedan 450, 350, 250, 150 y 50 ms.
+  expect(seen).toEqual([true, false, true, false, true]);
+  expect(rules.invulnerable).toBe(false);
+  expect(rules.pompuda).toBe(false);
+});
+
+test('Panda queda Pompuda al perder las Alas de vampiro y al caer en un Pozo', () => {
+  const conAlas = new Rules();
+  conAlas.eatChurro();
+  conAlas.hit();
+  expect(conAlas.pompuda).toBe(true);
+  const caida = new Rules();
+  caida.fall();
+  expect(caida.pompuda).toBe(true);
+});

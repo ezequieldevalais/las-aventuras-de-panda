@@ -5,7 +5,7 @@ import { HEIGHT, PUNTOS_DE_CONTROL } from '../level';
 import { MAX_HEARTS } from '../rules';
 import type { LevelScene } from '../scenes/LevelScene';
 
-// Corazones on screen, invulnerability blink, Puntos de control and falling into a Pozo.
+// Corazones on screen, Panda Pompuda, Puntos de control and falling into a Pozo.
 export default function health(level: LevelScene) {
   const { rules, panda } = level;
   animate(level, 'corazon', [FULL], PALETTE, 1);
@@ -17,13 +17,13 @@ export default function health(level: LevelScene) {
   const draw = () => hearts.forEach((h, i) => h.setTexture(i < rules.hearts ? 'corazon-0' : 'corazon-vacio-0'));
   draw();
 
-  level.onUpdate((time, delta) => {
+  level.onUpdate((_time, delta) => {
     rules.tick(delta);
     for (const x of PUNTOS_DE_CONTROL) if (panda.x >= x) rules.passPuntoDeControl(x);
 
     if (panda.y > HEIGHT + 40) fall(level);
 
-    panda.setAlpha(rules.invulnerable && Math.floor(time / 100) % 2 ? 0.3 : 1);
+    panda.pompuda = rules.pompuda;
     draw();
   });
 }

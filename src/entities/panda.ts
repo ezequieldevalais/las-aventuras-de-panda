@@ -4,8 +4,8 @@ import { animate } from '../art/texture';
 import { JUMP_SPEED, SPEED } from '../level';
 import { salto } from '../sounds';
 
-export function animationKey(name: string, wings: boolean) {
-  return `panda-${name}${wings ? '-alas' : ''}`;
+export function animationKey(name: string, wings: boolean, pompuda = false) {
+  return `panda-${name}${wings ? '-alas' : ''}${pompuda ? '-pompuda' : ''}`;
 }
 
 export class Panda extends Phaser.Physics.Arcade.Sprite {
@@ -16,6 +16,8 @@ export class Panda extends Phaser.Physics.Arcade.Sprite {
   onAirJump?: () => void;
   // Set by a feature: she has the Alas de vampiro.
   wings = false;
+  // Set by a feature: her fur stands on end.
+  pompuda = false;
   private action = '';
   private actionUntil = 0;
   private wasOnGround = true;
@@ -70,7 +72,16 @@ export class Panda extends Phaser.Physics.Arcade.Sprite {
     if (this.scene.time.now < this.actionUntil && (onGround || this.action !== 'land')) name = this.action;
     // Without the Alas de vampiro there is no flapping.
     if (name === 'flap' && !this.wings) name = 'jump';
-    this.play(animationKey(name, this.wings), true);
+    this.playKeepingPace(animationKey(name, this.wings, this.pompuda));
+  }
+
+  // Bristling or calming down carries on mid-stride: the warning flickers too fast to start over each time.
+  private playKeepingPace(key: string) {
+    const { currentAnim, currentFrame, accumulator } = this.anims;
+    const other = currentAnim?.key.replace('-pompuda', '') === key.replace('-pompuda', '') && currentAnim.key !== key;
+    if (!other) return void this.play(key, true);
+    this.play({ key, startFrame: currentFrame!.index - 1 });
+    this.anims.accumulator = accumulator;
   }
 
   sleepAt(x: number, y: number) {
