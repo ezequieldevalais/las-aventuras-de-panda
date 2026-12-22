@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { START_X } from './level';
-import { Bandurria, Rules, chaquetaFlight, liebreRun, fogonPhase, teroAttack, RamaFloja, truchaJump } from './rules';
+import { Bandurria, Rules, chaquetaFlight, liebreRun, fogonPhase, teroAttack, RamaFloja, truchaJump, formatTiempo } from './rules';
 
 // A level with Panda already out of the Caja it starts in.
 function outside(...args: ConstructorParameters<typeof Rules>) {
@@ -543,4 +543,45 @@ test('la Trucha salta en arco: sale del Agua, llega a su altura a mitad de camin
   expect(at(550)).toMatchObject({ x: 500, y: 300 });
   expect(at(1099).x).toBeCloseTo(480, 0);
   expect(at(1099).y).toBeGreaterThan(490);
+});
+
+test('el Tiempo corre desde que empieza el nivel, también dentro de la Caja', () => {
+  const rules = new Rules();
+  expect(rules.tiempoMs).toBe(0);
+  rules.tick(500);
+  rules.leaveCaja();
+  rules.tick(700);
+  expect(rules.tiempoMs).toBe(1200);
+});
+
+test('el Tiempo no cuenta el Show, pero sí la protección de después', () => {
+  const rules = outside();
+  rules.tick(1000);
+  rules.startShow();
+  for (let i = 0; i < 100; i++) rules.tick(100);
+  expect([rules.inShow, rules.tiempoMs]).toEqual([false, 1000]);
+  rules.tick(100);
+  expect(rules.tiempoMs).toBe(1100);
+});
+
+test('el Tiempo se frena en la Camita', () => {
+  const rules = outside();
+  rules.tick(1000);
+  rules.reachBed();
+  rules.tick(5000);
+  expect(rules.tiempoMs).toBe(1000);
+});
+
+test('el Tiempo sigue donde estaba al volver desde una Caja y empieza de cero en otro nivel', () => {
+  const rules = outside();
+  rules.tick(2000);
+  rules.fall();
+  rules.tick(1000);
+  const { levelIndex, previousAtunes, caja, secretoUsed, tiempoMs } = rules.retry();
+  expect(new Rules(levelIndex, previousAtunes, caja, secretoUsed, tiempoMs).tiempoMs).toBe(3000);
+  expect(new Rules(rules.next().levelIndex).tiempoMs).toBe(0);
+});
+
+test('el Tiempo se lee como minutos, segundos y décimas, sin redondear hacia arriba', () => {
+  expect([0, 9950, 83_400, 59_999, 600_000].map(formatTiempo)).toEqual(['0:00.0', '0:09.9', '1:23.4', '0:59.9', '10:00.0']);
 });

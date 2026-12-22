@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { GRAVITY, HEIGHT, WIDTH } from './level';
 import { LevelScene } from './scenes/LevelScene';
-import { EndScene, PauseScene, StartScene } from './scenes/screens';
+import { NombreScene } from './scenes/NombreScene';
+import { EndScene, PauseScene, StartScene, TablasScene } from './scenes/screens';
 import { touchControls } from './touch';
 
 const game = new Phaser.Game({
@@ -11,7 +12,7 @@ const game = new Phaser.Game({
   backgroundColor: '#a9d8f0',
   scale: { parent: 'game', mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   physics: { default: 'arcade', arcade: { gravity: { x: 0, y: GRAVITY } } },
-  scene: [StartScene, LevelScene, PauseScene, EndScene],
+  scene: [StartScene, LevelScene, PauseScene, NombreScene, EndScene, TablasScene],
 });
 
 touchControls(game);
