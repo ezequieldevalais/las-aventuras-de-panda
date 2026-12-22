@@ -14,7 +14,7 @@ const MELODY: Melody = {
 const GLIDE = 130;
 
 // The top of what is under her feet, so she does not dance in mid air. Over nothing solid, where she is.
-function floorUnder(level: LevelScene, x: number, feet: number) {
+export function floorUnder(level: LevelScene, x: number, feet: number) {
   const tops = (level.solids.getChildren() as Phaser.GameObjects.Rectangle[])
     .filter((s) => Math.abs(s.x - x) <= s.width / 2 && s.y - s.height / 2 >= feet - 4)
     .map((s) => s.y - s.height / 2);

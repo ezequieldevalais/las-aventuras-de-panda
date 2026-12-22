@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { PAISAJES, type Paisaje } from '../art/paisaje';
 import { GROUND_Y, HEIGHT, WIDTH } from '../level';
+import { breakPeak, brokenPeaks, PEAKS, SCROLL_FACTOR } from '../mountain';
 import type { LevelScene } from '../scenes/LevelScene';
 
 type Rnd = Phaser.Math.RandomDataGenerator;
@@ -13,7 +14,8 @@ export default function forest(level: LevelScene) {
   if (c.sky.length) sky(level, c.sky);
   if (name === 'tarde') sunset(level);
   if (name === 'noche') night(level);
-  layer(level, 'bosque-montanas', -40, 0.1, (p) => mountains(p, c));
+  const reach = WIDTH + (level.layout.width - WIDTH) * SCROLL_FACTOR;
+  for (let tile = 0; tile * WIDTH < reach; tile++) mountainTile(level, tile);
   layer(level, 'bosque-abetos-lejos', -30, 0.25, (p, rnd) => firs(p, rnd, 24, 418, 60, 115, c.farFirs, c.trunk));
   layer(level, 'bosque-abetos-cerca', -20, 0.5, (p, rnd) => firs(p, rnd, 11, 440, 130, 230, c.nearFirs, c.trunk));
   layer(level, 'bosque-matas', -10, 0.75, (p, rnd) => bushes(p, rnd, c));
@@ -22,6 +24,23 @@ export default function forest(level: LevelScene) {
   // Darkness under the Ramas. A rectangle: a texture that wide would be too big for a phone.
   for (const { x, width } of level.layout.sectoresDeRamas)
     level.add.rectangle(x, GROUND_Y, width, HEIGHT - GROUND_Y, 0x1c1822).setOrigin(0).setDepth(-7);
+}
+
+// One repetition of the mountains. A broken one has a texture of its own, so the rest stay whole.
+function mountainTile(level: LevelScene, tile: number) {
+  const { name } = level.layout;
+  const broken = brokenPeaks(tile);
+  const key = `bosque-montanas-${name}${broken.length ? `-rota${broken.join('')}` : ''}`;
+  sprite(level, key, tile * WIDTH, 0, WIDTH, HEIGHT, (p) => mountains(p, PAISAJES[name], broken))
+    .setScrollFactor(SCROLL_FACTOR, 0)
+    .setDepth(-40)
+    .setName(`montanas-${tile}`);
+}
+
+export function breakMountain(level: LevelScene, tile: number, peak: number) {
+  breakPeak(tile, peak);
+  level.children.getByName(`montanas-${tile}`)?.destroy();
+  mountainTile(level, tile);
 }
 
 // Fixed to the screen, behind everything.
@@ -166,14 +185,12 @@ function layer(level: LevelScene, seed: string, depth: number, factor: number, d
 }
 
 // Snowy Andes with the lake at their feet.
-function mountains(p: Pixels, { mountain: [fill, shade, edge, snowFill, snowShade], lake: [water, shine, ripple] }: Paisaje) {
-  const peaks = [
-    [90, 190, 230],
-    [330, 130, 260],
-    [560, 210, 220],
-    [780, 160, 250],
-  ];
-  for (const [x, top, half] of peaks) {
+function mountains(p: Pixels, { mountain: [fill, shade, edge, snowFill, snowShade], lake: [water, shine, ripple] }: Paisaje, broken: number[]) {
+  for (const [i, [x, top, half]] of PEAKS.entries()) {
+    if (broken.includes(i)) {
+      brokenPeak(p, x, top, half, [fill, shade, edge]);
+      continue;
+    }
     p.polygon([[x - half, 360], [x, top], [x + half, 360]], fill);
     // The shaded side of the mountain.
     p.polygon([[x, top], [x + half, 360], [x + half * 0.25, 360]], shade);
@@ -196,6 +213,22 @@ function mountains(p: Pixels, { mountain: [fill, shade, edge, snowFill, snowShad
     const y = 368 + (x % 3) * 5;
     p.rect(x, y, 46, 2, ripple);
     p.rect(x + 14, y + 6, 18, 2, shine);
+  }
+}
+
+// The summit blown off: a jagged rim and cracks. It goes no deeper than 64, so that no part of it crosses into the
+// next repetition.
+function brokenPeak(p: Pixels, x: number, top: number, half: number, [fill, shade, edge]: number[]) {
+  const slope = half / (360 - top);
+  const rim = [[-55, 55], [-25, 38], [-8, 62], [18, 44], [35, 64], [50, 50]].map(([dx, dy]): Point => [x + dx * slope, top + dy]);
+  p.polygon([[x - half, 360], ...rim, [x + half, 360]], fill);
+  p.polygon([...rim.slice(3), [x + half, 360], [x + half * 0.25, 360]], shade);
+  const outline: Point[] = [[x - half, 360], ...rim, [x + half, 360]];
+  outline.slice(1).forEach(([toX, toY], i) => p.line(...outline[i], toX, toY, edge));
+  for (const [from, dx] of [[2, 14], [4, -12]]) {
+    const [cx, cy] = rim[from];
+    p.line(cx, cy, cx + dx, cy + 28, edge);
+    p.line(cx + dx, cy + 28, cx + dx / 3, cy + 52, edge);
   }
 }
 
