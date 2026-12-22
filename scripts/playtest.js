@@ -1,7 +1,8 @@
 // Run `npm run dev`, click Jugar (or set window.__level to 0 día, 1 tarde, 2 noche), then run this file's contents in the page
 // (Chrome console or javascript_tool). Read progress and result in `__bot`.
 // State for spot checks: __game.scene.getScene('level') -> .panda, .rules.
-// Teleport: level.panda.body.reset(x, y). The bot ignores platforms and Churros.
+// Teleport: level.panda.body.reset(x, y). The bot ignores platforms and Churros,
+// and teleports across the Agua: hop the Plataformas móviles by hand to test them.
 (async () => {
   if (window.__level !== undefined) {
     window.__game.scene.getScenes(true)[0].scene.start('level', { levelIndex: window.__level });
@@ -25,6 +26,9 @@
       window.__game.events.off('step', step);
       return;
     }
+    // Shortcut over the Agua: the bot cannot time the Plataformas móviles.
+    const agua = layout.aguas.find((a) => panda.x > a.x - 45 && panda.x < a.x + a.width);
+    if (agua) panda.body.reset(agua.x + agua.width + 60, 420);
     const now = performance.now();
     // Bandurrias are jumped over, never swiped: that would only anger them.
     const near = (o) => o !== panda && !o.texture?.key.startsWith('bandurria') && o.body?.enable && o.body.moves && o.x > panda.x && o.x - panda.x < 105 && Math.abs(o.y - panda.y) < 70;

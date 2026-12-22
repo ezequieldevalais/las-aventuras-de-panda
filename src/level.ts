@@ -11,8 +11,23 @@ export const JUMP_SPEED = 620;
 export const START_X = 120;
 
 // Everything that changes from one level to the next. Add a field here and its entries to the levels below.
+// A support over the Agua: x, y is the top-left corner of its deck, which goes to x + dx, y + dy (both positive)
+// and back every `seconds`.
+export type PlataformaMovil = {
+  kind: 'kayak' | 'tabla';
+  x: number;
+  y: number;
+  width: number;
+  dx?: number;
+  dy?: number;
+  seconds: number;
+};
+
 type LevelData = {
   width: number;
+  // Lake or river: gaps in the path, only crossed on the Plataformas móviles.
+  aguas: { x: number; width: number }[];
+  plataformasMoviles: PlataformaMovil[];
   // Gaps in the path.
   pozos: { x: number; width: number }[];
   platforms: { x: number; y: number; width: number }[];
@@ -42,6 +57,8 @@ const jumpDistance = SPEED * ((2 * JUMP_SPEED) / GRAVITY);
 // ((31420 - 120) / 260). Lining up swipes, waiting on Enemigos and getting Churros add to it: 2 to 3 min.
 const DIA: LevelData = {
   width: 31600,
+  aguas: [],
+  plataformasMoviles: [],
   pozos: [
     { x: 2400, width: 130 }, { x: 3700, width: 130 }, { x: 6200, width: 140 }, { x: 8400, width: 130 },
     { x: 8750, width: 130 }, { x: 11000, width: 150 }, { x: 12800, width: 140 }, { x: 15400, width: 160 },
@@ -127,12 +144,13 @@ const DIA: LevelData = {
 };
 
 // Self-check, run on import (so by `npm test` too): a broken layout fails loudly.
-function defineLevel(name: string, data: LevelData): Level {
-  const { width, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros } = data;
+export function defineLevel(name: string, data: LevelData): Level {
+  const { width, aguas, plataformasMoviles, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros } = data;
   const bedX = width - 180;
   const end = { x: width, width: 0 };
-  const ground = [...pozos, end].map(({ x }, i) => ({
-    fromX: i ? pozos[i - 1].x + pozos[i - 1].width : 0,
+  const gaps = [...pozos, ...aguas].sort((a, b) => a.x - b.x);
+  const ground = [...gaps, end].map(({ x }, i) => ({
+    fromX: i ? gaps[i - 1].x + gaps[i - 1].width : 0,
     toX: x,
   }));
 
@@ -146,6 +164,28 @@ function defineLevel(name: string, data: LevelData): Level {
     check(width <= jumpDistance * 0.75, `Pozo at ${from} is too wide to jump`);
     const covered = puntosDeControl.some((c) => c < from && from - c <= 1000);
     check(covered, `no Punto de control before the Pozo at ${from}`);
+  }
+  for (const { x: from, width } of aguas) {
+    const to = from + width;
+    check(puntosDeControl.some((c) => c < from && from - c <= 400), `no Punto de control before the Agua at ${from}`);
+    // Every jump from one support to the next must work wherever the two happen to be.
+    const shore = { x: 0, width: 0, y: GROUND_Y, dx: 0, dy: 0 };
+    const supports = [
+      { ...shore, x: from },
+      ...plataformasMoviles.filter((p) => p.x >= from && p.x < to).sort((a, b) => a.x - b.x),
+      { ...shore, x: to },
+    ];
+    supports.slice(1).forEach((next, i) => {
+      const { x, width, y, dx = 0, dy = 0 } = supports[i];
+      const widest = next.x + (next.dx ?? 0) - (x + width);
+      const narrowest = next.x - (x + width + dx);
+      // Time in the air until she comes down on the next deck; NaN if it is higher than the jump.
+      const rise = y + dy - next.y;
+      const airTime = (JUMP_SPEED + Math.sqrt(JUMP_SPEED ** 2 - 2 * GRAVITY * rise)) / GRAVITY;
+      check(widest <= SPEED * airTime * 0.75, `cannot jump from ${x} to ${next.x}`);
+      // Panda's body is 52 wide.
+      check(narrowest >= 60, `Panda could walk from ${x} to ${next.x}`);
+    });
   }
   for (const p of platforms) {
     const clear = (from: number, to: number) => p.x >= to + 120 || p.x + p.width <= from - 120;
@@ -180,8 +220,18 @@ function defineLevel(name: string, data: LevelData): Level {
 }
 
 // Plain copies of the day for now: each ticket adds its own fields here.
+// The lago Nahuel Huapi: a short stretch before the Camita, on extra length past the day's layout.
+const LAGO = { x: 31600, width: 1270 };
+const kayak = (x: number) => ({ kind: 'kayak' as const, x, y: 460, width: 130, dx: 90, seconds: 3.2 });
+const tabla = (x: number) => ({ kind: 'tabla' as const, x, y: 420, width: 110, dy: 40, seconds: 2.6 });
+
 const TARDE: LevelData = {
   ...DIA,
+  width: 33200,
+  aguas: [LAGO],
+  plataformasMoviles: [kayak(31665), tabla(31950), kayak(32125), tabla(32410), kayak(32585)],
+  puntosDeControl: [...DIA.puntosDeControl, 31450],
+  atunes: [...DIA.atunes, ...[31950, 32410].flatMap((x) => arc(x + 55, 350, 40))],
 };
 
 const NOCHE: LevelData = {

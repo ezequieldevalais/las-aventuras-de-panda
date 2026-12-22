@@ -84,3 +84,20 @@ export function graznido(scene: Phaser.Scene) {
   honk();
   setTimeout(honk, 200);
 }
+
+// Falling into the Agua: a burst of noise that gets muffled as it sinks.
+export function chapuzon(scene: Phaser.Scene) {
+  const ctx = audio(scene);
+  const seconds = 0.5;
+  const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
+  buffer.getChannelData(0).forEach((_, i, data) => (data[i] = Math.random() * 2 - 1));
+  const noise = ctx.createBufferSource();
+  noise.buffer = buffer;
+  const muffle = ctx.createBiquadFilter();
+  muffle.type = 'lowpass';
+  muffle.frequency.setValueAtTime(3000, ctx.currentTime);
+  muffle.frequency.linearRampToValueAtTime(300, ctx.currentTime + seconds);
+  muffle.connect(envelope(ctx, seconds, 0.4));
+  noise.connect(muffle);
+  noise.start();
+}
