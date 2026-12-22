@@ -1,13 +1,8 @@
 import Phaser from 'phaser';
-import { IDLE, PALETTE, WALK } from '../art/panda';
+import { CLAWS, PALETTE, PANDA } from '../art/panda';
 import { animate } from '../art/texture';
 import { JUMP_SPEED, SPEED } from '../level';
 import { salto } from '../sounds';
-
-// The sleeping Panda is still vector art.
-const BLACK = 0x1c1c22;
-const WHITE = 0xffffff;
-const PINK = 0xf2a0ac;
 
 export class Panda extends Phaser.Physics.Arcade.Sprite {
   private cursors: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -15,6 +10,11 @@ export class Panda extends Phaser.Physics.Arcade.Sprite {
 
   // Set by a feature: jump pressed while in the air.
   onAirJump?: () => void;
+  // Set by a feature: she has the Alas de vampiro.
+  wings = false;
+  private action = '';
+  private actionUntil = 0;
+  private wasOnGround = true;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     drawTextures(scene);
@@ -33,9 +33,7 @@ export class Panda extends Phaser.Physics.Arcade.Sprite {
     const dir = Number(right.isDown || this.wasd.D.isDown) - Number(left.isDown || this.wasd.A.isDown);
     this.setVelocityX(dir * SPEED);
     if (dir) this.setFlipX(dir < 0);
-    if (this.body!.blocked.down) this.play(dir ? 'panda-walk' : 'panda-idle', true);
-    // In the air: hold a stride.
-    else this.stop().setTexture('panda-walk-0');
+    this.animateMove(dir);
 
     // Both keys are read every frame so neither keeps a stale "just pressed" flag.
     const pressedSpace = Phaser.Input.Keyboard.JustDown(space);
@@ -51,46 +49,38 @@ export class Panda extends Phaser.Physics.Arcade.Sprite {
     return this.cursors.space.isDown || this.cursors.up.isDown;
   }
 
+  // A short animation that takes over from moving: land, swipe, hurt or flap.
+  act(action: 'land' | 'swipe' | 'hurt' | 'flap', ms: number) {
+    this.action = action;
+    this.actionUntil = this.scene.time.now + ms;
+  }
+
+  private animateMove(dir: number) {
+    const onGround = this.body!.blocked.down;
+    if (onGround && !this.wasOnGround) this.act('land', 120);
+    this.wasOnGround = onGround;
+
+    const vy = this.body!.velocity.y;
+    let name = onGround ? (dir ? 'walk' : 'idle') : vy < 0 ? 'jump' : this.wings && this.jumpHeld ? 'glide' : 'fall';
+    // Leaving the ground cuts a landing short.
+    if (this.scene.time.now < this.actionUntil && (onGround || this.action !== 'land')) name = this.action;
+    // Without the Alas de vampiro there is no flapping.
+    if (name === 'flap' && !this.wings) name = 'jump';
+    this.play(this.animationKey(name), true);
+  }
+
+  private animationKey(name: string) {
+    return `panda-${name}${this.wings ? '-alas' : ''}`;
+  }
+
   sleepAt(x: number, y: number) {
     (this.body as Phaser.Physics.Arcade.Body).enable = false;
-    this.stop().setTexture('panda-dormido').setFlipX(false).setPosition(x, y);
+    this.setFlipX(false).setPosition(x, y).play(this.animationKey('settle')).chain(this.animationKey('sleep'));
   }
 }
 
-// Panda facing right, feet on the bottom edge.
 function drawTextures(scene: Phaser.Scene) {
-  if (scene.textures.exists('panda-dormido')) return;
-  const g = scene.make.graphics({}, false);
-
-  animate(scene, 'panda-idle', IDLE, PALETTE, 5);
-  animate(scene, 'panda-walk', WALK, PALETTE, 10);
-
-  // Curled up, eyes closed. 80x60.
-  g.clear();
-  body(g, 36, 43);
-  head(g, 58, 42);
-  g.lineStyle(2, BLACK);
-  g.lineBetween(52, 41, 58, 41).lineBetween(64, 41, 70, 41);
-  g.lineStyle(10, BLACK);
-  g.strokePoints([{ x: 14, y: 45 }, { x: 24, y: 54 }, { x: 48, y: 55 }] as Phaser.Math.Vector2[]);
-  g.generateTexture('panda-dormido', 80, 60);
-  g.destroy();
-}
-
-function body(g: Phaser.GameObjects.Graphics, x: number, y: number) {
-  g.fillStyle(WHITE).fillEllipse(x, y, 52, 30);
-  g.lineStyle(2, BLACK).strokeEllipse(x, y, 52, 30);
-  // Heart-shaped patch on the back.
-  g.fillStyle(BLACK).fillCircle(x - 9, y - 8, 6).fillCircle(x + 1, y - 8, 6);
-  g.fillTriangle(x - 15, y - 6, x + 7, y - 6, x - 4, y + 7);
-}
-
-function head(g: Phaser.GameObjects.Graphics, x: number, y: number) {
-  g.fillStyle(BLACK).fillTriangle(x - 15, y - 4, x - 13, y - 23, x - 1, y - 13);
-  g.fillTriangle(x + 15, y - 4, x + 13, y - 23, x + 1, y - 13);
-  g.fillStyle(WHITE).fillCircle(x, y, 16);
-  g.lineStyle(2, BLACK).strokeCircle(x, y, 16);
-  // Black cap over the top of the head.
-  g.fillStyle(BLACK).slice(x, y, 16, Math.PI * 1.15, Math.PI * 1.85).fillPath();
-  g.fillStyle(PINK).fillTriangle(x + 2, y + 4, x + 8, y + 4, x + 5, y + 8);
+  if (scene.textures.exists('panda-claws-0')) return;
+  for (const [name, { frames, rate, repeat }] of Object.entries(PANDA)) animate(scene, name, frames, PALETTE, rate, repeat);
+  animate(scene, 'panda-claws', [CLAWS], PALETTE, 1);
 }
