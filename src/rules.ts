@@ -13,6 +13,7 @@ export class Rules {
   hearts = MAX_HEARTS;
   puntoDeControlX = START_X;
   wings = false;
+  atunes = 0;
   private invulnerableMs = 0;
   private flaps = MAX_FLAPS;
   private swipeWaitMs = 0;
@@ -61,6 +62,10 @@ export class Rules {
     if (this.over) return;
     if (this.wings) this.hearts = Math.min(MAX_HEARTS, this.hearts + 1);
     this.wings = true;
+  }
+
+  eatAtun() {
+    if (!this.over) this.atunes++;
   }
 
   // Returns whether Panda flapped.

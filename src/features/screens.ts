@@ -12,6 +12,6 @@ export default function screens(level: LevelScene) {
     if (ending || !level.rules.won) return;
     ending = true;
     // Long enough to see Panda fall asleep in the Camita.
-    level.time.delayedCall(2500, () => level.scene.start('end'));
+    level.time.delayedCall(2500, () => level.scene.start('end', { atunes: level.rules.atunes }));
   });
 }
