@@ -93,9 +93,14 @@ export class Rules {
     return this.showMs > TRAS_SHOW_MS;
   }
 
+  // Panda is startled by the Jefe that just showed up: no control and nothing hurts her.
+  get susto() {
+    return this.pelea?.paso === 'entrada';
+  }
+
   // Whether the player moves her.
   get controllable() {
-    return !this.won && !this.inCaja && !this.inShow;
+    return !this.won && !this.inCaja && !this.inShow && !this.susto;
   }
 
   // Picked up the Secreto. Returns whether the Show started.
@@ -112,10 +117,10 @@ export class Rules {
     return this.invulnerableMs > 0;
   }
 
-  // Bristled while invulnerable; in the warning, every other tenth of a second.
+  // Bristled in the susto and while invulnerable; in the warning, every other tenth of a second.
   get pompuda() {
     const ms = this.invulnerableMs;
-    return ms > WARNING_MS || (ms > 0 && Math.floor(ms / 100) % 2 === 0);
+    return this.susto || ms > WARNING_MS || (ms > 0 && Math.floor(ms / 100) % 2 === 0);
   }
 
   // Game time, so a paused scene does not use up invulnerability.
@@ -138,7 +143,7 @@ export class Rules {
 
   // Returns whether a new Golpe de gatito came out.
   swipe() {
-    if (this.swipeWaitMs > 0 || this.over || this.inCaja || this.inShow) return false;
+    if (this.swipeWaitMs > 0 || this.over || this.inCaja || this.inShow || this.susto) return false;
     this.swipeWaitMs = SWIPE_EVERY_MS;
     this.stillMs = 0;
     return true;
@@ -146,7 +151,7 @@ export class Rules {
 
   // Touched by an Enemigo or a Planta con espinas.
   hit() {
-    if (this.invulnerable || this.showMs > 0 || this.over || this.inCaja) return 'ignored';
+    if (this.invulnerable || this.showMs > 0 || this.over || this.inCaja || this.susto) return 'ignored';
     this.stillMs = 0;
     if (this.wings) {
       this.wings = false;

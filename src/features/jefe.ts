@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { CLAVADO, PALETTE, PICADA, VUELA } from '../art/condor';
 import { pixelText } from '../art/text';
 import { animate } from '../art/texture';
+import { animationKey } from '../entities/panda';
 import { condorEn } from '../condor';
 import { hurt } from '../damage';
 import { swipeArea } from '../enemy';
@@ -120,6 +121,11 @@ export default function jefe(level: LevelScene) {
       pelea.tick(ms, panda.x);
       marca();
       pajaro();
+      // The susto: she stops short, without control.
+      if (rules.susto) {
+        panda.setVelocityX(0);
+        panda.play(animationKey(panda.body!.blocked.down ? 'idle' : 'fall', panda.wings, true), true);
+      }
       if (pelea.paso !== 'vencido') return;
       fin = true;
       walls(0, width);
