@@ -1,6 +1,6 @@
 // What every redesign of the three real levels has to keep. None of it depends on where things are.
 import { expect, test } from 'vitest';
-import { alturaEn, defineLevel, enHueco, LEVELS, START_X } from './level';
+import { alturaEn, defineLevel, enHueco, GROUND_Y, LEVELS, START_X } from './level';
 
 const [dia, tarde, noche] = LEVELS;
 
@@ -76,12 +76,24 @@ test.each(LEVELS)('el Secreto de $name no se alcanza de un salto desde el camino
   expect(alturaEn(level, x)! - 52 - 137).toBeGreaterThan(y + 16);
 });
 
-test('en el Día, caer de un camino alto al suelo no lleva a unas espinas', () => {
-  const ramas = dia.platforms.filter((p) => p.kind === 'rama' && !enHueco(dia, p.x));
+test.each([dia, tarde])('en $name, caer de un camino alto al suelo no lleva a unas espinas', (level) => {
+  const ramas = level.platforms.filter((p) => p.kind === 'rama' && !enHueco(level, p.x));
   expect(ramas.length).toBeGreaterThan(0);
   for (const { x, width, floja } of ramas) {
     // Where Panda's body (52 wide) comes down when she steps off either tip; under a floja one, anywhere.
     const caidas = floja ? [[x - 52, x + width + 52]] : [[x - 52, x], [x + width, x + width + 52]];
-    for (const [from, to] of caidas) expect(dia.thorns.filter((t) => t + 30 > from && t - 30 < to)).toEqual([]);
+    for (const [from, to] of caidas) expect(level.thorns.filter((t) => t + 30 > from && t - 30 < to)).toEqual([]);
   }
+});
+
+test('la tarde empieza en una meseta y su lago queda partido por islas', () => {
+  expect(alturaEn(tarde, START_X)).toBeLessThan(GROUND_Y);
+  expect(tarde.aguas.length).toBeGreaterThan(1);
+});
+
+test('la primera Liebre aparece en la tarde, en la playa entre dos Aguas', () => {
+  expect(dia.liebres).toEqual([]);
+  const [primera] = [...tarde.liebres].sort((a, b) => a - b);
+  expect(tarde.aguas.some((a) => a.x + a.width < primera)).toBe(true);
+  expect(tarde.aguas.some((a) => a.x > primera)).toBe(true);
 });

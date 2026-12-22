@@ -335,8 +335,8 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
     const cuts = [fromX, ...suelo.map(([x]) => x).filter((x) => x > fromX && x < toX), toX];
     return cuts.slice(1).map((to, j) => ({ fromX: cuts[j], toX: to, y: alturaEn(data, cuts[j])! }));
   });
-  // Only the Día for now: the other two are still flat.
-  if (name === 'día') {
+  // Not the Noche for now: it is still flat.
+  if (name !== 'noche') {
     const cambios = [
       ...suelo.filter(([, y], i) => i && y !== suelo[i - 1][1]).map(([x]) => ({ x, width: 0 })),
       ...platforms, ...aguas, end,
@@ -608,112 +608,149 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
 }
 
 // Tarde and noche give each feature its own stretch, so that no landing ends on the next one.
-// A Chimango meets Panda at about its x - 296: at y 445 she jumps over it; at 340 and 250 she stays down,
+// A Chimango meets Panda at about its x - 296: at walking height she jumps over it; higher up she stays down,
 // so nothing to jump goes near that spot.
 
-// The lago Nahuel Huapi, the whole Sector 2: calm, its Plataformas móviles barely move.
-const LAGO = { x: 9850, width: 11460 };
+// The lago Nahuel Huapi, in three stretches with islands between them.
 const kayak = (x: number) => ({ kind: 'kayak' as const, x, y: 460, width: 130, dx: 40, seconds: 3.2 });
-const tabla = (x: number) => ({ kind: 'tabla' as const, x, y: 420, width: 110, dy: 20, seconds: 2.6 });
-// Nine stretches of two kayak and tabla pairs, with a wide roca between one and the next, to rest on.
-const TRECHOS_LAGO = Array.from({ length: 9 }, (_, i) => LAGO.x + 100 + i * 1300);
-const ROCAS_LAGO = TRECHOS_LAGO.slice(1).map((x) => ({ x: x - 340, y: 420, width: 240 }));
-// In the middle one, a still roca instead of the first tabla: from it, straight up to the Churro.
-const ROCA_CHURRO = { x: TRECHOS_LAGO[4] + 260, y: 420, width: 110 };
+// A tabla goes down `dy` and back; the ones with a long way are the ascensores.
+const tabla = (x: number, y = 420, dy = 20) => ({ kind: 'tabla' as const, x, y, width: 110, dy, seconds: dy > 20 ? 3.6 : 2.6 });
 
 const TARDE: LevelData = {
   width: 31600,
-  suelo: [[0, GROUND_Y]],
-  aguas: [LAGO],
+  // 16 Trechos: mesetas, down to the lago, its islands and up to the camping. No two in a row are the same idea.
+  suelo: [
+    // La meseta, then el bajo.
+    [0, 330], [1240, 400], [1700, 470],
+    // Los barrancos, then the Derrumbe and entre las copas.
+    [3200, 400], [3500, 330], [4680, 400], [5130, 330], [5500, 470],
+    // El acantilado, over the muelles.
+    [8850, 400], [9150, 330],
+    // La isla alta.
+    [12000, 400], [12400, 330], [12800, 260], [13300, 330], [13700, 400],
+    // La playa.
+    [16370, 470], [17500, 400],
+    // Terrazas.
+    [21060, 470], [21900, 400], [22900, 330], [23900, 260],
+    // La hondonada.
+    [24500, 470], [25200, 400],
+    // Puente sobre el campamento.
+    [26750, 260], [27100, 470],
+    // Camping de abajo, then último fuego.
+    [27950, 330], [28400, 400], [29300, 470], [29640, 400], [30480, 470],
+  ],
+  aguas: [{ x: 9850, width: 2150 }, { x: 14000, width: 2370 }, { x: 18000, width: 3060 }],
   sectoresDeRamas: [],
-  plataformasMoviles: TRECHOS_LAGO.flatMap((x) => [kayak(x), tabla(x + 260), kayak(x + 480), tabla(x + 740)]).filter(
-    (p) => p.x !== ROCA_CHURRO.x,
-  ),
-  rocas: [...ROCAS_LAGO, ROCA_CHURRO],
+  plataformasMoviles: [
+    // Muelles.
+    kayak(9950), tabla(10210), kayak(10430), tabla(10690), kayak(11250), tabla(11510), kayak(11730),
+    // Las rocas: down from the highest one.
+    tabla(14980, 320, 60), kayak(15470), tabla(16130, 400),
+    // Ascensores.
+    kayak(18110), tabla(18370, 360, 60), tabla(18850, 300, 80), tabla(19370, 340, 80), kayak(19590), tabla(19850, 360, 60),
+    tabla(20310, 360, 60), kayak(20530), tabla(20790),
+  ],
+  rocas: [
+    { x: 10910, y: 420, width: 240 },
+    { x: 14110, y: 390, width: 120 }, { x: 14360, y: 320, width: 110 }, { x: 14600, y: 250, width: 250 },
+    { x: 15220, y: 400, width: 120 }, { x: 15740, y: 390, width: 260 },
+    { x: 18600, y: 330, width: 120 }, { x: 19080, y: 300, width: 190 }, { x: 20070, y: 360, width: 130 },
+  ],
   cascadas: [],
-  pozos: [
-    { x: 1130, width: 130 }, { x: 3440, width: 140 }, { x: 6040, width: 150 }, { x: 9220, width: 140 },
-    { x: 21700, width: 160 }, { x: 24610, width: 140 }, { x: 27040, width: 140 }, { x: 27520, width: 160 },
-    { x: 27960, width: 160 },
-  ],
+  pozos: [{ x: 1080, width: 160 }, { x: 3900, width: 150 }, { x: 4500, width: 180 }, { x: 5000, width: 130 }, { x: 29500, width: 140 }],
   platforms: [
-    // First climb: two trees, then over the Derrumbe.
-    { kind: 'rama', x: 6640, y: 370, width: 140 },
-    { kind: 'rama', x: 6890, y: 290, width: 140 },
-    // From the top of the Derrumbe, instead of dropping off it, up to the Secreto.
-    { kind: 'rama', x: 7230, y: 190, width: 130 },
-    { kind: 'saliente', x: 8410, y: 370, width: 200 },
-    { kind: 'rama', x: 8690, y: 290, width: 160 },
-    { kind: 'saliente', x: 26230, y: 370, width: 200 },
-    { kind: 'rama', x: 26510, y: 290, width: 160 },
+    ...ramas([
+      // Two trees, then over the Derrumbe.
+      [6640, 370, 140], [6890, 290, 140],
+      // Entre las copas.
+      [7750, 370, 160], [8030, 300, 160], [8320, 300, 150], [8600, 240, 150],
+      // On top of la isla alta, under the Mate.
+      [12950, 190, 150],
+      // La playa.
+      [17120, 370, 140], [17350, 300, 140],
+      // Puente sobre el campamento. The second one is firm: there are espinas under it.
+      [27210, 260, 130, 'floja'], [27480, 260, 130],
+    ]),
+    // The ways up: out of la hondonada and out of the campamento.
+    { kind: 'saliente', x: 26480, y: 330, width: 180 },
+    { kind: 'saliente', x: 27740, y: 400, width: 150 },
   ],
-  thorns: [
-    1880, 2690, 4860, 23440, 25050, 28330, 29080,
-  ],
+  // Past where a jump into la hondonada comes down, and never where Panda falls from a high way.
+  thorns: [700, 2690, 5950, 17800, 24860, 25070, 27580],
   puntosDeControl: [
-    900, 3210, 5800, 9020, 9460,
-    // In the lago, on each wide roca.
-    ...ROCAS_LAGO.map((r) => r.x + r.width / 2),
-    21460, 24380, 26840, 27280, 29850,
+    900, 3040, 4330, 6300, 9460, 11030, 12200, 13850, 14725, 15870, 16560, 17650, 19175, 20135, 21460, 23050, 24330, 26850, 28150, 29400,
   ],
   cajas: [9460, 21460],
-  churros: [{ x: 8770, y: 250 }, { x: ROCA_CHURRO.x + 55, y: 230 }, { x: 26590, y: 250 }],
-  secreto: { x: 7295, y: 100, kind: 'mate' },
+  churros: [{ x: 8690, y: 160 }, { x: 14780, y: 100 }, { x: 26900, y: 170 }],
+  // High on la isla alta: only a jump from its Rama gets there.
+  secreto: { x: 13025, y: 50, kind: 'mate' },
+  // Most mark a high way, one over each Rama without a Churro.
   atunes: [
-    ...[530, 6470, 22140, 29380, 30900].flatMap(row),
-    // Over Pozos.
-    ...[1195, 6115, 24680, 28040].flatMap((x) => arc(x, 380, 50)),
-    // Over Plantas con espinas.
-    ...[1880, 29080].flatMap((x) => arc(x, 370, 50)),
-    // From tree to tree and over each Derrumbe.
-    { x: 6710, y: 340 },
-    { x: 6960, y: 260 },
-    { x: 7100, y: 200 },
-    // After each Churro, for the Alas.
-    ...[9310, 27130].flatMap((x) => arc(x, 150, 30)),
-    // Over the lago: the first tabla of every other stretch.
-    ...TRECHOS_LAGO.filter((_, i) => i % 2 === 1).flatMap((x) => arc(x + 315, 350, 40)),
+    ...rowAt(800, 300),
+    ...row(2350),
+    // Over the Pozos of los barrancos.
+    ...arc(3975, 230, 50),
+    ...arc(4590, 230, 50),
+    ...[
+      // From tree to tree and over the Derrumbe.
+      [6710, 330], [6960, 250], [7100, 200],
+      // Entre las copas.
+      [7830, 330], [8110, 260], [8395, 260],
+    ].map(([x, y]) => ({ x, y })),
+    ...rowAt(9200, 300),
+    // Muelles.
+    ...arc(10265, 350, 40),
+    ...arc(11565, 350, 40),
+    ...rowAt(12430, 300),
+    ...[
+      // Under the Mate.
+      [12985, 150], [13065, 150],
+      // Las rocas.
+      [14170, 350], [14415, 280], [15280, 360], [15800, 350],
+      // La playa.
+      [17190, 330], [17420, 260],
+      // Ascensores.
+      [18660, 290], [18905, 230], [19130, 260], [19220, 260], [19425, 270], [20135, 320], [20365, 290],
+    ].map(([x, y]) => ({ x, y })),
+    ...rowAt(22600, 370),
+    ...rowAt(23950, 230),
+    // Down the drop into la hondonada.
+    { x: 24535, y: 250 }, { x: 24565, y: 340 },
+    ...rowAt(25850, 370),
+    // Up the pared, over the puente and out of the campamento.
+    { x: 26555, y: 290 }, { x: 26780, y: 210 }, { x: 27275, y: 220 }, { x: 27545, y: 220 }, { x: 27815, y: 360 },
+    ...arc(29570, 330, 50),
+    ...rowAt(29860, 370),
+    ...row(30900),
   ],
   gatitos: [
-    { fromX: 490, toX: 740 }, { fromX: 1320, toX: 1420 }, { fromX: 2150, toX: 2250 },
-    { fromX: 3690, toX: 3790 }, { fromX: 5240, toX: 5490 }, { fromX: 6430, toX: 6680 },
-    { fromX: 8290, toX: 8390 }, { fromX: 22100, toX: 22350 }, { fromX: 23820, toX: 24070 },
-    { fromX: 24860, toX: 24960 }, { fromX: 26110, toX: 26210 }, { fromX: 27740, toX: 27840 },
-    { fromX: 28480, toX: 28730 }, { fromX: 29340, toX: 29590 },
+    { fromX: 300, toX: 500 }, { fromX: 1330, toX: 1430 }, { fromX: 2150, toX: 2250 }, { fromX: 3270, toX: 3370 },
+    { fromX: 4800, toX: 4950 }, { fromX: 5600, toX: 5750 }, { fromX: 6460, toX: 6640 }, { fromX: 8180, toX: 8400 },
+    { fromX: 8920, toX: 9080 }, { fromX: 13400, toX: 13550 }, { fromX: 21620, toX: 21720 }, { fromX: 23210, toX: 23380 },
+    { fromX: 27130, toX: 27250 }, { fromX: 27660, toX: 27780 }, { fromX: 28480, toX: 28620 },
   ],
-  arbustos: [{ x: 3020, walk: 200 }],
+  arbustos: [{ x: 12650, walk: 150 }],
   bandurrias: [
     [{ fromX: 7850, toX: 7920 }, { fromX: 8060, toX: 8130 }],
+    [{ fromX: 16720, toX: 16790 }, { fromX: 16860, toX: 16930 }],
   ],
-  teros: [
-    { x: 590, y: 160 }, { x: 2190, y: 170 }, { x: 3950, y: 170 }, { x: 5160, y: 170 }, { x: 7760, y: 170 },
-  ],
-  // At Panda's height in the bosque and the camping; in the lago one guards the Churro, above whoever stands on its roca.
-  chaquetas: [{ x: 5000, y: 420 }, { x: ROCA_CHURRO.x + 125, y: 260 }, { x: 29600, y: 420 }],
-  estorbos: [
-    { kind: 'tronco', x: 1560 },
-    { kind: 'derrumbe', x: 7100 },
-    { kind: 'piedra', x: 23120 },
-  ],
+  teros: [{ x: 500, y: 110 }, { x: 2100, y: 170 }, { x: 3650, y: 110 }, { x: 5300, y: 110 }, { x: 7300, y: 170 }],
+  // At Panda's height on the path; over the lago, one guards the Churro above whoever stands on its roca.
+  chaquetas: [{ x: 1500, y: 350 }, { x: 14880, y: 130 }, { x: 24130, y: 210 }, { x: 29820, y: 350 }],
+  estorbos: [{ kind: 'tronco', x: 2900 }, { kind: 'derrumbe', x: 7100 }],
   // Each Cortadora mows back and forth between fromX and toX.
-  cortadoras: [{ fromX: 22620, toX: 22790 }, { fromX: 30100, toX: 30250 }],
+  cortadoras: [{ fromX: 22250, toX: 22420 }, { fromX: 30080, toX: 30200 }],
   // Centre of each Fogón, with open path around it to wait and jump.
-  fogones: [23650, 25490, 30600],
+  fogones: [23600, 28850, 30750],
   // Each Niño waits at toX and chases Panda without leaving fromX..toX.
   ninos: [
-    { fromX: 2360, toX: 2560 }, { fromX: 3850, toX: 4070 }, { fromX: 4250, toX: 4470 }, { fromX: 7360, toX: 7580 },
-    { fromX: 25810, toX: 26030 }, { fromX: 30800, toX: 31000 },
+    { fromX: 1850, toX: 2050 }, { fromX: 4100, toX: 4180 }, { fromX: 7360, toX: 7580 }, { fromX: 13000, toX: 13200 },
+    { fromX: 25500, toX: 25700 }, { fromX: 31080, toX: 31250 },
   ],
   // Where each takes off, flying left in a straight line at height y.
-  chimangos: [
-    { x: 2696, y: 445 },
-    { x: 4716, y: 445 },
-    { x: 5666, y: 340 },
-    { x: 22396, y: 250 },
-    { x: 24246, y: 250 },
-    { x: 28906, y: 340 },
-  ],
-  liebres: [26150, 29300, 31200],
+  chimangos: [{ x: 2696, y: 445 }, { x: 5900, y: 250 }, { x: 26000, y: 270 }],
+  // The first one, on la playa.
+  liebres: [17460, 26130],
   truchas: [],
 };
 
