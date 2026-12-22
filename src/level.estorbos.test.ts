@@ -9,7 +9,7 @@ const pino = (x: number) => ({ kind: 'pino' as const, x });
 test('un pino se supera desde una piedra o una plataforma, no desde el piso', () => {
   expect(withEstorbos([pino(1555)])).toThrow('cannot be climbed');
   expect(withEstorbos([piedra(1500), pino(1555)])).not.toThrow();
-  expect(withEstorbos([pino(1555)], { platforms: [{ x: 1450, y: 370, width: 70 }] })).not.toThrow();
+  expect(withEstorbos([pino(1555)], { platforms: [{ kind: 'rama', x: 1450, y: 370, width: 70 }] })).not.toThrow();
   // The step has to be before the pine and close to it.
   expect(withEstorbos([piedra(1480), pino(1720)], { gatitos: [] })).toThrow('cannot be climbed');
   expect(withEstorbos([pino(1500), piedra(1555)])).toThrow('cannot be climbed');

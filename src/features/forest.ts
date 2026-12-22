@@ -19,7 +19,6 @@ export default function forest(level: LevelScene) {
   layer(level, 'bosque-matas', -10, 0.75, (p, rnd) => bushes(p, rnd, c));
   path(level, c.terrain);
   pozos(level, c.terrain);
-  platforms(level, c.terrain);
 }
 
 // Fixed to the screen, behind everything.
@@ -290,24 +289,4 @@ function pozos(level: LevelScene, tint: number) {
       .setDepth(1)
       .setTint(tint);
   });
-}
-
-// Floating ledges of earth with grass on top, exactly the size of their solid.
-function platforms(level: LevelScene, tint: number) {
-  for (const { x, y, width } of level.layout.platforms) {
-    sprite(level, `plataforma-${width}`, x, y, width, 24, (p) => {
-      p.rect(0, 0, width, 24, 0x8a5a36);
-      p.rect(0, 0, width, 10, 0x5f9e4a);
-      p.rect(0, 0, width, 2, 0x3f7236);
-      p.rect(0, 22, width, 2, 0x4a2f1e);
-      p.rect(0, 20, width, 2, 0x74482a);
-      for (let dx = 6; dx < width - 6; dx += 14) {
-        p.rect(dx, 4, 4, 2, 0x7cba5e);
-        p.rect(dx + 4, 10, 2, 2 + (dx % 3) * 2, 0x5f9e4a);
-        p.rect(dx + 2, 16 - (dx % 4), 4, 2, 0x74482a);
-      }
-      p.rect(0, 0, 2, 24, 0x4a2f1e);
-      p.rect(width - 2, 0, 2, 24, 0x4a2f1e);
-    }).setTint(tint);
-  }
 }
