@@ -19,6 +19,9 @@ export const ESTORBOS = {
   pino: { width: 60, height: 160 },
 };
 
+// The Cortadora's speed and the size of what hurts: the man and his mower.
+export const CORTADORA = { speed: 50, width: 60, height: 56 };
+
 // Everything that changes from one level to the next. Add a field here and its entries to the levels below.
 type LevelData = {
   width: number;
@@ -34,6 +37,7 @@ type LevelData = {
   bandurrias: { fromX: number; toX: number }[][];
   teros: { x: number; y: number }[];
   estorbos: { kind: keyof typeof ESTORBOS; x: number }[];
+  cortadoras: { fromX: number; toX: number }[];
   ninos: { fromX: number; toX: number }[];
   // Where each takes off, flying left in a straight line at height y.
   chimangos: { x: number; y: number }[];
@@ -147,6 +151,7 @@ const DIA: LevelData = {
     { kind: 'tronco', x: 19100 },
     { kind: 'piedra', x: 27900 },
   ],
+  cortadoras: [],
   ninos: [],
   chimangos: [],
 };
@@ -234,6 +239,23 @@ export function defineLevel(name: string, data: LevelData): Level {
     check(climbable, `${at} cannot be climbed`);
   }
 
+  // Jumping over a Cortadora that moves away is the tight case: the time above it has to cover both bodies.
+  const airtime = (2 * Math.sqrt(JUMP_SPEED ** 2 - 2 * GRAVITY * CORTADORA.height)) / GRAVITY;
+  check((SPEED - CORTADORA.speed) * airtime > 52 + CORTADORA.width, 'a Cortadora is too big to jump');
+  // Nothing within this of where one mows, so there is always room to jump it.
+  const ROOM = 180;
+  for (const { fromX, toX } of data.cortadoras) {
+    const [from, to] = [fromX - ROOM, toX + ROOM];
+    const busy = [
+      ...platforms.map((p) => [p.x, p.x + p.width]),
+      ...thorns.map((x) => [x - 30, x + 30]),
+      ...[...WALKS, ...bandurrias.flat()].map((w) => [w.fromX, w.toX]),
+      ...[START_X, ...puntosDeControl].map((c) => [c, c]),
+    ];
+    const ok = onPath(from, to) && busy.every(([a, b]) => b <= from || a >= to);
+    check(ok, `no room to jump the Cortadora at ${fromX}`);
+  }
+
   return { ...data, name, bedX, ground };
 }
 
@@ -260,6 +282,8 @@ const CHIMANGOS_TARDE = [
 const TARDE: LevelData = {
   ...DIA,
   estorbos: [...DIA.estorbos, ...[14175, 21155, 23405].flatMap(pinoConPiedra)],
+  // Each Cortadora mows back and forth between fromX and toX.
+  cortadoras: [{ fromX: 14110, toX: 14290 }, { fromX: 18930, toX: 19080 }],
   ninos: NINOS_TARDE,
   chimangos: CHIMANGOS_TARDE,
 };
