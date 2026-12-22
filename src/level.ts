@@ -24,6 +24,7 @@ type LevelData = {
   arbustos: { x: number; walk?: number }[];
   bandurrias: { fromX: number; toX: number }[][];
   teros: { x: number; y: number }[];
+  fogones: number[];
 };
 export type Level = LevelData & {
   name: string;
@@ -124,6 +125,7 @@ const DIA: LevelData = {
     { x: 29050, y: 170 },
     { x: 30700, y: 160 },
   ],
+  fogones: [],
 };
 
 // Self-check, run on import (so by `npm test` too): a broken layout fails loudly.
@@ -176,6 +178,16 @@ function defineLevel(name: string, data: LevelData): Level {
     check(safe, `respawn at ${c} is not safe`);
   }
 
+  for (const x of data.fogones) {
+    const open =
+      onPath(x - 150, x + 150) &&
+      thorns.every((t) => Math.abs(t - x) >= 200) &&
+      platforms.every((p) => p.x >= x + 150 || p.x + p.width <= x - 150) &&
+      [...WALKS, ...bandurrias.flat()].every(({ fromX, toX }) => x <= fromX - 150 || x >= toX + 150) &&
+      [START_X, ...puntosDeControl].every((c) => Math.abs(c - x) >= 150);
+    check(open, `no room to wait and jump at the Fogón at ${x}`);
+  }
+
   return { ...data, name, bedX, ground };
 }
 
@@ -186,6 +198,8 @@ const TARDE: LevelData = {
 
 const NOCHE: LevelData = {
   ...DIA,
+  // Centre of each Fogón, with open path around it to wait and jump.
+  fogones: [1500, 5800, 11900, 13700, 23400],
 };
 
 export const LEVELS: Level[] = [

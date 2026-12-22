@@ -30,7 +30,11 @@
     const near = (o) => o !== panda && !o.texture?.key.startsWith('bandurria') && o.body?.enable && o.body.moves && o.x > panda.x && o.x - panda.x < 105 && Math.abs(o.y - panda.y) < 70;
     if (now - lastSwipe > 150 && level.children.list.some(near)) { tap(88); lastSwipe = now; }
     const bird = level.children.list.some((o) => o.texture?.key.startsWith('bandurria') && o.x - panda.x > 70 && o.x - panda.x < 110);
-    const hazard = bird || pits.some((x) => panda.x > x - 45 && panda.x < x + 10) || layout.thorns.some((x) => panda.x > x - 110 && panda.x < x - 75);
+    // Before a Fogón: wait on the ground for the brasa baja, then jump it.
+    const fire = layout.fogones.find((x) => panda.x > x - 200 && panda.x < x - 60);
+    const wait = fire && panda.body.blocked.down && !level.children.list.some((o) => o.x === fire && o.texture?.key.startsWith('fogon-brasa'));
+    key(wait ? 'keyup' : 'keydown', 39);
+    const hazard = bird || (fire && !wait && panda.x > fire - 125) || pits.some((x) => panda.x > x - 45 && panda.x < x + 10) || layout.thorns.some((x) => panda.x > x - 110 && panda.x < x - 75);
     if (hazard && panda.body.blocked.down && now - lastJump > 300) { tap(32); lastJump = now; }
   };
   key('keydown', 39);
