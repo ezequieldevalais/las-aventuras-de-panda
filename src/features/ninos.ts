@@ -1,0 +1,35 @@
+import { PALETTE, RUN, SIT, STAND } from '../art/nino';
+import { animate } from '../art/texture';
+import { addEnemy } from '../enemy';
+import { GROUND_Y } from '../level';
+import type { LevelScene } from '../scenes/LevelScene';
+
+const SIGHT = 280;
+// Slower than Panda, so she can get away.
+const RUN_SPEED = 140;
+
+// Niños: wait, then run at Panda when she comes near; defeated, they sit down and pout.
+export default function ninos(level: LevelScene) {
+  animate(level, 'nino-espera', STAND, PALETTE, 1);
+  animate(level, 'nino-corre', RUN, PALETTE, 10);
+  animate(level, 'nino-puchero', SIT, PALETTE, 2);
+  const { panda } = level;
+
+  for (const { fromX, toX } of level.layout.ninos) {
+    const nino = level.physics.add.sprite(toX, GROUND_Y - 28, 'nino-espera-0').setDepth(5).setFlipX(true);
+    nino.body.setAllowGravity(false).setSize(28, 46).setOffset(6, 10);
+
+    addEnemy(level, nino, () => nino.play('nino-puchero'));
+
+    level.onUpdate(() => {
+      if (!nino.body.enable) return;
+      const dx = panda.x - nino.x;
+      const near = Math.abs(dx) <= SIGHT;
+      if (near) nino.setFlipX(dx < 0);
+      // Never leaves his stretch of path.
+      const run = near && Math.abs(dx) > 6 && (dx < 0 ? nino.x > fromX : nino.x < toX);
+      nino.setVelocityX(run ? Math.sign(dx) * RUN_SPEED : 0);
+      nino.play(run ? 'nino-corre' : 'nino-espera', true);
+    });
+  }
+}
