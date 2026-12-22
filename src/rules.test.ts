@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { START_X } from './level';
-import { Bandurria, Rules, chaquetaFlight, fogonPhase, teroAttack } from './rules';
+import { Bandurria, Rules, chaquetaFlight, fogonPhase, teroAttack, RamaFloja } from './rules';
 
 // A level with Panda already out of the Caja it starts in.
 function outside(...args: ConstructorParameters<typeof Rules>) {
@@ -438,4 +438,28 @@ test('llegar a una Caja devuelve los tres Corazones, solo la primera vez', () =>
   rules.tick(1500);
   rules.hit();
   expect([rules.reachCaja(9000), rules.hearts]).toEqual([false, 2]);
+});
+
+test('la Rama floja tiembla al pisarla, cae medio segundo después y vuelve a los pocos segundos', () => {
+  const rama = new RamaFloja();
+  const after = (ms: number) => {
+    rama.tick(ms);
+    return rama.phase;
+  };
+  expect(after(10000)).toBe('firme');
+  rama.step();
+  expect(after(400)).toBe('tiembla');
+  // Still standing on it does not start the shake over.
+  rama.step();
+  expect([after(100), after(2400), after(100)]).toEqual(['caida', 'caida', 'firme']);
+  rama.step();
+  expect(rama.phase).toBe('tiembla');
+});
+
+test('al reaparecer Panda, la Rama floja está en su lugar', () => {
+  const rama = new RamaFloja();
+  rama.step();
+  rama.tick(600);
+  rama.reset();
+  expect(rama.phase).toBe('firme');
 });

@@ -12,7 +12,8 @@ export default function apoyos(level: LevelScene) {
     else {
       // Ramas with the same x come out of one trunk: only the highest brings the tree.
       if (!platforms.some((o) => o.kind === 'rama' && o.x === apoyo.x && o.y < apoyo.y)) arbol(level, apoyo, PAISAJES[name]);
-      rama(level, apoyo, PAISAJES[name]);
+      // A floja one is drawn by its feature, which shakes it and lets it fall.
+      if (!apoyo.floja) rama(level, apoyo, PAISAJES[name]);
     }
   }
 }

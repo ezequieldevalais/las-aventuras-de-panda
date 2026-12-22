@@ -180,3 +180,16 @@ test('un Sector de Ramas necesita un Punto de control justo antes', () => {
   const cajas = [Math.max(...puntosDeControl.filter((x) => x < antes)), segunda];
   expect(control({ puntosDeControl, cajas })).toThrow('before the Sector de Ramas');
 });
+
+const flojas = dia.platforms.filter((p) => p.floja);
+
+test('el Sector de Ramas del día tiene Ramas flojas, y para cruzarlo hay que usarlas', () => {
+  expect(flojas.length).toBeGreaterThan(0);
+  expect(flojas.every((p) => p.kind === 'rama' && enElSector(p.x))).toBe(true);
+  expect(control({ platforms: dia.platforms.filter((p) => !p.floja) })).toThrow('cannot be crossed');
+});
+
+test('un Punto de control sobre una Rama floja se rechaza', () => {
+  const [{ x, width }] = flojas;
+  expect(control({ puntosDeControl: [...dia.puntosDeControl, x + width / 2] })).toThrow('in the air');
+});

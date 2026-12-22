@@ -55,7 +55,8 @@ type LevelData = {
   // Gaps in the path.
   pozos: { x: number; width: number }[];
   // Apoyos, x, y the top-left corner, only solid from above: a Rama of a tree, or a rock ledge down to the ground.
-  platforms: { kind: 'rama' | 'saliente'; x: number; y: number; width: number }[];
+  // A floja one is a Rama floja: it falls under Panda.
+  platforms: { kind: 'rama' | 'saliente'; x: number; y: number; width: number; floja?: boolean }[];
   thorns: number[];
   puntosDeControl: number[];
   // The two Puntos de control nearest a third and two thirds of the way.
@@ -94,18 +95,18 @@ const airTime = (rise: number) => (JUMP_SPEED + Math.sqrt(JUMP_SPEED ** 2 - 2 * 
 // How far a jump from the ground carries.
 const jumpDistance = SPEED * ((2 * JUMP_SPEED) / GRAVITY);
 
-// The Día's Sector de Ramas, between its two Cajas: [x, y, width]. The wide ones hold a Punto de control.
+// The Día's Sector de Ramas, between its two Cajas: [x, y, width, floja]. The wide ones hold a Punto de control.
 const RAMAS_DIA = (
   [
-    [11000, 390, 160], [11270, 330, 140], [11540, 380, 180], [11840, 310, 160], [12140, 390, 220],
-    [12470, 390, 180], [12780, 330, 160], [13060, 380, 140], [13340, 310, 180], [13630, 390, 220],
-    [13980, 390, 140], [14240, 330, 180], [14560, 380, 160], [14830, 310, 140], [15100, 390, 220],
-    [15440, 390, 160], [15740, 330, 140], [15990, 380, 180], [16300, 310, 160], [16580, 390, 220],
-    [16940, 390, 180], [17230, 330, 160], [17520, 380, 140], [17780, 310, 180], [18100, 390, 220],
-    [18430, 390, 140], [18700, 330, 180], [19000, 380, 160], [19300, 310, 140], [19550, 390, 220],
-    [19900, 390, 160], [20180, 330, 140], [20460, 380, 180], [20750, 310, 160], [21040, 390, 220],
-  ] as const
-).map(([x, y, width]) => ({ kind: 'rama' as const, x, y, width }));
+    [11000, 390, 160], [11270, 330, 140], [11540, 380, 180, 'floja'], [11840, 310, 160], [12140, 390, 220],
+    [12470, 390, 180], [12780, 330, 160, 'floja'], [13060, 380, 140], [13340, 310, 180], [13630, 390, 220],
+    [13980, 390, 140], [14240, 330, 180, 'floja'], [14560, 380, 160], [14830, 310, 140], [15100, 390, 220],
+    [15440, 390, 160], [15740, 330, 140], [15990, 380, 180, 'floja'], [16300, 310, 160], [16580, 390, 220],
+    [16940, 390, 180], [17230, 330, 160], [17520, 380, 140, 'floja'], [17780, 310, 180], [18100, 390, 220],
+    [18430, 390, 140], [18700, 330, 180, 'floja'], [19000, 380, 160], [19300, 310, 140], [19550, 390, 220],
+    [19900, 390, 160], [20180, 330, 140, 'floja'], [20460, 380, 180], [20750, 310, 160, 'floja'], [21040, 390, 220],
+  ] as [number, number, number, 'floja'?][]
+).map(([x, y, width, floja]) => ({ kind: 'rama' as const, x, y, width, floja: !!floja }));
 
 // Time to finish: jumping does not slow Panda, so the walk to the Camita is the floor, about 120 s
 // ((31420 - 120) / 260). Lining up swipes, waiting on Enemigos and getting Churros add to it: 2 to 3 min.
@@ -196,11 +197,11 @@ const DIA: LevelData = {
   chimangos: [],
 };
 
-// The height of the path at x: in a Sector de Ramas, that of the Rama there (undefined over none).
+// The height of the path at x: in a Sector de Ramas, that of the firm Rama there (undefined over none).
 export function alturaEn({ sectoresDeRamas, platforms }: Pick<LevelData, 'sectoresDeRamas' | 'platforms'>, x: number) {
   if (!sectoresDeRamas.some((s) => x >= s.x && x < s.x + s.width)) return GROUND_Y;
   // Half of Panda's body from either tip, so she stands on it.
-  return platforms.find((p) => x - 26 >= p.x && x + 26 <= p.x + p.width)?.y;
+  return platforms.find((p) => !p.floja && x - 26 >= p.x && x + 26 <= p.x + p.width)?.y;
 }
 
 // Something to stand on, with its height above the path.

@@ -233,6 +233,35 @@ export function fogonPhase(ms: number) {
   return at < BRASA_MS + AVISO_MS ? 'aviso' : 'llamarada';
 }
 
+// From the step on a Rama floja: it shakes, then it is gone, then it is back.
+const TIEMBLA_MS = 500;
+const CAIDA_MS = 2500;
+
+export class RamaFloja {
+  // Since Panda stepped on it.
+  private ms?: number;
+
+  get phase() {
+    if (this.ms === undefined) return 'firme';
+    return this.ms < TIEMBLA_MS ? 'tiembla' : 'caida';
+  }
+
+  step() {
+    this.ms ??= 0;
+  }
+
+  // Panda reappeared: it is in its place again.
+  reset() {
+    this.ms = undefined;
+  }
+
+  tick(ms: number) {
+    if (this.ms === undefined) return;
+    this.ms += ms;
+    if (this.ms >= TIEMBLA_MS + CAIDA_MS) this.reset();
+  }
+}
+
 // -1 to 1 and back in straight lines, once per turn of t; 0 and rising at 0.
 const zigzag = (t: number) => 1 - 4 * Math.abs(((t + 0.25) % 1) - 0.5);
 

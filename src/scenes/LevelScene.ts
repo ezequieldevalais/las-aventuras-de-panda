@@ -51,11 +51,8 @@ export class LevelScene extends Phaser.Scene {
 
     this.solids = this.physics.add.staticGroup();
     for (const { fromX, toX } of this.layout.ground) this.addSolid(fromX, GROUND_Y, toX - fromX, HEIGHT - GROUND_Y);
-    for (const p of this.layout.platforms) {
-      // Panda jumps through from below and lands on top.
-      const { checkCollision } = this.addSolid(p.x, p.y, p.width, APOYO_HEIGHT).body as Phaser.Physics.Arcade.StaticBody;
-      checkCollision.down = checkCollision.left = checkCollision.right = false;
-    }
+    // Those of the Ramas flojas are added by their feature, which takes them away.
+    for (const p of this.layout.platforms) if (!p.floja) this.addApoyo(p);
 
     this.panda = new Panda(this, this.rules.puntoDeControlX, GROUND_Y - 40);
     this.physics.add.collider(this.panda, this.solids);
@@ -67,6 +64,13 @@ export class LevelScene extends Phaser.Scene {
   update(time: number, delta: number) {
     this.panda.control(!this.rules.won && !this.rules.inCaja);
     for (const fn of this.updaters) fn(time, delta);
+  }
+
+  // Panda jumps through from below and lands on top.
+  addApoyo({ x, y, width }: Level['platforms'][number]) {
+    const body = this.addSolid(x, y, width, APOYO_HEIGHT).body as Phaser.Physics.Arcade.StaticBody;
+    body.checkCollision.down = body.checkCollision.left = body.checkCollision.right = false;
+    return body;
   }
 
   // x, y is the top-left corner. Invisible: features draw the ground and platforms.
