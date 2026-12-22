@@ -135,3 +135,13 @@ test('la picada va desde lo alto hasta el suelo, y desde ahí vuelve a subir', (
   expect(en('clavado', 0).y).toBeGreaterThan(400);
   expect(en('subida', 1)).toEqual({ x: 500, y: ALTO_Y });
 });
+
+test('el susto: unos 2 segundos Pompuda, sin control y sin daño, antes de que el Jefe ataque', () => {
+  const { rules, pelea } = pelear();
+  pelea.tick(1900, ARENA + 200);
+  expect([rules.controllable, rules.pompuda, rules.swipe(), rules.hit(), rules.hearts]).toEqual([false, true, false, 'ignored', 3]);
+  expect(pelea.paso).toBe('entrada');
+  pelea.tick(200, ARENA + 200);
+  expect([rules.controllable, rules.pompuda, rules.swipe(), rules.hit()]).toEqual([true, false, true, 'hurt']);
+  expect(pelea.paso).toBe('aviso');
+});
