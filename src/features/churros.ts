@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { GLOW, PALETTE } from '../art/churro';
 import { animate } from '../art/texture';
 import type { LevelScene } from '../scenes/LevelScene';
-import { salto } from '../sounds';
+import { nam, salto } from '../sounds';
 import { addZone } from '../zone';
 
 const FLAP_SPEED = 500;
@@ -16,6 +16,7 @@ export default function churros(level: LevelScene) {
     const sachet = drawSachet(level, x, y);
     const zone = addZone(level, x, y, 28, 44, () => {
       rules.eatChurro();
+      nam(level);
       sachet.destroy();
       zone.destroy();
     });
