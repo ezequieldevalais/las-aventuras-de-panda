@@ -690,7 +690,7 @@ const NOCHE: LevelData = {
     { fromX: 6170, toX: 6270 }, { fromX: 6590, toX: 6690 }, { fromX: 9170, toX: 9270 },
     { fromX: 9860, toX: 10110 }, { fromX: 10160, toX: 10260 },
     // In the widest free stretches of the Sector 1.
-    { fromX: 2220, toX: 2320 }, { fromX: 3590, toX: 3690 }, { fromX: 4250, toX: 4350 }, { fromX: 5440, toX: 5540 },
+    { fromX: 2220, toX: 2320 }, { fromX: 1600, toX: 1700 }, { fromX: 4250, toX: 4350 }, { fromX: 5440, toX: 5540 },
     { fromX: 7560, toX: 7660 }, { fromX: 10900, toX: 11000 },
   ],
   arbustos: [{ x: 3010, walk: 200 }],
