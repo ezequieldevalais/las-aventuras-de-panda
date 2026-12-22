@@ -37,7 +37,7 @@ test.each<[string, Partial<Level>, string]>([
 });
 
 test('el día termina en una Arena con su Caja, y las dos primeras no se mueven', () => {
-  const [dia, ...resto] = LEVELS;
+  const [dia, , ...resto] = LEVELS;
   expect(dia.cajas).toEqual([10750, 21650, 31300]);
   expect(dia.arena).toEqual({ x: 31350, jefe: 'condor' });
   expect(dia.width).toBe(31600 + WIDTH);

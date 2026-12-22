@@ -70,7 +70,7 @@ type LevelData = {
   // The two Puntos de control nearest a third and two thirds of the way; with an Arena, then the one just before it.
   cajas: number[];
   // Where the Jefe is fought: a screen of flat, clear path from x on, before the Camita.
-  arena?: { x: number; jefe: 'condor' };
+  arena?: { x: number; jefe: 'condor' | 'mochilero' };
   churros: { x: number; y: number }[];
   atunes: { x: number; y: number }[];
   gatitos: { fromX: number; toX: number }[];
@@ -646,7 +646,8 @@ const kayak = (x: number) => ({ kind: 'kayak' as const, x, y: 460, width: 130, d
 const tabla = (x: number, y = 420, dy = 20) => ({ kind: 'tabla' as const, x, y, width: 110, dy, seconds: dy > 20 ? 3.6 : 2.6 });
 
 const TARDE: LevelData = {
-  width: 31600,
+  // The last screen is the Arena.
+  width: 31600 + WIDTH,
   // 16 Trechos: mesetas, down to the lago, its islands and up to the camping. No two in a row are the same idea.
   suelo: [
     // La meseta, then el bajo.
@@ -707,9 +708,10 @@ const TARDE: LevelData = {
   // Past where a jump into la hondonada comes down, and never where Panda falls from a high way.
   thorns: [700, 2690, 5950, 17860, 24860, 25070, 27580],
   puntosDeControl: [
-    900, 3040, 4330, 6300, 9460, 11030, 12200, 13850, 14725, 15870, 16560, 17650, 19175, 20135, 21460, 23050, 24330, 26850, 28150, 29400,
+    900, 3040, 4330, 6300, 9460, 11030, 12200, 13850, 14725, 15870, 16560, 17650, 19175, 20135, 21460, 23050, 24330, 26850, 28150, 29400, 31300,
   ],
-  cajas: [9460, 21460],
+  cajas: [9460, 21460, 31300],
+  arena: { x: 31350, jefe: 'mochilero' },
   churros: [{ x: 8690, y: 160 }, { x: 14780, y: 100 }, { x: 26900, y: 170 }],
   // High on la isla alta: only a jump from the top Rama gets there.
   secreto: { x: 13025, y: 50, kind: 'mate' },
@@ -774,7 +776,7 @@ const TARDE: LevelData = {
   // Each Niño waits at toX and chases Panda without leaving fromX..toX.
   ninos: [
     { fromX: 1850, toX: 2050 }, { fromX: 4100, toX: 4180 }, { fromX: 7360, toX: 7580 }, { fromX: 13000, toX: 13200 },
-    { fromX: 25500, toX: 25700 }, { fromX: 31080, toX: 31250 },
+    { fromX: 25500, toX: 25700 }, { fromX: 30980, toX: 31150 },
   ],
   // Where each takes off, flying left in a straight line at height y.
   chimangos: [{ x: 2696, y: 445 }, { x: 5900, y: 250 }, { x: 26000, y: 270 }],

@@ -7,9 +7,13 @@ import type { LevelScene } from '../scenes/LevelScene';
 import { bufido } from '../sounds';
 import { isTouch } from '../touch';
 import condor from './jefeCondor';
+import mochilero from './jefeMochilero';
 
 // Each Jefe: its name on the marker, and what builds it on screen.
-const JEFES = { condor: { nombre: 'Cóndor', crear: condor } };
+const JEFES = {
+  condor: { nombre: 'Cóndor', crear: condor },
+  mochilero: { nombre: 'Mochilero', crear: mochilero },
+};
 
 // The fight with the Jefe, what all of them share: the Arena and the marker.
 export default function jefe(level: LevelScene) {
