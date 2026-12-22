@@ -43,8 +43,8 @@ export class LevelScene extends Phaser.Scene {
     for (const fn of this.respawners) fn();
   }
 
-  create({ levelIndex, previousAtunes, caja, secretoUsed }: Partial<ReturnType<Rules['retry']>>) {
-    this.rules = new Rules(levelIndex, previousAtunes, caja, secretoUsed);
+  create({ levelIndex, previousAtunes, caja, secretoUsed, tiempoMs }: Partial<ReturnType<Rules['retry']>>) {
+    this.rules = new Rules(levelIndex, previousAtunes, caja, secretoUsed, tiempoMs);
     this.layout = this.rules.level;
     this.updaters = [];
     this.respawners = [];

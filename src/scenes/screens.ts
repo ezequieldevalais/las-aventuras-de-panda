@@ -3,7 +3,7 @@ import { pixelText } from '../art/text';
 import { animationKey } from '../entities/panda';
 import { drawCamita } from '../features/bed';
 import { HEIGHT, LEVELS, WIDTH } from '../level';
-import type { Rules } from '../rules';
+import { formatTiempo, type Rules } from '../rules';
 import { isTouch } from '../touch';
 
 export const PAUSE_KEYS = ['P', 'ESC'];
@@ -66,6 +66,7 @@ export class EndScene extends Phaser.Scene {
       label(this, 440, `en total ${rules.totalAtunes} de ${all}`, 2);
     }
     label(this, 90, '¡Panda se durmió!', 3);
+    label(this, 150, `Tiempo ${formatTiempo(rules.tiempoMs)}`, 2);
     for (const part of drawCamita(this, WIDTH / 2, 370)) part.setScale(2);
     this.add.sprite(WIDTH / 2, 290, 'panda-sleep-0').setScale(2).play(animationKey('sleep', wings));
     label(this, 210, 'Zzz', 2).setX(WIDTH / 2 + 100);

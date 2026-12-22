@@ -42,6 +42,8 @@ export class Rules {
     private caja?: Caja,
     // The level's Secreto already gave its Show in this Partida.
     public secretoUsed = false,
+    // How long this Partida has taken so far.
+    public tiempoMs = 0,
   ) {
     this.puntoDeControlX = caja?.x ?? START_X;
     this.eaten = [...(caja?.eaten ?? [])];
@@ -76,8 +78,8 @@ export class Rules {
 
   // What to start without Corazones: this same level, from the last Caja reached.
   retry() {
-    const { levelIndex, previousAtunes, caja, secretoUsed } = this;
-    return { levelIndex, previousAtunes, caja, secretoUsed };
+    const { levelIndex, previousAtunes, caja, secretoUsed, tiempoMs } = this;
+    return { levelIndex, previousAtunes, caja, secretoUsed, tiempoMs };
   }
 
   get inShow() {
@@ -112,6 +114,7 @@ export class Rules {
   // Game time, so a paused scene does not use up invulnerability.
   // still: on a support, with no movement or jump pressed.
   tick(ms: number, still = false) {
+    if (!this.won && !this.inShow) this.tiempoMs += ms;
     this.invulnerableMs -= ms;
     this.swipeWaitMs -= ms;
     this.showMs -= ms;
@@ -214,6 +217,13 @@ export class Rules {
     this.invulnerableMs = INVULNERABLE_MS;
     return this.hearts > 0;
   }
+}
+
+// As `1:23.4`, cut to the tenth: never shown as more than it has been.
+export function formatTiempo(ms: number) {
+  const tenths = Math.floor(ms / 100);
+  const seconds = String(Math.floor(tenths / 10) % 60).padStart(2, '0');
+  return `${Math.floor(tenths / 600)}:${seconds}.${tenths % 10}`;
 }
 
 // The warning before a chase.
