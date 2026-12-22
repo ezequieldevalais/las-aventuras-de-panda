@@ -153,6 +153,31 @@ export function nam(scene: Phaser.Scene) {
   setTimeout(() => tone(ctx, 'triangle', [700, 1400, 1100, 2000, 1700, 2800], 0.45).connect(envelope(ctx, 0.45, 0.15)), 180);
 }
 
+// A Fuga de gas about to burn: a soft hiss that swells for as long as the warning lasts. `near`, from 0 to 1.
+export function silbido(scene: Phaser.Scene, near: number) {
+  const ctx = audio(scene);
+  const seconds = 1;
+  const leak = ctx.createBiquadFilter();
+  leak.type = 'bandpass';
+  leak.Q.value = 0.8;
+  leak.frequency.setValueAtTime(1800, ctx.currentTime);
+  leak.frequency.linearRampToValueAtTime(3000, ctx.currentTime + seconds);
+  leak.connect(envelope(ctx, seconds, 0.12 * near, seconds * 0.7));
+  noise(ctx, seconds).connect(leak);
+}
+
+// Its gas catching fire: a low whoosh.
+export function fogonazo(scene: Phaser.Scene, near: number) {
+  const ctx = audio(scene);
+  const seconds = 1.2;
+  const muffle = ctx.createBiquadFilter();
+  muffle.type = 'lowpass';
+  muffle.frequency.setValueAtTime(900, ctx.currentTime);
+  muffle.frequency.linearRampToValueAtTime(250, ctx.currentTime + seconds);
+  muffle.connect(envelope(ctx, seconds, 0.25 * near, 0.08));
+  noise(ctx, seconds).connect(muffle);
+}
+
 // White noise, already playing.
 function noise(ctx: AudioContext, seconds: number) {
   const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);

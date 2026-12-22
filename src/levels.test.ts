@@ -1,6 +1,7 @@
 // What every redesign of the real levels has to keep. None of it depends on where things are.
 import { expect, test } from 'vitest';
 import { alturaEn, defineLevel, enHueco, fondoEn, GRAVITY, GROUND_Y, HEIGHT, JUMP_SPEED, LEVELS, SPEED, START_X, WIDTH, type Level } from './level';
+import { fugaPhase } from './rules';
 
 const [dia, tarde, noche, cueva] = LEVELS;
 // The ones in the forest: the Cueva has its own rules.
@@ -16,6 +17,7 @@ test('cada nivel tiene claramente más amenazas que el anterior', () => {
     ...[...l.pozos, ...l.arbustos.filter((a) => a.walk), ...l.teros, ...l.chimangos].map(({ x }) => x),
     ...[...l.gatitos, ...l.bandurrias.flat(), ...l.ninos, ...l.cortadoras].map(({ fromX }) => fromX),
     ...l.thorns,
+    ...l.fugas.map(({ x }) => x),
     ...l.fogones,
     ...l.liebres,
     ...l.truchas.map(({ x }) => x),
@@ -158,28 +160,59 @@ test('en los niveles del bosque la cámara no sube y la caída se mide como siem
   }
 });
 
-// Without `apoyo` the path of the Cueva is cut.
-const hacenFalta = (apoyos: Level['platforms']) =>
+type Apoyo = Level['platforms'][number] | Level['plataformasMoviles'][number];
+// Those of `apoyos` without which the path of the Cueva is cut.
+const hacenFalta = (apoyos: Apoyo[]) =>
   apoyos.filter((apoyo) => {
+    const [platforms, plataformasMoviles] = [cueva.platforms.filter((p) => p !== apoyo), cueva.plataformasMoviles.filter((p) => p !== apoyo)];
     try {
-      defineLevel('cueva', { ...cueva, platforms: cueva.platforms.filter((p) => p !== apoyo) });
+      defineLevel('cueva', { ...cueva, platforms, plataformasMoviles });
     } catch (error) {
       return /the path is cut/.test(String(error));
     }
     return false;
   });
+const entre = <T extends { x: number }>(apoyos: T[], from: number, to: number) => apoyos.filter((p) => p.x >= from && p.x < to);
 
 test('el Sector 2 tiene tres trepadas y cada apoyo es necesario, salvo la repisa del Burbujero', () => {
-  const entre = (from: number, to: number) => cueva.platforms.filter((p) => p.colgante && p.x >= from && p.x < to);
-  const [garganta, chimenea, negro] = [entre(11000, 11860), entre(12760, 13760), entre(15000, 15800)];
+  const colgantes = cueva.platforms.filter((p) => p.colgante);
+  const [garganta, chimenea, negro] = [entre(colgantes, 11000, 11860), entre(colgantes, 12760, 13760), entre(colgantes, 15000, 15800)];
   expect([garganta, chimenea, negro].map((t) => hacenFalta(t).length)).toEqual([3, 12, 4]);
   const [repisa, ...resto] = chimenea.filter((p) => !hacenFalta(chimenea).includes(p));
   expect([repisa.x, repisa.y, resto]).toEqual([12760, -1017, []]);
 });
 
+test('la caldera se trepa por 5 apoyos fijos y 5 que se mueven, todos necesarios', () => {
+  const fijos = entre(cueva.platforms, 23500, 24300);
+  expect([fijos.length, cueva.plataformasMoviles.length]).toEqual([5, 5]);
+  expect(entre(cueva.plataformasMoviles, 23500, 24300)).toHaveLength(5);
+  expect(hacenFalta([...fijos, ...cueva.plataformasMoviles])).toHaveLength(10);
+});
+
+test('la primera Fuga de gas está sola: ni Pozos, ni Escalones, ni nada más cerca', () => {
+  const [primera] = [...cueva.fugas].sort((a, b) => a.x - b.x);
+  const [from, to] = [primera.x - 450, primera.x + 200];
+  expect(primera.punta).toBe('arriba');
+  expect(cueva.ground.some((g) => g.fromX <= from && g.toX >= to)).toBe(true);
+  const cerca = [...cueva.pinchos, ...cueva.fugas.filter((f) => f !== primera), ...cueva.liebres.map((x) => ({ x })), ...cueva.ninos.map((n) => ({ x: n.toX }))];
+  expect(entre(cerca, from, to)).toEqual([]);
+});
+
+test('hay Fugas de gas en el piso, en las paredes y en el techo, y solo en la Cueva', () => {
+  for (const level of BOSQUE) expect(level.fugas).toEqual([]);
+  expect(new Set(cueva.fugas.map((f) => f.punta))).toEqual(new Set(['arriba', 'abajo', 'izquierda', 'derecha']));
+});
+
+test('las tres Fugas de la caldera nunca largan fuego a la vez', () => {
+  const tres = entre(cueva.fugas, 23500, 24301);
+  expect(tres).toHaveLength(3);
+  for (let ms = 0; ms < 4500; ms += 50) expect(tres.filter((f) => fugaPhase(ms, f.fase) === 'fuego').length).toBeLessThanOrEqual(1);
+});
+
 test('las Cajas de la Cueva están al final de cada Sector', () => {
   const trepada = Math.min(...cueva.platforms.filter((p) => p.colgante).map((p) => p.x));
   expect(cueva.cajas[0]).toBe(Math.max(...cueva.puntosDeControl.filter((x) => x < trepada)));
-  // After the last drop of the Sector 2.
-  expect(cueva.cajas[1]).toBeGreaterThan(cueva.suelo.filter(([, y], i) => i && y > cueva.suelo[i - 1][1]).at(-1)![0]);
+  // The Sector 3 starts with the first Fuga.
+  const fuga = Math.min(...cueva.fugas.map((f) => f.x));
+  expect(cueva.cajas[1]).toBe(Math.max(...cueva.puntosDeControl.filter((x) => x < fuga)));
 });
