@@ -7,5 +7,9 @@
 **Status:** ready-for-agent
 
 - [x] Hay una forma de escuchar las variantes en el navegador
-- [ ] El usuario eligió una (lo hace una persona, no el agente)
-- [ ] Las otras variantes y lo usado para compararlas quedan borrados
+- [x] El usuario eligió una (lo hace una persona, no el agente)
+- [x] Las otras variantes y lo usado para compararlas quedan borrados
+
+## Comments
+
+El usuario escuchó las variantes y eligió dejar el bufido de antes. Variantes y página borradas.
