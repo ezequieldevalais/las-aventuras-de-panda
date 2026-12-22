@@ -37,6 +37,10 @@ _Avoid_: piña, ataque
 **Pisotón**:
 Vencer a un enemigo cayéndole encima.
 
+**Rebote**:
+Saltar sobre una Bandurria o un Chimango cayéndole encima, sin recibir daño y sin vencerlo.
+_Avoid_: pisotón
+
 ### Mundo
 
 **Enemigo**:
@@ -63,7 +67,7 @@ Un peligro que no puede ser vencido, solo esquivado: la Planta con espinas, el P
 _Avoid_: enemigo
 
 **Chimango**:
-Obstáculo: un pájaro que cruza volando en línea recta, sin que nada lo frene.
+Obstáculo: un pájaro que cruza volando en línea recta, sin que nada lo frene. Admite el Rebote.
 
 **Fogón**:
 Obstáculo: un fuego que alterna entre brasa baja y llamarada alta.
@@ -109,7 +113,7 @@ El lugar del nivel donde Panda reaparece después de caer en un Pozo.
 _Avoid_: checkpoint
 
 **Caja**:
-La caja de cartón en la que Panda se mete al llegar y de la que vuelve a salir, con todos sus Corazones, si los pierde después. Hay dos por nivel.
+La caja de cartón en la que Panda se mete al llegar y de la que vuelve a salir, con todos sus Corazones, si los pierde después. Cada nivel empieza dentro de una y tiene otras dos en el camino. De todas sale de un salto, haciéndose la que asusta.
 _Avoid_: checkpoint, mitad
 
 **Camita**:
