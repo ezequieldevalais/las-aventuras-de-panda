@@ -39,16 +39,72 @@ export function golpe(scene: Phaser.Scene) {
   tone(ctx, 'sawtooth', [900, 120], 0.12).connect(envelope(ctx, 0.12, 0.15));
 }
 
-// Panda hurt: "fffh!", a sharp hiss.
+// Panda hurt. Variant A until the user picks one by ear in bufido.html; then the others and bufidoActual go.
 export function bufido(scene: Phaser.Scene) {
-  const ctx = audio(scene);
-  const seconds = 0.45;
-  const sharp = ctx.createBiquadFilter();
-  sharp.type = 'highpass';
-  sharp.frequency.setValueAtTime(3500, ctx.currentTime);
-  sharp.frequency.linearRampToValueAtTime(1800, ctx.currentTime + seconds);
-  sharp.connect(envelope(ctx, seconds, 0.35));
-  noise(ctx, seconds).connect(sharp);
+  bufidoA(audio(scene));
+}
+
+// A: a clear "kh" and a bright, slightly rough "fffhh".
+export function bufidoA(ctx: AudioContext) {
+  hiss(ctx, 0.04, 1800, 0.8); // kh
+  hiss(ctx, 0.55, 4500, 0.55, { to: 2200, attack: 0.04, rough: 0.4, rate: 90 });
+  growl(ctx, 0.5, 95, 0.05);
+}
+
+// B: a short spit, a hard low "kh" and a dull breath that dies fast.
+export function bufidoB(ctx: AudioContext) {
+  hiss(ctx, 0.08, 900, 0.9, { q: 2 }); // kh
+  hiss(ctx, 0.32, 2600, 0.8, { to: 1400, attack: 0.06, q: 1 });
+  growl(ctx, 0.3, 120, 0.04);
+}
+
+// C: a long, raspy, menacing one: soft "kh", torn "fffhh" sinking in pitch, more growl.
+export function bufidoC(ctx: AudioContext) {
+  hiss(ctx, 0.06, 2500, 0.4, { q: 1 }); // kh
+  hiss(ctx, 1, 6000, 0.7, { to: 1500, attack: 0.12, q: 0.8, rough: 0.9, rate: 35 });
+  growl(ctx, 1, 70, 0.12);
+}
+
+// The bufido before these variants, only for comparison.
+export function bufidoActual(ctx: AudioContext) {
+  hiss(ctx, 0.45, 3500, 0.35, { to: 1800, attack: 0.045 });
+}
+
+// Filtered noise gliding from `hz` to `to`: highpass, or bandpass when `q` is given.
+// `rough` (0 to 1) makes the volume tremble at random, about `rate` times a second.
+function hiss(
+  ctx: AudioContext,
+  seconds: number,
+  hz: number,
+  volume: number,
+  { to = hz, attack = 0.005, q = 0, rough = 0, rate = 0 } = {},
+) {
+  const filter = ctx.createBiquadFilter();
+  filter.type = q ? 'bandpass' : 'highpass';
+  if (q) filter.Q.value = q;
+  filter.frequency.setValueAtTime(hz, ctx.currentTime);
+  filter.frequency.linearRampToValueAtTime(to, ctx.currentTime + seconds);
+  noise(ctx, seconds).connect(filter);
+  const out = envelope(ctx, seconds, volume, attack);
+  if (!rough) return filter.connect(out);
+  const tremble = ctx.createGain();
+  const slow = ctx.createBiquadFilter();
+  slow.type = 'lowpass';
+  slow.frequency.value = rate;
+  // Slowed noise is very quiet: scale it back up to swing about `rough` around 1.
+  const depth = ctx.createGain();
+  depth.gain.value = rough / Math.sqrt((2 * rate) / ctx.sampleRate / 3);
+  noise(ctx, seconds).connect(slow).connect(depth).connect(tremble.gain);
+  filter.connect(tremble).connect(out);
+}
+
+// A very faint low growl under the hiss.
+function growl(ctx: AudioContext, seconds: number, hz: number, volume: number) {
+  const muffle = ctx.createBiquadFilter();
+  muffle.type = 'lowpass';
+  muffle.frequency.value = 400;
+  muffle.connect(envelope(ctx, seconds, volume));
+  tone(ctx, 'sawtooth', [hz, hz * 1.15, hz * 0.8], seconds).connect(muffle);
 }
 
 // The Golpe de gatito reaching an Enemigo or a Bandurria.
