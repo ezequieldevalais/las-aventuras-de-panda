@@ -72,6 +72,19 @@ test('el control rechaza una hondonada cuya salida queda detrás de un Derrumbe'
   expect(control({ suelo: hondonada, platforms, estorbos: [derrumbe] })).toThrow('no way out of 3450');
 });
 
+// Past the Camita, a hollow behind a wall she can only just get over: too much to ask of the path, but it may happen.
+test.each<[string, Partial<Level>]>([
+  ['alto', { suelo: [[0, 390], [31500, 260], [31540, 470]] }],
+  ['largo', { suelo: [[0, 470], [31500, 260], [31540, 470]], platforms: [rama(31100, 350)] }],
+])('el control rechaza un lugar sin salida al que solo se llega con un salto muy %s', (_what, changes) => {
+  expect(control(changes)).toThrow('no way out of 31540');
+});
+
+test('un lugar sin salida al que ningún salto llega no molesta', () => {
+  expect(control({ suelo: [[0, 400], [31500, 260], [31540, 470]] })).not.toThrow();
+  expect(control({ suelo: [[0, 470], [31500, 260], [31540, 470]], platforms: [rama(31040, 350)] })).not.toThrow();
+});
+
 // Each case passes on the first ground and not on the second: it is measured from the ground it has.
 const plano = (y: number): Level['suelo'] => [[0, y]];
 const orilla = (x: number, izquierda: number, derecha: number): Level['suelo'] => [[0, izquierda], [x, derecha]];

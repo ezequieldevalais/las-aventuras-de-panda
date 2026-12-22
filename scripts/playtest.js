@@ -9,8 +9,8 @@
 // State for spot checks: __game.scene.getScene('level') -> .panda, .rules.
 // Teleport: level.panda.body.reset(x, y). The bot ignores platforms and Churros,
 // and teleports across the Agua and the Sectores de Ramas: cross them by hand to test them.
-// Against a wall it jumps; after 3 s without getting anywhere it goes on to the next Punto de control
-// and says so in `__bot.log`.
+// Against a wall it jumps; after 3 s without getting anywhere, or when sent back twice from the same place (a Pozo
+// it keeps falling into), it goes on to the next Punto de control and says so in `__bot.log`.
 (async () => {
   const L = await import('/src/level.ts');
   const key = (type, keyCode) => window.dispatchEvent(new KeyboardEvent(type, { keyCode, bubbles: true }));
@@ -36,6 +36,8 @@
   const bot = (window.__bot = { t0: Date.now(), hearts: 3, x: 0, won: false, log: [] });
   bot.done = new Promise((resolve) => (finish = resolve));
   let lastJump = 0, lastSwipe = 0, mark = 0, markAt = performance.now();
+  // Where it was each time it was sent back.
+  const falls = [];
   const step = (bot.step = () => {
     const level = window.__game.scene.getScene('level');
     if (!level.scene.isActive()) return;
@@ -61,11 +63,20 @@
     const hueco = [...layout.aguas, ...layout.sectoresDeRamas].find((a) => panda.x > a.x - 45 && panda.x < a.x + a.width);
     if (hueco) panda.body.reset(hueco.x + hueco.width + 60, feetAt(hueco.x + hueco.width + 60));
     const now = performance.now();
-    // Getting somewhere, or sent back by a Pozo.
+    // Out of Corazones: a teleport before she is out of the Caja would be undone by the hop.
+    if (rules.inCaja) return;
+    let from = panda.x;
+    let again = false;
+    if (panda.x < mark - 100) {
+      from = mark;
+      again = falls.some((x) => Math.abs(x - from) < 150);
+      falls.push(from);
+    }
+    // Getting somewhere, or sent back.
     if (panda.x > mark + 20 || panda.x < mark - 100) { mark = panda.x; markAt = now; }
-    if (now - markAt > 3000) {
-      const next = layout.puntosDeControl.find((x) => x > panda.x) ?? layout.bedX - 100;
-      bot.log.push(`stuck at ${bot.x},${bot.y}: on to ${next}`);
+    if (again || now - markAt > 3000) {
+      const next = layout.puntosDeControl.find((x) => x > from) ?? layout.bedX - 100;
+      bot.log.push(`stuck at ${Math.round(from)},${bot.y}: on to ${next}`);
       panda.body.reset(next, feetAt(next));
       return;
     }

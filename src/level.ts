@@ -109,6 +109,8 @@ const canRise = (rise: number) => rise <= jumpHeight * 0.9;
 const airTime = (rise: number) => (JUMP_SPEED + Math.sqrt(JUMP_SPEED ** 2 - 2 * GRAVITY * rise)) / GRAVITY;
 // Whether a jump crosses a gap this wide to something `rise` higher, with some margin.
 const canJump = (gap: number, rise: number) => canRise(rise) && gap <= SPEED * airTime(rise) * 0.75;
+// The same with no margin, tip to tip of her 52 wide body: all that a jump could ever get to.
+const couldJump = (gap: number, rise: number) => rise <= jumpHeight && gap <= SPEED * airTime(rise) + 52;
 // The widest gap Panda crosses just by walking off, to something `drop` lower. Her body is 52 wide and Phaser still
 // lands her over level gaps of up to about 70.
 const walkOver = (drop: number) => 70 + SPEED * Math.sqrt((2 * Math.max(0, drop)) / GRAVITY);
@@ -124,7 +126,7 @@ const ESPINAS_ROOM = 90;
 // ((31420 - 120) / 260). Lining up swipes, waiting on Enemigos and getting Churros add to it: 2 to 3 min.
 const DIA: LevelData = {
   width: 31600,
-  // The loma: 16 Trechos that go up, look out and come down. No two in a row are the same idea.
+  // 16 Trechos that go up, look out and come down. No two in a row are the same idea.
   suelo: [
     [0, 470],
     // La lomada.
@@ -250,8 +252,8 @@ const DIA: LevelData = {
   fogones: [],
   ninos: [],
   chimangos: [],
-  // High on the mirador, over its Rama.
-  secreto: { x: 9700, y: 80, kind: 'lentes' },
+  // High on the mirador: only a jump from its Rama gets there.
+  secreto: { x: 9700, y: 50, kind: 'lentes' },
   liebres: [],
   truchas: [],
 };
@@ -296,9 +298,9 @@ const uncovered = (step: Step, solids: Step[]) =>
     );
 // Whether Panda gets from s to t in one jump or fall, with no Alas de vampiro. Something in between higher than both
 // is in the way: she has to go over its top, which is a step too.
-function connects(s: Step, t: Step, solids: Step[]) {
+function connects(s: Step, t: Step, solids: Step[], jumps = canJump) {
   const [a, b] = [Math.min(s.to, t.to), Math.max(s.from, t.from)];
-  return canJump(Math.max(0, b - a), s.y - t.y) && !solids.some((w) => w.from < b && w.to > a && w.y < s.y && w.y < t.y);
+  return jumps(Math.max(0, b - a), s.y - t.y) && !solids.some((w) => w.from < b && w.to > a && w.y < s.y && w.y < t.y);
 }
 // `start` and every one of `steps` it leads to, from one to the next.
 function reach(start: Step[], steps: Step[], leads: (s: Step, t: Step) => boolean) {
@@ -425,7 +427,9 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
   const reached = reach(at(START_X), steps, leads);
   const leaves = reach(at(bedX), steps, (s, t) => leads(t, s));
   check(reached.some((s) => leaves.includes(s)), `the path is cut after ${Math.max(...reached.map((s) => s.to))}`);
-  for (const s of reached) check(leaves.includes(s), `there is no way out of ${s.from}`);
+  // Getting in counts with the longest jump, getting out only with a comfortable one.
+  const couldReach = reach(at(START_X), steps, (s, t) => connects(s, t, walls, couldJump));
+  for (const s of couldReach) check(leaves.includes(s), `there is no way out of ${s.from}`);
 
   // Whole on one stretch: the Caja (84 wide) with where Panda lands out of it, and the Camita (132 wide).
   for (const x of [START_X, ...cajas]) check(onPath(x - 42, x + 96), `the Caja at ${x} is not on firm ground`);
@@ -478,8 +482,8 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
   const aguaAbierta = (x: number, margin: number) => aguas.some((a) => x - margin > a.x && x + margin < a.x + a.width);
   // Whether a jump straight up from somewhere Panda gets to touches what is at x, y and reaches `radius` around it.
   // A standing Panda's body is 52 tall.
-  const inReach = (x: number, y: number, radius: number, from = reached) =>
-    from.some((s) => x >= s.from && x <= s.to && s.y > y && canRise(s.y - 52 - (y + radius)));
+  const inReach = (x: number, y: number, radius: number, standing = reached) =>
+    standing.some((s) => x >= s.from && x <= s.to && s.y > y && canRise(s.y - 52 - (y + radius)));
   const firm = reached.filter((s) => s.firm);
   for (const { x, y } of churros) {
     const ok = inReach(x, y, 22, firm);
@@ -502,10 +506,10 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
   for (const { x } of teros) check(onPath(x), `something at ${x} is over a Pozo`);
   for (const { x, y } of atunes) {
     // Over a gap there is only the Agua or the void, always at the bottom.
-    const suelo = enHueco(data, x) ? GROUND_Y : sueloEn(data, x);
-    check(y < suelo, `Atún at ${x} is under the ground`);
+    const floorY = enHueco(data, x) ? GROUND_Y : sueloEn(data, x);
+    check(y < floorY, `Atún at ${x} is under the ground`);
     // One at walking height must not lead into a plant or a Pozo.
-    if (y > suelo - 70)
+    if (y > floorY - 70)
       check(
         onPath(x) &&
           thorns.every((t) => Math.abs(t - x) >= 80) &&

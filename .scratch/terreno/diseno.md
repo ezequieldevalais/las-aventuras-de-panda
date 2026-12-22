@@ -74,9 +74,9 @@ Lo que hoy supone suelo plano:
 | `src/features/bed.ts` | Camita, zona y "Zzz" en `GROUND_Y` | Altura en `bedX` |
 | `src/features/apoyos.ts` | Troncos y Salientes bajan hasta `GROUND_Y` | Hasta el suelo que tengan debajo |
 | `gatitos`, `ninos`, `liebres`, `bandurrias`, `arbustos`, `estorbos`, `cortadoras`, `fogones` | Nacen y se dibujan en `GROUND_Y` | Reemplazo directo por `alturaEn`. Cada uno se queda en un pedazo de suelo parejo, así que su movimiento no cambia. La Bandurria ya frena donde termina su pedazo de `ground`: también frenará en los Escalones |
-| `scripts/playtest.js` | Salta al final de cada `ground`; se teletransporta a `GROUND_Y` | Saltar si está trabado contra una pared; si no avanza en 3 s, pasar al siguiente Punto de control y anotarlo |
+| `scripts/playtest.js` | Salta al final de cada `ground`; se teletransporta a `GROUND_Y` | Saltar si está trabado contra una pared; si no avanza en 3 s, o si cae dos veces en el mismo lugar, pasar al siguiente Punto de control y anotarlo |
 
-**No cambian:** `agua.ts` y `truchas.ts` (el Agua siempre está abajo), `chaquetas`, `chimangos`, `churros`, `atunes` y `secreto` (ya llevan altura propia), `teros.ts` (solo evita que se metan en un Pozo), `baile.ts` (ya busca el piso) y `parkour.ts` (ya ignora el terreno).
+**No cambian:** `agua.ts` y `truchas.ts` (el Agua siempre está abajo), `chaquetas`, `chimangos`, `churros`, `atunes` y `secreto` (ya llevan altura propia), `teros.ts` (solo evita que se metan en un Pozo), y `baile.ts` (ya busca el piso). `parkour.ts` sí: corre por el suelo que tenga debajo.
 
 Riesgo a mirar: que Panda se enganche en la esquina de un Escalón cuando salta pegada a la pared, porque los sólidos quedan uno al lado del otro. Hay que probarlo primero, antes de dibujar nada.
 
@@ -258,7 +258,7 @@ cajas: [10750,21650]
 churros: [[6360,190], [18080,140], [20565,150], [23400,170]]
 gatitos: [[500,800], [2150,2450], [5500,5700], [6050,6300], [6750,7000], [8150,8400], [13750,13950], [16850,16970], [17500,17700], [22600,22850], [24750,25000], [28150,28330], [28600,28850], [30950,31150]]
 teros: [[1650,120], [6700,130], [10250,170], [25100,160], [26650,160]]
-secreto: ['lentes',9700,80]
+secreto: ['lentes',9700,50]
 ```
 
 ### Tarde

@@ -1,6 +1,6 @@
 import { animationKey } from '../entities/panda';
 import { play, type Melody } from '../features/music';
-import { GROUND_Y } from '../level';
+import { alturaEn, GROUND_Y } from '../level';
 import { boing, salto } from '../sounds';
 import { stage } from './stage';
 import type { Show } from './show';
@@ -59,12 +59,14 @@ const parkour: Show = (level, puppet) => {
     tween({ targets: keep(puff), x: puff.x + 8, y: puff.y - 34, scale: 2, alpha: 0, duration: 800 });
   });
 
+  // Over a gap with no support, as low as the path goes.
+  const floorAt = (x: number) => alturaEn(level.layout, x) ?? GROUND_Y;
   let from = start;
   let angle = 0;
   const moves = MOVES.map(({ to: [fx, fy], ms, pose: name, angle: to, left = false }) => {
     // Her feet right on the edge she runs along.
     const x = view.x + 32 + fx * (view.width - 64);
-    const y = view.y + 32 + fy * (GROUND_Y - 64);
+    const y = view.y + 32 + fy * (floorAt(x) - view.y - 64);
     const runs = name === 'run';
     const spins = name === 'ball';
     const before = { ...from };
@@ -90,6 +92,8 @@ const parkour: Show = (level, puppet) => {
         dust(before.x, before.y + 20, 6);
       },
       onUpdate: () => {
+        // Along the path, up and down its Escalones.
+        if (runs && fy === 1) puppet.y = floorAt(puppet.x) - 32;
         if (!(runs || spins) || !ghost(ENERGY[0]) || spins) return;
         // Off her feet, wherever they point.
         const down = (to + 90) * (Math.PI / 180);

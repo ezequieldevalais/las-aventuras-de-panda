@@ -70,7 +70,7 @@ test('cada nivel esconde su propio Secreto en lo alto', () => {
   for (const { secreto } of LEVELS) expect(secreto!.y).toBeLessThan(150);
 });
 
-test.each([tarde, noche])('el Secreto de $name no se alcanza de un salto desde el camino', (level) => {
+test.each(LEVELS)('el Secreto de $name no se alcanza de un salto desde el camino', (level) => {
   const { x, y } = level.secreto!;
   // A jump rises 137 and Panda's body is 52 tall; the object reaches 16 below its middle.
   expect(alturaEn(level, x)! - 52 - 137).toBeGreaterThan(y + 16);
