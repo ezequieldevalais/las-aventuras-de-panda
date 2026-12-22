@@ -1,11 +1,13 @@
 import type { LevelScene } from '../scenes/LevelScene';
 
-// Level side of the screens: Esc pauses, winning leads to the end screen.
+// Level side of the screens: P or Esc pauses, winning leads to the end screen.
 export default function screens(level: LevelScene) {
-  level.input.keyboard!.on('keydown-ESC', () => {
+  const pause = (event: KeyboardEvent) => {
+    if (event.repeat) return;
     level.scene.pause();
     level.scene.launch('pause');
-  });
+  };
+  for (const key of ['P', 'ESC']) level.input.keyboard!.on(`keydown-${key}`, pause);
 
   let ending = false;
   level.onUpdate(() => {
