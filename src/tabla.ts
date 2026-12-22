@@ -13,6 +13,11 @@ export function califica(atunes: unknown, total: number) {
   return Number.isInteger(atunes) && (atunes as number) <= total && (atunes as number) * 100 > total * 95;
 }
 
+// How many more Atunes it took to qualify.
+export function faltan(atunes: number, total: number) {
+  return Math.max(0, Math.floor((total * 95) / 100) + 1 - atunes);
+}
+
 const dibujable = (c: string) => Object.hasOwn(FONT, c) && !'←→↑'.includes(c);
 
 // What of a typed name can stay.

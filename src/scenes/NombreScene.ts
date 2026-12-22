@@ -4,10 +4,10 @@ import { pixelText } from '../art/text';
 import { WIDTH } from '../level';
 import { formatTiempo, type Rules } from '../rules';
 import { entra, limpiarNombre, NOMBRE_MAX, nombreValido } from '../tabla';
+import { api, SIN_TABLA } from './tablaView';
 import './nombre.css';
 
 const RECORDADO = 'panda-nombre';
-const SIN_TABLA = 'La tabla de tiempos no está disponible';
 
 export class NombreScene extends Phaser.Scene {
   // Also what scripts/playtest.js calls to get past without saving.
@@ -96,17 +96,11 @@ export class NombreScene extends Phaser.Scene {
       ({ tabla }) => {
         if (closed) return;
         if (entra(tabla, rules.tiempoMs)) ask();
-        else end();
+        else end({ tabla });
       },
       () => end({ aviso: SIN_TABLA }),
     );
   }
-}
-
-async function api(query: string, init?: RequestInit) {
-  const response = await fetch(`/api/tabla${query}`, { ...init, signal: AbortSignal.timeout(8000) });
-  if (!response.ok) throw new Error(`tabla: ${response.status}`);
-  return response.json();
 }
 
 // The browser may refuse its storage (private mode): then the name is just not remembered.

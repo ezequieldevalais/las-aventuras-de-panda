@@ -4,8 +4,9 @@ import { animationKey } from '../entities/panda';
 import { drawCamita } from '../features/bed';
 import { HEIGHT, LEVELS, WIDTH } from '../level';
 import { formatTiempo, type Rules } from '../rules';
-import type { Fila } from '../tabla';
+import { faltan } from '../tabla';
 import { isTouch } from '../touch';
+import { mostrarTabla, type Sabido } from './tablaView';
 
 export const PAUSE_KEYS = ['P', 'ESC'];
 const NIGHT = 0x1d2b36;
@@ -23,6 +24,26 @@ export class StartScene extends Phaser.Scene {
     label(this, 110, 'Las aventuras de Panda', 3);
     label(this, 260, CONTROLS, 2);
     button(this, 430, 'Jugar', ['ENTER', 'SPACE']).on('pointerdown', fullscreen);
+    button(this, 500, 'Tablas de tiempos', ['T'], {}, () => this.scene.start('tablas', { levelIndex: 0 }));
+  }
+}
+
+// The Tabla de tiempos of every level, one at a time.
+export class TablasScene extends Phaser.Scene {
+  constructor() {
+    super('tablas');
+  }
+
+  create({ levelIndex }: { levelIndex: number }) {
+    this.cameras.main.setBackgroundColor(NIGHT);
+    label(this, 28, 'Tablas de tiempos', 2);
+    LEVELS.forEach((_, i) => {
+      const x = WIDTH / 2 + (i - (LEVELS.length - 1) / 2) * 240;
+      const keys = ['ONE', 'TWO', 'THREE', 'FOUR'].slice(i, i + 1);
+      button(this, 85, `Nivel ${i + 1}`, keys, {}, () => this.scene.restart({ levelIndex: i }), x);
+    });
+    mostrarTabla(this, WIDTH / 4, `Nivel ${levelIndex + 1}`, levelIndex);
+    button(this, 495, 'Volver', ['ESC'], {}, () => this.scene.start('start'), 120);
   }
 }
 
@@ -58,39 +79,27 @@ export class EndScene extends Phaser.Scene {
     super('end');
   }
 
-  // tabla and puesto: just saved by NombreScene. aviso: why there is no table.
-  create({ rules, tabla, puesto, aviso }: { rules: Rules; tabla?: Fila[]; puesto?: number; aviso?: string }) {
+  // The rest comes from NombreScene, when it already knows the table or that there is none.
+  create({ rules, ...sabido }: { rules: Rules } & Sabido) {
     const { atunes, wings, level, isLastLevel } = rules;
-    // With a table, everything about this Partida moves to the left half.
-    const x = tabla ? WIDTH * 0.25 : WIDTH / 2;
+    // The left half is about this Partida, the right one the Tabla de tiempos.
+    const x = WIDTH * 0.25;
     this.cameras.main.setBackgroundColor(NIGHT);
-    label(this, isLastLevel ? 400 : 395, `juntaste ${atunes} de ${level.atunes.length}`, 2).setX(x);
+    label(this, 395, `juntaste ${atunes} de ${level.atunes.length}`, 2).setX(x);
+    const missing = faltan(atunes, level.atunes.length);
+    if (missing) label(this, 422, `${missing === 1 ? 'te faltó 1 Atún' : `te faltaron ${missing} Atunes`} para la tabla`, 1).setX(x);
     if (isLastLevel) {
       const all = LEVELS.reduce((sum, l) => sum + l.atunes.length, 0);
-      label(this, 440, `en total ${rules.totalAtunes} de ${all}`, 2).setX(x);
+      label(this, 446, `en total ${rules.totalAtunes} de ${all}`, 2).setX(x);
     }
     label(this, 90, '¡Panda se durmió!', 3);
     label(this, 150, `Tiempo ${formatTiempo(rules.tiempoMs)}`, 2).setX(x);
     for (const part of drawCamita(this, x, 370)) part.setScale(2);
     this.add.sprite(x, 290, 'panda-sleep-0').setScale(2).play(animationKey('sleep', wings));
     label(this, 210, 'Zzz', 2).setX(x + 100);
-    if (tabla) drawTabla(this, tabla, puesto);
-    if (aviso) label(this, 36, aviso, 1);
+    mostrarTabla(this, WIDTH / 2, 'Tabla de tiempos', rules.levelIndex, sabido);
     button(this, isLastLevel ? 495 : 475, isLastLevel ? 'Jugar de nuevo' : 'Seguir', ['ENTER'], rules.next(), undefined, x);
   }
-}
-
-// Rows of puesto, name and Tiempo on the right half; `destacado` is the row just saved.
-function drawTabla(scene: Phaser.Scene, tabla: Fila[], destacado?: number) {
-  const left = WIDTH / 2;
-  pixelText(scene, WIDTH * 0.74, 145, 'Tabla de tiempos', 2);
-  tabla.forEach(({ nombre, tiempoMs }, i) => {
-    const color = i === destacado ? 0xffd54a : 0xffffff;
-    const cell = (x: number, text: string, origin: number) => pixelText(scene, x, 180 + i * 34, text, 2, color).setOrigin(origin, 0.5);
-    cell(left + 48, `${i + 1}.`, 1);
-    cell(left + 64, nombre, 0);
-    cell(WIDTH - 16, formatTiempo(tiempoMs), 1);
-  });
 }
 
 // A finger only counts as permission once it lifts. Where the browser has no fullscreen (iPhone), nothing happens.

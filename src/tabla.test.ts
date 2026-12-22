@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { califica, entra, limpiarNombre, nombreValido, registrar, tiempoRazonable } from './tabla';
+import { califica, entra, faltan, limpiarNombre, nombreValido, registrar, tiempoRazonable } from './tabla';
 
 const fila = (nombre: string, tiempoMs: number) => ({ nombre, tiempoMs });
 const diez = Array.from({ length: 10 }, (_, i) => fila(`J${i}`, 20_000 + i * 1000));
@@ -12,6 +12,11 @@ describe('Tabla de tiempos', () => {
     expect(califica(19, 20)).toBe(false);
     expect(califica(64, 63)).toBe(false);
     expect(califica(61.5, 63)).toBe(false);
+  });
+
+  it('says how many Atunes were missing to qualify', () => {
+    expect([faltan(59, 63), faltan(60, 63), faltan(63, 63)]).toEqual([1, 0, 0]);
+    expect([faltan(50, 70), faltan(0, 78), faltan(19, 20)]).toEqual([17, 75, 1]);
   });
 
   it('takes names of 1 to 10 characters the pixel font draws, without the arrows', () => {
