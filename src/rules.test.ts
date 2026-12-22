@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { START_X } from './level';
-import { Bandurria, Rules, chaquetaFlight, fogonPhase, teroAttack, RamaFloja } from './rules';
+import { Bandurria, Rules, chaquetaFlight, liebreRun, fogonPhase, teroAttack, RamaFloja, truchaJump } from './rules';
 
 // A level with Panda already out of the Caja it starts in.
 function outside(...args: ConstructorParameters<typeof Rules>) {
@@ -517,4 +517,30 @@ test('no hay Show dentro de la Caja ni después de ganar', () => {
   const rules = outside();
   rules.reachBed();
   expect(rules.startShow()).toBe(false);
+});
+
+test('la Liebre asoma las orejas, viene a los saltos y sigue de largo', () => {
+  const casa = { x: 1000, y: 470 };
+  expect(liebreRun(casa, 0)).toEqual({ x: 1000, y: 470, orejas: true });
+  expect(liebreRun(casa, 799).orejas).toBe(true);
+  // A second of running: 240 px to the left.
+  expect(liebreRun(casa, 1800)).toMatchObject({ x: 760, orejas: false });
+  // Up in the middle of a hop, on the ground at its end.
+  expect(liebreRun(casa, 800 + 200).y).toBe(430);
+  expect(liebreRun(casa, 800 + 400).y).toBe(470);
+  // It never turns back.
+  expect(liebreRun(casa, 10000).x).toBeLessThan(liebreRun(casa, 9000).x);
+});
+
+test('la Trucha está quieta bajo el Agua, avisa y después salta, una y otra vez', () => {
+  const at = (ms: number) => truchaJump({ x: 500, y: 300 }, ms).phase;
+  expect([0, 1599, 1600, 2399, 2400, 3499, 3500].map(at)).toEqual(['quieta', 'quieta', 'aviso', 'aviso', 'salto', 'salto', 'quieta']);
+});
+
+test('la Trucha salta en arco: sale del Agua, llega a su altura a mitad de camino y vuelve a caer', () => {
+  const at = (ms: number) => truchaJump({ x: 500, y: 300 }, 2400 + ms);
+  expect(at(0)).toMatchObject({ x: 520, y: 500 });
+  expect(at(550)).toMatchObject({ x: 500, y: 300 });
+  expect(at(1099).x).toBeCloseTo(480, 0);
+  expect(at(1099).y).toBeGreaterThan(490);
 });

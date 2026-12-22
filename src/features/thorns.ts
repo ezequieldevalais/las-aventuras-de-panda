@@ -3,7 +3,7 @@ import { PALETTE, SWAY } from '../art/espinas';
 import { PAISAJES } from '../art/paisaje';
 import { animate } from '../art/texture';
 import { hurt } from '../damage';
-import { GROUND_Y } from '../level';
+import { alturaEn } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 import { addZone } from '../zone';
 
@@ -15,11 +15,13 @@ export default function thorns(level: LevelScene) {
   animate(level, 'mata', [MATA], HOJAS, 1);
   const { terrain } = PAISAJES[level.layout.name];
   for (const x of level.layout.thorns) {
+    // The path, or the Rama it is on.
+    const y = alturaEn(level.layout, x)!;
     // Neighbouring plants start at different points of the sway.
-    level.add.sprite(x, GROUND_Y, 'espinas-0').setOrigin(0.5, 1).setDepth(1).play({ key: 'espinas', startFrame: x % SWAY.length });
+    level.add.sprite(x, y, 'espinas-0').setOrigin(0.5, 1).setDepth(1).play({ key: 'espinas', startFrame: x % SWAY.length });
     // In front of the roots, so the espinas grow out of it.
-    level.add.image(x, GROUND_Y, 'mata-0').setOrigin(0.5, 1).setDepth(1).setTint(terrain);
+    level.add.image(x, y, 'mata-0').setOrigin(0.5, 1).setDepth(1).setTint(terrain);
 
-    addZone(level, x, GROUND_Y - 15, THORNS_WIDTH, 30, () => hurt(level));
+    addZone(level, x, y - 15, THORNS_WIDTH, 30, () => hurt(level));
   }
 }

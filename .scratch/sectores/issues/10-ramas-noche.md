@@ -4,8 +4,12 @@
 
 **Blocked by:** 07, y que el usuario haya jugado el Día
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] El control de niveles admite espinas sobre una Rama y sigue exigiendo que se cruce sin Alas (con pruebas)
-- [ ] Ningún Punto de control está sobre una Rama floja o con espinas
-- [ ] Probado en Chrome, también a 844×390 con `?touch`
+- [x] El control de niveles admite espinas sobre una Rama y sigue exigiendo que se cruce sin Alas (con pruebas)
+- [x] Ningún Punto de control está sobre una Rama floja o con espinas
+- [x] Probado en Chrome, también a 844×390 con `?touch`
+
+## Answer
+
+Sector de Ramas de la Noche. Un script lo cruzó sin Alas y sin caídas; las 8 matas de espinas se saltaron sin daño.
