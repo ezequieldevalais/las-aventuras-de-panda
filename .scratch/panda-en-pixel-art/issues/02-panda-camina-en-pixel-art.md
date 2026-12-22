@@ -4,9 +4,13 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-human
+**Status:** resolved
 
 - [x] Se reconoce a Panda: blanco y negro, cola negra, mancha de corazón
 - [x] Animaciones de quieto y caminando en ambas direcciones
 - [x] Las zonas de colisión se ajustan al nuevo tamaño y el nivel sigue siendo superable
-- [ ] El autor aprueba el estilo antes de empezar los tickets que dependen de este
+- [x] El autor aprueba el estilo antes de empezar los tickets que dependen de este
+
+## Comments
+
+El autor aprobó el estilo y pidió una cara menos ovalada y patas bien unidas al cuerpo. Hecho.

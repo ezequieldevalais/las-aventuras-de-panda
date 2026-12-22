@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { IDLE, PALETTE, WALK } from '../art/panda';
+import { animate } from '../art/texture';
 import { JUMP_SPEED, SPEED } from '../level';
 import { salto } from '../sounds';
 
@@ -61,20 +62,8 @@ function drawTextures(scene: Phaser.Scene) {
   if (scene.textures.exists('panda-dormido')) return;
   const g = scene.make.graphics({}, false);
 
-  // Pixel art frames, each pixel 2x2: 88x64.
-  for (const [name, frames, frameRate] of [['panda-idle', IDLE, 5], ['panda-walk', WALK, 10]] as const) {
-    frames.forEach((grid, i) => {
-      g.clear();
-      grid.forEach((row, y) =>
-        [...row].forEach((c, x) => {
-          if (c !== '.') g.fillStyle(PALETTE[c]).fillRect(x * 2, y * 2, 2, 2);
-        }),
-      );
-      g.generateTexture(`${name}-${i}`, 88, 64);
-      scene.textures.get(`${name}-${i}`).setFilter(Phaser.Textures.FilterMode.NEAREST);
-    });
-    scene.anims.create({ key: name, frames: frames.map((_, i) => ({ key: `${name}-${i}` })), frameRate, repeat: -1 });
-  }
+  animate(scene, 'panda-idle', IDLE, PALETTE, 5);
+  animate(scene, 'panda-walk', WALK, PALETTE, 10);
 
   // Curled up, eyes closed. 80x60.
   g.clear();

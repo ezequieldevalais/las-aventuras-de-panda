@@ -9,29 +9,30 @@ export const PALETTE: Record<string, number> = {
 };
 
 const HEAD = [
-  '..KK............KK..',
-  '..KKK..........KKK..',
-  '..KPKK........KKPK..',
-  '..KPPKKKKKKKKKKPPK..',
-  '..KPhhhKKWWKKhhhPK..',
-  '.KKhhKKKKWWKKKKhhKK.',
-  '.KKKKKKKWWWWKKKKKKK.',
-  'KKKYKYKWWWWWWKYKYKKK',
-  'KKYYKYYWWWWWWYYKYYKK',
-  'KKKYYYWWWWWWWWYYYKKK',
-  'KWWWWWWWWWWWWWWWWWWK',
-  'KWWWWWWWWPPWWWWWWWWK',
-  'KWWWWWWWKWWKWWWWWWWK',
-  '.KWWWWWWWWWWWWWWWWK.',
-  '..KKWWWWWWWWWWWWKK..',
-  '....KKKKKKKKKKKK....',
+  '..KK..........KK..',
+  '..KKK........KKK..',
+  '..KPKK......KKPK..',
+  '..KPPKKKKKKKKPPK..',
+  '..KPhhhKWWKhhhPK..',
+  '.KKhhKKKWWKKKhhKK.',
+  '.KKKKKKWWWWKKKKKK.',
+  'KKKYKYKWWWWKYKYKKK',
+  'KKYYKYYWWWWYYKYYKK',
+  'KKKYYYWWWWWWYYYKKK',
+  'KWWWWWWWWWWWWWWWWK',
+  'KWWWWWWWWWWWWWWWWK',
+  'KWWWWWWWPPWWWWWWWK',
+  'KWWWWWWKWWKWWWWWWK',
+  '.KWWWWWWWWWWWWWWK.',
+  '..KKWWWWWWWWWWKK..',
+  '....KKKKKKKKKK....',
 ];
 
 // Drawn over rows 7 to 9 of the head.
 const BLINK = [
-  'KKKKKKKWWWWWWKKKKKKK',
-  'KKKKKKKWWWWWWKKKKKKK',
-  'KKhhhhWWWWWWWWhhhhKK',
+  'KKKKKKKWWWWKKKKKKK',
+  'KKKKKKKWWWWKKKKKKK',
+  'KKhhhhWWWWWWhhhhKK',
 ];
 
 // The heart-shaped patch sits on his side.
@@ -82,28 +83,30 @@ type Pose = {
 
 function frame({ body = 0, head = body, sway = 0, blink = false, legs = [] }: Pose) {
   const canvas = Array.from({ length: 32 }, () => Array<string>(44).fill('.'));
-  const stamp = (part: string[], x: number, y: number, shift: (row: number) => number = () => 0) =>
+  const stamp = (part: string[], x: number, y: number, shift: (row: number) => number = () => 0, merge = false) =>
     part.forEach((row, j) =>
       [...row].forEach((c, i) => {
-        if (c !== '.') canvas[y + j][x + i + shift(j)] = c;
+        const under = canvas[y + j]?.[x + i + shift(j)];
+        // A merged part's outline never cuts into fur already there.
+        if (c !== '.' && !(merge && c === 'K' && under !== '.')) canvas[y + j][x + i + shift(j)] = c;
       }),
     );
   const leg = (i: number, x: number, far: boolean) => {
     const [forward = 0, up = 0] = legs[i] ?? [];
     const part = far ? LEG.map((row) => row.replaceAll('W', 'g')) : LEG;
     // The hip stays put and the foot swings.
-    stamp(part, x, 25 - up, (row) => Math.round((forward * row) / (LEG.length - 1)));
+    stamp(part, x, 25 - up, (row) => Math.round((forward * row) / (LEG.length - 1)), !far);
   };
 
   // The tail bends more the higher it is; its root does not move.
   stamp(TAIL, 2, 6 + body, (row) => Math.round((sway * (TAIL.length - 1 - row)) / (TAIL.length - 1)));
   leg(0, 15, true);
-  leg(1, 31, true);
+  leg(1, 29, true);
   stamp(BODY, 8, 15 + body);
   leg(2, 9, false);
   leg(3, 25, false);
   const face = blink ? HEAD.map((row, j) => BLINK[j - 7] ?? row) : HEAD;
-  stamp(face, 23, 5 + head);
+  stamp(face, 24, 5 + head);
   return canvas.map((row) => row.join(''));
 }
 
