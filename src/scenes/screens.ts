@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { drawCamita } from '../features/bed';
-import { HEIGHT, WIDTH } from '../level';
+import { ATUNES, HEIGHT, WIDTH } from '../level';
 import type { LevelScene } from './LevelScene';
 
 const NIGHT = 0x1d2b36;
@@ -41,8 +41,9 @@ export class EndScene extends Phaser.Scene {
     super('end');
   }
 
-  create() {
+  create({ atunes }: { atunes: number }) {
     this.cameras.main.setBackgroundColor(NIGHT);
+    label(this, 400, `juntaste ${atunes} de ${ATUNES.length}`, 26);
     label(this, 90, '¡Panda se durmió!', 48);
     for (const part of drawCamita(this, WIDTH / 2, 370)) part.setScale(2.5);
     const { wings } = (this.scene.get('level') as LevelScene).rules;
