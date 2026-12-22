@@ -10,12 +10,17 @@ const SWIPE_MS = 150;
 // From the start of one Golpe de gatito to the next.
 const SWIPE_EVERY_MS = 400;
 
+// The last Caja reached, with the latitas eaten by then.
+type Caja = { x: number; atunes: number[] };
+
 export class Rules {
+  // Panda is getting in or out of a Caja: no control and nothing hurts her.
+  inCaja: boolean;
   won = false;
   hearts = MAX_HEARTS;
-  puntoDeControlX = START_X;
+  puntoDeControlX: number;
   wings = false;
-  atunes = 0;
+  private eaten: number[];
   private invulnerableMs = 0;
   private flaps = MAX_FLAPS;
   private swipeWaitMs = 0;
@@ -24,7 +29,22 @@ export class Rules {
   constructor(
     readonly levelIndex = 0,
     private previousAtunes = 0,
-  ) {}
+    private caja?: Caja,
+  ) {
+    this.puntoDeControlX = caja?.x ?? START_X;
+    this.eaten = [...(caja?.atunes ?? [])];
+    // Back without Corazones: she comes out of it.
+    this.inCaja = !!caja;
+  }
+
+  get atunes() {
+    return this.eaten.length;
+  }
+
+  // Whether that latita, by its place in the level's list, is already hers.
+  ate(can: number) {
+    return this.eaten.includes(can);
+  }
 
   get level() {
     return LEVELS[this.levelIndex];
@@ -44,9 +64,9 @@ export class Rules {
     return { levelIndex: this.levelIndex + 1, previousAtunes: this.totalAtunes };
   }
 
-  // What to start without Corazones: this same level.
+  // What to start without Corazones: this same level, from the last Caja reached.
   retry() {
-    return { levelIndex: this.levelIndex, previousAtunes: this.previousAtunes };
+    return { levelIndex: this.levelIndex, previousAtunes: this.previousAtunes, caja: this.caja };
   }
 
   get invulnerable() {
@@ -72,14 +92,14 @@ export class Rules {
 
   // Returns whether a new Golpe de gatito came out.
   swipe() {
-    if (this.swipeWaitMs > 0 || this.over) return false;
+    if (this.swipeWaitMs > 0 || this.over || this.inCaja) return false;
     this.swipeWaitMs = SWIPE_EVERY_MS;
     return true;
   }
 
   // Touched by an Enemigo or a Planta con espinas.
   hit() {
-    if (this.invulnerable || this.over) return 'ignored';
+    if (this.invulnerable || this.over || this.inCaja) return 'ignored';
     if (this.wings) {
       this.wings = false;
       this.invulnerableMs = INVULNERABLE_MS;
@@ -90,7 +110,7 @@ export class Rules {
 
   // Fell into a Pozo: invulnerability does not save her.
   fall() {
-    if (this.over) return 'ignored';
+    if (this.over || this.inCaja) return 'ignored';
     this.wings = false;
     return this.loseHeart() ? 'respawn' : 'restart';
   }
@@ -101,8 +121,8 @@ export class Rules {
     this.wings = true;
   }
 
-  eatAtun() {
-    if (!this.over) this.atunes++;
+  eatAtun(can: number) {
+    if (!this.over) this.eaten.push(can);
   }
 
   // Returns whether Panda flapped.
@@ -119,6 +139,18 @@ export class Rules {
 
   passPuntoDeControl(x: number) {
     this.puntoDeControlX = Math.max(this.puntoDeControlX, x);
+  }
+
+  // Returns whether Panda gets in: only the first time at each Caja.
+  reachCaja(x: number) {
+    if (this.over || (this.caja && x <= this.caja.x)) return false;
+    this.caja = { x, atunes: [...this.eaten] };
+    this.inCaja = true;
+    return true;
+  }
+
+  leaveCaja() {
+    this.inCaja = false;
   }
 
   reachBed() {

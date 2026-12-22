@@ -56,6 +56,8 @@ type LevelData = {
   platforms: { kind: 'rama' | 'saliente'; x: number; y: number; width: number }[];
   thorns: number[];
   puntosDeControl: number[];
+  // The two Puntos de control nearest a third and two thirds of the way.
+  cajas: number[];
   churros: { x: number; y: number }[];
   atunes: { x: number; y: number }[];
   gatitos: { fromX: number; toX: number }[];
@@ -125,6 +127,7 @@ const DIA: LevelData = {
   puntosDeControl: [
     2150, 3450, 5950, 8150, 10750, 12550, 15150, 17050, 19950, 21650, 23550, 26150, 28000, 29700,
   ],
+  cajas: [10750, 21650],
   // Centre of each Churro.
   churros: [
     { x: 4660, y: 250 },
@@ -199,7 +202,7 @@ const DIA: LevelData = {
 
 // Self-check, run on import (so by `npm test` too): a broken layout fails loudly.
 export function defineLevel(name: Level['name'], data: LevelData): Level {
-  const { width, aguas, plataformasMoviles, rocas, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, estorbos, ninos, chimangos } = data;
+  const { width, aguas, plataformasMoviles, rocas, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, estorbos, ninos, chimangos, cajas } = data;
   const bedX = width - 180;
   const end = { x: width, width: 0 };
   const gaps = [...pozos, ...aguas].sort((a, b) => a.x - b.x);
@@ -214,6 +217,8 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
   const onPath = (from: number, to = from) => ground.some(({ fromX, toX }) => from >= fromX && to <= toX);
   // The spec asks for 2 to 3 minutes: the walk alone covers the minimum.
   check((bedX - START_X) / SPEED >= 120, 'the walk takes under 2 minutes');
+  check(cajas.length === 2, 'a level needs two Cajas');
+  for (const x of cajas) check(puntosDeControl.includes(x), `the Caja at ${x} is not on a Punto de control`);
   for (const { x: from, width } of pozos) {
     check(width <= jumpDistance * 0.75, `Pozo at ${from} is too wide to jump`);
     const covered = puntosDeControl.some((c) => c < from && from - c <= 1000);
@@ -414,6 +419,7 @@ const TARDE: LevelData = {
   puntosDeControl: [
     900, 3210, 5800, 9020, 9460, 12270, 16780, 18960, 21460, 24380, 26840, 27280, 29850,
   ],
+  cajas: [9460, 21460],
   churros: [{ x: 8770, y: 250 }, { x: 26590, y: 250 }],
   atunes: [
     ...[530, 6470, 11220, 15970, 22140, 29380].flatMap(row),
@@ -535,6 +541,7 @@ const NOCHE: LevelData = {
   puntosDeControl: [
     880, 3180, 4620, 5750, 8750, 11180, 12350, 14900, 16850, 18570, 21150, 23730, 25770, 27030, 27850,
   ],
+  cajas: [11180, 21150],
   churros: [{ x: 8080, y: 250 }],
   atunes: [
     ...[530, 6380, 13730, 19630, 25010].flatMap(row),

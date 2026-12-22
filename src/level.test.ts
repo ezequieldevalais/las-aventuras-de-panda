@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { defineLevel, LEVELS } from './level';
+import { defineLevel, LEVELS, START_X } from './level';
 
 const tarde = LEVELS[1];
 const [lago] = tarde.aguas;
@@ -115,4 +115,19 @@ test('a la noche hay tres tramos, con las tres alturas y peligro debajo de algun
   expect(tramos.map((t) => t.length)).toEqual([3, 4, 3]);
   expect(new Set(tramos.flat().map((p) => p.y)).size).toBe(3);
   expect(noche.pozos.some((z) => tramos.flat().some((p) => p.x < z.x + z.width && p.x + p.width > z.x))).toBe(true);
+});
+
+test.each(LEVELS)('las Cajas de $name están en los Puntos de control más cercanos a un tercio y a dos tercios', (level) => {
+  const nearest = (third: number) => {
+    const at = START_X + ((level.bedX - START_X) * third) / 3;
+    return [...level.puntosDeControl].sort((a, b) => Math.abs(a - at) - Math.abs(b - at))[0];
+  };
+  expect(level.cajas).toEqual([nearest(1), nearest(2)]);
+});
+
+test.each([
+  ['un nivel con una sola Caja', [tarde.cajas[0]], /two Cajas/],
+  ['una Caja fuera de un Punto de control', [tarde.cajas[0], tarde.cajas[1] + 10], /Caja at .* Punto de control/],
+])('el control del nivel rechaza: %s', (_what, cajas, error) => {
+  expect(() => defineLevel('tarde', { ...tarde, cajas })).toThrow(error);
 });

@@ -126,8 +126,8 @@ test('el golpe de gatito es corto y tiene una pausa antes del siguiente', () => 
 test('cada Atún suma uno, y se conservan al caer en un Pozo', () => {
   const rules = new Rules();
   expect(rules.atunes).toBe(0);
-  rules.eatAtun();
-  rules.eatAtun();
+  rules.eatAtun(100);
+  rules.eatAtun(101);
   rules.fall();
   expect(rules.atunes).toBe(2);
 });
@@ -194,7 +194,7 @@ test('al reaparecer Panda, una Bandurria enojada o jadeando vuelve a estar tranq
 
 test('un nivel nuevo empieza con cero Atunes', () => {
   const rules = new Rules();
-  rules.eatAtun();
+  rules.eatAtun(102);
   while (rules.hit() !== 'restart') rules.tick(2000);
   expect(new Rules().atunes).toBe(0);
 });
@@ -228,7 +228,7 @@ test('Panda queda Pompuda al perder las Alas de vampiro y al caer en un Pozo', (
 
 // Arrives at the Camita of a level with `atunes` eaten in it.
 function finish(rules: Rules, atunes: number) {
-  for (let i = 0; i < atunes; i++) rules.eatAtun();
+  for (let i = 0; i < atunes; i++) rules.eatAtun(i);
   rules.reachBed();
   const { levelIndex, previousAtunes } = rules.next();
   return new Rules(levelIndex, previousAtunes);
@@ -254,7 +254,7 @@ test('cada nivel empieza con tres Corazones, sin Alas y sin Atunes', () => {
 
 test('el total suma los Atunes de los tres niveles y vuelve a cero al jugar de nuevo', () => {
   const night = finish(finish(new Rules(), 4), 5);
-  night.eatAtun();
+  night.eatAtun(103);
   expect(night.atunes).toBe(1);
   expect(night.totalAtunes).toBe(10);
   expect(finish(night, 0).totalAtunes).toBe(0);
@@ -262,7 +262,7 @@ test('el total suma los Atunes de los tres niveles y vuelve a cero al jugar de n
 
 test('sin Corazones se reinicia solo el nivel actual, sin perder los Atunes de los anteriores', () => {
   const afternoon = finish(new Rules(), 4);
-  afternoon.eatAtun();
+  afternoon.eatAtun(104);
   while (afternoon.hit() !== 'restart') afternoon.tick(2000);
   const { levelIndex, previousAtunes } = afternoon.retry();
   const retried = new Rules(levelIndex, previousAtunes);
@@ -272,4 +272,56 @@ test('sin Corazones se reinicia solo el nivel actual, sin perder los Atunes de l
 test('el Fogón alterna brasa baja, aviso y llamarada, y vuelve a empezar', () => {
   const phases = [0, 1999, 2000, 2999, 3000, 4999, 5000, 8000].map(fogonPhase);
   expect(phases).toEqual(['brasa', 'brasa', 'aviso', 'aviso', 'llamarada', 'llamarada', 'brasa', 'llamarada']);
+});
+
+// Loses every Corazón and builds what the level restarts as.
+function lose(rules: Rules) {
+  // Out of the Caja, or nothing would hurt her.
+  rules.leaveCaja();
+  while (rules.hit() !== 'restart') rules.tick(2000);
+  const { levelIndex, previousAtunes, caja } = rules.retry();
+  return new Rules(levelIndex, previousAtunes, caja);
+}
+
+test('sin Corazones Panda sale de la última Caja, con tres Corazones, sin Alas y con los Atunes de antes', () => {
+  const rules = new Rules(1, 4);
+  rules.eatAtun(0);
+  expect(rules.reachCaja(9000)).toBe(true);
+  rules.leaveCaja();
+  rules.eatAtun(1);
+  rules.eatChurro();
+  const back = lose(rules);
+  expect([back.puntoDeControlX, back.hearts, back.wings, back.atunes, back.totalAtunes]).toEqual([9000, 3, false, 1, 5]);
+  expect([back.ate(0), back.ate(1)]).toEqual([true, false]);
+  // Sale de la Caja.
+  expect(back.inCaja).toBe(true);
+});
+
+test('se puede volver desde la Caja todas las veces, y la animación es solo la primera', () => {
+  const rules = new Rules();
+  rules.reachCaja(9000);
+  rules.leaveCaja();
+  rules.reachCaja(21000);
+  const back = lose(lose(rules));
+  expect(back.puntoDeControlX).toBe(21000);
+  back.leaveCaja();
+  expect([back.reachCaja(9000), back.reachCaja(21000), back.inCaja]).toEqual([false, false, false]);
+});
+
+test('en la Caja nada daña a Panda ni sale el Golpe de gatito', () => {
+  const rules = new Rules();
+  rules.reachCaja(9000);
+  expect([rules.hit(), rules.fall(), rules.swipe(), rules.hearts]).toEqual(['ignored', 'ignored', false, 3]);
+  rules.leaveCaja();
+  expect(rules.hit()).toBe('hurt');
+});
+
+test('sin Caja, en otro nivel o en una partida nueva se empieza desde el principio', () => {
+  const back = lose(new Rules());
+  expect([back.puntoDeControlX, back.atunes, back.inCaja]).toEqual([START_X, 0, false]);
+  const rules = new Rules();
+  rules.reachCaja(9000);
+  rules.leaveCaja();
+  const afternoon = finish(rules, 0);
+  expect([afternoon.puntoDeControlX, afternoon.retry().caja]).toEqual([START_X, undefined]);
 });
