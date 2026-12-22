@@ -1,0 +1,40 @@
+/* At the top: a phone's keyboard covers the bottom half. */
+.nombre {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 2vh);
+  left: 50%;
+  translate: -50%;
+  width: min(90vw, 30em);
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: #fff;
+  font: bold 16px monospace;
+  text-align: center;
+}
+
+.nombre input {
+  width: 12ch;
+  padding: 4px;
+  border: 3px solid #b3505f;
+  /* 16px or more: below that iOS zooms in on focus. */
+  font: bold 24px monospace;
+  text-align: center;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.nombre div { display: flex; gap: 12px; }
+
+.nombre button {
+  padding: 10px 20px;
+  border: 0;
+  background: #b3505f;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.nombre button:disabled { opacity: 0.5; }
+
+.nombre p { margin: 0; min-height: 1.2em; }

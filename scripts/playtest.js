@@ -5,6 +5,7 @@
 // noche 4620: just before a Derrumbe)
 // first to start further along. `await __bot.done` waits for the Camita (over
 // 2 minutes from the start, so poll `__bot` if the tool times out sooner).
+// The name screen of the Tabla de tiempos is skipped: nothing is saved.
 // Every Corazón lost goes to `__bot.log` with what was near Panda.
 // State for spot checks: __game.scene.getScene('level') -> .panda, .rules.
 // Teleport: level.panda.body.reset(x, y). The bot ignores platforms and Churros,
@@ -58,6 +59,12 @@
       key('keyup', 39);
       game.events.off('step', bot.step);
       finish(bot);
+      // Past the name screen, if it comes up, without saving.
+      const pasar = setInterval(() => {
+        if (game.scene.isActive('level')) return;
+        if (game.scene.isActive('nombre')) game.scene.getScene('nombre').saltear();
+        clearInterval(pasar);
+      }, 200);
       return;
     }
     // Shortcut over the Agua (lago and river) and the Sectores de Ramas: the bot cannot cross them, so it teleports past.

@@ -10,6 +10,7 @@
     "deploy": "[ \"$(git branch --show-current)\" = main ] && [ -z \"$(git status --porcelain)\" ] && [ -f .vercel/project.json ] || { echo 'deploy: desde el checkout principal, en main limpio y vinculado (vercel link)' >&2; exit 1; }; vercel deploy --prod --scope bosquedeabetos"
   },
   "dependencies": {
+    "@vercel/blob": "^3.0.1",
     "phaser": "^3.90.0"
   },
   "devDependencies": {

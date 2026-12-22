@@ -3,8 +3,10 @@ import { pixelText } from '../art/text';
 import { animationKey } from '../entities/panda';
 import { drawCamita } from '../features/bed';
 import { HEIGHT, LEVELS, WIDTH } from '../level';
-import type { Rules } from '../rules';
+import { formatTiempo, type Rules } from '../rules';
+import { faltan } from '../tabla';
 import { isTouch } from '../touch';
+import { mostrarTabla, type TablaConocida } from './tablaView';
 
 export const PAUSE_KEYS = ['P', 'ESC'];
 const NUMBER_KEYS = ['ONE', 'TWO', 'THREE', 'FOUR'];
@@ -23,6 +25,26 @@ export class StartScene extends Phaser.Scene {
     label(this, 110, 'Las aventuras de Panda', 3);
     label(this, 260, CONTROLS, 2);
     button(this, 430, 'Jugar', ['ENTER', 'SPACE']).on('pointerdown', fullscreen);
+    button(this, 500, 'Tablas de tiempos', ['T'], {}, () => this.scene.start('tablas', { levelIndex: 0 }));
+  }
+}
+
+// The Tabla de tiempos of every level, one at a time.
+export class TablasScene extends Phaser.Scene {
+  constructor() {
+    super('tablas');
+  }
+
+  create({ levelIndex }: { levelIndex: number }) {
+    this.cameras.main.setBackgroundColor(NIGHT);
+    label(this, 28, 'Tablas de tiempos', 2);
+    LEVELS.forEach((_, i) => {
+      const x = WIDTH / 2 + (i - (LEVELS.length - 1) / 2) * 232;
+      button(this, 85, `Nivel ${i + 1}`, [NUMBER_KEYS[i]], {}, () => this.scene.restart({ levelIndex: i }), x);
+    });
+    // A little right of centre, so the tenth row clears the button.
+    mostrarTabla(this, WIDTH / 4 + 16, `Nivel ${levelIndex + 1}`, levelIndex);
+    button(this, 495, 'Volver', ['ESC'], {}, () => this.scene.start('start'), 110);
   }
 }
 
@@ -59,19 +81,26 @@ export class EndScene extends Phaser.Scene {
     super('end');
   }
 
-  create({ rules }: { rules: Rules }) {
+  // The rest comes from NombreScene, when it already knows the table or that there is none.
+  create({ rules, ...conocida }: { rules: Rules } & TablaConocida) {
     const { atunes, wings, level, isLastLevel } = rules;
+    // The left half is about this Partida, the right one the Tabla de tiempos.
+    const x = WIDTH * 0.25;
     this.cameras.main.setBackgroundColor(NIGHT);
-    label(this, isLastLevel ? 400 : 395, `juntaste ${atunes} de ${level.atunes.length}`, 2);
+    label(this, 395, `juntaste ${atunes} de ${level.atunes.length}`, 2).setX(x);
+    const missing = faltan(atunes, level.atunes.length);
+    if (missing) label(this, 424, `${missing === 1 ? 'te faltó 1 Atún' : `te faltaron ${missing} Atunes`} para la tabla`, 1).setX(x);
     if (isLastLevel) {
       const all = LEVELS.reduce((sum, l) => sum + l.atunes.length, 0);
-      label(this, 440, `en total ${rules.totalAtunes} de ${all}`, 2);
+      label(this, 453, `en total ${rules.totalAtunes} de ${all}`, 2).setX(x);
     }
     label(this, 90, '¡Panda se durmió!', 3);
-    for (const part of drawCamita(this, WIDTH / 2, 370)) part.setScale(2);
-    this.add.sprite(WIDTH / 2, 290, 'panda-sleep-0').setScale(2).play(animationKey('sleep', wings));
-    label(this, 210, 'Zzz', 2).setX(WIDTH / 2 + 100);
-    button(this, isLastLevel ? 495 : 475, isLastLevel ? 'Jugar de nuevo' : 'Seguir', ['ENTER'], rules.next());
+    label(this, 150, `Tiempo ${formatTiempo(rules.tiempoMs)}`, 2).setX(x);
+    for (const part of drawCamita(this, x, 370)) part.setScale(2);
+    this.add.sprite(x, 290, 'panda-sleep-0').setScale(2).play(animationKey('sleep', wings));
+    label(this, 210, 'Zzz', 2).setX(x + 100);
+    mostrarTabla(this, WIDTH / 2, 'Tabla de tiempos', rules.levelIndex, conocida);
+    button(this, isLastLevel ? 505 : 475, isLastLevel ? 'Jugar de nuevo' : 'Seguir', ['ENTER'], rules.next(), undefined, x);
   }
 }
 
