@@ -11,7 +11,7 @@ const SWIPE_EVERY_MS = 400;
 export class Rules {
   won = false;
   hearts = MAX_HEARTS;
-  checkpointX = START_X;
+  puntoDeControlX = START_X;
   wings = false;
   private invulnerableMs = 0;
   private flaps = MAX_FLAPS;
@@ -75,8 +75,8 @@ export class Rules {
     this.flaps = MAX_FLAPS;
   }
 
-  passCheckpoint(x: number) {
-    this.checkpointX = Math.max(this.checkpointX, x);
+  passPuntoDeControl(x: number) {
+    this.puntoDeControlX = Math.max(this.puntoDeControlX, x);
   }
 
   reachBed() {

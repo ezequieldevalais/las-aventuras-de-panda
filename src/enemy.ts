@@ -16,10 +16,14 @@ export function addEnemy(level: LevelScene, enemy: Phaser.Physics.Arcade.Sprite,
     defeat();
   };
 
+  // Where its top was a step ago. body.prev does not tell: a tween moves the Tero outside the physics step.
+  let previousTop = body.top;
+  level.physics.world.on('worldstep', () => (previousTop = body.top));
+
   level.physics.add.overlap(level.panda, enemy, () => {
     const panda = level.panda.body as Phaser.Physics.Arcade.Body;
     // Falling, and his feet were above the Enemigo a step ago.
-    if (panda.velocity.y > 0 && panda.prev.y + panda.height <= body.top + 8) {
+    if (panda.velocity.y > 0 && panda.prev.y + panda.height <= previousTop + 8) {
       beat();
       level.panda.setVelocityY(-420);
     } else hurt(level);

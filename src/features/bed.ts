@@ -1,6 +1,7 @@
 import { BED_X, GROUND_Y } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 import { ronroneo } from '../sounds';
+import { addZone } from '../zone';
 
 // x, y is the middle of the bottom edge.
 export function drawCamita(scene: Phaser.Scene, x: number, y: number) {
@@ -18,9 +19,8 @@ export function drawCamita(scene: Phaser.Scene, x: number, y: number) {
 export default function bed(level: LevelScene) {
   drawCamita(level, BED_X, GROUND_Y);
 
-  const zone = level.add.zone(BED_X, GROUND_Y - 40, 60, 80);
-  level.physics.add.existing(zone, true);
-  level.physics.add.overlap(level.panda, zone, () => {
+  // As tall as the level, so no jump or flap goes over it.
+  addZone(level, BED_X, GROUND_Y / 2, 60, GROUND_Y, () => {
     if (level.rules.won) return;
     level.rules.reachBed();
     ronroneo(level);

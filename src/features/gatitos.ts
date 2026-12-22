@@ -2,24 +2,24 @@ import { addEnemy } from '../enemy';
 import { GATITOS, GROUND_Y } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 
-const SPEED = 60;
+const GATITO_SPEED = 60;
 const FUR = 0xd98a3d;
 const DARK = 0x4a2c17;
 
 // Gatitos bebé: walk the path; defeated, they fall asleep where they are.
 export default function gatitos(level: LevelScene) {
   drawTextures(level);
-  for (const [from, to] of GATITOS) {
-    const gatito = level.physics.add.sprite(to, GROUND_Y - 18, 'gatito').setDepth(5).setFlipX(true);
+  for (const { fromX, toX } of GATITOS) {
+    const gatito = level.physics.add.sprite(toX, GROUND_Y - 18, 'gatito').setDepth(5).setFlipX(true);
     gatito.body.setAllowGravity(false).setSize(36, 30).setOffset(6, 6);
-    gatito.setVelocityX(-SPEED);
+    gatito.setVelocityX(-GATITO_SPEED);
 
     addEnemy(level, gatito, () => gatito.setTexture('gatito-dormido'));
 
     level.onUpdate(() => {
-      if (!gatito.body.enable || (gatito.x > from && gatito.x < to)) return;
-      const dir = gatito.x <= from ? 1 : -1;
-      gatito.setVelocityX(dir * SPEED).setFlipX(dir < 0);
+      if (!gatito.body.enable || (gatito.x > fromX && gatito.x < toX)) return;
+      const dir = gatito.x <= fromX ? 1 : -1;
+      gatito.setVelocityX(dir * GATITO_SPEED).setFlipX(dir < 0);
     });
   }
 }

@@ -39,10 +39,10 @@ test('caer en un pozo quita un corazón aunque Panda sea invulnerable', () => {
 
 test('Panda reaparece en el último punto de control, que nunca retrocede', () => {
   const rules = new Rules();
-  expect(rules.checkpointX).toBe(START_X);
-  rules.passCheckpoint(950);
-  rules.passCheckpoint(500);
-  expect(rules.checkpointX).toBe(950);
+  expect(rules.puntoDeControlX).toBe(START_X);
+  rules.passPuntoDeControl(950);
+  rules.passPuntoDeControl(500);
+  expect(rules.puntoDeControlX).toBe(950);
 });
 
 test.each(['hit', 'fall'] as const)('sin corazones el nivel se reinicia (%s)', (damage) => {

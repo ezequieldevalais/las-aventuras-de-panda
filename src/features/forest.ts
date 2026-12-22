@@ -125,11 +125,11 @@ function bushes(g: G, rnd: Rnd) {
 // The dirt camino over each stretch of ground, leaving the Pozos open.
 function path(level: LevelScene) {
   const g = level.add.graphics().setDepth(1);
-  for (const [from, to] of GROUND) {
-    g.fillStyle(0xd3ad7b).fillRect(from, GROUND_Y, to - from, 22);
-    g.lineStyle(3, 0x9c7648).lineBetween(from, GROUND_Y + 1, to, GROUND_Y + 1);
-    g.lineBetween(from, GROUND_Y + 22, to, GROUND_Y + 22);
+  for (const { fromX, toX } of GROUND) {
+    g.fillStyle(0xd3ad7b).fillRect(fromX, GROUND_Y, toX - fromX, 22);
+    g.lineStyle(3, 0x9c7648).lineBetween(fromX, GROUND_Y + 1, toX, GROUND_Y + 1);
+    g.lineBetween(fromX, GROUND_Y + 22, toX, GROUND_Y + 22);
     g.fillStyle(0xb58e5e);
-    for (let x = from + 20; x < to - 8; x += 47) g.fillEllipse(x, GROUND_Y + 8 + (x % 3) * 4, 9, 5, 8);
+    for (let x = fromX + 20; x < toX - 8; x += 47) g.fillEllipse(x, GROUND_Y + 8 + (x % 3) * 4, 9, 5, 8);
   }
 }

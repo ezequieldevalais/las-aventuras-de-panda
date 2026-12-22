@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { CHURROS } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 import { salto } from '../sounds';
+import { addZone } from '../zone';
 
 const FLAP_SPEED = 500;
 const GLIDE_SPEED = 90;
@@ -12,9 +13,7 @@ export default function churros(level: LevelScene) {
 
   for (const { x, y } of CHURROS) {
     const sachet = drawSachet(level, x, y);
-    const zone = level.add.zone(x, y, 28, 44);
-    level.physics.add.existing(zone, true);
-    level.physics.add.overlap(panda, zone, () => {
+    const zone = addZone(level, x, y, 28, 44, () => {
       rules.eatChurro();
       sachet.destroy();
       zone.destroy();
@@ -60,9 +59,9 @@ function drawWings(scene: Phaser.Scene) {
   const g = scene.add.graphics().setDepth(9);
   g.fillStyle(0x4b2a63);
   g.lineStyle(2, 0x1c1c22);
-  for (const tip of [-1, 0.55]) {
+  for (const scaleX of [-1, 0.55]) {
     const points = [[0, 0], [-10, -34], [-46, -40], [-36, -26], [-40, -14], [-24, -18], [-22, -4]].map(
-      ([x, y]) => new Phaser.Math.Vector2(tip < 0 ? x : -x * tip, y),
+      ([x, y]) => new Phaser.Math.Vector2(scaleX < 0 ? x : -x * scaleX, y),
     );
     g.fillPoints(points, true).strokePoints(points, true);
   }

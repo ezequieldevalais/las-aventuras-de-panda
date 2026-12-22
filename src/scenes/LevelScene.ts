@@ -33,7 +33,7 @@ export class LevelScene extends Phaser.Scene {
     this.cameras.main.setBounds(0, 0, LEVEL_WIDTH, HEIGHT);
 
     this.solids = this.physics.add.staticGroup();
-    for (const [from, to] of GROUND) this.addSolid(from, GROUND_Y, to - from, HEIGHT - GROUND_Y);
+    for (const { fromX, toX } of GROUND) this.addSolid(fromX, GROUND_Y, toX - fromX, HEIGHT - GROUND_Y);
     for (const p of PLATFORMS) this.addSolid(p.x, p.y, p.width, 24);
 
     this.panda = new Panda(this, START_X, GROUND_Y - 40);
