@@ -6,7 +6,7 @@ import { HEIGHT, LEVELS, WIDTH } from '../level';
 import { formatTiempo, type Rules } from '../rules';
 import { faltan } from '../tabla';
 import { isTouch } from '../touch';
-import { mostrarTabla, type Sabido } from './tablaView';
+import { mostrarTabla, type TablaConocida } from './tablaView';
 
 export const PAUSE_KEYS = ['P', 'ESC'];
 const NIGHT = 0x1d2b36;
@@ -39,11 +39,11 @@ export class TablasScene extends Phaser.Scene {
     label(this, 28, 'Tablas de tiempos', 2);
     LEVELS.forEach((_, i) => {
       const x = WIDTH / 2 + (i - (LEVELS.length - 1) / 2) * 240;
-      const keys = ['ONE', 'TWO', 'THREE', 'FOUR'].slice(i, i + 1);
-      button(this, 85, `Nivel ${i + 1}`, keys, {}, () => this.scene.restart({ levelIndex: i }), x);
+      button(this, 85, `Nivel ${i + 1}`, [['ONE', 'TWO', 'THREE', 'FOUR'][i]], {}, () => this.scene.restart({ levelIndex: i }), x);
     });
-    mostrarTabla(this, WIDTH / 4, `Nivel ${levelIndex + 1}`, levelIndex);
-    button(this, 495, 'Volver', ['ESC'], {}, () => this.scene.start('start'), 120);
+    // A little right of centre, so the tenth row clears the button.
+    mostrarTabla(this, WIDTH / 4 + 16, `Nivel ${levelIndex + 1}`, levelIndex);
+    button(this, 495, 'Volver', ['ESC'], {}, () => this.scene.start('start'), 110);
   }
 }
 
@@ -80,25 +80,25 @@ export class EndScene extends Phaser.Scene {
   }
 
   // The rest comes from NombreScene, when it already knows the table or that there is none.
-  create({ rules, ...sabido }: { rules: Rules } & Sabido) {
+  create({ rules, ...conocida }: { rules: Rules } & TablaConocida) {
     const { atunes, wings, level, isLastLevel } = rules;
     // The left half is about this Partida, the right one the Tabla de tiempos.
     const x = WIDTH * 0.25;
     this.cameras.main.setBackgroundColor(NIGHT);
     label(this, 395, `juntaste ${atunes} de ${level.atunes.length}`, 2).setX(x);
     const missing = faltan(atunes, level.atunes.length);
-    if (missing) label(this, 422, `${missing === 1 ? 'te faltó 1 Atún' : `te faltaron ${missing} Atunes`} para la tabla`, 1).setX(x);
+    if (missing) label(this, 424, `${missing === 1 ? 'te faltó 1 Atún' : `te faltaron ${missing} Atunes`} para la tabla`, 1).setX(x);
     if (isLastLevel) {
       const all = LEVELS.reduce((sum, l) => sum + l.atunes.length, 0);
-      label(this, 446, `en total ${rules.totalAtunes} de ${all}`, 2).setX(x);
+      label(this, 453, `en total ${rules.totalAtunes} de ${all}`, 2).setX(x);
     }
     label(this, 90, '¡Panda se durmió!', 3);
     label(this, 150, `Tiempo ${formatTiempo(rules.tiempoMs)}`, 2).setX(x);
     for (const part of drawCamita(this, x, 370)) part.setScale(2);
     this.add.sprite(x, 290, 'panda-sleep-0').setScale(2).play(animationKey('sleep', wings));
     label(this, 210, 'Zzz', 2).setX(x + 100);
-    mostrarTabla(this, WIDTH / 2, 'Tabla de tiempos', rules.levelIndex, sabido);
-    button(this, isLastLevel ? 495 : 475, isLastLevel ? 'Jugar de nuevo' : 'Seguir', ['ENTER'], rules.next(), undefined, x);
+    mostrarTabla(this, WIDTH / 2, 'Tabla de tiempos', rules.levelIndex, conocida);
+    button(this, isLastLevel ? 505 : 475, isLastLevel ? 'Jugar de nuevo' : 'Seguir', ['ENTER'], rules.next(), undefined, x);
   }
 }
 

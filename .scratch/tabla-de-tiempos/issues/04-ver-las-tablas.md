@@ -13,4 +13,4 @@
 
 ## Answer
 
-`src/scenes/tablaView.ts` pide y dibuja una tabla (la usan la pantalla final y la nueva `TablasScene`, con un botón por nivel según `LEVELS.length`); `faltan` en `src/tabla.ts` cuenta los Atunes que faltaron. `npm test` y `npm run build` pasan; las pantallas quedan sin probar en Chrome, así que las casillas siguen sin marcar.
+`src/scenes/tablaView.ts` pide y dibuja una tabla (la usan la pantalla final y la nueva `TablasScene`, con un botón por nivel según `LEVELS.length`); `faltan` en `src/tabla.ts` cuenta los Atunes que faltaron. `npm test` y `npm run build` pasan.

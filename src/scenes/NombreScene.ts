@@ -25,7 +25,8 @@ export class NombreScene extends Phaser.Scene {
     // While the form is open the game hears no key: typing an M or a space only types it.
     const mute = (event: KeyboardEvent) => {
       event.stopPropagation();
-      if (event.type === 'keydown' && event.key === 'Escape') this.saltear();
+      // Not while saving (the buttons are off): a failure would go unreported.
+      if (event.type === 'keydown' && event.key === 'Escape' && !form?.querySelector('button')!.disabled) this.saltear();
     };
     const close = () => {
       closed = true;

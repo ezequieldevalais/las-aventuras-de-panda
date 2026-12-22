@@ -14,10 +14,10 @@ export async function api(query: string, init?: RequestInit) {
 }
 
 // What is already known: the table just saved (`puesto` is its new row), or why there is none.
-export type Sabido = { tabla?: Fila[]; puesto?: number; aviso?: string };
+export type TablaConocida = { tabla?: Fila[]; puesto?: number; aviso?: string };
 
 // Half a screen wide, from `left`. Asks the server for the table unless it is already known.
-export function mostrarTabla(scene: Phaser.Scene, left: number, titulo: string, nivel: number, { tabla, puesto, aviso }: Sabido = {}) {
+export function mostrarTabla(scene: Phaser.Scene, left: number, titulo: string, nivel: number, { tabla, puesto, aviso }: TablaConocida = {}) {
   const center = left + WIDTH * 0.24;
   const note = (text: string, scale: number) => pixelText(scene, center, 270, text, scale);
   pixelText(scene, center, 145, titulo, 2);

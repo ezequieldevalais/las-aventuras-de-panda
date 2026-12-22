@@ -18,7 +18,7 @@
 
 Reglas en `src/tabla.ts` (la letra pixelada pasó a `src/art/font.ts`, de donde salen los caracteres válidos), función en `api/tabla.ts`, ingreso del nombre en `src/scenes/NombreScene.ts` y la tabla en la pantalla final. `npm run dev` sirve la función desde `vite.config.ts` con el token de `.env.local`, bajo el identificador `desarrollo`. Probada con curl contra el almacén real: rechazos y dos escrituras simultáneas, sin y con archivo previo.
 
-Falta probar en Chrome: las casillas de la pantalla del nombre, los avisos, el script de playtest y 844×390. No se corrió nada desplegado en Vercel.
+No se corrió nada desplegado en Vercel.
 
 ## Comments
 

@@ -41,6 +41,9 @@ export function entra(tabla: Fila[], tiempoMs: number) {
 
 // `puesto` is the row's place from 0, or -1 if it did not make it.
 export function registrar(tabla: Fila[], fila: Fila) {
+  // Sent again because the reply was lost: that Partida is already in.
+  const ya = tabla.findIndex((otra) => otra.nombre === fila.nombre && otra.tiempoMs === fila.tiempoMs);
+  if (ya >= 0) return { tabla, puesto: ya };
   if (!entra(tabla, fila.tiempoMs)) return { tabla, puesto: -1 };
   // On a tie the one already there stays first.
   const despues = tabla.findIndex((otra) => otra.tiempoMs > fila.tiempoMs);

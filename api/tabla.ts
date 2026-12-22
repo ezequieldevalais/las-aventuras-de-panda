@@ -25,7 +25,7 @@ async function guardar(nivel: number, fila: Fila) {
   for (let intento = 1; ; intento++) {
     const { tabla, etag } = await leer(nivel);
     const nueva = registrar(tabla, fila);
-    if (nueva.puesto < 0) return nueva;
+    if (nueva.tabla === tabla) return nueva;
     try {
       // Without an etag there was no file: the put fails if one appeared since.
       await put(ruta(nivel), JSON.stringify(nueva.tabla), { access: 'private', contentType: 'application/json', ifMatch: etag });

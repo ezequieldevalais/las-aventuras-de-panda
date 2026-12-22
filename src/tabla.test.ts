@@ -46,6 +46,11 @@ describe('Tabla de tiempos', () => {
     expect(registrar(tabla, fila('Ana', 40_000)).tabla).toHaveLength(3);
   });
 
+  it('registers the same Partida only once', () => {
+    expect(registrar(diez, diez[9])).toEqual({ tabla: diez, puesto: 9 });
+    expect(registrar(diez, diez[3])).toEqual({ tabla: diez, puesto: 3 });
+  });
+
   it('cuts at 10', () => {
     expect(entra(diez.slice(1), 999_999)).toBe(true);
     expect(entra(diez, 28_999)).toBe(true);
