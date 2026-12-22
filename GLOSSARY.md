@@ -24,6 +24,9 @@ _Avoid_: vida
 El estado de Panda con el pelo erizado tras perder un Corazón o las Alas de vampiro, durante el cual nada que la toque la daña. Un Pozo o el Agua sí.
 _Avoid_: invulnerable, inflada
 
+**Lavado**:
+El gesto de Panda cuando la dejan quieta: se sienta, se lame una pata y se la pasa por la cara. No cambia nada del juego.
+
 **Atún**:
 La latita que Panda junta por el camino; cada una vale un punto y no da nada más.
 _Avoid_: moneda, pez
