@@ -9,9 +9,9 @@
 Spec: `../spec.md`
 
 - [ ] El cambio de Fase se ve claro antes del primer ataque y el marcador vuelve a 3
-- [ ] La Arena del Día tiene Ramas firmes, alcanzables sin Alas de vampiro
-- [ ] En la Fase 2 solo cuenta el Pisotón, y cada ataque se avisa
+- [x] La Arena del Día tiene Ramas firmes, alcanzables sin Alas de vampiro
+- [x] En la Fase 2 solo cuenta el Pisotón, y cada ataque se avisa
 - [ ] Se le puede ganar sin Alas de vampiro
-- [ ] Perder en la Fase 2 vuelve a la Fase 1
+- [x] Perder en la Fase 2 vuelve a la Fase 1
 - [ ] La pausa detiene la pelea
 - [ ] Probado en las reglas y a mano en Chrome, también a 844×390 con `?touch`
