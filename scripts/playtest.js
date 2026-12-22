@@ -90,7 +90,7 @@
       return;
     }
     // Cortadoras are jumped from the same distance.
-    const bird = level.children.list.some((o) => /^(bandurria|cortadora)/.test(o.texture?.key) && o.x - panda.x > 40 && o.x - panda.x < (/^cortadora/.test(o.texture.key) && o.body.velocity.x > 0 ? 80 : 110));
+    const bird = level.children.list.some((o) => /^(bandurria|cortadora)/.test(o.texture?.key) && o.x - panda.x > 40 && o.x - panda.x < (/^cortadora/.test(o.texture.key) && o.body.velocity.x > 0 ? 90 : 110));
     // Jumps at each piedra and tronco.
     const wall = layout.estorbos.some((e) => {
       if (e.kind === 'derrumbe') return false;

@@ -107,6 +107,12 @@ export class Rules {
     return this.loseHeart() ? 'hurt' : 'restart';
   }
 
+  // Falling, and her feet were above the bird a step ago. Still invulnerable means she is falling
+  // from a knockback, which is not a Rebote.
+  rebote(vy: number, feetWere: number, birdTop: number) {
+    return !this.invulnerable && vy > 0 && feetWere <= birdTop + 8;
+  }
+
   // Fell into a Pozo: invulnerability does not save her.
   fall() {
     if (this.over || this.inCaja) return 'ignored';

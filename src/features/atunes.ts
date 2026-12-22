@@ -3,6 +3,7 @@ import { PALETTE, SHINE } from '../art/atun';
 import { pixelText } from '../art/text';
 import { animate } from '../art/texture';
 import { WIDTH } from '../level';
+import { tin } from '../sounds';
 import { isTouch } from '../touch';
 import type { LevelScene } from '../scenes/LevelScene';
 import { addZone } from '../zone';
@@ -18,6 +19,7 @@ export default function atunes(level: LevelScene) {
     level.tweens.add({ targets: can, y: y - 3, duration: 700, delay: (i % 3) * 150, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     const zone = addZone(level, x, y, 28, 22, () => {
       rules.eatAtun(i);
+      tin(level);
       can.destroy();
       zone.destroy();
     });

@@ -6,6 +6,6 @@
 
 **Status:** ready-for-agent
 
-- [ ] Hay una forma de escuchar las variantes en el navegador
+- [x] Hay una forma de escuchar las variantes en el navegador
 - [ ] El usuario eligió una (lo hace una persona, no el agente)
 - [ ] Las otras variantes y lo usado para compararlas quedan borrados
