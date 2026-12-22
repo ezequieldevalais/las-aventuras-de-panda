@@ -72,8 +72,15 @@ Obstáculo: un fuego que alterna entre brasa baja y llamarada alta.
 Obstáculo: un señor en musculosa que va y viene cortando el pasto.
 
 **Estorbo**:
-Algo sólido que frena a Panda sin dañarlo y que se puede saltar o trepar: la piedra, el tronco caído y el pino.
+Algo sólido que frena a Panda sin dañarlo y que se supera saltando: la piedra, el tronco caído y el Derrumbe.
 _Avoid_: obstáculo
+
+**Derrumbe**:
+Estorbo demasiado alto para saltarlo desde el suelo, que solo se pasa por las Ramas.
+
+**Rama**:
+Apoyo que sale de un árbol: Panda lo atraviesa desde abajo y se para encima.
+_Avoid_: plataforma, base
 
 **Agua**:
 El lago o el río; caer en ella es como caer en un Pozo.
