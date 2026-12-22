@@ -12,6 +12,9 @@ const SWIPE_EVERY_MS = 400;
 // Still this long, Panda does the Lavado, which lasts this long.
 const LAVADO_AFTER_MS = 5000;
 const LAVADO_MS = 3000;
+export const SHOW_MS = 10000;
+// After the Show nothing that touches her hurts for this long: whatever wandered onto her meanwhile.
+const TRAS_SHOW_MS = 1500;
 
 // The last Caja reached, with the latitas eaten by then.
 type Caja = { x: number; eaten: number[] };
@@ -29,12 +32,16 @@ export class Rules {
   private flaps = MAX_FLAPS;
   private swipeWaitMs = 0;
   private stillMs = 0;
+  // What is left of the Show plus the time after it.
+  private showMs = 0;
 
   // previousAtunes: the ones from the levels already finished.
   constructor(
     readonly levelIndex = 0,
     private previousAtunes = 0,
     private caja?: Caja,
+    // The level's Secreto already gave its Show in this Partida.
+    public secretoUsed = false,
   ) {
     this.puntoDeControlX = caja?.x ?? START_X;
     this.eaten = [...(caja?.eaten ?? [])];
@@ -69,7 +76,27 @@ export class Rules {
 
   // What to start without Corazones: this same level, from the last Caja reached.
   retry() {
-    return { levelIndex: this.levelIndex, previousAtunes: this.previousAtunes, caja: this.caja };
+    const { levelIndex, previousAtunes, caja, secretoUsed } = this;
+    return { levelIndex, previousAtunes, caja, secretoUsed };
+  }
+
+  get inShow() {
+    return this.showMs > TRAS_SHOW_MS;
+  }
+
+  // Whether the player moves her.
+  get controllable() {
+    return !this.won && !this.inCaja && !this.inShow;
+  }
+
+  // Picked up the Secreto. Returns whether the Show started.
+  startShow() {
+    if (this.secretoUsed || this.over || this.inCaja) return false;
+    this.secretoUsed = true;
+    this.showMs = SHOW_MS + TRAS_SHOW_MS;
+    this.swipeWaitMs = 0;
+    this.stillMs = 0;
+    return true;
   }
 
   get invulnerable() {
@@ -87,7 +114,8 @@ export class Rules {
   tick(ms: number, still = false) {
     this.invulnerableMs -= ms;
     this.swipeWaitMs -= ms;
-    this.stillMs = still && !this.swiping && !this.inCaja && !this.over ? this.stillMs + ms : 0;
+    this.showMs -= ms;
+    this.stillMs = still && !this.swiping && !this.inCaja && !this.inShow && !this.over ? this.stillMs + ms : 0;
   }
 
   get lavado() {
@@ -101,7 +129,7 @@ export class Rules {
 
   // Returns whether a new Golpe de gatito came out.
   swipe() {
-    if (this.swipeWaitMs > 0 || this.over || this.inCaja) return false;
+    if (this.swipeWaitMs > 0 || this.over || this.inCaja || this.inShow) return false;
     this.swipeWaitMs = SWIPE_EVERY_MS;
     this.stillMs = 0;
     return true;
@@ -109,7 +137,7 @@ export class Rules {
 
   // Touched by an Enemigo or a Planta con espinas.
   hit() {
-    if (this.invulnerable || this.over || this.inCaja) return 'ignored';
+    if (this.invulnerable || this.showMs > 0 || this.over || this.inCaja) return 'ignored';
     this.stillMs = 0;
     if (this.wings) {
       this.wings = false;
@@ -127,7 +155,7 @@ export class Rules {
 
   // Fell into a Pozo: invulnerability does not save her.
   fall() {
-    if (this.over || this.inCaja) return 'ignored';
+    if (this.over || this.inCaja || this.inShow) return 'ignored';
     this.stillMs = 0;
     this.wings = false;
     return this.loseHeart() ? 'respawn' : 'restart';

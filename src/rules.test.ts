@@ -463,3 +463,58 @@ test('al reaparecer Panda, la Rama floja está en su lugar', () => {
   rama.reset();
   expect(rama.phase).toBe('firme');
 });
+
+test('el Show dura 10 s de tiempo de juego, sin control', () => {
+  const rules = outside();
+  expect([rules.startShow(), rules.inShow, rules.controllable]).toEqual([true, true, false]);
+  rules.tick(9999);
+  expect(rules.inShow).toBe(true);
+  rules.tick(1);
+  expect([rules.inShow, rules.controllable]).toEqual([false, true]);
+});
+
+test('durante el Show no hay daño, Golpe de gatito ni Lavado, y al terminar todo sigue igual', () => {
+  const rules = outside();
+  rules.eatChurro();
+  rules.passPuntoDeControl(950);
+  rules.swipe();
+  rules.startShow();
+  expect(rules.swiping).toBe(false);
+  rules.tick(9000, true);
+  expect([rules.hit(), rules.fall(), rules.swipe(), rules.lavado]).toEqual(['ignored', 'ignored', false, false]);
+  rules.tick(1000);
+  expect([rules.hearts, rules.wings, rules.puntoDeControlX]).toEqual([3, true, 950]);
+});
+
+test('recién terminado el Show nada que la toque la daña, sin estar Pompuda; un Pozo sí', () => {
+  const rules = outside();
+  rules.startShow();
+  rules.tick(10000);
+  expect([rules.hit(), rules.pompuda]).toEqual(['ignored', false]);
+  expect(rules.fall()).toBe('respawn');
+
+  const otra = outside();
+  otra.startShow();
+  otra.tick(11500);
+  expect(otra.hit()).toBe('hurt');
+});
+
+test('cada Secreto se activa una sola vez por Partida, también al volver desde una Caja', () => {
+  const rules = outside();
+  rules.startShow();
+  rules.tick(20000);
+  expect([rules.startShow(), rules.secretoUsed]).toEqual([false, true]);
+
+  const { levelIndex, previousAtunes, caja, secretoUsed } = rules.retry();
+  expect(outside(levelIndex, previousAtunes, caja, secretoUsed).startShow()).toBe(false);
+  // A new Partida has it again.
+  expect(outside(rules.next().levelIndex).startShow()).toBe(true);
+  expect(outside().startShow()).toBe(true);
+});
+
+test('no hay Show dentro de la Caja ni después de ganar', () => {
+  expect(new Rules().startShow()).toBe(false);
+  const rules = outside();
+  rules.reachBed();
+  expect(rules.startShow()).toBe(false);
+});

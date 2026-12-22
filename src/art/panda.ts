@@ -3,6 +3,7 @@ export const PALETTE: Record<string, number> = {
   K: 0x1c1c22, // black fur and outline
   h: 0x4a4a5a, // shine on black fur
   W: 0xffffff,
+  s: 0xe0404a, // frame of the Lentes
   g: 0xc9c9d6, // white fur in shadow
   P: 0xf2a0ac,
   Y: 0xf2c53d,
@@ -30,6 +31,17 @@ const HEAD = [
   '.....KKWWWWKK.....',
   '.......KKKK.......',
 ];
+
+// The Lentes, drawn over rows 7 to 10 of the head.
+const SHADES = [
+  'ssssssssssssssssss',
+  '.sKWKKs....sKWKKs.',
+  '.sKKKKs....sKKKKs.',
+  '..ssss......ssss..',
+];
+
+// Stretched up on the tips of her paws: 3 pixels longer than LEG.
+const TOE_LEG = ['KWWWK', 'KWWWK', 'KWWWK', 'KWWWK', 'KWWWK', 'KWWWK', 'KWWWK', '.KWK.', '.KWK.', '.KKK.'];
 
 // Drawn over rows 10 to 14 of the head, sticking out 2 pixels on each side.
 const WHISKERS = [
@@ -262,11 +274,13 @@ type Pose = {
   sit?: { paw: string[]; at: [number, number] };
   tongue?: boolean;
   puffed?: boolean;
+  shades?: boolean;
+  toes?: boolean;
   // Back far, front far, back near, front near: [foot forward, foot up].
   legs?: [number, number][];
 };
 
-function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lying = false, sit, tongue = false, puffed = false, ...pose }: Pose) {
+function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lying = false, sit, tongue = false, puffed = false, shades = false, toes = false, ...pose }: Pose) {
   const body = (pose.body ?? 0) + crouch;
   const head = pose.head ?? body;
   const canvas = Array.from({ length: 32 }, () => Array<string>(44).fill('.'));
@@ -281,9 +295,9 @@ function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lyin
   const leg = (i: number, x: number, far: boolean) => {
     const [forward = 0, up = 0] = legs[i] ?? [];
     const whole = far ? LEG.map((row) => row.replaceAll('W', 'g')) : LEG;
-    const part = whole.slice(crouch);
+    const part = toes ? TOE_LEG.map((row) => (far ? row.replaceAll('W', 'g') : row)) : whole.slice(crouch);
     // The hip stays put and the foot swings.
-    stamp(part, x, 25 + crouch - up, (row) => Math.round((forward * row) / (part.length - 1)), !far);
+    stamp(part, x, (toes ? 22 : 25 + crouch) - up, (row) => Math.round((forward * row) / (part.length - 1)), !far);
   };
 
   const wings = () => {
@@ -298,6 +312,7 @@ function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lyin
   const face = blink ? HEAD.map((row, j) => BLINK[j - 7] ?? row) : HEAD;
   const drawHead = () => {
     stamp(face, 24, 5 + head);
+    if (shades) stamp(SHADES, 24, 12 + head);
     stamp(WHISKERS, 22, 15 + head);
   };
 
@@ -396,6 +411,17 @@ function animations(alas: boolean, puffed: boolean): Record<string, Anim> {
         draw({ paw, sway: -1 }),
       ),
     },
+    // The baile of the Lentes: standing with them on, the moonwalk (a glide, one paw up) and on tiptoe.
+    shades: { rate: 1, frames: [draw({ shades: true })] },
+    moonwalk: {
+      rate: 8,
+      frames: STRIDE.map((_, i) => {
+        const slide: [number, number][] = [[3, 0], [1, 0], [-1, 0], [-3, 0]];
+        const [a, b] = [slide[i], slide[(i + 2) % 4]];
+        return draw({ shades: true, legs: [a, b, b, a], head: i % 2, sway: [2, 0, -2, 0][i] });
+      }),
+    },
+    tiptoe: { rate: 1, frames: [draw({ shades: true, toes: true, body: -3, sway: -2 })] },
     // The Lavado: sits down, licks a paw, rubs it over her face. 18 frames at 6 a second: 3 s.
     wash: {
       rate: 6,

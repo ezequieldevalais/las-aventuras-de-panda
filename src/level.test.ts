@@ -214,3 +214,20 @@ test('una Chaqueta amarilla de las Ramas no baja hasta Panda parada en la Rama',
   const [{ x }] = churrosDeRamas;
   expect(control({ chaquetas: [{ x, y: 260 }] })).toThrow('the Chaqueta');
 });
+
+test.each([
+  ['a un salto del camino', { x: 500, y: 340 }, false],
+  ['demasiado alto sobre el camino', { x: 500, y: 200 }, true],
+  ['sobre una Rama a la que se llega', { x: 4650, y: 180 }, false],
+  ['sobre el vacío de un Pozo', { x: 2465, y: 300 }, true],
+  ['alto sobre una Rama de las Ramas', { x: 12200, y: 260 }, false],
+])('el Secreto se tiene que alcanzar sin Alas de vampiro: %s', (_what, at, falla) => {
+  const check = control({ secreto: { ...at, kind: 'lentes' } });
+  if (falla) expect(check).toThrow(/Secreto .* out of reach/);
+  else expect(check).not.toThrow();
+});
+
+test('una Rama a la que no se llega no sirve para alcanzar el Secreto', () => {
+  const platforms = [...dia.platforms, { kind: 'rama' as const, x: 500, y: 200, width: 100 }];
+  expect(control({ platforms, secreto: { x: 550, y: 100, kind: 'mate' } })).toThrow(/out of reach/);
+});
