@@ -18,6 +18,8 @@ export class Panda extends Phaser.Physics.Arcade.Sprite {
   wings = false;
   // Set by a feature: her fur stands on end.
   pompuda = false;
+  // Set by a feature: time for the Lavado.
+  lavado = false;
   private action = '';
   private actionUntil = 0;
   private wasOnGround = true;
@@ -51,6 +53,12 @@ export class Panda extends Phaser.Physics.Arcade.Sprite {
     } else this.onAirJump?.();
   }
 
+  // On a support with nothing pressed. A Plataforma móvil carrying her does not count as moving.
+  get still() {
+    const { left, right } = this.cursors;
+    return this.body!.blocked.down && !this.jumpHeld && ![left, right, this.wasd.A, this.wasd.D].some((key) => key.isDown);
+  }
+
   get jumpHeld() {
     return this.cursors.space.isDown || this.cursors.up.isDown;
   }
@@ -68,6 +76,7 @@ export class Panda extends Phaser.Physics.Arcade.Sprite {
 
     const vy = this.body!.velocity.y;
     let name = onGround ? (dir ? 'walk' : 'idle') : vy < 0 ? 'jump' : this.wings && this.jumpHeld ? 'glide' : 'fall';
+    if (name === 'idle' && this.lavado) name = 'wash';
     // Leaving the ground cuts a landing short.
     if (this.scene.time.now < this.actionUntil && (onGround || this.action !== 'land')) name = this.action;
     // Without the Alas de vampiro there is no flapping.

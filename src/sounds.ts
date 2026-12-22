@@ -113,6 +113,19 @@ export function ronroneo(scene: Phaser.Scene) {
   tone(ctx, 'sawtooth', [55, 48], seconds).connect(muffle);
 }
 
+// One lick of the Lavado: "slp", barely there.
+export function slp(scene: Phaser.Scene) {
+  const ctx = audio(scene);
+  const seconds = 0.09;
+  const wet = ctx.createBiquadFilter();
+  wet.type = 'bandpass';
+  wet.Q.value = 4;
+  wet.frequency.setValueAtTime(900, ctx.currentTime);
+  wet.frequency.linearRampToValueAtTime(2400, ctx.currentTime + seconds);
+  wet.connect(envelope(ctx, seconds, 0.07));
+  noise(ctx, seconds).connect(wet);
+}
+
 // Picking up an Atún: "tin", a small bell.
 export function tin(scene: Phaser.Scene) {
   const ctx = audio(scene);

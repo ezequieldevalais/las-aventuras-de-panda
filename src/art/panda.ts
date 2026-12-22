@@ -185,6 +185,68 @@ const CURLED_TAIL = [
   '.KKKKKKKKKKKKKKKKKKKKKKKKK....',
 ];
 
+// Sitting: the haunch on the ground, the back rising to the neck.
+const SIT_BODY = [
+  '.............KKKKKK.....',
+  '...........KKWWWWWWK....',
+  '..........KWWWWWWWWWK...',
+  '.........KWWWWWWWWWWWK..',
+  '........KWWKKWWKKWWWWWK.',
+  '.......KWWKhhKKKKKWWWWWK',
+  '......KWWWKhKKKKKKWWWWWK',
+  '.....KWWWWKKKKKKKKWWWWWK',
+  '....KWWWWWWKKKKKKWWWWWWK',
+  '...KWWWWWWWWKKKKWWWWWWWK',
+  '...KWWWWWWWWWKKWWWWWWWWK',
+  '..KWWWWWWWWWWWWWWWWWWWWK',
+  '..KWWWWggggWWWWWWWWWWWK.',
+  '.KWWWWgWWWWgWWWWWWWWWgK.',
+  '.KWWWgWWWWWWgWWWWWWWgK..',
+  '.KWWWgWWWWWWWgWWWWWgK...',
+  '.KgWWWgWWWWWWgWWWWgK....',
+  '..KggWWgWWWWgggggKK.....',
+  '...KKKKKKKKKKKKKKK......',
+];
+
+// Her black tail, wrapped around her paws.
+const SIT_TAIL = [
+  '.KKK.........................',
+  'KhKKK........................',
+  'KhKKKKKKKKKKKKKKKKKKKKKK.....',
+  '.KhhhhhhhhhhhhhhKKKKKKKKK....',
+  '..KKKKKKKKKKKKKKKKKKKKKK.....',
+];
+
+// The raised front paw: at the mouth to lick it, and over the eye to wash her face.
+const LICK_PAW = [
+  '.KKKK...',
+  'KPWWWK..',
+  'KWWWWK..',
+  '.KWWWK..',
+  '.KWWWWK.',
+  '..KWWWK.',
+  '..KWWWK.',
+  '..KgWWK.',
+  '...KKKK.',
+];
+
+const RUB_PAW = [
+  '.KKKK..',
+  'KWWWWK.',
+  'KWWWWWK',
+  'KgWWWWK',
+  '.KKWWWK',
+  '...KWWK',
+  '...KWWK',
+  '..KWWWK',
+  '..KWWWK',
+  '..KWWWK',
+  '.KWWWK.',
+  '.KWWWK.',
+  '.KgWWK.',
+  '..KKKK.',
+];
+
 type Wing = 'rest' | 'up' | 'flat' | 'down';
 
 type Pose = {
@@ -196,12 +258,15 @@ type Pose = {
   crouch?: number; // pixels the body sinks while the paws stay on the ground
   paw?: [number, number]; // front near leg reaching out: [x, y] of the paw
   lying?: boolean;
+  // Sitting, with the raised paw at [x, y].
+  sit?: { paw: string[]; at: [number, number] };
+  tongue?: boolean;
   puffed?: boolean;
   // Back far, front far, back near, front near: [foot forward, foot up].
   legs?: [number, number][];
 };
 
-function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lying = false, puffed = false, ...pose }: Pose) {
+function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lying = false, sit, tongue = false, puffed = false, ...pose }: Pose) {
   const body = (pose.body ?? 0) + crouch;
   const head = pose.head ?? body;
   const canvas = Array.from({ length: 32 }, () => Array<string>(44).fill('.'));
@@ -236,11 +301,25 @@ function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lyin
     stamp(WHISKERS, 22, 15 + head);
   };
 
-  if (wing !== 'down') wings();
+  if (wing !== 'down' && !sit) wings();
   if (lying) {
     stamp(BODY, 8, 15 + body);
     drawHead();
     stamp(CURLED_TAIL, 5, 28);
+  } else if (sit) {
+    // The hind leg's side of her, then the front leg she stands on, behind the chest.
+    // Twice as long as when she walks: her chest is up.
+    const long = [...LEG.slice(0, 5), ...LEG];
+    stamp(long.map((row) => row.replaceAll('W', 'g')), 31, 20);
+    stamp(SIT_BODY, 10, 13);
+    stamp(long, 27, 20, () => 0, true);
+    // Folded wings ride on the slope of her back.
+    if (wing) stamp(WING_FOLD, 8, 15);
+    stamp(SIT_TAIL, 4, 27);
+    drawHead();
+    stamp(sit.paw, ...sit.at);
+    // Out of the mouth, onto the paw.
+    if (tongue) stamp(['PP', 'PP'], 32, 17 + head);
   } else {
     // The tail bends more the higher it is; its root does not move.
     const tail = puffed ? PUFFED_TAIL : TAIL;
@@ -313,6 +392,20 @@ function animations(alas: boolean, puffed: boolean): Record<string, Anim> {
       frames: ([[27, 20], [30, 22], [28, 24]] as [number, number][]).map((paw) =>
         draw({ paw, sway: -1 }),
       ),
+    },
+    // The Lavado: sits down, licks a paw, rubs it over her face. 18 frames at 6 a second: 3 s.
+    wash: {
+      rate: 6,
+      frames: (() => {
+        const sat = (head: number, paw: string[], at: [number, number], more: Pose = {}) =>
+          draw({ sit: { paw, at }, head, ...more });
+        const lick = [sat(-1, LICK_PAW, [31, 17], { blink: true }), sat(0, LICK_PAW, [31, 17], { blink: true, tongue: true })];
+        const rub = ([[33, 10], [32, 8], [33, 10], [34, 13]] as [number, number][]).map((at, i) =>
+          sat(i === 1 ? -2 : -1, RUB_PAW, at, { blink: true }),
+        );
+        const down = draw({ crouch: 3, sway: 2 });
+        return [down, ...lick, ...lick, ...lick, ...rub, ...rub, ...lick, down];
+      })(),
     },
     hurt: {
       rate: 10,

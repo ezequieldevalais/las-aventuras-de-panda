@@ -15,6 +15,7 @@ test("Panda's pixel grids are all the same size and only use palette colours", (
 test('every animation of Panda has a Pompuda version that looks different', () => {
   const normal = Object.keys(PANDA).filter((name) => !name.endsWith('-pompuda'));
   expect(normal).toContain('panda-idle-alas');
+  expect(normal).toContain('panda-wash-alas');
   for (const name of normal) {
     expect(PANDA[`${name}-pompuda`]?.frames).toHaveLength(PANDA[name].frames.length);
     PANDA[`${name}-pompuda`].frames.forEach((frame, i) => expect(frame).not.toEqual(PANDA[name].frames[i]));

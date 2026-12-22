@@ -9,6 +9,9 @@ const MAX_FLAPS = 3;
 const SWIPE_MS = 150;
 // From the start of one Golpe de gatito to the next.
 const SWIPE_EVERY_MS = 400;
+// Still this long, Panda does the Lavado, which lasts this long.
+const LAVADO_AFTER_MS = 5000;
+const LAVADO_MS = 3000;
 
 // The last Caja reached, with the latitas eaten by then.
 type Caja = { x: number; eaten: number[] };
@@ -25,6 +28,7 @@ export class Rules {
   private invulnerableMs = 0;
   private flaps = MAX_FLAPS;
   private swipeWaitMs = 0;
+  private stillMs = 0;
 
   // previousAtunes: the ones from the levels already finished.
   constructor(
@@ -79,9 +83,15 @@ export class Rules {
   }
 
   // Game time, so a paused scene does not use up invulnerability.
-  tick(ms: number) {
+  // still: on a support, with no movement or jump pressed.
+  tick(ms: number, still = false) {
     this.invulnerableMs -= ms;
     this.swipeWaitMs -= ms;
+    this.stillMs = still && !this.swiping && !this.inCaja && !this.over ? this.stillMs + ms : 0;
+  }
+
+  get lavado() {
+    return this.stillMs % (LAVADO_AFTER_MS + LAVADO_MS) >= LAVADO_AFTER_MS;
   }
 
   // The Golpe de gatito is out and can defeat an Enemigo.
@@ -93,12 +103,14 @@ export class Rules {
   swipe() {
     if (this.swipeWaitMs > 0 || this.over || this.inCaja) return false;
     this.swipeWaitMs = SWIPE_EVERY_MS;
+    this.stillMs = 0;
     return true;
   }
 
   // Touched by an Enemigo or a Planta con espinas.
   hit() {
     if (this.invulnerable || this.over || this.inCaja) return 'ignored';
+    this.stillMs = 0;
     if (this.wings) {
       this.wings = false;
       this.invulnerableMs = INVULNERABLE_MS;
@@ -116,6 +128,7 @@ export class Rules {
   // Fell into a Pozo: invulnerability does not save her.
   fall() {
     if (this.over || this.inCaja) return 'ignored';
+    this.stillMs = 0;
     this.wings = false;
     return this.loseHeart() ? 'respawn' : 'restart';
   }

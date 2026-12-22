@@ -18,12 +18,13 @@ export default function health(level: LevelScene) {
   draw();
 
   level.onUpdate((_time, delta) => {
-    rules.tick(delta);
+    rules.tick(delta, panda.still);
     for (const x of level.layout.puntosDeControl) if (panda.x >= x) rules.passPuntoDeControl(x);
 
     if (panda.y > HEIGHT + 40) fall(level);
 
     panda.pompuda = rules.pompuda;
+    panda.lavado = rules.lavado;
     draw();
   });
 }

@@ -383,3 +383,38 @@ test('Rebote: caerle encima a un pájaro; subiendo, de costado o Pompuda no', ()
   rules.hit();
   expect(rules.rebote(100, 400, 400)).toBe(false);
 });
+
+// Still for `ms`, in frames.
+function still(rules: Rules, ms: number) {
+  for (let t = 0; t < ms; t += 100) rules.tick(100, true);
+}
+
+test('Panda hace el Lavado a los 5 s quieta, durante 3 s, y repite', () => {
+  const rules = outside();
+  const at = (ms: number) => (still(rules, ms), rules.lavado);
+  expect([at(4900), at(100), at(2900), at(100), at(4900), at(100)]).toEqual([false, true, true, false, false, true]);
+});
+
+test('una acción, un golpe o una caída cortan el Lavado y la cuenta vuelve a cero', () => {
+  const cuts: ((rules: Rules) => void)[] = [(r) => r.tick(16), (r) => r.swipe(), (r) => r.hit(), (r) => r.fall()];
+  for (const cut of cuts) {
+    const rules = outside();
+    still(rules, 5000);
+    cut(rules);
+    still(rules, 100);
+    expect(rules.lavado).toBe(false);
+    // The Golpe de gatito keeps her busy a moment more.
+    still(rules, 5100);
+    expect(rules.lavado).toBe(true);
+  }
+});
+
+test('no hay Lavado dentro de una Caja ni después de ganar', () => {
+  const inside = new Rules();
+  still(inside, 6000);
+  expect(inside.lavado).toBe(false);
+  const won = outside();
+  won.reachBed();
+  still(won, 6000);
+  expect(won.lavado).toBe(false);
+});
