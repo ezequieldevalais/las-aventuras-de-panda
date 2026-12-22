@@ -20,25 +20,25 @@ test('un Pozo corta el camino', () => {
   ]);
 });
 
-// Up two Escalones, and a Pozo whose far bank is one lower.
-const SUELO: Level['suelo'] = [[0, 470], [2000, 400], [2600, 330], [3130, 400]];
+// Up two Escalones, and a Pozo whose far bank is one higher.
+const SUELO: Level['suelo'] = [[0, 470], [2000, 400], [2600, 330], [3130, 260]];
 
 test('un Escalón corta el camino, y cada pedazo tiene su altura', () => {
   expect(control(conPozo({ suelo: SUELO }))().ground).toEqual([
     { fromX: 0, toX: 2000, y: 470 },
     { fromX: 2000, toX: 2600, y: 400 },
     { fromX: 2600, toX: 3000, y: 330 },
-    { fromX: 3130, toX: 31600, y: 400 },
+    { fromX: 3130, toX: 31600, y: 260 },
   ]);
 });
 
 test('la altura del camino cambia justo en el Escalón', () => {
   const level = control(conPozo({ suelo: SUELO }))();
-  expect([0, 1999, 2000, 2700, 3130, 9000].map((x) => alturaEn(level, x))).toEqual([470, 470, 400, 330, 400, 400]);
+  expect([0, 1999, 2000, 2700, 3130, 9000].map((x) => alturaEn(level, x))).toEqual([470, 470, 400, 330, 260, 260]);
 });
 
 test('el control acepta las alturas de las puntas', () => {
-  expect(control({ suelo: [[0, 470], [2000, 260]], platforms: [rama(3000, 190)] })).not.toThrow();
+  expect(control({ suelo: [[0, 470], [2000, 400], [2300, 330], [2600, 260]], platforms: [rama(3000, 190)] })).not.toThrow();
 });
 
 test.each<[string, Partial<Level>, string]>([

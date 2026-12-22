@@ -106,8 +106,11 @@ const jumpHeight = JUMP_SPEED ** 2 / (2 * GRAVITY);
 const canRise = (rise: number) => rise <= jumpHeight * 0.9;
 // Time in the air until a jump comes down `rise` higher than it left.
 const airTime = (rise: number) => (JUMP_SPEED + Math.sqrt(JUMP_SPEED ** 2 - 2 * GRAVITY * rise)) / GRAVITY;
-// How far a jump from the ground carries.
-const jumpDistance = SPEED * ((2 * JUMP_SPEED) / GRAVITY);
+// Whether a jump crosses a gap this wide to something `rise` higher, with some margin.
+const canJump = (gap: number, rise: number) => canRise(rise) && gap <= SPEED * airTime(rise) * 0.75;
+// The widest gap Panda crosses just by walking off, to something `drop` lower. Her body is 52 wide and Phaser still
+// lands her over level gaps of up to about 70.
+const walkOver = (drop: number) => 70 + SPEED * Math.sqrt((2 * Math.max(0, drop)) / GRAVITY);
 
 // The Ramas of a Sector: [x, y, width, floja]. The wide ones hold a Punto de control.
 const ramas = (list: [number, number, number, 'floja'?][]) =>
@@ -234,29 +237,44 @@ export const enHueco = (data: Pick<LevelData, 'sectoresDeRamas' | 'aguas'>, x: n
 const firmes = (data: Pick<LevelData, 'sectoresDeRamas' | 'platforms' | 'rocas'>, x: number) =>
   enRamas(data, x) ? data.platforms.filter((p) => !p.floja) : data.rocas;
 
+// The height of the ground at x, as if there were no gaps.
+const sueloEn = ({ suelo }: Pick<LevelData, 'suelo'>, x: number) => suelo.filter(([from]) => from <= x).at(-1)![1];
+
 // The height of the path at x: over a gap, that of the firm support there (undefined over none).
 // The only place that answers it: whatever stands on the ground asks here.
 export function alturaEn(data: Pick<LevelData, 'suelo' | 'sectoresDeRamas' | 'aguas' | 'platforms' | 'rocas'>, x: number) {
-  if (!enHueco(data, x)) return data.suelo.filter(([from]) => from <= x).at(-1)![1];
+  if (!enHueco(data, x)) return sueloEn(data, x);
   // Half of Panda's body from either tip, so she stands on it.
   return firmes(data, x).find((p) => x - 26 >= p.x && x + 26 <= p.x + p.width)?.y;
 }
 
-// Something to stand on, with its height above the path.
-type Step = { from: number; to: number; height: number };
-// What Panda gets to from `start`, jumping from one of `steps` to the next. No Alas de vampiro.
-function reach(start: Step[], steps: Step[]) {
-  const reached = [...start];
-  // for...of also visits what is pushed while it runs.
-  for (const s of reached)
-    reached.push(
-      ...steps.filter((t) => {
-        const rise = t.height - s.height;
-        const gap = Math.max(0, t.from - s.to, s.from - t.to);
-        return !reached.includes(t) && canRise(rise) && gap <= SPEED * airTime(rise) * 0.75;
-      }),
+// Something to stand on, at height y. A firm one neither moves nor falls.
+type Step = { from: number; to: number; y: number; firm: boolean };
+// The parts of a step that nothing higher in `solids` covers.
+const uncovered = (step: Step, solids: Step[]) =>
+  solids
+    .filter((s) => s.y < step.y)
+    .reduce(
+      (parts, s) =>
+        parts.flatMap((p) =>
+          s.from >= p.to || s.to <= p.from
+            ? [p]
+            : [{ ...p, to: s.from }, { ...p, from: s.to }].filter(({ from, to }) => from < to),
+        ),
+      [step],
     );
-  return reached;
+// Whether Panda gets from s to t in one jump or fall, with no Alas de vampiro. Something in between higher than both
+// is in the way: she has to go over its top, which is a step too.
+function connects(s: Step, t: Step, solids: Step[]) {
+  const [a, b] = [Math.min(s.to, t.to), Math.max(s.from, t.from)];
+  return canJump(Math.max(0, b - a), s.y - t.y) && !solids.some((w) => w.from < b && w.to > a && w.y < s.y && w.y < t.y);
+}
+// `start` and every one of `steps` it leads to, from one to the next.
+function reach(start: Step[], steps: Step[], leads: (s: Step, t: Step) => boolean) {
+  const reached = new Set(start);
+  // for...of also visits what is added while it runs.
+  for (const s of reached) for (const t of steps) if (!reached.has(t) && leads(s, t)) reached.add(t);
+  return [...reached];
 }
 
 // The most between two Puntos de control in a Sector de Ramas: 4 or 5 jumps.
@@ -288,7 +306,9 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
   check(cajas[0] < cajas[1], 'the two Cajas must be different and in path order');
   for (const x of cajas) check(puntosDeControl.includes(x), `the Caja at ${x} is not on a Punto de control`);
   for (const { x: from, width } of pozos) {
-    check(width <= jumpDistance * 0.75, `Pozo at ${from} is too wide to jump`);
+    const drop = sueloEn(data, from + width) - sueloEn(data, from - 1);
+    check(canJump(width, -drop), `Pozo at ${from} is too wide to jump`);
+    check(width > walkOver(drop), `Panda could walk over the Pozo at ${from}`);
     const covered = puntosDeControl.some((c) => c < from && from - c <= 1000);
     check(covered, `no Punto de control before the Pozo at ${from}`);
   }
@@ -298,13 +318,13 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
     for (const c of puntosDeControl.filter((c) => c >= from && c < to))
       check(alturaEn(data, c) !== undefined, `the Punto de control at ${c} is in the air`);
     // Every jump from one support to the next must work wherever the two happen to be.
-    const shore = { kind: 'shore', x: 0, width: 0, y: GROUND_Y, dx: 0, dy: 0 };
+    const shore = { kind: 'shore', width: 0, dx: 0, dy: 0 };
     const supports = [
-      { ...shore, x: from },
+      { ...shore, x: from, y: sueloEn(data, from - 1) },
       ...[...plataformasMoviles, ...rocas.map((r) => ({ kind: 'roca', dx: 0, dy: 0, ...r }))]
         .filter((p) => p.x >= from && p.x < to)
         .sort((a, b) => a.x - b.x),
-      { ...shore, x: to },
+      { ...shore, x: to, y: sueloEn(data, to) },
     ];
     supports.slice(1).forEach((next, i) => {
       const { kind, x, width, y, dx = 0, dy = 0 } = supports[i];
@@ -312,17 +332,19 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
       const narrowest = next.x - (x + width + dx);
       const rise = y + dy + (kind === 'tronco' ? SINK : 0) - next.y;
       check(canRise(rise), `cannot jump up from ${x} to ${next.x}`);
-      check(widest <= SPEED * airTime(rise) * 0.75, `cannot jump from ${x} to ${next.x}`);
+      check(canJump(widest, rise), `cannot jump from ${x} to ${next.x}`);
       // Panda's body is 52 wide and Phaser still lands her over gaps of up to about 70.
       check(narrowest >= 80, `Panda could walk from ${x} to ${next.x}`);
     });
   }
-  const asStep = (p: LevelData['platforms'][number]) => ({ from: p.x, to: p.x + p.width, height: GROUND_Y - p.y });
+  const asStep = (p: { x: number; y: number; width: number; floja?: boolean }) => ({ from: p.x, to: p.x + p.width, y: p.y, firm: !p.floja });
   for (const { x: from, width } of sectoresDeRamas) {
     const to = from + width;
-    const far = { from: to, to, height: 0 };
+    const near = { from, to: from, y: sueloEn(data, from - 1), firm: true };
+    const far = { from: to, to, y: sueloEn(data, to), firm: true };
     const ramas = platforms.filter((p) => p.x >= from && p.x < to).map(asStep);
-    check(reach([{ from, to: from, height: 0 }], [...ramas, far]).includes(far), `the Sector de Ramas at ${from} cannot be crossed`);
+    const crossed = reach([near], [...ramas, far], (s, t) => connects(s, t, []));
+    check(crossed.includes(far), `the Sector de Ramas at ${from} cannot be crossed`);
     const before = puntosDeControl.filter((c) => c < from && from - c <= 400);
     check(before.length > 0, `no Punto de control before the Sector de Ramas at ${from}`);
     const inside = puntosDeControl.filter((c) => c >= from && c < to).sort((a, b) => a - b);
@@ -336,6 +358,29 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
       check(c - marks[i] <= RAMAS_SIN_CONTROL, `too long without a Punto de control after ${marks[i]}`);
     });
   }
+  const solids = estorbos.map(({ kind, x }) => {
+    const { width, height } = ESTORBOS[kind];
+    return { from: x - width / 2, to: x + width / 2, y: sueloEn(data, x) - height, height, firm: true };
+  });
+  const floor = ground.map(({ fromX, toX, y }) => ({ from: fromX, to: toX, y, firm: true }));
+  const walls = [...floor, ...solids];
+  // A Plataforma móvil counts anywhere along its way: the Agua has its own checks.
+  const moviles = plataformasMoviles.map((p) => ({ from: p.x, to: p.x + p.width + (p.dx ?? 0), y: p.y, firm: false }));
+  const steps = [...floor, ...solids, ...[...platforms, ...rocas].map(asStep), ...moviles].flatMap((s) => uncovered(s, walls));
+  const leads = (s: Step, t: Step) => connects(s, t, walls);
+  // From the path just before each Estorbo, over what comes before it.
+  for (const { from, to } of solids) {
+    const before = steps.filter((s) => s.to <= from || (s.from === from && s.to === to));
+    const climbed = reach(before.filter((s) => s.to === from), before, leads).some((s) => s.from === from);
+    check(climbed, `Estorbo at ${from} cannot be climbed`);
+  }
+  // All that Panda gets to from the start, and all from where she can get to the Camita.
+  const at = (x: number) => steps.filter((s) => x >= s.from && x <= s.to && s.y === alturaEn(data, x));
+  const reached = reach(at(START_X), steps, leads);
+  const leaves = reach(at(bedX), steps, (s, t) => leads(t, s));
+  check(reached.some((s) => leaves.includes(s)), `the path is cut after ${Math.max(...reached.map((s) => s.to))}`);
+  for (const s of reached) check(leaves.includes(s), `there is no way out of ${s.from}`);
+
   for (const x of cajas) check(onPath(x), `the Caja at ${x} is not on firm ground`);
   const hazards = [...gaps.map((g) => [g.x, g.x + g.width]), ...thorns.map((x) => [x - 30, x + 30])];
   // The x of the first apoyo of the chain that leads to x.
@@ -378,12 +423,13 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
     check(thorns.every((x) => x <= fromX - 100 || x >= toX + 100), `Bandurria at ${fromX} is on a plant`);
   }
   const aguaAbierta = (x: number, margin: number) => aguas.some((a) => x - margin > a.x && x + margin < a.x + a.width);
+  // Whether a jump straight up from somewhere Panda gets to touches what is at x, y and reaches `radius` around it.
   // A standing Panda's body is 52 tall.
+  const inReach = (x: number, y: number, radius: number, from = reached) =>
+    from.some((s) => x >= s.from && x <= s.to && s.y > y && canRise(s.y - 52 - (y + radius)));
+  const firm = reached.filter((s) => s.firm);
   for (const { x, y } of churros) {
-    // The sachet's zone reaches 22 below it: a jump straight up from a firm support must touch that.
-    const ok = enHueco(data, x)
-      ? firmes(data, x).some((p) => x >= p.x && x <= p.x + p.width && p.y > y && canRise(p.y - 52 - (y + 22)))
-      : onPath(x);
+    const ok = inReach(x, y, 22, firm);
     check(ok, `the Churro at ${x} is out of reach`);
   }
   // Over a gap, a Chaqueta amarilla stays above whoever waits there: its flight and body reach 74 to each side and 42 down.
@@ -402,8 +448,11 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
     );
   for (const { x } of teros) check(onPath(x), `something at ${x} is over a Pozo`);
   for (const { x, y } of atunes) {
+    // Over a gap there is only the Agua or the void, always at the bottom.
+    const suelo = enHueco(data, x) ? GROUND_Y : sueloEn(data, x);
+    check(y < suelo, `Atún at ${x} is under the ground`);
     // One at walking height must not lead into a plant or a Pozo.
-    if (y > 400)
+    if (y > suelo - 70)
       check(
         onPath(x) &&
           thorns.every((t) => Math.abs(t - x) >= 80) &&
@@ -425,29 +474,14 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
     check(chimangos.every(({ x }) => x <= c || x - c >= CHIMANGO_SIGHT), `a Chimango takes off on the respawn at ${c}`);
   }
 
-  const solids = estorbos.map(({ kind, x }) => {
-    const { width, height } = ESTORBOS[kind];
-    return { kind, from: x - width / 2, to: x + width / 2, height };
-  });
-  const steps = [...solids, ...platforms.map(asStep)];
   const { secreto } = data;
   if (secreto) {
     const { x, y } = secreto;
-    // From the path, jumping from one support to the next. A Plataforma móvil counts anywhere along its way.
-    const supports = [
-      ...steps,
-      ...rocas.map((r) => ({ from: r.x, to: r.x + r.width, height: GROUND_Y - r.y })),
-      ...plataformasMoviles.map((p) => ({ from: p.x, to: p.x + p.width + (p.dx ?? 0), height: GROUND_Y - p.y })),
-    ];
-    const path = ground.map(({ fromX, toX }) => ({ from: fromX, to: toX, height: 0 }));
-    // Straight up from one of them: her body, 52 tall, touches the object, which reaches 16 above and below its middle.
-    const ok = reach(path, supports).some(
-      ({ from, to, height }) =>
-        x >= from && x <= to && y - 16 < GROUND_Y - height && canRise(GROUND_Y - height - 52 - (y + 16)),
-    );
+    // The object reaches 16 above and below its middle.
+    const ok = inReach(x, y, 16);
     check(ok, `the Secreto at ${x} is out of reach`);
   }
-  for (const { kind, from, to, height } of solids) {
+  for (const { from, to, y: top, height } of solids) {
     // Whether something `margin` wide around x1..x2 stays off the Estorbo.
     const off = (x1: number, x2: number, margin: number) => to + margin <= x1 || from - margin >= x2;
     const at = `Estorbo at ${from}`;
@@ -458,19 +492,12 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
         WALKS.every((w) => off(w.fromX, w.toX, 30)) &&
         arbustos.every(({ x }) => off(x, x, 60)) &&
         bandurrias.flat().every((w) => off(w.fromX, w.toX, 60)) &&
-        atunes.every(({ x, y }) => y < GROUND_Y - height - 10 || off(x, x, 15)),
+        atunes.every(({ x, y }) => y < top - 10 || off(x, x, 15)),
       `${at} is on top of something`,
     );
     // Platforms are not to be in the way of the jump; next to a tall Estorbo they are its steps.
     const margin = canRise(height) ? 60 : 0;
     check(platforms.every((p) => off(p.x, p.x + p.width, margin)), `${at} is under a platform`);
-    // Either a jump from the path clears it, or one from a step just before it that can be reached from the path,
-    // jumping from one step to the next. No Alas de vampiro.
-    const before = steps.filter((t) => t.to <= from);
-    const reached = reach(before.filter((t) => canRise(t.height)), before);
-    const climbable =
-      canRise(height) || reached.some((s) => from - s.to <= 80 && canRise(height - s.height));
-    check(climbable, `${at} cannot be climbed`);
   }
 
   for (const x of liebres) {

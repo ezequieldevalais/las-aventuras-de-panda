@@ -4,14 +4,14 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Modelo:** Opus
 
 Spec: `../spec.md`
 
-- [ ] Rechaza un camino cortado entre suelos y apoyos, con prueba
-- [ ] Rechaza una hondonada sin Saliente, con prueba
-- [ ] Rechaza un Pozo demasiado ancho para sus alturas, o que se cruza caminando al bajar, con pruebas
-- [ ] Las orillas del Agua y de las Ramas, los Estorbos, los Churros, los Secretos y los Atunes miden desde el suelo que tienen
-- [ ] Los tres niveles actuales pasan
+- [x] Rechaza un camino cortado entre suelos y apoyos, con prueba
+- [x] Rechaza una hondonada sin Saliente, con prueba
+- [x] Rechaza un Pozo demasiado ancho para sus alturas, o que se cruza caminando al bajar, con pruebas
+- [x] Las orillas del Agua y de las Ramas, los Estorbos, los Churros, los Secretos y los Atunes miden desde el suelo que tienen
+- [x] Los tres niveles actuales pasan

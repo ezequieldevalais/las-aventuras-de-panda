@@ -49,7 +49,7 @@ const pozo = { x: 3200, width: 130 };
 test.each<[string, Partial<Level>]>([
   ['un Pozo', { pozos: [pozo] }],
   ['una Planta con espinas', { thorns: [3250] }],
-  ['un Pozo en el hueco entre las dos', { pozos: [{ x: 3030, width: 60 }] }],
+  ['un Pozo en el hueco entre las dos', { pozos: [{ x: 3024, width: 72 }] }],
   ['unas espinas en el hueco entre las dos', { thorns: [3060] }],
 ])('una Rama puede estar sobre %s, con un Punto de control justo antes del tramo', (_what, peligro) => {
   // 2300 covers the Pozo, but is too far to be just before the tramo.
