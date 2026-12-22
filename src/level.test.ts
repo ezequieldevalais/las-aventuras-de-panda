@@ -4,12 +4,12 @@ import { alturaEn, defineLevel, GROUND_Y, LEVELS, START_X } from './level';
 const tarde = LEVELS[1];
 const [lago] = tarde.aguas;
 
-test('la tarde tiene un tramo de Agua, que corta el camino', () => {
+test('la tarde tiene un trecho de Agua, que corta el camino', () => {
   expect(tarde.ground.some(({ toX }) => toX === lago.x)).toBe(true);
   expect(tarde.ground.some(({ fromX }) => fromX === lago.x + lago.width)).toBe(true);
 });
 
-test('cada tramo de Agua necesita un Punto de control justo antes', () => {
+test('cada trecho de Agua necesita un Punto de control justo antes', () => {
   const puntosDeControl = tarde.puntosDeControl.filter((x) => x < lago.x - 400 || x > lago.x);
   // The Caja that stood there moves back to the Punto de control before.
   const cajas = [Math.max(...puntosDeControl.filter((x) => x < lago.x)), tarde.cajas[1]];
@@ -279,7 +279,7 @@ test('el lago es el Sector 2 de la tarde, entre las dos Cajas y sin Teros', () =
   expect(tarde.teros.filter(({ x }) => enElLago(x))).toEqual([]);
 });
 
-test('el lago tiene Puntos de control sobre rocas, sin tramos largos entre uno y otro', () => {
+test('el lago tiene Puntos de control sobre rocas, sin trechos largos entre uno y otro', () => {
   const marcas = [lago.x, ...puntosDelLago, lago.x + lago.width];
   marcas.slice(1).forEach((x, i) => expect(x - marcas[i]).toBeLessThanOrEqual(1600));
   for (const x of puntosDelLago) expect(alturaEn(tarde, x)).toBeLessThan(GROUND_Y);

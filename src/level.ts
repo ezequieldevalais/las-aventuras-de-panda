@@ -494,16 +494,16 @@ const LAGO = { x: 9850, width: 11460 };
 const kayak = (x: number) => ({ kind: 'kayak' as const, x, y: 460, width: 130, dx: 40, seconds: 3.2 });
 const tabla = (x: number) => ({ kind: 'tabla' as const, x, y: 420, width: 110, dy: 20, seconds: 2.6 });
 // Nine stretches of two kayak and tabla pairs, with a wide roca between one and the next, to rest on.
-const TRAMOS_LAGO = Array.from({ length: 9 }, (_, i) => LAGO.x + 100 + i * 1300);
-const ROCAS_LAGO = TRAMOS_LAGO.slice(1).map((x) => ({ x: x - 340, y: 420, width: 240 }));
+const TRECHOS_LAGO = Array.from({ length: 9 }, (_, i) => LAGO.x + 100 + i * 1300);
+const ROCAS_LAGO = TRECHOS_LAGO.slice(1).map((x) => ({ x: x - 340, y: 420, width: 240 }));
 // In the middle one, a still roca instead of the first tabla: from it, straight up to the Churro.
-const ROCA_CHURRO = { x: TRAMOS_LAGO[4] + 260, y: 420, width: 110 };
+const ROCA_CHURRO = { x: TRECHOS_LAGO[4] + 260, y: 420, width: 110 };
 
 const TARDE: LevelData = {
   width: 31600,
   aguas: [LAGO],
   sectoresDeRamas: [],
-  plataformasMoviles: TRAMOS_LAGO.flatMap((x) => [kayak(x), tabla(x + 260), kayak(x + 480), tabla(x + 740)]).filter(
+  plataformasMoviles: TRECHOS_LAGO.flatMap((x) => [kayak(x), tabla(x + 260), kayak(x + 480), tabla(x + 740)]).filter(
     (p) => p.x !== ROCA_CHURRO.x,
   ),
   rocas: [...ROCAS_LAGO, ROCA_CHURRO],
@@ -546,7 +546,7 @@ const TARDE: LevelData = {
     // After each Churro, for the Alas.
     ...[9310, 27130].flatMap((x) => arc(x, 150, 30)),
     // Over the lago: the first tabla of every other stretch.
-    ...TRAMOS_LAGO.filter((_, i) => i % 2 === 1).flatMap((x) => arc(x + 315, 350, 40)),
+    ...TRECHOS_LAGO.filter((_, i) => i % 2 === 1).flatMap((x) => arc(x + 315, 350, 40)),
   ],
   gatitos: [
     { fromX: 490, toX: 740 }, { fromX: 1320, toX: 1420 }, { fromX: 2150, toX: 2250 },
@@ -597,27 +597,28 @@ const [BAJO, MEDIO, ALTO] = [456, 360, 260];
 const flota = (x: number, y: number) => ({ kind: 'tronco' as const, x, y, width: 130, dx: 40, seconds: 2.6 });
 const roca = (x: number, y: number) => ({ x, y, width: 100 });
 // The heights of each stretch's supports: tronco, roca, tronco, roca, tronco.
-const TRAMOS_RIO = [
+const TRECHOS_RIO = [
   [BAJO, MEDIO, ALTO, MEDIO, BAJO], [MEDIO, ALTO, ALTO, MEDIO, BAJO], [BAJO, MEDIO, ALTO, ALTO, MEDIO],
   [MEDIO, ALTO, MEDIO, BAJO, MEDIO], [BAJO, MEDIO, ALTO, MEDIO, ALTO], [MEDIO, ALTO, MEDIO, ALTO, MEDIO],
   [BAJO, MEDIO, ALTO, MEDIO, BAJO],
 ];
 // Where each support goes from the start of its stretch.
-const EN_EL_TRAMO = [82, 334, 516, 768, 950];
-const RIO = TRAMOS_RIO.map((_, i) => ({ x: 21450 + i * 1442, width: 1202 }));
-const APOYOS_RIO = TRAMOS_RIO.flatMap((ys, i) => ys.map((y, j) => ({ x: RIO[i].x + EN_EL_TRAMO[j], y, j })));
+const EN_EL_TRECHO = [82, 334, 516, 768, 950];
+const RIO = TRECHOS_RIO.map((_, i) => ({ x: 21450 + i * 1442, width: 1202 }));
+const APOYOS_RIO = TRECHOS_RIO.flatMap((ys, i) => ys.map((y, j) => ({ x: RIO[i].x + EN_EL_TRECHO[j], y, j })));
 // In the middle of each bank.
 const ORILLAS = RIO.slice(1).map(({ x }) => x - 120);
 // Truchas jump between two supports, in water that is never covered, and meet Panda in mid jump.
-const truchaEntre = (tramo: number, i: number) => ({
-  x: RIO[tramo].x + [293, 475, 727, 909][i],
-  y: Math.min(TRAMOS_RIO[tramo][i], TRAMOS_RIO[tramo][i + 1]) - 30,
+const truchaEntre = (trecho: number, i: number) => ({
+  // Halfway across the gap before the next support.
+  x: RIO[trecho].x + EN_EL_TRECHO[i + 1] - 41,
+  y: Math.min(TRECHOS_RIO[trecho][i], TRECHOS_RIO[trecho][i + 1]) - 30,
 });
-const TRUCHAS = [[1], [0, 2], [1, 2], [0, 3], [1, 2], [0, 2], [0, 1, 3]].flatMap((saltos, tramo) =>
-  saltos.map((i) => truchaEntre(tramo, i)),
+const TRUCHAS = [[1], [0, 2], [1, 2], [0, 3], [1, 2], [0, 2], [0, 1, 3]].flatMap((saltos, trecho) =>
+  saltos.map((i) => truchaEntre(trecho, i)),
 );
 // High over a roca at ALTO, each with its Chaqueta amarilla.
-const CHURROS_RIO = [[2, 768], [5, 334]].map(([tramo, dx]) => ({ x: RIO[tramo].x + dx + 50, y: 90 }));
+const CHURROS_RIO = [[2, 3], [5, 1]].map(([trecho, j]) => ({ x: RIO[trecho].x + EN_EL_TRECHO[j] + 50, y: 90 }));
 
 // The Noche's Sector de Ramas: more flojas, and Plantas con espinas in the middle of the longest ones.
 const RAMAS_NOCHE = ramas([
@@ -637,7 +638,7 @@ const NOCHE: LevelData = {
   plataformasMoviles: APOYOS_RIO.filter(({ j }) => j % 2 === 0).map(({ x, y }) => flota(x, y)),
   rocas: APOYOS_RIO.filter(({ j }) => j % 2).map(({ x, y }) => roca(x, y)),
   // A waterfall behind the high part of each stretch.
-  cascadas: TRAMOS_RIO.map((ys, i) => ({ x: RIO[i].x + 300, y: Math.min(...ys), width: 520 })),
+  cascadas: TRECHOS_RIO.map((ys, i) => ({ x: RIO[i].x + 300, y: Math.min(...ys), width: 520 })),
   pozos: [
     { x: 1060, width: 150 }, { x: 3390, width: 160 }, { x: 5960, width: 150 }, { x: 8960, width: 150 },
     { x: 9360, width: 150 },

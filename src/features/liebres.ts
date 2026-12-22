@@ -1,6 +1,6 @@
 import { OREJAS, PALETTE, RUN } from '../art/liebre';
 import { animate } from '../art/texture';
-import { addEnemy } from '../enemy';
+import { addEnemy, tumble } from '../enemy';
 import { GROUND_Y, LIEBRE_RUN, LIEBRE_SIGHT } from '../level';
 import { liebreRun } from '../rules';
 import type { LevelScene } from '../scenes/LevelScene';
@@ -29,8 +29,7 @@ export default function liebres(level: LevelScene) {
 
     addEnemy(level, liebre, () => {
       defeated = true;
-      liebre.setFlipY(true);
-      level.tweens.add({ targets: liebre, y: 600, duration: 700, ease: 'Sine.easeIn' });
+      tumble(level, liebre);
     });
 
     level.onUpdate((_time, delta) => {
