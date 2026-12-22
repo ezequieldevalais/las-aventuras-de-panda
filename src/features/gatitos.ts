@@ -3,6 +3,7 @@ import { animate } from '../art/texture';
 import { addEnemy } from '../enemy';
 import { GROUND_Y } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
+import { mewito } from '../sounds';
 
 const GATITO_SPEED = 60;
 
@@ -20,7 +21,10 @@ export function spawnGatito(level: LevelScene, fromX: number, toX: number) {
   gatito.body.setAllowGravity(false).setSize(36, 30).setOffset(6, 6);
   gatito.setVelocityX(-GATITO_SPEED).play('gatito-camina');
 
-  addEnemy(level, gatito, () => gatito.play({ key: 'gatito-se-duerme', repeat: 0 }).chain('gatito-duerme'));
+  addEnemy(level, gatito, () => {
+    mewito(level);
+    gatito.play({ key: 'gatito-se-duerme', repeat: 0 }).chain('gatito-duerme');
+  });
 
   level.onUpdate(() => {
     if (!gatito.body.enable || (gatito.x > fromX && gatito.x < toX)) return;

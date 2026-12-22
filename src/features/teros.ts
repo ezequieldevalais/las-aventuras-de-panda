@@ -3,6 +3,7 @@ import { animate } from '../art/texture';
 import { addEnemy } from '../enemy';
 import { GROUND_Y } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
+import { chillido } from '../sounds';
 
 const SIGHT = 240;
 const DIVE_MS = 800;
@@ -22,6 +23,7 @@ export default function teros(level: LevelScene) {
     let restMs = 0;
 
     addEnemy(level, tero, () => {
+      chillido(level);
       dive?.remove();
       const away = tero.x < panda.x ? -1 : 1;
       tero.setFlipX(away < 0).play('tero-huye');
