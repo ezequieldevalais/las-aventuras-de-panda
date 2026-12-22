@@ -4,7 +4,7 @@ import { WIDTH } from './level';
 
 export const GOLPES_POR_FASE = 3;
 // From the moment Panda walks in to the first attack.
-export const ENTRADA_MS = 1500;
+export const ENTRADA_MS = 2000;
 // From the last golpe of a Fase to the first attack of the next.
 export const CAMBIO_MS = 2000;
 // The closest to the edges of the Arena that an attack aims.

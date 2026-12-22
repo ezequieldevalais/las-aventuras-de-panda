@@ -8,7 +8,7 @@
 
 Spec: `../spec.md`
 
-- [ ] El susto dura unos 2 segundos, sin control, sin daño y sin perder Corazones
-- [ ] El Jefe no ataca hasta que termina el susto, y el susto se repite al volver desde la Caja
-- [ ] La música de Jefe es original y una sola para los tres; respeta el apagado de música y la pausa
+- [x] El susto dura unos 2 segundos, sin control, sin daño y sin perder Corazones
+- [x] El Jefe no ataca hasta que termina el susto, y el susto se repite al volver desde la Caja
+- [x] La música de Jefe es original y una sola para los tres; respeta el apagado de música y la pausa
 - [ ] El susto está probado en las reglas; todo probado en Chrome

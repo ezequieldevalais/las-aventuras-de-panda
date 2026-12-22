@@ -3,7 +3,7 @@ import type { Level } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 import { envelope, tone } from '../sounds';
 
-// One original loop per level, one step per entry: MIDI notes, 0 is a rest.
+// One original loop per level and one for the Jefes, one step per entry: MIDI notes, 0 is a rest.
 export type Melody = { type: OscillatorType; stepMs: number; notes: number[] };
 const MELODIES: Record<Level['name'], Melody> = {
   día: {
@@ -21,6 +21,12 @@ const MELODIES: Record<Level['name'], Melody> = {
     stepMs: 480,
     notes: [69, 0, 76, 0, 72, 0, 0, 0, 67, 0, 74, 0, 71, 0, 0, 0, 65, 0, 72, 0, 69, 0, 67, 0, 64, 0, 71, 0, 69, 0, 0, 0],
   },
+};
+// The same for every Jefe: a low, restless line.
+const JEFE: Melody = {
+  type: 'square',
+  stepMs: 150,
+  notes: [45, 45, 57, 45, 46, 45, 55, 0, 45, 45, 57, 45, 60, 58, 57, 0, 50, 50, 62, 50, 51, 50, 60, 0, 52, 0, 56, 0, 59, 62, 64, 0],
 };
 // Below the quietest effect.
 const VOLUME = 0.04;
@@ -65,10 +71,16 @@ export function play(level: LevelScene, { type, stepMs, notes }: Melody, muted =
 export default function music(level: LevelScene) {
   // The scene's emitter outlives restarts: off first, so it is added once.
   level.events.off('pause', hush).on('pause', hush);
-  // Panda is asleep.
+  const fighting = () => !!level.rules.pelea?.golpes;
+  let jefe = false;
   level.onUpdate(() => {
+    // Panda is asleep.
     if (level.rules.won) hush();
+    // Started with the fight, so that it starts from its first note.
+    if (jefe || !fighting()) return;
+    jefe = true;
+    play(level, JEFE, () => !fighting());
   });
-  // Not over the Show's.
-  play(level, MELODIES[level.layout.name], () => level.rules.won || level.rules.inShow);
+  // Not over the Show's nor the Jefe's.
+  play(level, MELODIES[level.layout.name], () => level.rules.won || level.rules.inShow || fighting());
 }
