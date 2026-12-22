@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import { PAISAJES } from '../art/paisaje';
+import { BOSQUES } from '../art/paisaje';
 import { animationKey } from '../entities/panda';
-import { breakMountain } from '../features/forest';
+import { breakMountain, type Bosque } from '../features/forest';
 import { play, type Melody } from '../features/music';
 import { peakOnScreen } from '../mountain';
 import { boing, pum, tin } from '../sounds';
@@ -141,9 +141,11 @@ const rayo: Show = (level, puppet) => {
     }
   });
 
-  const [fill, shade, , snow] = PAISAJES[level.layout.name].mountain;
+  // There are no mountains to break in the Cueva, nor a Báculo.
+  const bosque = level.layout.name as Bosque;
+  const [fill, shade, , snow] = BOSQUES[bosque].mountain;
   const crash = () => {
-    breakMountain(level, target.tile, target.peak);
+    breakMountain(level, bosque, target.tile, target.peak);
     pum(level);
     ring(hit.x, hit.y, 150, 0xffffff, 700);
     ring(hit.x, hit.y, 90, LAYERS[1][2], 500);

@@ -1,5 +1,5 @@
 // Puts Panda at a spot of a level, to look at it or play it by hand. In the page of `npm run dev`:
-//   await import('/scripts/go.js'); await go(1, 12950)   // 0 día, 1 tarde, 2 noche
+//   await import('/scripts/go.js'); await go(1, 12950)   // 0 día, 1 tarde, 2 noche, 3 cueva
 // then take a screenshot. `y` is where her feet go; without it, on the path (over a gap, high in the air).
 // Returns where she ended up and her Corazones.
 window.go = async (levelIndex, x, y) => {

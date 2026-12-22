@@ -1,8 +1,10 @@
-// What every redesign of the three real levels has to keep. None of it depends on where things are.
+// What every redesign of the real levels has to keep. None of it depends on where things are.
 import { expect, test } from 'vitest';
 import { alturaEn, defineLevel, enHueco, GRAVITY, GROUND_Y, JUMP_SPEED, LEVELS, SPEED, START_X, WIDTH, type Level } from './level';
 
-const [dia, tarde, noche] = LEVELS;
+const [dia, tarde, noche, cueva] = LEVELS;
+// The ones in the forest: the Cueva has its own rules.
+const BOSQUE = [dia, tarde, noche];
 
 test.each(LEVELS)('$name pasa el control', (level) => {
   expect(() => defineLevel(level.name, level)).not.toThrow();
@@ -18,12 +20,13 @@ test('cada nivel tiene claramente más amenazas que el anterior', () => {
     ...l.liebres,
     ...l.truchas.map(({ x }) => x),
   ];
-  const [deDia, deTarde, deNoche] = LEVELS.map((l) => amenazas(l).length);
+  // The Cueva joins once it has all of its own (ticket 09).
+  const [deDia, deTarde, deNoche] = BOSQUE.map((l) => amenazas(l).length);
   expect(deTarde).toBeGreaterThanOrEqual(deDia + 10);
   expect(deNoche).toBeGreaterThanOrEqual(deTarde + 10);
 });
 
-test.each(LEVELS)('las Cajas de $name están en los Puntos de control más cercanos a un tercio y a dos tercios', (level) => {
+test.each(BOSQUE)('las Cajas de $name están en los Puntos de control más cercanos a un tercio y a dos tercios', (level) => {
   // Only those on the path: a Caja cannot go in a Sector de Ramas or on the Agua.
   const onPath = level.puntosDeControl.filter((x) => !enHueco(level, x));
   // The way without the Arena, which was added at the end.
@@ -36,7 +39,7 @@ test.each(LEVELS)('las Cajas de $name están en los Puntos de control más cerca
 });
 
 test('el día tiene 4 Churros, la tarde 3 y la noche 5', () => {
-  expect(LEVELS.map((l) => l.churros.length)).toEqual([4, 3, 5]);
+  expect(BOSQUE.map((l) => l.churros.length)).toEqual([4, 3, 5]);
 });
 
 test.each(LEVELS)('en $name, cada Churro sobre un hueco tiene su Chaqueta amarilla al lado', (level) => {
@@ -67,18 +70,18 @@ test.each([tarde, noche])('el Derrumbe de $name necesita cada uno de sus apoyos'
   }
 });
 
-test('cada nivel esconde su propio Secreto en lo alto', () => {
-  expect(LEVELS.map(({ secreto }) => secreto?.kind)).toEqual(['lentes', 'mate', 'baculo']);
-  for (const { secreto } of LEVELS) expect(secreto!.y).toBeLessThan(150);
+test('cada nivel del bosque esconde su propio Secreto en lo alto', () => {
+  expect(BOSQUE.map(({ secreto }) => secreto?.kind)).toEqual(['lentes', 'mate', 'baculo']);
+  for (const { secreto } of BOSQUE) expect(secreto!.y).toBeLessThan(150);
 });
 
-test.each(LEVELS)('el Secreto de $name no se alcanza de un salto desde el camino', (level) => {
+test.each(BOSQUE)('el Secreto de $name no se alcanza de un salto desde el camino', (level) => {
   const { x, y } = level.secreto!;
   // A jump rises 137 and Panda's body is 52 tall; the object reaches 16 below its middle.
   expect(alturaEn(level, x)! - 52 - 137).toBeGreaterThan(y + 16);
 });
 
-test.each(LEVELS)('en $name, caer de un camino alto al suelo no lleva a unas espinas', (level) => {
+test.each(BOSQUE)('en $name, caer de un camino alto al suelo no lleva a unas espinas', (level) => {
   const ramas = level.platforms.filter((p) => p.kind === 'rama' && !enHueco(level, p.x));
   expect(ramas.length).toBeGreaterThan(0);
   for (const { x, width, floja } of ramas) {
@@ -131,4 +134,19 @@ test.each(LEVELS)('en $name, bajar un Escalón caminando no cae en unas espinas'
     const lands = edge + 26 + SPEED * Math.sqrt((2 * drop) / GRAVITY);
     expect(pinchan(level, edge, lands)).toEqual([]);
   }
+});
+
+test('en la Cueva no hay ningún pájaro', () => {
+  expect([cueva.teros, cueva.chimangos, cueva.bandurrias, cueva.arena?.jefe === 'condor']).toEqual([[], [], [], false]);
+});
+
+test('la Cueva estrena los Pinchos, en el techo y en la pared, y trae Niños y Liebres', () => {
+  for (const level of BOSQUE) expect([level.techo, level.pinchos]).toEqual([[], []]);
+  expect(new Set(cueva.pinchos.map((p) => p.punta === 'abajo'))).toEqual(new Set([true, false]));
+  expect([cueva.ninos.length > 0, cueva.liebres.length > 0]).toEqual([true, true]);
+});
+
+test('los primeros Pinchos de la Cueva están lejos de cualquier Pozo o Escalón', () => {
+  const [first] = [...cueva.pinchos].sort((a, b) => a.x - b.x);
+  expect(cueva.ground.some((g) => first.x >= g.fromX + 150 && first.x + first.width <= g.toX - 150)).toBe(true);
 });

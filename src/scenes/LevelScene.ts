@@ -56,6 +56,8 @@ export class LevelScene extends Phaser.Scene {
 
     this.solids = this.physics.add.staticGroup();
     for (const { fromX, toX, y } of this.layout.ground) this.addSolid(fromX, y, toX - fromX, HEIGHT - y);
+    // What is above the screen needs none: the bounds of the world stop her.
+    for (const { fromX, toX, y } of this.layout.roof) if (y > 0) this.addSolid(fromX, 0, toX - fromX, y);
     // Those of the Ramas flojas are added by their feature, which takes them away.
     for (const p of this.layout.platforms) if (!p.floja) this.addApoyo(p);
 

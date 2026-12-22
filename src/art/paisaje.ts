@@ -1,7 +1,13 @@
-// Colours of the forest in each level. No Phaser here.
+// Colours of the landscape of each level. No Phaser here.
 import type { Level } from '../level';
 
-export type Paisaje = {
+type Terreno = {
+  // Multiplies the colours of the camino, the Pozos, the platforms and the techo.
+  terrain: number;
+  // HUD and Zzz lettering over that background.
+  text: number;
+};
+export type Paisaje = Terreno & {
   // Bands from the top of the screen down to the lake; none: the game's plain day sky.
   sky: number[];
   mountain: [fill: number, shade: number, edge: number, snow: number, snowShade: number];
@@ -12,13 +18,9 @@ export type Paisaje = {
   bush: [edge: number, fill: number, light: number];
   lupin: [fill: number, light: number];
   amancay: [fill: number, heart: number];
-  // Multiplies the colours of the camino, the Pozos and the platforms.
-  terrain: number;
-  // HUD and Zzz lettering over that sky.
-  text: number;
 };
 
-export const PAISAJES: Record<Level['name'], Paisaje> = {
+export const BOSQUES: Record<Exclude<Level['name'], 'cueva'>, Paisaje> = {
   día: {
     sky: [],
     mountain: [0x93abc9, 0x89a1c1, 0x7f97b8, 0xf4f8fc, 0xd9e6f2],
@@ -61,3 +63,5 @@ export const PAISAJES: Record<Level['name'], Paisaje> = {
     text: 0xffffff,
   },
 };
+
+export const PAISAJES: Record<Level['name'], Terreno> = { ...BOSQUES, cueva: { terrain: 0x949edc, text: 0xffffff } };

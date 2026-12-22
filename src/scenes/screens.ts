@@ -7,6 +7,7 @@ import type { Rules } from '../rules';
 import { isTouch } from '../touch';
 
 export const PAUSE_KEYS = ['P', 'ESC'];
+const NUMBER_KEYS = ['ONE', 'TWO', 'THREE', 'FOUR'];
 const NIGHT = 0x1d2b36;
 const CONTROLS = isTouch
   ? 'Botones ← →: caminar\nBotón ↑: saltar\nBotón del zarpazo: golpe de gatito\nBotón de la nota: música\nBotón de las barras: pausa'
@@ -35,8 +36,9 @@ export class PauseScene extends Phaser.Scene {
     label(this, 72, 'Pausa', 3);
     label(this, 220, CONTROLS, 2);
     // Starts that level from scratch, also the current one.
-    ['ONE', 'TWO', 'THREE'].forEach((key, levelIndex) => {
-      button(this, 400, `Nivel ${levelIndex + 1}`, [key], { levelIndex }, undefined, WIDTH / 2 + (levelIndex - 1) * 240);
+    LEVELS.forEach((_, levelIndex) => {
+      const x = WIDTH / 2 + (levelIndex - (LEVELS.length - 1) / 2) * 232;
+      button(this, 400, `Nivel ${levelIndex + 1}`, [NUMBER_KEYS[levelIndex]], { levelIndex }, undefined, x);
     });
     const resume = (event?: KeyboardEvent) => {
       // A held key repeats and would pause again at once.
