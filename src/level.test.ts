@@ -34,7 +34,7 @@ const [cortadora] = tarde.cortadoras;
 const [fogon] = tarde.fogones;
 
 test.each([
-  ['Cortadora sobre un Estorbo', { cortadoras: [{ fromX: estorbo('pino'), toX: estorbo('pino') + 150 }] }, /Cortadora/],
+  ['Cortadora sobre un Estorbo', { cortadoras: [{ fromX: estorbo('derrumbe'), toX: estorbo('derrumbe') + 150 }] }, /Cortadora/],
   ['Fogón sobre un Estorbo', { fogones: [estorbo('tronco')] }, /Fogón/],
   ['Cortadora junto a un Fogón', { fogones: [cortadora.toX + 200] }, /Cortadora|Fogón/],
   ['Fogón encima de un Arbusto', { arbustos: [{ x: fogon + 30 }] }, /Fogón/],
@@ -84,4 +84,24 @@ test('cada nivel tiene claramente más amenazas que el anterior', () => {
   const [dia, deTarde, deNoche] = LEVELS.map(amenazas);
   expect(deTarde).toBeGreaterThanOrEqual(dia + 10);
   expect(deNoche).toBeGreaterThanOrEqual(deTarde + 10);
+});
+
+const derrumbes = tarde.estorbos.filter((e) => e.kind === 'derrumbe');
+
+test('a la tarde dos Derrumbes reemplazan a los pinos', () => {
+  expect(tarde.estorbos.some((e) => e.kind === 'pino')).toBe(false);
+  expect(derrumbes).toHaveLength(2);
+});
+
+test.each([
+  ['primer', 0, 2],
+  ['segundo', 1, 3],
+])('el %s tramo de la tarde necesita cada uno de sus árboles', (_cual, i, arboles) => {
+  const { x } = derrumbes[i];
+  const tramo = tarde.platforms.filter((p) => p.x < x && x - p.x < 800);
+  expect(new Set(tramo.map((p) => p.x)).size).toBe(arboles);
+  for (const rama of tramo) {
+    const platforms = tarde.platforms.filter((p) => p !== rama);
+    expect(() => defineLevel('tarde', { ...tarde, platforms })).toThrow('cannot be climbed');
+  }
 });

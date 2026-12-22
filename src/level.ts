@@ -376,8 +376,15 @@ const TARDE: LevelData = {
     { x: 27040, width: 140 }, { x: 27520, width: 160 }, { x: 27960, width: 160 },
   ],
   platforms: [
+    // First climb: two trees, then over the Derrumbe.
+    { kind: 'rama', x: 6640, y: 370, width: 140 },
+    { kind: 'rama', x: 6890, y: 290, width: 140 },
     { kind: 'saliente', x: 8410, y: 370, width: 200 },
     { kind: 'rama', x: 8690, y: 290, width: 160 },
+    // Second climb: three trees, then over the Derrumbe.
+    { kind: 'rama', x: 14700, y: 370, width: 140 },
+    { kind: 'rama', x: 14950, y: 290, width: 130 },
+    { kind: 'rama', x: 15190, y: 290, width: 130 },
     { kind: 'rama', x: 16390, y: 370, width: 200 },
     { kind: 'saliente', x: 26230, y: 370, width: 200 },
     { kind: 'rama', x: 26510, y: 290, width: 160 },
@@ -396,6 +403,10 @@ const TARDE: LevelData = {
     ...[1195, 6115, 10180, 13220, 19265, 24680, 28040].flatMap((x) => arc(x, 380, 50)),
     // Over Plantas con espinas.
     ...[1880, 14200, 20690, 29080].flatMap((x) => arc(x, 370, 50)),
+    // From tree to tree and over each Derrumbe.
+    ...[6710, 14770].map((x) => ({ x, y: 340 })),
+    ...[6960, 15015, 15255].map((x) => ({ x, y: 260 })),
+    ...[7100, 15400].map((x) => ({ x, y: 200 })),
     // After each Churro, for the Alas.
     ...[9310, 27130].flatMap((x) => arc(x, 150, 30)),
     // Over the lago.
@@ -417,14 +428,15 @@ const TARDE: LevelData = {
     [{ fromX: 18320, toX: 18390 }],
   ],
   teros: [
-    { x: 590, y: 160 }, { x: 2190, y: 170 }, { x: 3950, y: 170 }, { x: 5160, y: 170 }, { x: 6530, y: 180 },
+    { x: 590, y: 160 }, { x: 2190, y: 170 }, { x: 3950, y: 170 }, { x: 5160, y: 170 }, { x: 6860, y: 160 },
     { x: 7760, y: 170 }, { x: 8710, y: 170 }, { x: 9990, y: 160 }, { x: 11280, y: 160 }, { x: 13410, y: 180 },
-    { x: 14920, y: 180 }, { x: 16030, y: 170 }, { x: 18000, y: 180 }, { x: 20240, y: 160 }, { x: 22200, y: 160 },
+    { x: 14450, y: 180 }, { x: 16030, y: 170 }, { x: 18000, y: 180 }, { x: 20240, y: 160 }, { x: 22200, y: 160 },
     { x: 23740, y: 180 }, { x: 24830, y: 160 }, { x: 25910, y: 170 }, { x: 28160, y: 180 }, { x: 29440, y: 160 },
   ],
   estorbos: [
     { kind: 'tronco', x: 1560 },
-    ...[6900, 15200, 21030].flatMap(pinoConPiedra),
+    { kind: 'derrumbe', x: 7100 },
+    { kind: 'derrumbe', x: 15400 },
     { kind: 'piedra', x: 23120 },
   ],
   // Each Cortadora mows back and forth between fromX and toX.
@@ -441,7 +453,8 @@ const TARDE: LevelData = {
     { x: 2696, y: 445 },
     { x: 5666, y: 340 },
     { x: 11046, y: 250 },
-    { x: 15006, y: 445 },
+    // Crosses the second climb at the height of its high Ramas.
+    { x: 15406, y: 250 },
     { x: 20136, y: 340 },
     { x: 24246, y: 250 },
     { x: 28906, y: 340 },

@@ -1,6 +1,6 @@
 // Run `npm run dev`, then run this file's contents in the page (Chrome console
 // or javascript_tool). It starts a fresh level by itself (`__level`
-// 0 día, 1 tarde, 2 noche); set `__botFrom = x` (17900: just before the día's Derrumbe)
+// 0 día, 1 tarde, 2 noche); set `__botFrom = x` (día 17900, tarde 6300 or 14400: just before a Derrumbe)
 // first to start further along. `await __bot.done` waits for the Camita (over
 // 2 minutes from the start, so poll `__bot` if the tool times out sooner).
 // Every Corazón lost goes to `__bot.log` with what was near Panda.
@@ -25,7 +25,7 @@
   let finish;
   const bot = (window.__bot = { t0: Date.now(), hearts: 3, x: 0, won: false, log: [] });
   bot.done = new Promise((resolve) => (finish = resolve));
-  let lastJump = 0, lastSwipe = 0, straightUp = false;
+  let lastJump = 0, lastSwipe = 0;
   const step = (bot.step = () => {
     const level = window.__game.scene.getScene('level');
     if (!level.scene.isActive()) return;
@@ -51,21 +51,32 @@
     const agua = layout.aguas.find((a) => panda.x > a.x - 45 && panda.x < a.x + a.width);
     if (agua) panda.body.reset(agua.x + agua.width + 60, 420);
     const now = performance.now();
-    // Before a Derrumbe: straight up from Rama to Rama, and from the highest one across. No Alas.
-    const derrumbe = layout.estorbos.find((e) => e.kind === 'derrumbe' && panda.x < e.x && e.x - panda.x < 300);
-    if (derrumbe && panda.body.bottom > L.GROUND_Y - L.ESTORBOS.derrumbe.height + 2) {
-      if (panda.body.blocked.down) {
-        // A Rama over her, with room for her body.
-        straightUp = layout.platforms.some((p) => p.y < panda.body.bottom - 2 && panda.x > p.x + 30 && panda.x < p.x + p.width - 20 && p.x + p.width <= derrumbe.x);
-        // Off the path with nothing higher: she is on the top Rama.
-        if ((straightUp || panda.body.bottom < L.GROUND_Y - 2) && now - lastJump > 300) { tap(32); lastJump = now; }
-      }
-      key(straightUp ? 'keyup' : 'keydown', 39);
-      return;
-    }
     // Bandurrias are jumped over, never swiped: that would only anger them.
     const near = (o) => o !== panda && !o.texture?.key.startsWith('bandurria') && o.body?.enable && o.body.moves && o.x > panda.x && o.x - panda.x < 105 && Math.abs(o.y - panda.y) < 70;
     if (now - lastSwipe > 150 && level.children.list.some(near)) { tap(88); lastSwipe = now; }
+    // Before a Derrumbe: up its Ramas, straight up where one is overhead, else across from the edge. No Alas.
+    const derrumbe = layout.estorbos.find((e) => e.kind === 'derrumbe' && panda.x < e.x && e.x - panda.x < 800);
+    const ramas = derrumbe ? layout.platforms.filter((p) => p.x + p.width <= derrumbe.x && derrumbe.x - p.x < 800) : [];
+    const start = Math.min(...ramas.map((p) => p.x));
+    const { bottom } = panda.body;
+    if (panda.x > start && bottom > L.GROUND_Y - L.ESTORBOS.derrumbe.height + 2) {
+      let right = true;
+      if (panda.body.blocked.down) {
+        const onPath = bottom >= L.GROUND_Y - 2;
+        // A Rama over her, within a jump and with room for her body.
+        const above = ramas.some((p) => p.y < bottom - 2 && p.y > bottom - 130 && panda.x > p.x + 30 && panda.x < p.x + p.width - 20);
+        const edge = !onPath && ramas.some((p) => Math.abs(p.y - bottom) < 2 && panda.x > p.x + p.width - 15 && panda.x < p.x + p.width + 26);
+        right = !above;
+        if ((above || edge) && now - lastJump > 300) { tap(32); lastJump = now; }
+        // Fell and ran into the Derrumbe: back to the first tree.
+        if (onPath && panda.body.blocked.right) {
+          bot.log.push(`fell before the Derrumbe at ${derrumbe.x}`);
+          panda.body.reset(start, L.GROUND_Y - 32);
+        }
+      }
+      key(right ? 'keydown' : 'keyup', 39);
+      return;
+    }
     // Cortadoras are jumped from the same distance.
     const bird = level.children.list.some((o) => /^(bandurria|cortadora)/.test(o.texture?.key) && o.x - panda.x > 40 && o.x - panda.x < (/^cortadora/.test(o.texture.key) && o.body.velocity.x > 0 ? 80 : 110));
     // Jumps at each Estorbo; pressed against a pino, again from the piedra.
