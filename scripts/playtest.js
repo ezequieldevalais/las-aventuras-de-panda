@@ -52,8 +52,8 @@
       return;
     }
     // Shortcut over the Agua (lago and river) and the Sectores de Ramas: the bot cannot cross them, so it teleports past.
-    const agua = [...layout.aguas, ...layout.sectoresDeRamas].find((a) => panda.x > a.x - 45 && panda.x < a.x + a.width);
-    if (agua) panda.body.reset(agua.x + agua.width + 60, 420);
+    const hueco = [...layout.aguas, ...layout.sectoresDeRamas].find((a) => panda.x > a.x - 45 && panda.x < a.x + a.width);
+    if (hueco) panda.body.reset(hueco.x + hueco.width + 60, 420);
     const now = performance.now();
     // Bandurrias are jumped over, never swiped: that would only anger them.
     const near = (o) => o !== panda && !o.texture?.key.startsWith('bandurria') && o.body?.enable && o.body.moves && o.x > panda.x && o.x - panda.x < 105 && Math.abs(o.y - panda.y) < 70;

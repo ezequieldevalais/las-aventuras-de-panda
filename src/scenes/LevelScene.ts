@@ -35,7 +35,11 @@ export class LevelScene extends Phaser.Scene {
 
   respawn() {
     const x = this.rules.puntoDeControlX;
-    this.panda.body!.reset(x, alturaEn(this.layout, x)! - 40);
+    const body = this.panda.body as Phaser.Physics.Arcade.Body;
+    // Feet right on the support, so that saying she is on it is true.
+    body.reset(x, alturaEn(this.layout, x)! - 32);
+    // reset() clears it until the next physics step: a jump pressed before that would flap.
+    body.blocked.down = true;
     for (const fn of this.respawners) fn();
   }
 

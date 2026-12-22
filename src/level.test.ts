@@ -167,7 +167,7 @@ test('un Punto de control en el aire se rechaza', () => {
   expect(control({ puntosDeControl: [...dia.puntosDeControl, enElAire] })).toThrow('in the air');
 });
 
-test('un tramo largo sin Punto de control se rechaza', () => {
+test('demasiada distancia sin Punto de control en las Ramas se rechaza', () => {
   const [, segundo] = dia.puntosDeControl.filter(enElSector);
   const puntosDeControl = dia.puntosDeControl.filter((x) => x !== segundo);
   expect(control({ puntosDeControl })).toThrow('too long without a Punto de control');

@@ -5,7 +5,7 @@ import { chaquetaFlight } from '../rules';
 import type { LevelScene } from '../scenes/LevelScene';
 import { zumbido } from '../sounds';
 
-// Chaquetas amarillas: zigzag at Panda's height; defeated, they drop out of the sky.
+// Chaquetas amarillas: zigzag at Panda's height, or above her in the Ramas, guarding Churros; defeated, they drop out of the sky.
 export default function chaquetas(level: LevelScene) {
   animate(level, 'chaqueta-vuela', FLY, PALETTE, 16);
 

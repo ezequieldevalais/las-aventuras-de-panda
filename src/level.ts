@@ -200,11 +200,14 @@ const DIA: LevelData = {
   chimangos: [],
 };
 
+export const enRamas = ({ sectoresDeRamas }: Pick<LevelData, 'sectoresDeRamas'>, x: number) =>
+  sectoresDeRamas.some((s) => x >= s.x && x < s.x + s.width);
+
 // The height of the path at x: in a Sector de Ramas, that of the firm Rama there (undefined over none).
-export function alturaEn({ sectoresDeRamas, platforms }: Pick<LevelData, 'sectoresDeRamas' | 'platforms'>, x: number) {
-  if (!sectoresDeRamas.some((s) => x >= s.x && x < s.x + s.width)) return GROUND_Y;
+export function alturaEn(data: Pick<LevelData, 'sectoresDeRamas' | 'platforms'>, x: number) {
+  if (!enRamas(data, x)) return GROUND_Y;
   // Half of Panda's body from either tip, so she stands on it.
-  return platforms.find((p) => !p.floja && x - 26 >= p.x && x + 26 <= p.x + p.width)?.y;
+  return data.platforms.find((p) => !p.floja && x - 26 >= p.x && x + 26 <= p.x + p.width)?.y;
 }
 
 // Something to stand on, with its height above the path.
@@ -276,7 +279,6 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
     });
   }
   const asStep = (p: LevelData['platforms'][number]) => ({ from: p.x, to: p.x + p.width, height: GROUND_Y - p.y });
-  const inRamas = (x: number) => sectoresDeRamas.some((s) => x >= s.x && x < s.x + s.width);
   for (const { x: from, width } of sectoresDeRamas) {
     const to = from + width;
     const far = { from: to, to, height: 0 };
@@ -291,7 +293,7 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
       check(c - marks[i] <= RAMAS_SIN_CONTROL, `too long without a Punto de control after ${marks[i]}`);
     });
   }
-  for (const x of cajas) check(!inRamas(x), `the Caja at ${x} is not on firm ground`);
+  for (const x of cajas) check(!enRamas(data, x), `the Caja at ${x} is not on firm ground`);
   const hazards = [...gaps.map((g) => [g.x, g.x + g.width]), ...thorns.map((x) => [x - 30, x + 30])];
   // The x of the first apoyo of the chain that leads to x.
   function tramoStart(x: number) {
@@ -302,7 +304,7 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
   }
   for (const p of platforms) {
     // Its tree comes up from below the screen, and the Sector has its own checks.
-    if (p.kind === 'rama' && inRamas(p.x)) continue;
+    if (p.kind === 'rama' && enRamas(data, p.x)) continue;
     const clear = (margin: number, from = p.x, to = p.x + p.width) =>
       hazards.every(([a, b]) => from >= b + margin || to <= a - margin);
     if (p.kind === 'saliente') {
@@ -328,13 +330,13 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
   // A standing Panda's body is 52 tall.
   for (const { x, y } of churros) {
     // The sachet's zone reaches 22 below it: a jump straight up from a firm Rama must touch that.
-    const ok = inRamas(x)
+    const ok = enRamas(data, x)
       ? platforms.some((p) => !p.floja && x >= p.x && x <= p.x + p.width && p.y > y && canRise(p.y - 52 - (y + 22)))
       : onPath(x);
     check(ok, `the Churro at ${x} is out of reach`);
   }
   // Over the Ramas, a Chaqueta amarilla stays above whoever waits there: its flight and body reach 74 to each side and 42 down.
-  for (const { x, y } of chaquetas.filter((c) => inRamas(c.x)))
+  for (const { x, y } of chaquetas.filter((c) => enRamas(data, c.x)))
     check(
       platforms.every((p) => p.x >= x + 74 || p.x + p.width <= x - 74 || y + 42 <= p.y - 52),
       `the Chaqueta at ${x} comes down on a Rama`,
@@ -353,7 +355,7 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
   }
   for (const c of [START_X, ...puntosDeControl]) {
     const safe =
-      (inRamas(c) || onPath(c - 40, c + 40)) &&
+      (enRamas(data, c) || onPath(c - 40, c + 40)) &&
       thorns.every((x) => Math.abs(x - c) >= 150) &&
       WALKS.every(({ fromX, toX }) => c <= fromX - 150 || c >= toX + 150) &&
       teros.every(({ x }) => Math.abs(x - c) >= 300) &&

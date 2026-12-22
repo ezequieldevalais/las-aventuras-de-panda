@@ -1,5 +1,5 @@
 import { PAISAJES } from '../art/paisaje';
-import { APOYO_HEIGHT, GROUND_Y, HEIGHT, type Level } from '../level';
+import { APOYO_HEIGHT, enRamas, GROUND_Y, HEIGHT, type Level } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 import { sprite, type Pixels } from './forest';
 
@@ -25,8 +25,7 @@ type Colours = (typeof PAISAJES)[Level['name']];
 function arbol(level: LevelScene, { x, y }: Apoyo, { bush: [edge, fill, light], terrain }: Colours) {
   const top = y - 130;
   // In a Sector de Ramas there is no ground: the trunk comes from below the screen.
-  const inRamas = level.layout.sectoresDeRamas.some((s) => x >= s.x && x < s.x + s.width);
-  const height = (inRamas ? HEIGHT : GROUND_Y) - top;
+  const height = (enRamas(level.layout, x) ? HEIGHT : GROUND_Y) - top;
   sprite(level, `arbol-${level.layout.name}-${height}`, x - 44, top, 128, height, (p) => {
     p.polygon([[46, height], [54, height - 30], [54, 50], [74, 50], [74, height - 30], [82, height]], 0x4a2f1e);
     p.rect(56, 50, 16, height - 52, 0x6e4a32);
