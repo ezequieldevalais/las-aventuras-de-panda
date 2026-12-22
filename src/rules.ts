@@ -225,8 +225,10 @@ export function teroAttack(from: { x: number; y: number }, panda: { x: number; y
   const dx = panda.x - from.x;
   const dy = panda.y - from.y;
   if (Math.abs(dx) < TERO_NEAR || Math.abs(dx) > TERO_REACH) return;
+  // Copied: 'from' is the Tero's sprite, which the flight itself moves.
+  const { x, y } = from;
   return (t: number) => ({
-    x: from.x + dx * (1 - Math.cos(Math.PI * t)),
-    y: from.y + dy * Math.sin(Math.PI * t),
+    x: x + dx * (1 - Math.cos(Math.PI * t)),
+    y: y + dy * Math.sin(Math.PI * t),
   });
 }
