@@ -28,7 +28,7 @@ export default function fondoDelDia(level: LevelScene) {
   };
   [[80, 50], [430, 95], [760, 30]].forEach(([x, y]) => drift('nube', x, y, 104, 48, 7, 0, -41, cloud));
 
-  // Between the mountains and the far abetos (-30).
+  // Between the mountains and the far abetos (-30). Named: the Jefe is this one.
   drift('condor', 560, 180, 96, 32, -18, 14, -35, (p) => {
     const wing = 0x586c90;
     p.polygon([[10, 8], [44, 14], [52, 14], [86, 8], [86, 12], [56, 22], [40, 22], [10, 12]], wing);
@@ -42,7 +42,7 @@ export default function fondoDelDia(level: LevelScene) {
     p.rect(44, 20, 8, 8, wing);
     p.rect(42, 16, 6, 2, 0xf4f8fc);
     p.rect(38, 14, 6, 4, wing);
-  });
+  }).setName('condor');
 
   drift('bandada', 220, 140, 80, 40, 12, 5, -35, (p) => {
     for (const [x, y] of [[4, 20], [20, 10], [38, 2], [52, 16], [66, 28]]) {

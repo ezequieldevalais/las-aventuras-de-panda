@@ -1,5 +1,7 @@
 // Game rules. No Phaser imports: scenes report what happens to Panda, this decides the outcome.
+import { PICADA } from './condor';
 import { GROUND_Y, LEVELS, START_X } from './level';
+import { Pelea } from './pelea';
 
 export const MAX_HEARTS = 3;
 const INVULNERABLE_MS = 1500;
@@ -16,6 +18,11 @@ export const SHOW_MS = 10000;
 // After the Show nothing that touches her hurts for this long: whatever wandered onto her meanwhile.
 const TRAS_SHOW_MS = 1500;
 
+// The Fase of each Jefe.
+const JEFES = { condor: PICADA };
+// This far into the Arena, the fight starts: all of Panda is inside.
+const ENTRAR = 60;
+
 // The last Caja reached, with the latitas eaten by then.
 type Caja = { x: number; eaten: number[] };
 
@@ -27,6 +34,8 @@ export class Rules {
   hearts = MAX_HEARTS;
   puntoDeControlX: number;
   wings = false;
+  // The fight with the Jefe, once Panda walks into the Arena. A retry starts with none.
+  pelea?: Pelea;
   private eaten: number[];
   private invulnerableMs = 0;
   private flaps = MAX_FLAPS;
@@ -198,6 +207,14 @@ export class Rules {
 
   leaveCaja() {
     this.inCaja = false;
+  }
+
+  // Returns whether the fight with the Jefe started just now.
+  enterArena(pandaX: number) {
+    const { arena } = this.level;
+    if (!arena || this.pelea || this.over || this.inCaja || pandaX < arena.x + ENTRAR) return false;
+    this.pelea = new Pelea(JEFES[arena.jefe], arena.x);
+    return true;
   }
 
   reachBed() {

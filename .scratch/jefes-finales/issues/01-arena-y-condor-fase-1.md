@@ -8,15 +8,15 @@
 
 Spec: `../spec.md`
 
-- [ ] El nivel del Día se alarga una pantalla plana y tiene tres Cajas; las dos primeras no se mueven
-- [ ] La tercera Caja está sobre un Punto de control justo antes de la Arena y devuelve los tres Corazones
-- [ ] En la Arena no hay Pozos, Agua, Enemigos, Obstáculos, Atunes ni Churros, y no se puede volver atrás ni pasar
+- [x] El nivel del Día se alarga una pantalla plana y tiene tres Cajas; las dos primeras no se mueven
+- [x] La tercera Caja está sobre un Punto de control justo antes de la Arena y devuelve los tres Corazones
+- [x] En la Arena no hay Pozos, Agua, Enemigos, Obstáculos, Atunes ni Churros, y no se puede volver atrás ni pasar
 - [ ] El Cóndor desaparece del fondo y se ve más grande que cualquier Enemigo
-- [ ] Cada picada se avisa; clavado, un Pisotón o un Golpe de gatito le saca un golpe, uno por picada
-- [ ] Tocarlo fuera de ese momento daña como un Enemigo
+- [x] Cada picada se avisa; clavado, un Pisotón o un Golpe de gatito le saca un golpe, uno por picada
+- [x] Tocarlo fuera de ese momento daña como un Enemigo
 - [ ] Arriba se ven los golpes que faltan
-- [ ] Sin Corazones, Panda sale de la tercera Caja y la pelea empieza de nuevo
-- [ ] Los otros dos niveles siguen como hoy
-- [ ] La pelea se prueba en las reglas, sin Phaser, y las comprobaciones del nivel con el nivel inventado
+- [x] Sin Corazones, Panda sale de la tercera Caja y la pelea empieza de nuevo
+- [x] Los otros dos niveles siguen como hoy
+- [x] La pelea se prueba en las reglas, sin Phaser, y las comprobaciones del nivel con el nivel inventado
 - [ ] El script de playtest da al Jefe por vencido y llega a la Camita
 - [ ] Probado a mano en Chrome, también a 844×390 con `?touch`, sin que los botones tapen la Arena ni el marcador
