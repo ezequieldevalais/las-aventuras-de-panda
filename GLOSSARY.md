@@ -1,6 +1,6 @@
 # El juego de Panda
 
-Un plataformero 2D en el que la gata Panda cruza un bosque de Bariloche para irse a dormir.
+Un plataformero 2D en el que la gata Panda cruza un bosque de Bariloche y una cueva para irse a dormir.
 
 ## Language
 
@@ -28,11 +28,11 @@ _Avoid_: invulnerable, inflada
 El gesto de Panda cuando la dejan quieta: se sienta, se lame una pata y se la pasa por la cara. No cambia nada del juego.
 
 **Secreto**:
-El objeto escondido de cada nivel (unos lentes, un mate o un báculo de mago) que, al agarrarlo, hace que Panda dé su show: un baile, un parkour o un rayo láser.
+El objeto escondido de cada nivel (unos lentes, un mate, un báculo de mago o un burbujero) que, al agarrarlo, hace que Panda dé su show: un baile, un parkour, un rayo láser o un juego con burbujas.
 _Avoid_: easter egg, huevo de pascua
 
 **Show**:
-Los 10 segundos en los que Panda, tras agarrar un Secreto, baila, hace parkour o tira el rayo láser; no tiene control ni puede ser dañada.
+Los 10 segundos en los que Panda, tras agarrar un Secreto, baila, hace parkour, tira el rayo láser o juega con burbujas; no tiene control ni puede ser dañada.
 _Avoid_: animación, cinemática
 
 **Lentes**:
@@ -46,6 +46,9 @@ El Secreto del segundo nivel: Panda lo toma y hace parkour.
 El Secreto del tercer nivel: un báculo de mago con el que Panda, con un sombrero de mago puesto, tira el rayo láser.
 _Avoid_: varita, bastón
 
+**Burbujero**:
+El Secreto de la Cueva: Panda lo sopla, las burbujas llenan la pantalla y las atrapa con las dos patas.
+
 **Montaña rota**:
 La montaña del fondo que el rayo láser rompe; queda así en todos los niveles hasta recargar la página.
 
@@ -55,6 +58,16 @@ Una jugada de un nivel desde su comienzo, incluidas las vueltas desde una Caja; 
 **Atún**:
 La latita que Panda junta por el camino; cada una vale un punto y no da nada más.
 _Avoid_: moneda, pez
+
+### Tiempos
+
+**Tiempo**:
+Lo que tarda Panda en una Partida desde el comienzo del nivel hasta la Camita, sin contar la pausa ni el Show.
+_Avoid_: puntaje, récord
+
+**Tabla de tiempos**:
+Los 10 mejores Tiempos de un nivel, con el nombre de quien los hizo, compartidos entre todos los jugadores; solo entra quien junta más del 95% de los Atunes del nivel, y cada deploy la empieza vacía.
+_Avoid_: leaderboard, ranking
 
 ### Ataques
 
@@ -72,7 +85,7 @@ _Avoid_: pisotón
 ### Mundo
 
 **Enemigo**:
-Un personaje que daña a Panda y que puede ser vencido: el Gatito bebé, el Tero, el Niño, la Chaqueta amarilla y la Liebre.
+Un personaje que daña a Panda y que puede ser vencido: el Gatito bebé, el Tero, el Niño, la Chaqueta amarilla, la Liebre, el Topo y el Murciélago.
 
 **Gatito bebé**:
 Enemigo que camina y molesta; al ser vencido se queda dormido.
@@ -90,6 +103,13 @@ _Avoid_: abeja, avispa
 **Liebre**:
 Enemigo: viene corriendo hacia Panda a los saltos y sigue de largo; antes de aparecer asoma las orejas.
 
+**Topo**:
+Enemigo de la Cueva: un montículo de tierra lo anuncia, asoma un rato y se vuelve a esconder; solo puede ser vencido, o hacer daño, mientras está afuera.
+
+**Murciélago**:
+Enemigo de la Cueva: cuelga del techo, abre los ojos como aviso, baja en picada hacia Panda y se va volando.
+_Avoid_: pájaro
+
 **Bandurria**:
 Pájaro que anda en la suya y no puede ser vencido; tocarlo daña a Panda. Si Panda le salta encima o le da un Golpe de gatito, lo persigue a picotazos hasta cansarse.
 _Avoid_: enemigo, obstáculo
@@ -98,7 +118,7 @@ _Avoid_: enemigo, obstáculo
 Mata del camino detrás de la cual puede haber un Gatito bebé escondido.
 
 **Obstáculo**:
-Un peligro que no puede ser vencido, solo esquivado: la Planta con espinas, el Pozo, el Agua, el Chimango, el Fogón, la Cortadora y la Trucha.
+Un peligro que no puede ser vencido, solo esquivado: la Planta con espinas, el Pozo, el Agua, el Chimango, el Fogón, la Cortadora, la Trucha, la Fuga de gas y los Pinchos.
 _Avoid_: enemigo
 
 **Chimango**:
@@ -110,6 +130,14 @@ _Avoid_: pescado
 
 **Fogón**:
 Obstáculo: un fuego que alterna entre brasa baja y llamarada alta.
+
+**Fuga de gas**:
+Obstáculo de la Cueva: una tubería en el piso, la pared o el techo que silba como aviso, larga fuego un rato y se apaga.
+_Avoid_: fogón, lanzallamas
+
+**Pinchos**:
+Obstáculo de la Cueva: puntas fijas en paredes y techos.
+_Avoid_: espinas, estalactitas
 
 **Cortadora**:
 Obstáculo: un señor en musculosa que va y viene cortando el pasto.
@@ -156,6 +184,9 @@ La caída de agua detrás del río, que marca los cambios de altura; es solo dec
 **Fogonero**:
 El señor que acompaña cada Fogón; es parte del dibujo y no interactúa.
 
+**Cueva**:
+El cuarto y último nivel, sin pájaros y con vegetación oscura, con partes en las que se trepa hacia arriba.
+
 **Sector**:
 Cada una de las tres partes de un nivel, separadas por las Cajas; cada una tiene su propio terreno.
 _Avoid_: tramo, parte, mitad
@@ -197,6 +228,10 @@ El Jefe del segundo nivel: un señor con una mochila, que a Panda le da miedo.
 
 **Veterinario**:
 El Jefe del tercer nivel, que también le da miedo a Panda; ataca con una red y tirando vacunas.
+
+**Perro**:
+El Jefe de la Cueva: un perro callejero.
+_Avoid_: lobo
 
 **Camita**:
 La meta del nivel, al final del camino, donde Panda se duerme.
