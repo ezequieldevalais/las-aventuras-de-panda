@@ -57,8 +57,21 @@ test('ningún Punto de control reaparece a Panda encima de una Chaqueta amarilla
 const noche = LEVELS[2];
 const [rio] = noche.aguas;
 
-test('el río de la noche es largo, con su Punto de control justo antes', () => {
-  expect(noche.puntosDeControl.some((x) => x < rio.x && rio.x - x <= 400)).toBe(true);
+test('el río ocupa el Sector 3 de la noche, con orillas y sus Puntos de control en el camino', () => {
+  const [, segunda] = noche.cajas;
+  expect(noche.aguas.every((a) => a.x > segunda)).toBe(true);
+  expect(noche.aguas.reduce((total, a) => total + a.width, 0)).toBeGreaterThan(8000);
+  expect(noche.pozos.every(({ x }) => x < segunda)).toBe(true);
+  for (const { x } of noche.aguas) expect(noche.puntosDeControl.some((c) => c < x && x - c <= 400)).toBe(true);
+});
+
+test('una Trucha que sale por debajo de un apoyo se rechaza', () => {
+  const [{ x }] = noche.rocas;
+  expect(() => defineLevel('noche', { ...noche, truchas: [{ x: x + 50, y: 330 }] })).toThrow('Trucha');
+});
+
+test('una Trucha fuera del Agua se rechaza', () => {
+  expect(() => defineLevel('noche', { ...noche, truchas: [{ x: rio.x - 100, y: 330 }] })).toThrow('Trucha');
 });
 
 test('una roca cuenta como apoyo para cruzar el Agua', () => {
@@ -87,13 +100,18 @@ test('un hueco de 70 px entre apoyos todavía se cruza caminando', () => {
 });
 
 test('cada nivel tiene claramente más amenazas que el anterior', () => {
-  const amenazas = (l: typeof tarde) =>
-    [l.pozos, l.thorns, l.gatitos, l.teros, l.arbustos.filter((a) => a.walk), l.bandurrias.flat(), l.ninos, l.chimangos, l.cortadoras, l.fogones, l.liebres]
-      .reduce((total, lista) => total + lista.length, 0);
-  const [dia, deTarde, deNoche] = LEVELS.map(amenazas);
+  // The x of each one.
+  const amenazas = (l: typeof tarde) => [
+    ...[...l.pozos, ...l.arbustos.filter((a) => a.walk), ...l.teros, ...l.chimangos].map(({ x }) => x),
+    ...[...l.gatitos, ...l.bandurrias.flat(), ...l.ninos, ...l.cortadoras].map(({ fromX }) => fromX),
+    ...l.thorns,
+    ...l.fogones,
+    ...l.liebres,
+    ...l.truchas.map(({ x }) => x),
+  ];
+  const [dia, deTarde, deNoche] = LEVELS.map((l) => amenazas(l).length);
   expect(deTarde).toBeGreaterThanOrEqual(dia + 10);
-  // shortcut: the noche has no Truchas yet; back to deTarde + 10 once ticket 11 adds them.
-  expect(deNoche).toBeGreaterThanOrEqual(deTarde + 9);
+  expect(deNoche).toBeGreaterThanOrEqual(deTarde + 10);
 });
 
 // The apoyos of the tramo that leads to the Derrumbe at x.
@@ -316,4 +334,23 @@ test('la tarde es bosque con Niños y Chimangos, y después camping con Fogones,
     expect(tarde.churros.filter((c) => sector(c.x))).toHaveLength(1);
   }
   expect(tarde.churros).toHaveLength(3);
+});
+
+const churrosDelRio = noche.churros.filter(({ x }) => noche.aguas.some((a) => x > a.x && x < a.x + a.width));
+
+test('la noche tiene cinco Churros: uno en el Sector 1, dos en las Ramas y dos en el río con su Chaqueta amarilla', () => {
+  expect(noche.churros).toHaveLength(5);
+  expect(noche.churros.filter(({ x }) => x < noche.cajas[0])).toHaveLength(1);
+  expect(churrosDelRio).toHaveLength(2);
+  for (const c of churrosDelRio) expect(noche.chaquetas.some((w) => Math.abs(w.x - c.x) <= 100 && Math.abs(w.y - c.y) <= 60)).toBe(true);
+});
+
+test('un Churro del río fuera del alcance de un salto sin Alas de vampiro se rechaza', () => {
+  const [{ x }] = churrosDelRio;
+  expect(controlNoche({ churros: [{ x, y: 20 }] })).toThrow('out of reach');
+});
+
+test('una Chaqueta amarilla del río no baja hasta Panda parada en la roca', () => {
+  const [{ x }] = churrosDelRio;
+  expect(controlNoche({ chaquetas: [{ x, y: 200 }] })).toThrow('the Chaqueta');
 });
