@@ -4,8 +4,8 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Los tests de reglas pasan
-- [ ] Se juega de la pantalla de inicio a la Camita en Chrome sin errores en consola
-- [ ] La rama `aventuras-de-panda` está mergeada en `main`
+- [x] Los tests de reglas pasan
+- [x] Se juega de la pantalla de inicio a la Camita en Chrome sin errores en consola
+- [x] La rama `aventuras-de-panda` está mergeada en `main`
