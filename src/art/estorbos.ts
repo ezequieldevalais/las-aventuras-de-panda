@@ -13,19 +13,44 @@ export const PALETTE: Record<string, number> = {
   g: 0x4d9157,
 };
 
-// A rounded rock, flat enough on top to stand on.
-export const PIEDRA = outlined(25, 20, (x, y) => {
-  const edge = Math.min(x, 24 - x);
-  if (y < 6 && edge + y < 5) return '.';
-  if ((x * 7 + y * 5) % 23 === 0) return 'd';
-  return x + y < 14 ? 's' : x + y > 32 ? 'd' : 'S';
+// Grass tufts, in front of whatever is settled there: [column, height].
+function tuft(x: number, y: number, height: number, tufts: [number, number][]) {
+  for (const [at, h] of tufts) {
+    const up = height - 1 - y;
+    if (Math.abs(x - at) <= 2 && up < h - Math.abs(x - at) * 2 + (x > at ? 1 : 0)) return x > at ? 'G' : 'g';
+  }
+}
+
+// An uneven rock, about as tall as its solid across the middle, with a pebble beside it.
+// The top row of each column, from the third one on.
+const ROCK = [11, 8, 6, 5, 4, 3, 2, 1, 1, 1, 2, 2, 2, 2, 1, 2, 3, 4, 4, 5, 8, 10, 13];
+export const PIEDRA = outlined(31, 20, (x, y) => {
+  const grass = tuft(x, y, 20, [[3, 5], [22, 4]]);
+  if (grass) return grass;
+  if (Math.hypot(x - 27.5, y - 18) <= 2.6) return y < 18 ? 's' : 'd';
+  const top = ROCK[x - 2];
+  if (top === undefined || y < top) return '.';
+  // A crack and some moss.
+  if ((y > 5 && y < 13 && x === 17 - Math.floor(y / 3)) || (x * 7 + y * 5) % 29 === 0) return 'd';
+  if (y <= top + 1 && x > 4 && x < 12) return 'g';
+  return x + y < 16 ? 's' : x + y > 33 || y > 17 ? 'd' : 'S';
 });
 
-// A fallen log, with the cut end and its rings to the left.
-export const TRONCO = outlined(45, 17, (x, y) => {
-  const ring = Math.hypot((x - 5) * 1.6, y - 8);
-  if (ring <= 8.5) return Math.round(ring) % 3 === 0 ? 'B' : 'c';
-  return y < 3 ? 'b' : (x + y * 9) % 13 < 4 ? 'b' : 'B';
+// A fallen log: the cut end and its rings to the left, a knot, moss and a splintered end.
+export const TRONCO = outlined(47, 17, (x, y) => {
+  const grass = tuft(x, y, 17, [[11, 5], [31, 4], [43, 6]]);
+  if (grass) return grass;
+  const ring = Math.hypot((x - 6) * 1.6, y - 9);
+  if (ring <= 8) return Math.round(ring) % 3 === 0 ? 'B' : 'c';
+  const top = [1, 1, 2, 2, 1, 0, 1, 2][Math.floor(x / 4) % 8] + 1;
+  // Splinters: every row ends somewhere else.
+  const end = 45 - [3, 0, 4, 1, 5, 2][y % 6];
+  if (x < 6 || x > end || y < top || y > (x > 16 && x < 26 ? 15 : 16)) return '.';
+  if (x > end - 2) return 'c';
+  const knot = Math.hypot(x - 28, (y - 8) * 1.3);
+  if (knot <= 3) return knot <= 1.5 ? 'K' : 'c';
+  if (y <= top + 1 && (x % 17) - 9 > 0) return 'g';
+  return y < 6 ? 'b' : (x + y * 9) % 13 < 4 || y > 14 ? 'b' : 'B';
 });
 
 // A pine with a flat crown, to stand on: tiers of branches over a short trunk.
