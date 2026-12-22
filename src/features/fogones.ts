@@ -39,7 +39,7 @@ export default function fogones(level: LevelScene) {
     const sprite = level.add.sprite(x, ground, 'fogon-brasa-0').setOrigin(0.5, 1).setDepth(2);
     // So that they do not all flare at once.
     const phase = () => fogonPhase(ms + i * 1700);
-    const flame = liveFlame(level, x, ground, i);
+    const flame = liveFlame(level, `fogon-llama-${i}`, x, ground, i * 37);
     const glow = ambience(level, x, ground, i);
     level.add.image(x, ground, 'fogon-base-0').setOrigin(0.5, 1).setDepth(2);
     level.onUpdate((_time, delta) => {
@@ -58,18 +58,17 @@ export default function fogones(level: LevelScene) {
   });
 }
 
-// The live flame of one Fogón: it shoots up in the llamarada and shrinks over the brasa after it.
-function liveFlame(level: LevelScene, x: number, ground: number, i: number) {
-  const key = `fogon-llama-${i}`;
+// The live flame of one Fogón or Fuga de gas, `full` cells high: it shoots up as it flares and shrinks after it.
+export function liveFlame(level: LevelScene, key: string, x: number, y: number, seed: number, full = LLAMARADA, angle = 0) {
   // Textures outlive restarts.
   const texture = (level.textures.exists(key) ? level.textures.get(key) : level.textures.createCanvas(key, W, H)!) as Phaser.Textures.CanvasTexture;
   texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
-  const image = level.add.image(x, ground, key).setOrigin(0.5, 1).setScale(2).setDepth(2).setVisible(false);
+  const image = level.add.image(x, y, key).setOrigin(0.5, 1).setScale(2).setAngle(angle).setDepth(2).setVisible(false);
   let tall = 0;
   let due = 0;
   return (flaring: boolean, ms: number, delta: number) => {
     // It starts from the height of the aviso.
-    const goal = flaring ? LLAMARADA : 0;
+    const goal = flaring ? full : 0;
     if (flaring) tall = Math.max(tall, AVISO_ALTO);
     tall += (goal - tall) * Math.min(1, (delta / 1000) * (goal > tall ? 9 : 4));
     image.setVisible(tall > 8);
@@ -79,7 +78,7 @@ function liveFlame(level: LevelScene, x: number, ground: number, i: number) {
     due += 1000 / 30;
     const { context } = texture;
     context.clearRect(0, 0, W, H);
-    llama(ms / 1000, tall, i * 37).forEach((row, y) =>
+    llama(ms / 1000, tall, seed).forEach((row, y) =>
       [...row].forEach((c, column) => {
         if (c === '.') return;
         context.fillStyle = `#${PALETTE[c].toString(16).padStart(6, '0')}`;

@@ -86,9 +86,3 @@ test('un cambio de altura del techo corta un llano', () => {
   expect(nivel({ techo: [[0, 100]] })).toThrow('nothing but flat ground from 1450 to 4350');
   expect(nivel({ techo: [[0, 100], [2900, 50]] })).not.toThrow();
 });
-
-test('lo que todavía no está hecho puede ser llano, y el nivel corto; lo hecho se mide igual', () => {
-  expect(control({ width: 31000, hechoHasta: 11000 })).not.toThrow();
-  expect(nivel({ suelo: [[0, 470], [1400, 400]], hechoHasta: 2800 })).not.toThrow();
-  expect(nivel({ suelo: [[0, 470], [1400, 400]], hechoHasta: 4350 })).toThrow('nothing but flat ground from 1400 to 4350');
-});

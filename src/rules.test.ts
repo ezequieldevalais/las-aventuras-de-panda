@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { LEVELS, START_X } from './level';
-import { Bandurria, Rules, chaquetaFlight, liebreRun, fogonPhase, teroAttack, RamaFloja, truchaJump, formatTiempo } from './rules';
+import { Bandurria, Rules, chaquetaFlight, liebreRun, fogonPhase, fugaPhase, teroAttack, RamaFloja, truchaJump, formatTiempo } from './rules';
 
 // A level with Panda already out of the Caja it starts in.
 function outside(...args: ConstructorParameters<typeof Rules>) {
@@ -290,6 +290,19 @@ test('sin Corazones se reinicia solo el nivel actual, sin perder los Atunes de l
 test('el Fogón alterna brasa baja, aviso y llamarada, y vuelve a empezar', () => {
   const phases = [0, 1999, 2000, 2999, 3000, 4999, 5000, 8000].map(fogonPhase);
   expect(phases).toEqual(['brasa', 'brasa', 'aviso', 'aviso', 'llamarada', 'llamarada', 'brasa', 'llamarada']);
+});
+
+test('la Fuga de gas está 2 s apagada, silba 1 s, larga fuego 1,5 s y vuelve a empezar', () => {
+  const phases = [0, 1999, 2000, 2999, 3000, 4499, 4500, 7500].map((ms) => fugaPhase(ms));
+  expect(phases).toEqual(['apagada', 'apagada', 'aviso', 'aviso', 'fuego', 'fuego', 'apagada', 'fuego']);
+});
+
+test('tres Fugas de gas corridas un tercio de vuelta nunca largan fuego a la vez', () => {
+  for (let ms = 0; ms < 9000; ms += 50) {
+    const fuegos = [0, 1 / 3, 2 / 3].filter((fase) => fugaPhase(ms, fase) === 'fuego');
+    expect(fuegos.length).toBeLessThanOrEqual(1);
+  }
+  expect([0, 1 / 3, 2 / 3].map((fase) => fugaPhase(0, fase))).toEqual(['apagada', 'apagada', 'fuego']);
 });
 
 // Loses every Corazón and builds what the level restarts as.
