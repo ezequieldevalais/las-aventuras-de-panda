@@ -32,6 +32,7 @@ type LevelData = {
   bandurrias: { fromX: number; toX: number }[][];
   teros: { x: number; y: number }[];
   estorbos: { kind: keyof typeof ESTORBOS; x: number }[];
+  ninos: { fromX: number; toX: number }[];
 };
 export type Level = LevelData & {
   name: string;
@@ -140,13 +141,14 @@ const DIA: LevelData = {
     { kind: 'tronco', x: 3300 },
     { kind: 'piedra', x: 5820 },
     { kind: 'tronco', x: 19100 },
-    { kind: 'piedra', x: 27800 },
+    { kind: 'piedra', x: 27900 },
   ],
+  ninos: [],
 };
 
 // Self-check, run on import (so by `npm test` too): a broken layout fails loudly.
 export function defineLevel(name: string, data: LevelData): Level {
-  const { width, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, estorbos } = data;
+  const { width, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, estorbos, ninos } = data;
   const bedX = width - 180;
   const end = { x: width, width: 0 };
   const ground = [...pozos, end].map(({ x }, i) => ({
@@ -172,9 +174,9 @@ export function defineLevel(name: string, data: LevelData): Level {
     check(ok, `platform at ${p.x} blocks a jump`);
   }
   for (const x of thorns) check(onPath(x - 30, x + 30), `plant at ${x} is over a Pozo`);
-  const WALKS = [...gatitos, ...arbustos.flatMap(({ x, walk }) => (walk ? [{ fromX: x - walk, toX: x }] : []))];
+  const WALKS = [...gatitos, ...ninos, ...arbustos.flatMap(({ x, walk }) => (walk ? [{ fromX: x - walk, toX: x }] : []))];
   for (const { x } of arbustos) check(onPath(x - 36, x + 36), `Arbusto at ${x} is over a Pozo`);
-  for (const { fromX, toX } of WALKS) check(onPath(fromX - 18, toX + 18), `Gatito at ${fromX} walks over a Pozo`);
+  for (const { fromX, toX } of WALKS) check(onPath(fromX - 18, toX + 18), `Enemigo at ${fromX} walks over a Pozo`);
   for (const { fromX, toX } of bandurrias.flat()) {
     check(onPath(fromX - 34, toX + 34), `Bandurria at ${fromX} walks over a Pozo`);
     check(thorns.every((x) => x <= fromX - 100 || x >= toX + 100), `Bandurria at ${fromX} is on a plant`);
@@ -229,17 +231,24 @@ export function defineLevel(name: string, data: LevelData): Level {
   return { ...data, name, bedX, ground };
 }
 
-// Plain copies of the day for now: each ticket adds its own fields here.
+// Each Niño waits at toX and chases Panda without leaving fromX..toX.
+const NINOS_TARDE = [
+  { fromX: 3880, toX: 4100 }, { fromX: 17820, toX: 18060 }, { fromX: 24720, toX: 25080 },
+  { fromX: 27620, toX: 27840 },
+];
+
 // A piedra right before each pino, to climb it from.
 const pinoConPiedra = (x: number) => [{ kind: 'piedra', x: x - 55 }, { kind: 'pino', x }] as const;
 
 const TARDE: LevelData = {
   ...DIA,
-  estorbos: [...DIA.estorbos, ...[4045, 21155, 25005].flatMap(pinoConPiedra)],
+  estorbos: [...DIA.estorbos, ...[14175, 21155, 23405].flatMap(pinoConPiedra)],
+  ninos: NINOS_TARDE,
 };
 
 const NOCHE: LevelData = {
   ...DIA,
+  ninos: [...NINOS_TARDE, { fromX: 6380, toX: 6560 }, { fromX: 20420, toX: 20660 }],
 };
 
 export const LEVELS: Level[] = [
