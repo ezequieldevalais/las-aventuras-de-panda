@@ -674,7 +674,7 @@ const TARDE: LevelData = {
     { kind: 'saliente', x: 27740, y: 400, width: 150 },
   ],
   // Past where a jump into la hondonada comes down, and never where Panda falls from a high way.
-  thorns: [700, 2690, 5950, 17800, 24860, 25070, 27580],
+  thorns: [700, 2690, 5950, 17860, 24860, 25070, 27580],
   puntosDeControl: [
     900, 3040, 4330, 6300, 9460, 11030, 12200, 13850, 14725, 15870, 16560, 17650, 19175, 20135, 21460, 23050, 24330, 26850, 28150, 29400,
   ],
