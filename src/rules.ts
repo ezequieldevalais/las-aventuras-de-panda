@@ -1,5 +1,5 @@
 // Game rules. No Phaser imports: scenes report what happens to Panda, this decides the outcome.
-import { PICADA } from './condor';
+import { PICADA, VUELO } from './condor';
 import { GROUND_Y, LEVELS, START_X } from './level';
 import { Pelea } from './pelea';
 
@@ -18,8 +18,8 @@ export const SHOW_MS = 10000;
 // After the Show nothing that touches her hurts for this long: whatever wandered onto her meanwhile.
 const TRAS_SHOW_MS = 1500;
 
-// The Fase of each Jefe.
-const JEFES = { condor: PICADA };
+// The Fases of each Jefe.
+const JEFES = { condor: [PICADA, VUELO] };
 // This far into the Arena, the fight starts: all of Panda is inside.
 const ENTRAR = 60;
 
