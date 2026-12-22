@@ -1,6 +1,6 @@
 // The rules of the ground's heights, each broken on an invented level.
 import { expect, test } from 'vitest';
-import type { Level } from './level';
+import { defineLevel, type Level } from './level';
 import { control, rama, VACIO } from './level.fixture';
 
 const puntos = (...x: number[]) => [...VACIO.puntosDeControl, ...x];
@@ -112,4 +112,18 @@ test('un Churro que solo se alcanza desde una Rama floja no vale', () => {
   const churros = [{ x: 3090, y: 200 }];
   expect(control({ churros, platforms: [rama(3000)] })).not.toThrow();
   expect(control({ churros, platforms: [{ ...rama(3000), floja: true }] })).toThrow('out of reach');
+});
+
+test('el control rechaza en el Día un llano de más de 1.500 px sin Escalón, apoyo ni Agua', () => {
+  // An Escalón up or down every 1450 px.
+  const suelo = Array.from({ length: 22 }, (_, i): [number, number] => [i * 1450, [470, 400, 330][i % 3]]);
+  const puntosDeControl = [9900, 20000];
+  const dia = (changes: Partial<Level>) => () =>
+    defineLevel('día', { ...VACIO, puntosDeControl, cajas: puntosDeControl, suelo, ...changes });
+  expect(dia({})).not.toThrow();
+  const llano = suelo.filter(([x]) => x !== 2900);
+  expect(dia({ suelo: llano })).toThrow('nothing but flat ground from 1450 to 4350');
+  // A Pozo does not break it, an apoyo does.
+  expect(dia({ suelo: llano, pozos: [{ x: 3000, width: 130 }], puntosDeControl: [2800, ...puntosDeControl] })).toThrow('nothing but flat ground');
+  expect(dia({ suelo: llano, platforms: [rama(2900, 300)] })).not.toThrow();
 });

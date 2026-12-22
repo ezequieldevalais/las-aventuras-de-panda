@@ -97,7 +97,8 @@ export type Level = LevelData & {
   ground: { fromX: number; toX: number; y: number }[];
 };
 
-const row = (x: number) => [0, 45, 90].map((dx) => ({ x: x + dx, y: 440 }));
+const rowAt = (x: number, y: number) => [0, 45, 90].map((dx) => ({ x: x + dx, y }));
+const row = (x: number) => rowAt(x, 440);
 const arc = (x: number, y: number, rise: number) => [-70, 0, 70].map((dx) => ({ x: x + dx, y: dx ? y : y - rise }));
 
 // How high a jump reaches.
@@ -119,108 +120,138 @@ const ramas = (list: [number, number, number, 'floja'?][]) =>
 // Room to stand on a Rama at each side of a Planta con espinas, to land before jumping it.
 const ESPINAS_ROOM = 90;
 
-// The Día's Sector de Ramas, between its two Cajas.
-const RAMAS_DIA = ramas([
-    [11000, 390, 160], [11270, 330, 140], [11540, 380, 180, 'floja'], [11840, 310, 160], [12140, 390, 220],
-    [12470, 390, 180], [12780, 330, 160, 'floja'], [13060, 380, 140], [13340, 310, 180], [13630, 390, 220],
-    [13980, 390, 140], [14240, 330, 180, 'floja'], [14560, 380, 160], [14830, 310, 140], [15100, 390, 220],
-    [15440, 390, 160], [15740, 330, 140], [15990, 380, 180, 'floja'], [16300, 310, 160], [16580, 390, 220],
-    [16940, 390, 180], [17230, 330, 160], [17520, 380, 140, 'floja'], [17780, 310, 180], [18100, 390, 220],
-    [18430, 390, 140], [18700, 330, 180, 'floja'], [19000, 380, 160], [19300, 310, 140], [19550, 390, 220],
-    [19900, 390, 160], [20180, 330, 140, 'floja'], [20460, 380, 180], [20750, 310, 160, 'floja'], [21040, 390, 220],
-]);
-
 // Time to finish: jumping does not slow Panda, so the walk to the Camita is the floor, about 120 s
 // ((31420 - 120) / 260). Lining up swipes, waiting on Enemigos and getting Churros add to it: 2 to 3 min.
 const DIA: LevelData = {
   width: 31600,
-  suelo: [[0, GROUND_Y]],
+  // The loma: 16 Trechos that go up, look out and come down. No two in a row are the same idea.
+  suelo: [
+    [0, 470],
+    // La lomada.
+    [1400, 400], [1900, 330], [2700, 400], [3200, 470],
+    // Tres saltos distintos, then por arriba o por abajo.
+    [3830, 400], [4490, 330], [5150, 470],
+    // El puente flojo, over a hollow.
+    [7400, 400], [7700, 330], [8000, 470],
+    // El mirador, then the Copas.
+    [8800, 330], [9500, 260], [9900, 470],
+    // El claro alto.
+    [13300, 330], [14000, 260], [14600, 330], [15000, 400],
+    // Pilares, then Ramas sobre el Pozo and the Copas altas.
+    [15440, 330], [15740, 400], [16040, 330], [16360, 260], [16690, 400], [17300, 470],
+    // La pared.
+    [22400, 330], [23000, 260],
+    // Salto al vacío.
+    [24100, 400], [24580, 470],
+    // Dientes.
+    [25400, 400], [25650, 470], [25950, 400], [26200, 330], [26450, 470], [26850, 400], [27100, 470],
+    // Cañadón grande.
+    [27500, 400], [27750, 330], [28100, 470], [29200, 330],
+    // A dormir.
+    [29700, 400], [30200, 470],
+  ],
   aguas: [],
-  sectoresDeRamas: [{ x: 10900, width: 10470 }],
+  sectoresDeRamas: [{ x: 10900, width: 2400 }, { x: 19000, width: 2370 }],
   plataformasMoviles: [],
   rocas: [],
   cascadas: [],
   pozos: [
-    { x: 2400, width: 130 }, { x: 3700, width: 130 }, { x: 6200, width: 140 }, { x: 8400, width: 130 },
-    { x: 8750, width: 130 }, { x: 21900, width: 150 },
-    { x: 23800, width: 140 }, { x: 24150, width: 140 }, { x: 24500, width: 140 }, { x: 26400, width: 170 },
-    { x: 28300, width: 150 }, { x: 29950, width: 140 }, { x: 30290, width: 140 },
+    { x: 3700, width: 130 }, { x: 4350, width: 140 }, { x: 4950, width: 200 },
+    { x: 15300, width: 140 }, { x: 15580, width: 160 }, { x: 15900, width: 140 }, { x: 16220, width: 140 }, { x: 16500, width: 190 },
+    { x: 18150, width: 140 }, { x: 23900, width: 200 }, { x: 24400, width: 180 }, { x: 30350, width: 140 }, { x: 30690, width: 140 },
   ],
   platforms: [
-    ...RAMAS_DIA,
-    { kind: 'saliente', x: 4300, y: 370, width: 200 },
-    { kind: 'rama', x: 4580, y: 290, width: 160 },
-    { kind: 'rama', x: 7150, y: 360, width: 240 },
-    { kind: 'saliente', x: 10450, y: 370, width: 200 },
-    { kind: 'saliente', x: 22260, y: 360, width: 200 },
-    { kind: 'rama', x: 25500, y: 360, width: 240 },
+    ...ramas([
+      // Por arriba o por abajo.
+      [5350, 370, 180], [5660, 300, 160], [5950, 300, 200], [6280, 250, 160], [6560, 300, 200], [6880, 370, 160],
+      // El puente flojo.
+      [8110, 330, 130, 'floja'], [8370, 330, 130, 'floja'], [8630, 330, 110, 'floja'],
+      // El mirador, under the Lentes.
+      [9600, 190, 200],
+      // Copas.
+      [11020, 400, 205], [11345, 330, 130], [11595, 260, 140], [11900, 330, 120, 'floja'], [12185, 400, 180], [12485, 340, 120],
+      [12725, 270, 130], [13020, 330, 140],
+      // Ramas sobre el Pozo.
+      [17420, 370, 160], [17710, 300, 150, 'floja'], [17990, 240, 180], [18300, 300, 150, 'floja'], [18580, 370, 170],
+      // Copas altas.
+      [19120, 390, 185], [19425, 320, 110, 'floja'], [19700, 390, 130], [19950, 300, 120], [20190, 230, 120, 'floja'],
+      [20475, 300, 180], [20820, 370, 120, 'floja'], [21105, 400, 100],
+      // Cañadón grande.
+      [28210, 330, 150], [28490, 270, 150], [28770, 330, 160],
+    ]),
+    // The ways up: out of the puente flojo, to the mirador, up the pared and out of the cañadón.
+    { kind: 'saliente', x: 8560, y: 400, width: 150 },
+    { kind: 'saliente', x: 10000, y: 370, width: 160 },
+    { kind: 'saliente', x: 22200, y: 400, width: 150 },
+    { kind: 'saliente', x: 29000, y: 400, width: 140 },
   ],
-  // Each Planta con espinas is centred on its x.
-  thorns: [
-    1300, 3100, 4900, 7000, 9500, 22750, 25300, 27100, 28900, 31100,
-  ],
+  // Each Planta con espinas is centred on its x. Under a high way they go below a firm Rama, never where Panda falls.
+  thorns: [1000, 5770, 6380, 17530, 22000, 25800, 28580, 29850],
   // Where Panda reappears after falling into a Pozo.
   puntosDeControl: [
-    2150, 3450, 5950, 8150, 10750, 12250, 13740, 15210, 16690,
-    18210, 19660, 21150, 21650, 23550, 26150, 28000, 29700,
+    3000, 3550, 4720, 5200, 7250, 9300, 10750, 12275, 13500, 14900, 16130, 17160, 18880, 20010, 21650, 23700, 27900, 29350, 30040,
   ],
   cajas: [10750, 21650],
-  // Centre of each Churro.
-  churros: [
-    { x: 4660, y: 250 },
-    // In the Sector de Ramas, high over a wide firm Rama without a Punto de control.
-    { x: 13420, y: 140 },
-    { x: 17860, y: 140 },
-    { x: 22360, y: 320 },
-  ],
-  // Centre of each Atún. Rows on the path, arcs that follow a jump, and high arcs only the Alas reach.
+  // Centre of each Churro, all on the high way.
+  churros: [{ x: 6360, y: 190 }, { x: 18080, y: 140 }, { x: 20565, y: 150 }, { x: 23400, y: 170 }],
+  // Centre of each Atún. Most mark a high way, one over each Rama without a Churro.
   atunes: [
-    ...[350, 5450, 7600, 10150, 24800].flatMap(row),
-    // Over every third Rama.
-    ...RAMAS_DIA.filter((_, i) => i % 3 === 1).map((p) => ({ x: p.x + p.width / 2, y: p.y - 40 })),
-    // Over Pozos.
-    ...[2465, 3765, 6270, 26485, 28375].flatMap((x) => arc(x, 380, 50)),
-    // Over Plantas con espinas.
-    ...[1300, 9500].flatMap((x) => arc(x, 370, 50)),
-    // After each Churro, above what a jump from the ground or a low platform reaches.
-    ...[5350, 22750].flatMap((x) => arc(x, 150, 30)),
+    ...row(330),
+    ...rowAt(2000, 300),
+    ...arc(3765, 370, 50),
+    ...[
+      // Por arriba o por abajo, and el puente flojo.
+      [5440, 330], [5740, 260], [6050, 260], [6660, 260], [6960, 330], [8175, 290], [8435, 290], [8685, 290],
+      // Under the Lentes, and down the drop of the mirador.
+      [9640, 150], [9760, 150], [9935, 250], [9965, 340],
+      // Copas.
+      [11122, 360], [11410, 290], [11665, 220], [11960, 290], [12275, 360], [12545, 300], [12790, 230], [13090, 290],
+    ].map(([x, y]) => ({ x, y })),
+    // Over the Pozos of the pilares.
+    ...arc(15660, 250, 50),
+    ...arc(16290, 210, 50),
+    ...[
+      // Ramas sobre el Pozo.
+      [17500, 330], [17785, 260], [18375, 260], [18665, 330],
+      // Copas altas.
+      [19212, 350], [19480, 280], [19765, 350], [20010, 260], [20250, 190], [20880, 330], [21155, 360],
+      // Up the pared.
+      [22275, 360], [22430, 280],
+    ].map(([x, y]) => ({ x, y })),
+    // On the cumbre, towards its Churro.
+    ...rowAt(23080, 230),
+    // Salto al vacío.
+    ...arc(24000, 180, 40),
+    ...rowAt(26280, 300),
+    // Over the Ramas of the cañadón grande.
+    { x: 28285, y: 290 }, { x: 28565, y: 230 }, { x: 28850, y: 290 },
+    ...arc(30420, 380, 50),
   ],
   // Each Gatito bebé walks back and forth between fromX and toX.
   gatitos: [
-    { fromX: 600, toX: 850 }, { fromX: 1650, toX: 1950 }, { fromX: 2750, toX: 2950 },
-    { fromX: 4150, toX: 4400 }, { fromX: 5400, toX: 5650 }, { fromX: 6600, toX: 6850 },
-    { fromX: 7500, toX: 7800 }, { fromX: 9000, toX: 9300 }, { fromX: 10100, toX: 10400 },
-    { fromX: 22950, toX: 23250 }, { fromX: 25700, toX: 25950 },
-    { fromX: 27300, toX: 27550 }, { fromX: 28500, toX: 28750 }, { fromX: 29200, toX: 29450 },
-    { fromX: 30650, toX: 30900 },
+    { fromX: 500, toX: 800 }, { fromX: 2150, toX: 2450 }, { fromX: 5500, toX: 5700 }, { fromX: 6050, toX: 6300 },
+    { fromX: 6750, toX: 7000 }, { fromX: 8150, toX: 8400 }, { fromX: 13750, toX: 13950 }, { fromX: 16850, toX: 16970 },
+    { fromX: 17620, toX: 17800 }, { fromX: 22600, toX: 22850 }, { fromX: 24750, toX: 25000 }, { fromX: 28150, toX: 28330 },
+    { fromX: 28650, toX: 28850 }, { fromX: 30950, toX: 31150 },
   ],
   // Each Arbusto; with `walk`, a Gatito bebé hides in it and then walks that far to its left and back.
-  arbustos: [
-    { x: 5250, walk: 200 }, { x: 7980 }, { x: 26950, walk: 200 },
-  ],
+  arbustos: [{ x: 14450, walk: 180 }],
   // Bandurrias, alone or in pairs; each walks back and forth between fromX and toX.
-  bandurrias: [
-    [{ fromX: 1000, toX: 1100 }],
-    [{ fromX: 9780, toX: 9850 }, { fromX: 9990, toX: 10060 }],
-  ],
+  bandurrias: [[{ fromX: 9000, toX: 9070 }], [{ fromX: 14080, toX: 14150 }]],
   // Where each Tero hovers, far enough from the Puntos de control not to dive on a respawn.
-  teros: [
-    { x: 5150, y: 170 }, { x: 7300, y: 160 },
-    { x: 23000, y: 160 }, { x: 27450, y: 190 }, { x: 30700, y: 160 },
+  teros: [{ x: 1650, y: 120 }, { x: 6700, y: 130 }, { x: 10250, y: 170 }, { x: 25100, y: 160 }, { x: 26650, y: 160 }],
+  // At Panda's height on the path; over a Rama, one guards each Churro above her head.
+  chaquetas: [
+    { x: 18150, y: 140 }, { x: 20635, y: 160 }, { x: 23250, y: 210 }, { x: 26650, y: 420 }, { x: 27300, y: 420 },
+    { x: 28700, y: 420 }, { x: 29500, y: 280 },
   ],
-  // At Panda's height in the Sector 3; in the Ramas, one guards each Churro above her head.
-  chaquetas: [{ x: 13490, y: 170 }, { x: 17930, y: 170 }, { x: 22600, y: 420 }, { x: 24900, y: 420 }, { x: 27700, y: 420 }, { x: 30500, y: 420 }],
-  estorbos: [
-    { kind: 'tronco', x: 1500 },
-    { kind: 'piedra', x: 2050 },
-    { kind: 'tronco', x: 3300 },
-    { kind: 'piedra', x: 5820 },
-    { kind: 'piedra', x: 27900 },
-  ],
+  estorbos: [{ kind: 'tronco', x: 1235 }, { kind: 'piedra', x: 10350 }],
   cortadoras: [],
   fogones: [],
   ninos: [],
   chimangos: [],
+  // High on the mirador, over its Rama.
+  secreto: { x: 9700, y: 80, kind: 'lentes' },
   liebres: [],
   truchas: [],
 };
@@ -280,6 +311,9 @@ function reach(start: Step[], steps: Step[], leads: (s: Step, t: Step) => boolea
 // The most between two Puntos de control in a Sector de Ramas: 4 or 5 jumps.
 const RAMAS_SIN_CONTROL = 1600;
 
+// The longest stretch with no Escalón, apoyo or Agua: about 6 seconds.
+const LLANO = 1500;
+
 // Self-check, run on import (so by `npm test` too): a broken layout fails loudly.
 export function defineLevel(name: Level['name'], data: LevelData): Level {
   const { width, suelo, aguas, sectoresDeRamas, plataformasMoviles, rocas, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, chaquetas, estorbos, ninos, chimangos, liebres, truchas, cajas } = data;
@@ -299,6 +333,18 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
     const cuts = [fromX, ...suelo.map(([x]) => x).filter((x) => x > fromX && x < toX), toX];
     return cuts.slice(1).map((to, j) => ({ fromX: cuts[j], toX: to, y: alturaEn(data, cuts[j])! }));
   });
+  // Only the Día for now: the other two are still flat.
+  if (name === 'día') {
+    const cambios = [
+      ...suelo.filter(([, y], i) => i && y !== suelo[i - 1][1]).map(([x]) => ({ x, width: 0 })),
+      ...platforms, ...aguas, end,
+    ].sort((a, b) => a.x - b.x);
+    let from = 0;
+    for (const { x, width } of cambios) {
+      check(x - from <= LLANO, `nothing but flat ground from ${from} to ${x}`);
+      from = Math.max(from, x + width);
+    }
+  }
   const onPath = (from: number, to = from) => ground.some(({ fromX, toX }) => from >= fromX && to <= toX);
   // The spec asks for 2 to 3 minutes: the walk alone covers the minimum.
   check((bedX - START_X) / SPEED >= 120, 'the walk takes under 2 minutes');

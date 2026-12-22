@@ -62,3 +62,13 @@ test.each([tarde, noche])('el Derrumbe de $name necesita cada uno de sus apoyos'
     expect(() => defineLevel(level.name, { ...level, platforms })).toThrow('cannot be climbed');
   }
 });
+
+test('en el Día, caer de un camino alto al suelo no lleva a unas espinas', () => {
+  const ramas = dia.platforms.filter((p) => p.kind === 'rama' && !enHueco(dia, p.x));
+  expect(ramas.length).toBeGreaterThan(0);
+  for (const { x, width, floja } of ramas) {
+    // Where Panda's body (52 wide) comes down when she steps off either tip; under a floja one, anywhere.
+    const caidas = floja ? [[x - 52, x + width + 52]] : [[x - 52, x], [x + width, x + width + 52]];
+    for (const [from, to] of caidas) expect(dia.thorns.filter((t) => t + 30 > from && t - 30 < to)).toEqual([]);
+  }
+});

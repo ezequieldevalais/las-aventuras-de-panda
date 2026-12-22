@@ -9,6 +9,8 @@
 // State for spot checks: __game.scene.getScene('level') -> .panda, .rules.
 // Teleport: level.panda.body.reset(x, y). The bot ignores platforms and Churros,
 // and teleports across the Agua and the Sectores de Ramas: cross them by hand to test them.
+// Against a wall it jumps; after 3 s without getting anywhere it goes on to the next Punto de control
+// and says so in `__bot.log`.
 (async () => {
   const L = await import('/src/level.ts');
   const key = (type, keyCode) => window.dispatchEvent(new KeyboardEvent(type, { keyCode, bubbles: true }));
@@ -24,12 +26,16 @@
   // A teleport or a key before she is out of the starting Caja would be undone by the hop.
   while (scene.rules.inCaja) await new Promise((resolve) => setTimeout(resolve, 50));
   const { layout } = scene;
-  const pits = layout.ground.slice(0, -1).map((g) => g.toX);
-  if (window.__botFrom) scene.panda.body.reset(window.__botFrom, L.GROUND_Y - 32);
+  const feetAt = (x) => L.alturaEn(layout, x) - 32;
+  // Where a stretch of path ends in a gap or in an Escalón up; an Escalón down is walked off.
+  const edges = layout.ground.slice(0, -1).filter((g, i) => layout.ground[i + 1].fromX > g.toX || layout.ground[i + 1].y < g.y).map((g) => g.toX);
+  if (window.__botFrom) scene.panda.body.reset(window.__botFrom, feetAt(window.__botFrom));
+  // An Escalón down with espinas right after it: jumped from the top, since walking off lands on them.
+  const drops = layout.ground.map((g) => g.toX).filter((x) => layout.thorns.some((t) => t > x && t < x + 200));
   let finish;
   const bot = (window.__bot = { t0: Date.now(), hearts: 3, x: 0, won: false, log: [] });
   bot.done = new Promise((resolve) => (finish = resolve));
-  let lastJump = 0, lastSwipe = 0;
+  let lastJump = 0, lastSwipe = 0, mark = 0, markAt = performance.now();
   const step = (bot.step = () => {
     const level = window.__game.scene.getScene('level');
     if (!level.scene.isActive()) return;
@@ -53,8 +59,16 @@
     }
     // Shortcut over the Agua (lago and river) and the Sectores de Ramas: the bot cannot cross them, so it teleports past.
     const hueco = [...layout.aguas, ...layout.sectoresDeRamas].find((a) => panda.x > a.x - 45 && panda.x < a.x + a.width);
-    if (hueco) panda.body.reset(hueco.x + hueco.width + 60, 420);
+    if (hueco) panda.body.reset(hueco.x + hueco.width + 60, feetAt(hueco.x + hueco.width + 60));
     const now = performance.now();
+    // Getting somewhere, or sent back by a Pozo.
+    if (panda.x > mark + 20 || panda.x < mark - 100) { mark = panda.x; markAt = now; }
+    if (now - markAt > 3000) {
+      const next = layout.puntosDeControl.find((x) => x > panda.x) ?? layout.bedX - 100;
+      bot.log.push(`stuck at ${bot.x},${bot.y}: on to ${next}`);
+      panda.body.reset(next, feetAt(next));
+      return;
+    }
     // Bandurrias are jumped over, never swiped: that would only anger them.
     const near = (o) => o !== panda && !o.texture?.key.startsWith('bandurria') && o.body?.enable && o.body.moves && o.x > panda.x && o.x - panda.x < 105 && Math.abs(o.y - panda.y) < 70;
     if (now - lastSwipe > 150 && level.children.list.some(near)) { tap(88); lastSwipe = now; }
@@ -62,12 +76,13 @@
     const derrumbe = layout.estorbos.find((e) => e.kind === 'derrumbe' && panda.x < e.x && e.x - panda.x < 800);
     const ramas = derrumbe ? layout.platforms.filter((p) => p.x + p.width <= derrumbe.x && derrumbe.x - p.x < 800) : [];
     const start = Math.min(...ramas.map((p) => p.x));
+    const suelo = derrumbe && L.alturaEn(layout, derrumbe.x);
     const { bottom } = panda.body;
-    if (panda.x > start && bottom > L.GROUND_Y - L.ESTORBOS.derrumbe.height + 2) {
+    if (panda.x > start && bottom > suelo - L.ESTORBOS.derrumbe.height + 2) {
       // A jump straight up stays straight until she lands, or she overshoots a narrow Rama.
       let right = !bot.up;
       if (panda.body.blocked.down) {
-        const onPath = bottom >= L.GROUND_Y - 2;
+        const onPath = bottom >= suelo - 2;
         // A Rama over her, within a jump and with room for her body.
         const above = ramas.some((p) => p.y < bottom - 2 && p.y > bottom - 130 && panda.x > p.x + 30 && panda.x < p.x + p.width - 20);
         const edge = !onPath && ramas.some((p) => Math.abs(p.y - bottom) < 2 && panda.x > p.x + p.width - 15 && panda.x < p.x + p.width + 26);
@@ -77,7 +92,7 @@
         // Fell past the first Rama, onto the path or its espinas: back to the first tree. A Pozo respawns her instead.
         if (onPath && (panda.body.blocked.right || panda.x > start + 80)) {
           bot.log.push(`fell before the Derrumbe at ${derrumbe.x}`);
-          panda.body.reset(start, L.GROUND_Y - 32);
+          panda.body.reset(start, feetAt(start));
         }
       }
       key(right ? 'keydown' : 'keyup', 39);
@@ -98,12 +113,12 @@
       return d > 0 && d < 80;
     });
     // Only the low Chimangos are jumped; the others fly over her.
-    const chimango = level.children.list.some((o) => o.texture?.key.startsWith('chimango') && o.body.enable && o.y > 400 && o.x - panda.x > 70 && o.x - panda.x < 140);
+    const chimango = level.children.list.some((o) => o.texture?.key.startsWith('chimango') && o.body.enable && o.y > L.alturaEn(layout, o.x) - 70 && o.x - panda.x > 70 && o.x - panda.x < 140);
     // Before a Fogón: wait on the ground for the brasa baja, then jump it.
     const fire = layout.fogones.find((x) => panda.x > x - 200 && panda.x < x - 60);
     const wait = fire && panda.body.blocked.down && !level.children.list.some((o) => o.x === fire && o.texture?.key.startsWith('fogon-brasa'));
     key(wait ? 'keyup' : 'keydown', 39);
-    const hazard = wall || chimango || bird || (fire && !wait && panda.x > fire - 125) || pits.some((x) => panda.x > x - 45 && panda.x < x + 10) || layout.thorns.some((x) => panda.x > x - 110 && panda.x < x - 75);
+    const hazard = panda.body.blocked.right || wall || chimango || bird || (fire && !wait && panda.x > fire - 125) || edges.some((x) => panda.x > x - 45 && panda.x < x + 10) || drops.some((x) => panda.x > x - 20 && panda.x < x + 10) || layout.thorns.some((x) => panda.x > x - 110 && panda.x < x - 75);
     if (hazard && panda.body.blocked.down && now - lastJump > 300) { tap(32); lastJump = now; }
   });
   key('keydown', 39);
