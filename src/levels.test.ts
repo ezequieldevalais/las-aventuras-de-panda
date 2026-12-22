@@ -76,7 +76,7 @@ test.each(LEVELS)('el Secreto de $name no se alcanza de un salto desde el camino
   expect(alturaEn(level, x)! - 52 - 137).toBeGreaterThan(y + 16);
 });
 
-test.each([dia, tarde])('en $name, caer de un camino alto al suelo no lleva a unas espinas', (level) => {
+test.each(LEVELS)('en $name, caer de un camino alto al suelo no lleva a unas espinas', (level) => {
   const ramas = level.platforms.filter((p) => p.kind === 'rama' && !enHueco(level, p.x));
   expect(ramas.length).toBeGreaterThan(0);
   for (const { x, width, floja } of ramas) {
@@ -96,4 +96,10 @@ test('la primera Liebre aparece en la tarde, en la playa entre dos Aguas', () =>
   const [primera] = [...tarde.liebres].sort((a, b) => a - b);
   expect(tarde.aguas.some((a) => a.x + a.width < primera)).toBe(true);
   expect(tarde.aguas.some((a) => a.x > primera)).toBe(true);
+});
+
+test('la noche es una sierra: cuatro alturas de suelo, el río partido en cinco y sin Liebres', () => {
+  expect(new Set(noche.ground.map(({ y }) => y))).toEqual(new Set([470, 400, 330, 260]));
+  expect(noche.aguas).toHaveLength(5);
+  expect(noche.liebres).toEqual([]);
 });

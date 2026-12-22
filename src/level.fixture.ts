@@ -1,6 +1,6 @@
 // An invented level for the tests of the control: empty, flat and just long enough to pass.
 // Each case adds only what it needs, so redesigning a real level breaks none of them.
-// It goes by 'noche', as the other two may not have a long llano.
+// It may have a long llano, which a real one may not.
 import { defineLevel, GROUND_Y, type Level } from './level';
 
 export const VACIO: Parameters<typeof defineLevel>[1] = {
@@ -32,6 +32,6 @@ export const VACIO: Parameters<typeof defineLevel>[1] = {
   truchas: [],
 };
 
-export const control = (changes: Partial<Level> = {}) => () => defineLevel('noche', { ...VACIO, ...changes });
+export const control = (changes: Partial<Level> = {}) => () => defineLevel('noche', { ...VACIO, ...changes }, Infinity);
 
 export const rama = (x: number, y = 370, width = 180) => ({ kind: 'rama' as const, x, y, width });

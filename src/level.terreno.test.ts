@@ -127,7 +127,7 @@ test('un Churro que solo se alcanza desde una Rama floja no vale', () => {
   expect(control({ churros, platforms: [{ ...rama(3000), floja: true }] })).toThrow('out of reach');
 });
 
-test.each(['día', 'tarde'] as const)('el control rechaza en %s un llano de más de 1.500 px sin Escalón, apoyo ni Agua', (name) => {
+test.each(['día', 'tarde', 'noche'] as const)('el control rechaza en %s un llano de más de 1.500 px sin Escalón, apoyo ni Agua', (name) => {
   // An Escalón up or down every 1450 px.
   const suelo = Array.from({ length: 22 }, (_, i): [number, number] => [i * 1450, [470, 400, 330][i % 3]]);
   const puntosDeControl = [9900, 20000];

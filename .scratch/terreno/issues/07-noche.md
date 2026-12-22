@@ -10,6 +10,6 @@
 
 Spec: `../spec.md`
 
-- [ ] Distribución según el diseño, ajustada con lo que diga el usuario del Día
-- [ ] El control del llano vale también para la Noche
+- [x] Distribución según el diseño, ajustada con lo que diga el usuario del Día
+- [x] El control del llano vale también para la Noche
 - [ ] Probado en Chrome, también a 844×390 con `?touch`
