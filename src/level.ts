@@ -11,6 +11,9 @@ export const JUMP_SPEED = 620;
 export const START_X = 120;
 // A Chimango takes off when Panda is this close behind its x: off screen.
 export const CHIMANGO_SIGHT = 600;
+// A Liebre shows its ears when Panda is this close behind its x (on screen), and runs this far.
+export const LIEBRE_SIGHT = 450;
+export const LIEBRE_RUN = 900;
 
 // How tall the solid of an apoyo is.
 export const APOYO_HEIGHT = 24;
@@ -75,6 +78,8 @@ type LevelData = {
   ninos: { fromX: number; toX: number }[];
   // Where each takes off, flying left in a straight line at height y.
   chimangos: { x: number; y: number }[];
+  // Where each Liebre hides, on the path; it runs to the left.
+  liebres: number[];
 };
 export type Level = LevelData & {
   name: 'día' | 'tarde' | 'noche';
@@ -203,6 +208,7 @@ const DIA: LevelData = {
   fogones: [],
   ninos: [],
   chimangos: [],
+  liebres: [],
 };
 
 export const enRamas = ({ sectoresDeRamas }: Pick<LevelData, 'sectoresDeRamas'>, x: number) =>
@@ -246,7 +252,7 @@ const RAMAS_SIN_CONTROL = 1600;
 
 // Self-check, run on import (so by `npm test` too): a broken layout fails loudly.
 export function defineLevel(name: Level['name'], data: LevelData): Level {
-  const { width, aguas, sectoresDeRamas, plataformasMoviles, rocas, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, chaquetas, estorbos, ninos, chimangos, cajas } = data;
+  const { width, aguas, sectoresDeRamas, plataformasMoviles, rocas, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, chaquetas, estorbos, ninos, chimangos, liebres, cajas } = data;
   const bedX = width - 180;
   const end = { x: width, width: 0 };
   const gaps = [...pozos, ...aguas, ...sectoresDeRamas].sort((a, b) => a.x - b.x);
@@ -388,6 +394,7 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
       WALKS.every(({ fromX, toX }) => c <= fromX - 150 || c >= toX + 150) &&
       teros.every(({ x }) => Math.abs(x - c) >= 300) &&
       chaquetas.every(({ x }) => Math.abs(x - c) >= 150) &&
+      liebres.every((x) => c >= x + 150 || x - c >= LIEBRE_SIGHT) &&
       bandurrias.flat().every(({ fromX, toX }) => c <= fromX - 150 || c >= toX + 150);
     check(safe, `respawn at ${c} is not safe`);
     check(chimangos.every(({ x }) => x <= c || x - c >= CHIMANGO_SIGHT), `a Chimango takes off on the respawn at ${c}`);
@@ -422,6 +429,14 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
     const climbable =
       canRise(height) || reached.some((s) => from - s.to <= 80 && canRise(height - s.height));
     check(climbable, `${at} cannot be climbed`);
+  }
+
+  for (const x of liebres) {
+    const from = x - LIEBRE_RUN;
+    check(onPath(from, x + 30) && solids.every((s) => s.to <= from || s.from >= x + 30), `the Liebre at ${x} has no path to run`);
+    // Where Panda meets it, it is the only thing to deal with on the ground.
+    const fuegos = [...data.fogones.map((f) => ({ fromX: f, toX: f })), ...data.cortadoras];
+    check(fuegos.every((f) => f.toX <= x - LIEBRE_SIGHT || f.fromX >= x + 30), `the Liebre at ${x} comes out of a Fogón or a Cortadora`);
   }
 
   // Jumping over a Cortadora that moves away is the tight case: the time above it has to cover both bodies.
@@ -508,7 +523,7 @@ const TARDE: LevelData = {
   cajas: [9460, 21460],
   churros: [{ x: 8770, y: 250 }, { x: ROCA_CHURRO.x + 55, y: 230 }, { x: 26590, y: 250 }],
   atunes: [
-    ...[530, 6470, 22140, 29380, 30500].flatMap(row),
+    ...[530, 6470, 22140, 29380, 30900].flatMap(row),
     // Over Pozos.
     ...[1195, 6115, 24680, 28040].flatMap((x) => arc(x, 380, 50)),
     // Over Plantas con espinas.
@@ -536,28 +551,32 @@ const TARDE: LevelData = {
   teros: [
     { x: 590, y: 160 }, { x: 2190, y: 170 }, { x: 3950, y: 170 }, { x: 5160, y: 170 }, { x: 7760, y: 170 },
   ],
-  // Guards the Churro of the lago, above whoever stands on its roca.
-  chaquetas: [{ x: ROCA_CHURRO.x + 125, y: 260 }],
+  // At Panda's height in the bosque and the camping; in the lago one guards the Churro, above whoever stands on its roca.
+  chaquetas: [{ x: 5000, y: 420 }, { x: ROCA_CHURRO.x + 125, y: 260 }, { x: 29600, y: 420 }],
   estorbos: [
     { kind: 'tronco', x: 1560 },
     { kind: 'derrumbe', x: 7100 },
     { kind: 'piedra', x: 23120 },
   ],
   // Each Cortadora mows back and forth between fromX and toX.
-  cortadoras: [{ fromX: 4340, toX: 4510 }, { fromX: 22620, toX: 22790 }],
+  cortadoras: [{ fromX: 22620, toX: 22790 }, { fromX: 30100, toX: 30250 }],
   // Centre of each Fogón, with open path around it to wait and jump.
-  fogones: [7480, 25490],
+  fogones: [23650, 25490, 30600],
   // Each Niño waits at toX and chases Panda without leaving fromX..toX.
   ninos: [
-    { fromX: 3850, toX: 4070 }, { fromX: 25810, toX: 26030 },
+    { fromX: 2360, toX: 2560 }, { fromX: 3850, toX: 4070 }, { fromX: 4250, toX: 4470 }, { fromX: 7360, toX: 7580 },
+    { fromX: 25810, toX: 26030 }, { fromX: 30800, toX: 31000 },
   ],
   // Where each takes off, flying left in a straight line at height y.
   chimangos: [
     { x: 2696, y: 445 },
+    { x: 4716, y: 445 },
     { x: 5666, y: 340 },
+    { x: 22396, y: 250 },
     { x: 24246, y: 250 },
     { x: 28906, y: 340 },
   ],
+  liebres: [26150, 29300, 31200],
 };
 
 // The night river: long, with cascadas that take the way up and down between three heights.
@@ -676,6 +695,7 @@ const NOCHE: LevelData = {
     { x: 24856, y: 445 },
     { x: 27636, y: 340 },
   ],
+  liebres: [],
 };
 
 export const LEVELS: Level[] = [

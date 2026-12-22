@@ -288,3 +288,16 @@ export function teroAttack(from: { x: number; y: number }, panda: { x: number; y
     y: y + dy * Math.sin(Math.PI * t),
   });
 }
+
+// The Liebre's ears peek out this long before it comes.
+const OREJAS_MS = 800;
+const LIEBRE_SPEED = 240;
+const HOP_MS = 400;
+const HOP_HEIGHT = 40;
+
+// Where a Liebre is `ms` after its ears show at `home`: then it hops to the left and never turns back.
+export function liebreRun(home: { x: number; y: number }, ms: number) {
+  const running = Math.max(0, ms - OREJAS_MS);
+  const t = (running % HOP_MS) / HOP_MS;
+  return { x: home.x - (LIEBRE_SPEED * running) / 1000, y: home.y - HOP_HEIGHT * 4 * t * (1 - t), orejas: ms < OREJAS_MS };
+}

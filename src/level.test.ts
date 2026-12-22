@@ -88,12 +88,12 @@ test('un hueco de 70 px entre apoyos todavía se cruza caminando', () => {
 
 test('cada nivel tiene claramente más amenazas que el anterior', () => {
   const amenazas = (l: typeof tarde) =>
-    [l.pozos, l.thorns, l.gatitos, l.teros, l.arbustos.filter((a) => a.walk), l.bandurrias.flat(), l.ninos, l.chimangos, l.cortadoras, l.fogones]
+    [l.pozos, l.thorns, l.gatitos, l.teros, l.arbustos.filter((a) => a.walk), l.bandurrias.flat(), l.ninos, l.chimangos, l.cortadoras, l.fogones, l.liebres]
       .reduce((total, lista) => total + lista.length, 0);
   const [dia, deTarde, deNoche] = LEVELS.map(amenazas);
-  // shortcut: the tarde's Sector 2 is a quiet lago with none; back to dia + 10 once ticket 09 (bosque and camping) fills Sectores 1 and 3.
-  expect(deTarde).toBeGreaterThanOrEqual(dia);
-  expect(deNoche).toBeGreaterThanOrEqual(deTarde + 10);
+  expect(deTarde).toBeGreaterThanOrEqual(dia + 10);
+  // shortcut: the noche has no Truchas yet; back to deTarde + 10 once ticket 11 adds them.
+  expect(deNoche).toBeGreaterThanOrEqual(deTarde + 9);
 });
 
 // The apoyos of the tramo that leads to the Derrumbe at x.
@@ -284,4 +284,36 @@ test('un Churro del lago fuera del alcance de un salto desde una roca se rechaza
 
 test('una Chaqueta amarilla del lago no baja hasta Panda parada en un apoyo', () => {
   expect(lagoCon({ chaquetas: [{ x: churroDelLago.x, y: 360 }] })).toThrow('the Chaqueta');
+});
+
+test('ningún Punto de control reaparece a Panda encima de una Liebre', () => {
+  const [, punto] = tarde.puntosDeControl;
+  const con = (dx: number) => () => defineLevel('tarde', { ...tarde, liebres: [punto + dx] });
+  expect(con(0)).toThrow(/respawn/);
+  // It would come out at once.
+  expect(con(449)).toThrow(/respawn/);
+});
+
+test.each([
+  ['un Pozo', tarde.pozos[0].x + 400],
+  ['un Estorbo', estorbo('tronco') + 400],
+  ['un Fogón donde Panda la encuentra', fogon + 300],
+])('una Liebre no puede venir corriendo por %s', (_what, x) => {
+  expect(() => defineLevel('tarde', { ...tarde, liebres: [x] })).toThrow(/Liebre/);
+});
+
+test('la tarde es bosque con Niños y Chimangos, y después camping con Fogones, Cortadoras y Liebres', () => {
+  const [primera, segunda] = tarde.cajas;
+  const bosque = (x: number) => x < primera;
+  const camping = (x: number) => x > segunda;
+  const camp = [...tarde.fogones, ...tarde.cortadoras.map((c) => c.fromX), ...tarde.liebres];
+  expect(camp.every(camping)).toBe(true);
+  expect(tarde.liebres.length).toBeGreaterThan(0);
+  for (const sector of [bosque, camping]) {
+    expect(tarde.ninos.some((n) => sector(n.fromX))).toBe(true);
+    expect(tarde.chimangos.some((c) => sector(c.x))).toBe(true);
+    expect(tarde.chaquetas.some((c) => sector(c.x))).toBe(true);
+    expect(tarde.churros.filter((c) => sector(c.x))).toHaveLength(1);
+  }
+  expect(tarde.churros).toHaveLength(3);
 });

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { START_X } from './level';
-import { Bandurria, Rules, chaquetaFlight, fogonPhase, teroAttack, RamaFloja } from './rules';
+import { Bandurria, Rules, chaquetaFlight, liebreRun, fogonPhase, teroAttack, RamaFloja } from './rules';
 
 // A level with Panda already out of the Caja it starts in.
 function outside(...args: ConstructorParameters<typeof Rules>) {
@@ -462,4 +462,17 @@ test('al reaparecer Panda, la Rama floja está en su lugar', () => {
   rama.tick(600);
   rama.reset();
   expect(rama.phase).toBe('firme');
+});
+
+test('la Liebre asoma las orejas, viene a los saltos y sigue de largo', () => {
+  const casa = { x: 1000, y: 470 };
+  expect(liebreRun(casa, 0)).toEqual({ x: 1000, y: 470, orejas: true });
+  expect(liebreRun(casa, 799).orejas).toBe(true);
+  // A second of running: 240 px to the left.
+  expect(liebreRun(casa, 1800)).toMatchObject({ x: 760, orejas: false });
+  // Up in the middle of a hop, on the ground at its end.
+  expect(liebreRun(casa, 800 + 200).y).toBe(430);
+  expect(liebreRun(casa, 800 + 400).y).toBe(470);
+  // It never turns back.
+  expect(liebreRun(casa, 10000).x).toBeLessThan(liebreRun(casa, 9000).x);
 });
