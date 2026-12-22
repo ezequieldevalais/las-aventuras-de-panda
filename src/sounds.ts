@@ -107,6 +107,27 @@ export function ronroneo(scene: Phaser.Scene) {
   tone(ctx, 'sawtooth', [55, 48], seconds).connect(muffle);
 }
 
+// Picking up an Atún: "tin", a small bell.
+export function tin(scene: Phaser.Scene) {
+  const ctx = audio(scene);
+  tone(ctx, 'sine', [1900, 1900], 0.15).connect(envelope(ctx, 0.15, 0.2, 0.005));
+}
+
+// Eating a Churro: "ñam", then a shimmer going up.
+export function nam(scene: Phaser.Scene) {
+  const ctx = audio(scene);
+  // The filter opens and shuts like a mouth.
+  const mouth = ctx.createBiquadFilter();
+  mouth.type = 'bandpass';
+  mouth.Q.value = 3;
+  mouth.frequency.setValueAtTime(300, ctx.currentTime);
+  mouth.frequency.linearRampToValueAtTime(1300, ctx.currentTime + 0.08);
+  mouth.frequency.linearRampToValueAtTime(300, ctx.currentTime + 0.22);
+  mouth.connect(envelope(ctx, 0.22, 0.6));
+  tone(ctx, 'sawtooth', [240, 330, 180], 0.22).connect(mouth);
+  setTimeout(() => tone(ctx, 'triangle', [700, 1400, 1100, 2000, 1700, 2800], 0.45).connect(envelope(ctx, 0.45, 0.15)), 180);
+}
+
 // White noise, already playing.
 function noise(ctx: AudioContext, seconds: number) {
   const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
