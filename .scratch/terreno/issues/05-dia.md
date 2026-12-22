@@ -4,7 +4,7 @@
 
 **Blocked by:** 03, 04
 
-**Status:** ready-for-human
+**Status:** resolved
 
 **Modelo:** Opus
 
@@ -16,4 +16,8 @@ Spec: `../spec.md`
 - [x] Caer de un camino alto al suelo no cuesta nada
 - [x] El bot salta cuando se traba y, si no avanza, pasa al siguiente Punto de control y lo anota; llega a la Camita
 - [x] Probado en Chrome, también a 844×390 con `?touch`
-- [ ] El usuario lo juega
+- [x] El usuario lo juega
+
+## Answer
+
+El usuario jugó el Día (2026-12-22): está bien, sin ajustes.
