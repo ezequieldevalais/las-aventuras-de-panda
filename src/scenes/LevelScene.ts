@@ -48,10 +48,8 @@ export class LevelScene extends Phaser.Scene {
     for (const fn of this.updaters) fn(time, delta);
   }
 
-  // x, y is the top-left corner.
+  // x, y is the top-left corner. Invisible: features/forest.ts draws the ground and platforms.
   private addSolid(x: number, y: number, width: number, height: number) {
-    const dirt = this.add.rectangle(x + width / 2, y + height / 2, width, height, 0x8a5a36);
-    this.add.rectangle(x + width / 2, y + 6, width, 12, 0x5f9e4a);
-    this.solids.add(dirt);
+    this.solids.add(this.add.rectangle(x + width / 2, y + height / 2, width, height).setVisible(false));
   }
 }
