@@ -20,6 +20,10 @@ El único poder del juego: permite aletear en el aire y planear hasta que Panda 
 Cada unidad de resistencia de Panda; empieza con tres.
 _Avoid_: vida
 
+**Pompuda**:
+El estado de Panda con el pelo erizado tras perder un Corazón o las Alas de vampiro, durante el cual nada que la toque la daña. Un Pozo o el Agua sí.
+_Avoid_: invulnerable, inflada
+
 **Atún**:
 La latita que Panda junta por el camino; cada una vale un punto y no da nada más.
 _Avoid_: moneda, pez
