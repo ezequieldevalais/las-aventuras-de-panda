@@ -17,13 +17,13 @@ const broken = new Set<string>();
 export const breakPeak = (tile: number, peak: number) => void broken.add(`${tile}:${peak}`);
 export const brokenPeaks = (tile: number) => PEAKS.flatMap((_, peak) => (broken.has(`${tile}:${peak}`) ? [peak] : []));
 
-// The whole mountain nearest the middle of the screen; if all in sight are broken, the nearest one.
+// The tallest whole mountain in sight, so the break shows above the abetos; if all are broken, the tallest one.
 export function peakOnScreen(scrollX: number) {
   const left = scrollX * SCROLL_FACTOR;
   const first = Math.floor(left / WIDTH);
   const inSight = [first, first + 1]
     .flatMap((tile) => PEAKS.map(([x, y], peak) => ({ tile, peak, x: tile * WIDTH + x - left, y })))
     .filter(({ x }) => x >= MARGIN && x <= WIDTH - MARGIN)
-    .sort((a, b) => Math.abs(a.x - WIDTH / 2) - Math.abs(b.x - WIDTH / 2));
+    .sort((a, b) => a.y - b.y || Math.abs(a.x - WIDTH / 2) - Math.abs(b.x - WIDTH / 2));
   return inSight.find(({ tile, peak }) => !brokenPeaks(tile).includes(peak)) ?? inSight[0];
 }

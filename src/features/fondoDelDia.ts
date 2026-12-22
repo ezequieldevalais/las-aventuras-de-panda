@@ -17,6 +17,7 @@ export default function fondoDelDia(level: LevelScene) {
       image.x = Phaser.Math.Wrap(x + (speed * ms) / 1000, -width, WIDTH);
       image.y = y + Math.sin(ms / 1500) * bob;
     });
+    return image;
   };
 
   // Behind the mountains (-40).
@@ -51,10 +52,10 @@ export default function fondoDelDia(level: LevelScene) {
   });
 
   // On the lake, which starts at y 356.
-  drift('velero', 350, 354, 48, 48, 5, 1, -35, (p) => {
+  drift('velero', 350, 331, 48, 48, 5, 1, -35, (p) => {
     p.rect(23, 2, 2, 36, 0x8a7466);
     p.polygon([[22, 4], [22, 34], [4, 34]], 0xf4f8fc);
     p.polygon([[26, 10], [26, 34], [40, 34]], 0xd9e6f2);
     p.polygon([[2, 38], [46, 38], [38, 46], [10, 46]], 0xa98a94);
-  });
+  }).setScale(3); // Bigger than the rest: the abetos hide most of the lake.
 }

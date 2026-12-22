@@ -32,7 +32,7 @@ export class PauseScene extends Phaser.Scene {
 
   create() {
     this.add.rectangle(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT, NIGHT, 0.6);
-    label(this, 60, 'Pausa', 3);
+    label(this, 72, 'Pausa', 3);
     label(this, 220, CONTROLS, 2);
     // Starts that level from scratch, also the current one.
     ['ONE', 'TWO', 'THREE'].forEach((key, levelIndex) => {
