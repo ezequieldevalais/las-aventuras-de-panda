@@ -1,5 +1,9 @@
 // Game rules. No Phaser imports: scenes report what happens to Panda, this decides the outcome.
+import { PICADA, VUELO } from './condor';
 import { GROUND_Y, LEVELS, START_X } from './level';
+import { CAMINATA, REVOLEO } from './mochilero';
+import { Pelea } from './pelea';
+import { EMBESTIDA, VACUNAS } from './veterinario';
 
 export const MAX_HEARTS = 3;
 const INVULNERABLE_MS = 1500;
@@ -16,6 +20,11 @@ export const SHOW_MS = 10000;
 // After the Show nothing that touches her hurts for this long: whatever wandered onto her meanwhile.
 const TRAS_SHOW_MS = 1500;
 
+// The Fases of each Jefe.
+const JEFES = { condor: [PICADA, VUELO], mochilero: [CAMINATA, REVOLEO], veterinario: [EMBESTIDA, VACUNAS] };
+// This far into the Arena, the fight starts: all of Panda is inside.
+const ENTRAR = 60;
+
 // The last Caja reached, with the latitas eaten by then.
 type Caja = { x: number; eaten: number[] };
 
@@ -27,6 +36,8 @@ export class Rules {
   hearts = MAX_HEARTS;
   puntoDeControlX: number;
   wings = false;
+  // The fight with the Jefe, once Panda walks into the Arena. A retry starts with none.
+  pelea?: Pelea;
   private eaten: number[];
   private invulnerableMs = 0;
   private flaps = MAX_FLAPS;
@@ -84,9 +95,14 @@ export class Rules {
     return this.showMs > TRAS_SHOW_MS;
   }
 
+  // Panda is startled by the Jefe that just showed up: no control and nothing hurts her.
+  get susto() {
+    return this.pelea?.paso === 'entrada';
+  }
+
   // Whether the player moves her.
   get controllable() {
-    return !this.won && !this.inCaja && !this.inShow;
+    return !this.won && !this.inCaja && !this.inShow && !this.susto;
   }
 
   // Picked up the Secreto. Returns whether the Show started.
@@ -103,10 +119,10 @@ export class Rules {
     return this.invulnerableMs > 0;
   }
 
-  // Bristled while invulnerable; in the warning, every other tenth of a second.
+  // Bristled in the susto and while invulnerable; in the warning, every other tenth of a second.
   get pompuda() {
     const ms = this.invulnerableMs;
-    return ms > WARNING_MS || (ms > 0 && Math.floor(ms / 100) % 2 === 0);
+    return this.susto || ms > WARNING_MS || (ms > 0 && Math.floor(ms / 100) % 2 === 0);
   }
 
   // Game time, so a paused scene does not use up invulnerability.
@@ -129,7 +145,7 @@ export class Rules {
 
   // Returns whether a new Golpe de gatito came out.
   swipe() {
-    if (this.swipeWaitMs > 0 || this.over || this.inCaja || this.inShow) return false;
+    if (this.swipeWaitMs > 0 || this.over || this.inCaja || this.inShow || this.susto) return false;
     this.swipeWaitMs = SWIPE_EVERY_MS;
     this.stillMs = 0;
     return true;
@@ -137,7 +153,7 @@ export class Rules {
 
   // Touched by an Enemigo or a Planta con espinas.
   hit() {
-    if (this.invulnerable || this.showMs > 0 || this.over || this.inCaja) return 'ignored';
+    if (this.invulnerable || this.showMs > 0 || this.over || this.inCaja || this.susto) return 'ignored';
     this.stillMs = 0;
     if (this.wings) {
       this.wings = false;
@@ -198,6 +214,14 @@ export class Rules {
 
   leaveCaja() {
     this.inCaja = false;
+  }
+
+  // Returns whether the fight with the Jefe started just now.
+  enterArena(pandaX: number) {
+    const { arena } = this.level;
+    if (!arena || this.pelea || this.over || this.inCaja || pandaX < arena.x + ENTRAR) return false;
+    this.pelea = new Pelea(JEFES[arena.jefe], arena.x);
+    return true;
   }
 
   reachBed() {

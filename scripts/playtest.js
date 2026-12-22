@@ -8,7 +8,7 @@
 // Every Corazón lost goes to `__bot.log` with what was near Panda.
 // State for spot checks: __game.scene.getScene('level') -> .panda, .rules.
 // Teleport: level.panda.body.reset(x, y). The bot ignores platforms and Churros,
-// and teleports across the Agua and the Sectores de Ramas: cross them by hand to test them.
+// and teleports across the Agua and the Sectores de Ramas: cross them by hand to test them. It does not fight a Jefe.
 // Against a wall it jumps; after 3 s without getting anywhere, or when sent back twice from the same place (a Pozo
 // it keeps falling into), it goes on to the next Punto de control and says so in `__bot.log`.
 // If the bot itself throws, it stops, with the error in `__bot.log`. To look at one spot instead: `scripts/go.js`.
@@ -64,6 +64,11 @@
     const hueco = [...layout.aguas, ...layout.sectoresDeRamas].find((a) => panda.x > a.x - 45 && panda.x < a.x + a.width);
     if (hueco) panda.body.reset(hueco.x + hueco.width + 60, feetAt(hueco.x + hueco.width + 60));
     const now = performance.now();
+    // The bot does not fight: in the Arena the Jefe is taken as beaten.
+    if (rules.pelea?.golpes) {
+      rules.pelea.golpes = 0;
+      bot.log.push('Jefe taken as beaten');
+    }
     // Out of Corazones: a teleport before she is out of the Caja would be undone by the hop.
     if (rules.inCaja) return;
     let from = panda.x;

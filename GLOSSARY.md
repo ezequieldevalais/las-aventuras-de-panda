@@ -21,7 +21,7 @@ Cada unidad de resistencia de Panda; empieza con tres.
 _Avoid_: vida
 
 **Pompuda**:
-El estado de Panda con el pelo erizado tras perder un Corazón o las Alas de vampiro, durante el cual nada que la toque la daña. Un Pozo o el Agua sí.
+El estado de Panda con el pelo erizado tras perder un Corazón o las Alas de vampiro, o durante el susto, en el cual nada que la toque la daña. Un Pozo o el Agua sí.
 _Avoid_: invulnerable, inflada
 
 **Lavado**:
@@ -232,6 +232,13 @@ El Jefe del tercer nivel, que también le da miedo a Panda; ataca con una red y 
 **Perro**:
 El Jefe de la Cueva: un perro callejero.
 _Avoid_: lobo
+
+**Susto**:
+Los primeros 2 segundos de la pelea, cuando aparece el Jefe: Panda se pone Pompuda, sin perder ningún Corazón, y no tiene control ni puede ser dañada.
+
+**Golpe** (a un Jefe):
+Cada acierto de Panda contra un Jefe; con 3 se termina la Fase. Cuenta uno por ocasión y solo cuando el Jefe es vulnerable: con un Pisotón, un Golpe de gatito o una vacuna devuelta, según la Fase.
+_Avoid_: daño, punto de vida
 
 **Camita**:
 La meta del nivel, al final del camino, donde Panda se duerme.

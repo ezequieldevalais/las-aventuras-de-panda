@@ -4,9 +4,10 @@ import { alturaEn, APOYO_HEIGHT, HEIGHT, type Level } from '../level';
 import { Rules } from '../rules';
 
 // Every file in src/features is loaded automatically: add a file, don't edit this scene.
+// Except each Jefe's own, jefeX.ts, which jefe.ts builds when its fight starts.
 // Draw order is set with setDepth (background < 0, terrain 0, Panda 10).
 const features = Object.values(
-  import.meta.glob<(level: LevelScene) => void>('../features/*.ts', { eager: true, import: 'default' }),
+  import.meta.glob<(level: LevelScene) => void>(['../features/*.ts', '!../features/jefe[A-Z]*.ts'], { eager: true, import: 'default' }),
 );
 
 export class LevelScene extends Phaser.Scene {
