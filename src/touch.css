@@ -11,6 +11,8 @@ body.touch {
   --size: 18vmin;
   position: fixed;
   bottom: 3vmin;
+  /* Away from the notch and the home bar, whichever corner the button is in. */
+  margin: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   width: var(--size);
   height: var(--size);
   display: grid;

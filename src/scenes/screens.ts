@@ -21,7 +21,7 @@ export class StartScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(NIGHT);
     label(this, 110, 'Las aventuras de Panda', 3);
     label(this, 260, CONTROLS, 2);
-    button(this, 430, 'Jugar', ['ENTER', 'SPACE']);
+    button(this, 430, 'Jugar', ['ENTER', 'SPACE']).on('pointerdown', fullscreen);
   }
 }
 
@@ -68,6 +68,13 @@ export class EndScene extends Phaser.Scene {
   }
 }
 
+// A finger only counts as permission once it lifts. Where the browser has no fullscreen (iPhone), nothing happens.
+function fullscreen() {
+  if (!isTouch) return;
+  const enter = () => void document.documentElement.requestFullscreen?.().catch(() => {});
+  window.addEventListener('pointerup', enter, { once: true });
+}
+
 function label(scene: Phaser.Scene, y: number, text: string, scale: number) {
   return pixelText(scene, WIDTH / 2, y, text, scale);
 }
@@ -80,10 +87,11 @@ function button(scene: Phaser.Scene, y: number, text: string, keys: string[], ne
   const height = caption.displayHeight + 24;
   // Two crossed rectangles leave the corners notched, pixel style.
   scene.add.rectangle(WIDTH / 2, y, width + 8, height - 8, 0xb3505f);
-  scene.add
+  const hit = scene.add
     .rectangle(WIDTH / 2, y, width, height, 0xb3505f)
     .setInteractive({ useHandCursor: true })
     .on('pointerdown', play);
   caption.setDepth(1);
   for (const key of keys) scene.input.keyboard!.on(`keydown-${key}`, play);
+  return hit;
 }
