@@ -188,7 +188,7 @@ const DIA: LevelData = {
     { kind: 'saliente', x: 29000, y: 400, width: 140 },
   ],
   // Each Planta con espinas is centred on its x. Under a high way they go below a firm Rama, never where Panda falls.
-  thorns: [1000, 5770, 6380, 17530, 22000, 25800, 28580, 29850],
+  thorns: [1000, 5760, 6380, 17530, 22000, 25820, 28580, 29870],
   // Where Panda reappears after falling into a Pozo.
   puntosDeControl: [
     3000, 3550, 4720, 5200, 7250, 9300, 10750, 12275, 13500, 14900, 16130, 17160, 18880, 20010, 21650, 23700, 27900, 29350, 30040,
@@ -826,7 +826,7 @@ const NOCHE: LevelData = {
     { kind: 'saliente', x: 15150, y: 400, width: 110 },
   ],
   thorns: [
-    4390, 4830, 5060, 7950, 8500, 10920,
+    4390, 4830, 5060, 7970, 8570, 10920,
     // On the longest Ramas.
     12100, 13270, 18370, 20025,
     // Below the firm Ramas of the puente, never where Panda falls.

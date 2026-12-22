@@ -1,6 +1,6 @@
 // What every redesign of the three real levels has to keep. None of it depends on where things are.
 import { expect, test } from 'vitest';
-import { alturaEn, defineLevel, enHueco, GROUND_Y, LEVELS, START_X, WIDTH } from './level';
+import { alturaEn, defineLevel, enHueco, GRAVITY, GROUND_Y, JUMP_SPEED, LEVELS, SPEED, START_X, WIDTH, type Level } from './level';
 
 const [dia, tarde, noche] = LEVELS;
 
@@ -107,4 +107,26 @@ test('la noche es una sierra: cuatro alturas de suelo, el río partido en cinco 
 test('el Show del Mate tiene el suelo bajo en toda la pantalla', () => {
   const { x } = tarde.secreto!;
   for (let at = x - WIDTH / 2; at <= x + WIDTH / 2; at += 40) expect(alturaEn(tarde, at)).toBe(GROUND_Y);
+});
+
+// Whether Panda's body (52 wide, the espinas 60) coming down centred between from and to would touch them.
+const pinchan = (level: Level, from: number, to: number) => level.thorns.filter((t) => t + 56 > from && t - 56 < to);
+
+test.each(LEVELS)('en $name, un salto entero desde la punta de una Rama no cae en unas espinas lejanas', (level) => {
+  for (const { x, y, width } of level.platforms.filter((p) => p.kind === 'rama' && !enHueco(level, p.x))) {
+    const tip = x + width + 26;
+    const drop = alturaEn(level, x + width)! - y;
+    const far = tip + (SPEED * (JUMP_SPEED + Math.sqrt(JUMP_SPEED ** 2 + 2 * GRAVITY * drop))) / GRAVITY;
+    // Only where the jump ends: nearer espinas are in plain sight, and a shorter jump clears them.
+    expect(pinchan(level, far, far)).toEqual([]);
+  }
+});
+
+test.each(LEVELS)('en $name, bajar un Escalón caminando no cae en unas espinas', (level) => {
+  for (const [i, [edge, y]] of level.suelo.entries()) {
+    const drop = y - (level.suelo[i - 1]?.[1] ?? y);
+    if (drop <= 0 || enHueco(level, edge)) continue;
+    const lands = edge + 26 + SPEED * Math.sqrt((2 * drop) / GRAVITY);
+    expect(pinchan(level, edge, lands)).toEqual([]);
+  }
 });

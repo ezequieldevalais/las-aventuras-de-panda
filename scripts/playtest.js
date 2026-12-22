@@ -11,6 +11,7 @@
 // and teleports across the Agua and the Sectores de Ramas: cross them by hand to test them.
 // Against a wall it jumps; after 3 s without getting anywhere, or when sent back twice from the same place (a Pozo
 // it keeps falling into), it goes on to the next Punto de control and says so in `__bot.log`.
+// If the bot itself throws, it stops, with the error in `__bot.log`. To look at one spot instead: `scripts/go.js`.
 (async () => {
   const L = await import('/src/level.ts');
   const key = (type, keyCode) => window.dispatchEvent(new KeyboardEvent(type, { keyCode, bubbles: true }));
@@ -38,7 +39,7 @@
   let lastJump = 0, lastSwipe = 0, mark = 0, markAt = performance.now();
   // Where it was each time it was sent back.
   const falls = [];
-  const step = (bot.step = () => {
+  const step = () => {
     const level = window.__game.scene.getScene('level');
     if (!level.scene.isActive()) return;
     const { panda, rules } = level;
@@ -55,7 +56,7 @@
     if (rules.won) {
       Object.assign(bot, { won: true, secs: (Date.now() - bot.t0) / 1000 });
       key('keyup', 39);
-      game.events.off('step', step);
+      game.events.off('step', bot.step);
       finish(bot);
       return;
     }
@@ -131,7 +132,18 @@
     key(wait ? 'keyup' : 'keydown', 39);
     const hazard = panda.body.blocked.right || wall || chimango || bird || (fire && !wait && panda.x > fire - 125) || edges.some((x) => panda.x > x - 45 && panda.x < x + 10) || drops.some((x) => panda.x > x - 20 && panda.x < x + 10) || layout.thorns.some((x) => panda.x > x - 110 && panda.x < x - 75);
     if (hazard && panda.body.blocked.down && now - lastJump > 300) { tap(32); lastJump = now; }
-  });
+  };
+  // Inside Phaser's loop a throw would repeat every frame without a word in the log.
+  bot.step = () => {
+    try {
+      step();
+    } catch (error) {
+      bot.log.push(`bot error at ${bot.x},${bot.y}: ${error.stack}`);
+      key('keyup', 39);
+      game.events.off('step', bot.step);
+      finish(bot);
+    }
+  };
   key('keydown', 39);
-  game.events.on('step', step);
+  game.events.on('step', bot.step);
 })();

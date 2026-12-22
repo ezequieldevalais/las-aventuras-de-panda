@@ -18,6 +18,6 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 - A task is done only when it is merged into `main` and has been tested in Chrome. With parallel tickets, the coordinator tests on the integration branch after each batch of merges.
 - Merge branches yourself; spawn a merger subagent only when there are conflicts.
 - Playtesting in Chrome: `scripts/playtest.js` reads game state and plays the level.
-- Animation changes: `scripts/film.js` puts a Show in one screenshot, as a film strip.
+- Animation changes, or a moved Secreto: `scripts/film.js` puts a Show in one screenshot, as a film strip.
 - Screen changes: also check them at 844×390 with `?touch`.
 - After implementing a spec, recommend deploying (`npm run deploy` publishes `main` to production) and wait.
