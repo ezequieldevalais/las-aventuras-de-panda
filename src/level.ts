@@ -57,6 +57,18 @@ export const CHURROS = [
   { x: 13460, y: 250 },
   { x: 22360, y: 320 },
 ];
+// Centre of each Atún. Rows on the path, arcs that follow a jump, and high arcs only the Alas reach.
+const row = (x: number) => [0, 45, 90].map((dx) => ({ x: x + dx, y: 440 }));
+const arc = (x: number, y: number, rise: number) => [-70, 0, 70].map((dx) => ({ x: x + dx, y: dx ? y : y - rise }));
+export const ATUNES = [
+  ...[350, 5450, 7600, 10150, 17900, 24800].flatMap(row),
+  // Over Pozos.
+  ...[2465, 3765, 6270, 11075, 15480, 20280, 26485, 28375].flatMap((x) => arc(x, 380, 50)),
+  // Over Plantas con espinas.
+  ...[1300, 9500, 16200].flatMap((x) => arc(x, 370, 50)),
+  // After each Churro, above what a jump from the ground or a low platform reaches.
+  ...[5350, 14100, 22750].flatMap((x) => arc(x, 150, 30)),
+];
 // Each Gatito bebé walks back and forth between fromX and toX.
 export const GATITOS: { fromX: number; toX: number }[] = [
   { fromX: 600, toX: 850 }, { fromX: 1650, toX: 1950 }, { fromX: 2750, toX: 2950 },
@@ -67,6 +79,12 @@ export const GATITOS: { fromX: number; toX: number }[] = [
   { fromX: 20700, toX: 21000 }, { fromX: 22950, toX: 23250 }, { fromX: 25700, toX: 25950 },
   { fromX: 27300, toX: 27550 }, { fromX: 28500, toX: 28750 }, { fromX: 29200, toX: 29450 },
   { fromX: 30650, toX: 30900 },
+];
+// Bandurrias, alone or in pairs; each walks back and forth between fromX and toX.
+export const BANDURRIAS: { fromX: number; toX: number }[][] = [
+  [{ fromX: 1000, toX: 1100 }],
+  [{ fromX: 9650, toX: 9720 }, { fromX: 9900, toX: 9970 }],
+  [{ fromX: 16450, toX: 16520 }, { fromX: 16750, toX: 16820 }],
 ];
 // Where each Tero hovers, far enough from the Puntos de control not to dive on a respawn.
 export const TEROS = [
@@ -106,12 +124,21 @@ for (const p of PLATFORMS) {
 }
 for (const x of THORNS) check(onPath(x - 30, x + 30), `plant at ${x} is over a Pozo`);
 for (const { fromX, toX } of GATITOS) check(onPath(fromX - 18, toX + 18), `Gatito at ${fromX} walks over a Pozo`);
+for (const { fromX, toX } of BANDURRIAS.flat()) {
+  check(onPath(fromX - 34, toX + 34), `Bandurria at ${fromX} walks over a Pozo`);
+  check(THORNS.every((x) => x <= fromX - 100 || x >= toX + 100), `Bandurria at ${fromX} is on a plant`);
+}
 for (const { x } of [...CHURROS, ...TEROS]) check(onPath(x), `something at ${x} is over a Pozo`);
+for (const { x, y } of ATUNES) {
+  // One at walking height must not lead into a plant or a Pozo.
+  if (y > 400) check(onPath(x) && THORNS.every((t) => Math.abs(t - x) >= 80), `Atún at ${x} is a trap`);
+}
 for (const c of [START_X, ...PUNTOS_DE_CONTROL]) {
   const safe =
     onPath(c - 40, c + 40) &&
     THORNS.every((x) => Math.abs(x - c) >= 150) &&
     GATITOS.every(({ fromX, toX }) => c <= fromX - 150 || c >= toX + 150) &&
-    TEROS.every(({ x }) => Math.abs(x - c) >= 300);
+    TEROS.every(({ x }) => Math.abs(x - c) >= 300) &&
+    BANDURRIAS.flat().every(({ fromX, toX }) => c <= fromX - 150 || c >= toX + 150);
   check(safe, `respawn at ${c} is not safe`);
 }

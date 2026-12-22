@@ -122,3 +122,12 @@ test('el golpe de gatito es corto y tiene una pausa antes del siguiente', () => 
   rules.tick(250);
   expect(rules.swipe()).toBe(true);
 });
+
+test('cada Atún suma uno, y se conservan al caer en un Pozo', () => {
+  const rules = new Rules();
+  expect(rules.atunes).toBe(0);
+  rules.eatAtun();
+  rules.eatAtun();
+  rules.fall();
+  expect(rules.atunes).toBe(2);
+});

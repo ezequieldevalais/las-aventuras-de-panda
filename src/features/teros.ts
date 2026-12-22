@@ -1,3 +1,5 @@
+import { DIVE, FLEE, FLY, PALETTE } from '../art/tero';
+import { animate } from '../art/texture';
 import { addEnemy } from '../enemy';
 import { GROUND_Y, TEROS } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
@@ -8,11 +10,15 @@ const REST_MS = 1200;
 
 // Teros: hover, dive at Panda when he comes near; defeated, they fly away.
 export default function teros(level: LevelScene) {
-  drawTextures(level);
+  if (!level.textures.exists('tero-vuela-0')) {
+    animate(level, 'tero-vuela', FLY, PALETTE, 8);
+    animate(level, 'tero-picada', DIVE, PALETTE, 1);
+    animate(level, 'tero-huye', FLEE, PALETTE, 16);
+  }
   const { panda } = level;
 
   for (const { x, y } of TEROS) {
-    const tero = level.physics.add.sprite(x, y, 'tero').setDepth(5);
+    const tero = level.physics.add.sprite(x, y, 'tero-vuela-0').setDepth(5).play('tero-vuela');
     tero.body.setAllowGravity(false).setSize(36, 24).setOffset(10, 14);
     let dive: Phaser.Tweens.Tween | undefined;
     let restMs = 0;
@@ -20,18 +26,17 @@ export default function teros(level: LevelScene) {
     addEnemy(level, tero, () => {
       dive?.remove();
       const away = tero.x < panda.x ? -1 : 1;
-      tero.setFlipX(away < 0);
+      tero.setFlipX(away < 0).play('tero-huye');
       level.tweens.add({ targets: tero, x: tero.x + away * 500, y: -60, duration: 1500, ease: 'Sine.easeIn' });
     });
 
-    level.onUpdate((time, delta) => {
-      // The wings keep beating while it flies away.
-      tero.setTexture(time % 300 < 150 ? 'tero' : 'tero-aleteo');
+    level.onUpdate((_time, delta) => {
       if (!tero.body.enable || dive?.isPlaying()) return;
       tero.setFlipX(panda.x < tero.x);
       restMs -= delta;
       if (restMs > 0 || Math.abs(panda.x - tero.x) > SIGHT) return;
       restMs = REST_MS;
+      tero.play('tero-picada');
       // Aims where Panda is now, so he can get out of the way; then climbs back.
       dive = level.tweens.add({
         targets: tero,
@@ -40,32 +45,8 @@ export default function teros(level: LevelScene) {
         duration: DIVE_MS,
         ease: 'Sine.easeIn',
         yoyo: true,
+        onYoyo: () => tero.play('tero-vuela'),
       });
     });
   }
-}
-
-// Both textures are 56x48, facing right: wings up and wings down.
-function drawTextures(scene: Phaser.Scene) {
-  if (scene.textures.exists('tero')) return;
-  const g = scene.make.graphics({}, false);
-
-  for (const [key, tip] of [['tero', 4], ['tero-aleteo', 42]] as const) {
-    g.clear();
-    // Pink legs and dark tail.
-    g.lineStyle(2, 0xd9667a).lineBetween(22, 30, 18, 40).lineBetween(28, 30, 26, 40);
-    g.fillStyle(0x1c1c22).fillTriangle(16, 22, 2, 20, 4, 30);
-    // Grey back, white belly, black chest.
-    g.fillStyle(0x8b8f94).fillEllipse(27, 24, 30, 18);
-    g.fillStyle(0xffffff).fillEllipse(27, 29, 22, 8);
-    g.fillStyle(0x1c1c22).fillCircle(37, 27, 6);
-    // Head with its thin crest, red eye and beak.
-    g.fillStyle(0x8b8f94).fillCircle(40, 18, 8);
-    g.lineStyle(2, 0x1c1c22).lineBetween(37, 12, 26, 6);
-    g.fillStyle(0xc8323c).fillCircle(43, 17, 2).fillTriangle(47, 18, 55, 21, 46, 23);
-    // Wing.
-    g.fillStyle(0x55606b).fillTriangle(18, 22, 34, 22, 16, tip);
-    g.generateTexture(key, 56, 48);
-  }
-  g.destroy();
 }

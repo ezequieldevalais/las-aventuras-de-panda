@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { pixelText } from '../art/text';
 import { drawCamita } from '../features/bed';
-import { HEIGHT, WIDTH } from '../level';
+import { ATUNES, HEIGHT, WIDTH } from '../level';
 
 const NIGHT = 0x1d2b36;
 
@@ -41,8 +41,9 @@ export class EndScene extends Phaser.Scene {
     super('end');
   }
 
-  create() {
+  create({ atunes }: { atunes: number }) {
     this.cameras.main.setBackgroundColor(NIGHT);
+    label(this, 400, `juntaste ${atunes} de ${ATUNES.length}`, 2);
     label(this, 90, '¡Panda se durmió!', 3);
     for (const part of drawCamita(this, WIDTH / 2, 370)) part.setScale(2.5);
     this.add.image(WIDTH / 2, 270, 'panda-dormido').setScale(2.5);
