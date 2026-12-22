@@ -159,6 +159,14 @@ El señor que acompaña cada Fogón; es parte del dibujo y no interactúa.
 Cada una de las tres partes de un nivel, separadas por las Cajas; cada una tiene su propio terreno.
 _Avoid_: tramo, parte, mitad
 
+**Trecho**:
+Un pedazo corto de un Sector, con una sola idea de terreno.
+_Avoid_: tramo
+
+**Escalón**:
+Un cambio de altura del suelo, de un salto.
+_Avoid_: pendiente, loma
+
 **Punto de control**:
 El lugar del nivel donde Panda reaparece después de caer en un Pozo.
 _Avoid_: checkpoint
