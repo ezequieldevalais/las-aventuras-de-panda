@@ -1,8 +1,9 @@
 import { expect, test } from 'vitest';
-import { llama, LLAMARADA, PALETTE } from './llama';
+import { PALETTE } from './fogon';
+import { llama, LLAMARADA } from './llama';
 
 // Grids are 2 px per cell; the hitbox is 36 x 200, centred, standing on the bottom row.
-const flame = (t: number, seed = 0) => llama(t, t * 86, LLAMARADA, seed);
+const flame = (t: number, seed = 0) => llama(t, LLAMARADA, seed);
 const painted = (row: string) => [...row].filter((c) => c !== '.').length;
 
 test("the llamarada's grids fill the zone that hurts and stay inside it", () => {
@@ -26,7 +27,11 @@ test('the llama is wider at the base than at the tip', () => {
   expect(painted(grid[95])).toBeGreaterThan(2 * painted(grid[top]));
 });
 
+test('the llamarada is outlined in black, like the brasa', () => {
+  expect(flame(1).join('')).toContain('K');
+});
+
 test('the llama differs between two moments and between two Fogones', () => {
-  expect(flame(1.1)).not.toEqual(flame(1));
+  expect(flame(1.2)).not.toEqual(flame(1));
   expect(flame(1, 37)).not.toEqual(flame(1));
 });

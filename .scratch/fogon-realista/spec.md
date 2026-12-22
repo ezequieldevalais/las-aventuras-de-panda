@@ -14,7 +14,7 @@ La llamarada pasa a ser una llama viva, con lenguas que suben, se estiran y se d
 
 1. Como jugador, quiero que la llamarada se mueva hacia arriba como un fuego, para que se sienta real.
 2. Como jugador, quiero que las lenguas se estiren, se corten y desaparezcan, para que no parezca un dibujo en bucle.
-3. Como jugador, quiero una llamarada sin contorno negro y de base ancha, para que no parezca sólida.
+3. Como jugador, quiero una llamarada en pixel art, con contorno negro y colores planos como la brasa, para que no se vea realista.
 4. Como jugador, quiero que la llamarada llene el alto y el ancho de la zona que daña, para que lo que veo sea lo que me quema.
 5. Como jugador, quiero que la llamarada crezca rápido desde el aviso y baje suave hasta la brasa, para que no haya un salto de imagen.
 6. Como jugador, quiero que la brasa y el aviso se vean como hoy, porque me gustan.
@@ -37,23 +37,13 @@ La llamarada pasa a ser una llama viva, con lenguas que suben, se estiran y se d
 ## Implementation Decisions
 
 - **Hitbox y ciclo:** no se tocan (36 × 200, y 30 de alto fuera de la llamarada; el ciclo brasa, aviso y llamarada de las reglas).
-- **Llamarada:** se calcula mientras se juega, en un módulo de arte sin Phaser que recibe el tiempo y la altura actual y devuelve la grilla del cuadro (22 × 105, 2 px por celda). Ruido suave que sube, recortado sobre una silueta de base ancha. Cada Fogón usa su propia semilla. Unos 30 cuadros por segundo.
+- **Llamarada:** se calcula mientras se juega, en un módulo de arte sin Phaser que recibe el tiempo y la altura actual y devuelve la grilla del cuadro (22 × 105, 2 px por celda). Lenguas curvas en capas de color planas, con contorno negro, a 8 cuadros por segundo; las alturas cambian en cada cuadro. Cada Fogón usa su propia semilla. (Reemplaza al ruido suave sin contorno: se veía demasiado realista.)
 - **Brasa y aviso:** los cuadros actuales, con su contorno y sus chispas. La animación de brasa conserva su nombre: el script de playtest la usa para saber cuándo saltar.
 - **Transiciones:** la altura de la llama viva tiende a su objetivo, rápido al subir y más lento al bajar. Al volver la brasa, se ve la brasa y la llama viva se achica encima hasta desaparecer (unos 0,3 s, ya sin daño a esa altura).
 - **La llama descartada:** la simulación del Doom deja rayas sueltas en una llama tan alta y angosta.
 - **Resplandor, humo y chispas:** decorado puro, con lo que ya trae Phaser o la misma grilla de píxeles; sin dependencias nuevas. El tinte del terreno no se aplica al fuego.
 - **Objetos:** mismo lugar y tamaño parecido, dentro del espacio libre que ya tiene cada Fogón. La carpa sigue en colores fríos para no confundirse con fuego.
-- **Forma de la llama** (del prototipo aprobado; `u` es la altura de la celda sobre la altura actual de la llama, `h` la celda desde los leños, `rise` crece `18 + alto * 0.75` celdas por segundo):
-
-```js
-lean = (noise(seed + h / 22 - rise / 22, t) - 0.5) * 7 * Math.min(1, u * 1.5);
-n = 0.65 * noise(seed + x / 4.2, (h - rise) / 11) + 0.35 * noise(x / 2.3, (h - rise * 1.5) / 6 + seed);
-d = Math.abs(x - 10.5 - lean) / (9.5 - 4.5 * Math.min(1, u));
-heat = u > 1.06 ? 0 : 1.08 - 0.65 * u - 0.75 * d ** 3 - (n - 0.45) * (0.8 + 2.2 * u);
-// altura: tall += (objetivo - tall) * min(1, dt * (objetivo > tall ? 9 : 4)); llamarada = 95 (no 101: filas y columnas se recortan y las puntas se afinan para no salir de la zona que daña)
-// colores [calor mínimo, color, opacidad]
-// [0.95 #fff3b0 1] [0.72 #ffd23f 1] [0.48 #f8941e 1] [0.26 #f26b1d 0.9] [0.09 #b3261e 0.6]
-```
+- **Forma de la llama:** ver `src/art/llama.ts`. La altura sigue `tall += (objetivo - tall) * min(1, dt * (objetivo > tall ? 9 : 4))`, con llamarada = 95.
 
 ## Testing Decisions
 

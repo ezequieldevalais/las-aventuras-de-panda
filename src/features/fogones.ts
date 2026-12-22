@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { CARPA, LENA, PALETTE as CAMPAMENTO } from '../art/decorado';
 import { AVISO, AVISO_ALTO, BASE, BRASA, BRASA_ALTO, CHISPA, H, HUMO, PALETTE, W } from '../art/fogon';
 import { ATIZA, ATRAS, PALETTE as FOGONERO } from '../art/fogonero';
-import { llama, LLAMARADA, PALETTE as LLAMA } from '../art/llama';
+import { llama, LLAMARADA } from '../art/llama';
 import { PAISAJES } from '../art/paisaje';
 import { animate } from '../art/texture';
 import { hurt } from '../damage';
@@ -66,14 +66,12 @@ function liveFlame(level: LevelScene, x: number, ground: number, i: number) {
   texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
   const image = level.add.image(x, ground, key).setOrigin(0.5, 1).setScale(2).setDepth(2).setVisible(false);
   let tall = 0;
-  let rise = 0;
   let due = 0;
   return (flaring: boolean, ms: number, delta: number) => {
     // It starts from the height of the aviso.
     const goal = flaring ? LLAMARADA : 0;
     if (flaring) tall = Math.max(tall, AVISO_ALTO);
     tall += (goal - tall) * Math.min(1, (delta / 1000) * (goal > tall ? 9 : 4));
-    rise += (delta / 1000) * (18 + tall * 0.75);
     image.setVisible(tall > 8);
     // Redrawn 30 times a second, and at once when it shows up.
     due = image.visible ? due - delta : 0;
@@ -81,12 +79,10 @@ function liveFlame(level: LevelScene, x: number, ground: number, i: number) {
     due += 1000 / 30;
     const { context } = texture;
     context.clearRect(0, 0, W, H);
-    llama(ms / 1000, rise, tall, i * 37).forEach((row, y) =>
+    llama(ms / 1000, tall, i * 37).forEach((row, y) =>
       [...row].forEach((c, column) => {
         if (c === '.') return;
-        const [color, alpha] = LLAMA[c];
-        context.globalAlpha = alpha;
-        context.fillStyle = `#${color.toString(16).padStart(6, '0')}`;
+        context.fillStyle = `#${PALETTE[c].toString(16).padStart(6, '0')}`;
         context.fillRect(column, y, 1, 1);
       }),
     );
