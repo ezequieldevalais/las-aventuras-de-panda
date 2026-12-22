@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { ALTO_Y, condorEn } from './condor';
+import { ALTO_Y, condorEn, VUELO_Y } from './condor';
 import { LEVELS, WIDTH } from './level';
 import { Rules } from './rules';
 
@@ -95,16 +95,75 @@ test('si la picada le acierta a Panda, no queda clavado', () => {
   expect(pelea.paso).toBe('subida');
 });
 
-test('con tres golpes el Jefe está vencido', () => {
-  const { pelea } = pelear();
+// Three golpes in the Fase 1: the Cóndor changes to the Fase 2.
+function fase2() {
+  const pelear_ = pelear();
+  const { pelea } = pelear_;
   for (let i = 0; i < 3; i++) {
     hasta(pelea, 'clavado');
     pelea.golpear('zarpazo');
     if (i < 2) hasta(pelea, 'aviso');
   }
+  return pelear_;
+}
+
+test('con tres golpes no se va: cambia a la Fase 2, con tres golpes por delante', () => {
+  const { pelea } = fase2();
+  expect([pelea.fase, pelea.golpes, pelea.paso]).toEqual([1, 3, 'cambio']);
+  // While it changes nothing hurts and nothing counts.
+  expect([pelea.contacto(true), pelea.golpear('pisoton'), pelea.golpes]).toEqual(['nada', false, 3]);
+  // The first attack is warned.
+  hasta(pelea, 'acecho');
+  expect([pelea.tocado, pelea.turno]).toEqual([false, 0]);
+});
+
+test('en la Fase 2 no toca el suelo: avisa, pasa volando y vuelve a avisar, hacia el otro lado', () => {
+  const { pelea } = fase2();
+  const pasos = new Set<string>();
+  hasta(pelea, 'acecho');
+  for (let i = 0; i < 1000; i++, pelea.tick(16, ARENA + 200)) pasos.add(pelea.paso);
+  expect([...pasos]).toEqual(['acecho', 'pasada']);
+  expect(pelea.turno).toBeGreaterThan(1);
+});
+
+test('en la Fase 2 solo cuenta el Pisotón, uno por pasada, y de costado daña', () => {
+  const { pelea } = fase2();
+  hasta(pelea, 'acecho');
+  expect([pelea.contacto(true), pelea.golpear('pisoton')]).toEqual(['dano', false]);
+  hasta(pelea, 'pasada');
+  expect([pelea.golpear('zarpazo'), pelea.contacto(false)]).toEqual([false, 'dano']);
+  expect(pelea.contacto(true)).toBe('golpe');
+  // It goes on with its flight.
+  expect([pelea.golpes, pelea.paso]).toEqual([2, 'pasada']);
+  expect([pelea.contacto(true), pelea.contacto(false)]).toEqual(['nada', 'nada']);
+});
+
+test('después de acertarle a Panda, la pasada sigue', () => {
+  const { pelea } = fase2();
+  hasta(pelea, 'pasada');
+  pelea.retirar();
+  expect([pelea.paso, pelea.t]).toEqual(['pasada', 0]);
+});
+
+test('con otros tres golpes el Jefe está vencido', () => {
+  const { pelea } = fase2();
+  for (let i = 0; i < 3; i++) {
+    hasta(pelea, 'pasada');
+    expect(pelea.contacto(true)).toBe('golpe');
+    if (i < 2) hasta(pelea, 'acecho');
+  }
   expect([pelea.golpes, pelea.paso]).toEqual([0, 'vencido']);
   pelea.tick(20000, ARENA + 200);
   expect([pelea.paso, pelea.contacto(false)]).toEqual(['vencido', 'nada']);
+});
+
+test('perder en la Fase 2 vuelve a la Fase 1', () => {
+  const { rules } = fase2();
+  const { levelIndex, previousAtunes, caja, secretoUsed } = rules.retry();
+  const otra = new Rules(levelIndex, previousAtunes, caja, secretoUsed);
+  otra.leaveCaja();
+  otra.enterArena(ARENA + 100);
+  expect([otra.pelea!.fase, otra.pelea!.golpes]).toEqual([0, 3]);
 });
 
 test('sin Corazones, desde la Caja del Jefe la pelea empieza de nuevo', () => {
@@ -124,7 +183,7 @@ test('sin Corazones, desde la Caja del Jefe la pelea empieza de nuevo', () => {
 });
 
 test('la picada va desde lo alto hasta el suelo, y desde ahí vuelve a subir', () => {
-  const de = { desde: 100, blanco: 500 };
+  const de = { desde: 100, blanco: 500, arenaX: 0, turno: 0 };
   const en = (paso: string, t: number) => condorEn(paso, t, de, 470, { x: 900, y: 180 });
   expect(en('entrada', 0)).toEqual({ x: 900, y: 180 });
   expect(en('entrada', 1)).toEqual({ x: 500, y: ALTO_Y });
@@ -134,6 +193,22 @@ test('la picada va desde lo alto hasta el suelo, y desde ahí vuelve a subir', (
   expect(en('clavado', 0).x).toBe(500);
   expect(en('clavado', 0).y).toBeGreaterThan(400);
   expect(en('subida', 1)).toEqual({ x: 500, y: ALTO_Y });
+});
+
+test('en la Fase 2 sube del suelo y cruza la Arena de lado a lado, por encima de Panda', () => {
+  const de = { desde: 0, blanco: 500, arenaX: 0, turno: 0 };
+  const en = (paso: string, t: number, turno = 0) => condorEn(paso, t, { ...de, turno }, 470, { x: 0, y: 0 });
+  expect(en('cambio', 0)).toEqual(en('clavado', 0));
+  expect(en('cambio', 1)).toEqual(en('acecho', 0));
+  // Off the screen while it warns.
+  expect(en('acecho', 0.5).x).toBeGreaterThan(WIDTH);
+  expect(en('pasada', 0)).toEqual(en('acecho', 0));
+  expect(en('pasada', 0.5)).toEqual({ x: WIDTH / 2, y: VUELO_Y });
+  expect(en('pasada', 1).x).toBeLessThan(0);
+  // The next one comes back from where this one left.
+  expect(en('acecho', 0, 1)).toEqual(en('pasada', 1, 0));
+  // Its body, down to 44 under its middle, passes over Panda standing on the path (52 tall).
+  expect(VUELO_Y + 44).toBeLessThan(470 - 52);
 });
 
 test('el susto: unos 2 segundos Pompuda, sin control y sin daño, antes de que el Jefe ataque', () => {

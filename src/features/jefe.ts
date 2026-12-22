@@ -3,11 +3,11 @@ import { CLAVADO, PALETTE, PICADA, VUELA } from '../art/condor';
 import { pixelText } from '../art/text';
 import { animate } from '../art/texture';
 import { animationKey } from '../entities/panda';
-import { condorEn } from '../condor';
+import { condorEn, sentido, VUELO_Y } from '../condor';
 import { hurt } from '../damage';
 import { swipeArea } from '../enemy';
 import { alturaEn, HEIGHT, WIDTH } from '../level';
-import { GOLPES_POR_FASE, type Pelea } from '../pelea';
+import { CAMBIO_MS, GOLPES_POR_FASE, type Pelea } from '../pelea';
 import type { LevelScene } from '../scenes/LevelScene';
 import { boing, bufido, pum } from '../sounds';
 
@@ -37,9 +37,20 @@ export default function jefe(level: LevelScene) {
     for (const part of parts) part.setScrollFactor(0).setDepth(100);
     const squares = parts.slice(1) as Phaser.GameObjects.Rectangle[];
     let left = -1;
+    let fase = pelea.fase;
     return () => {
       if (left === pelea.golpes) return;
-      if (left >= 0) level.tweens.add({ targets: squares[pelea.golpes], scale: 1.8, duration: 120, yoyo: true });
+      // A new Fase: all of them come back, with its name in the middle of the screen.
+      const nueva = fase !== pelea.fase;
+      fase = pelea.fase;
+      if (nueva) {
+        const cartel = pixelText(level, WIDTH / 2, 150, `Fase ${fase + 1}`, 5).setScrollFactor(0).setDepth(100);
+        level.tweens.add({ targets: cartel, alpha: 0.2, duration: CAMBIO_MS / 10, yoyo: true, repeat: -1 });
+        level.time.delayedCall(CAMBIO_MS, () => cartel.destroy());
+        bufido(level);
+      }
+      const targets = nueva ? squares : left >= 0 && squares[pelea.golpes];
+      if (targets) level.tweens.add({ targets, scale: 1.8, duration: 120, yoyo: true });
       left = pelea.golpes;
       squares.forEach((square, i) => square.setFillStyle(i < left ? 0xe8504f : 0x4a4a55));
       if (!left) level.time.delayedCall(1200, () => parts.forEach((part) => part.destroy()));
@@ -56,6 +67,13 @@ export default function jefe(level: LevelScene) {
     sprite.body.setAllowGravity(false).setSize(80, 56).setOffset(40, 32);
     // Where the picada is going to land.
     const sombra = level.add.ellipse(0, suelo, 100, 16, 0x14141a, 0.45).setStrokeStyle(3, 0xe8504f).setDepth(2).setVisible(false);
+    // Fase 2: the height it is going to fly across at, and from which side.
+    const franja = level.add.rectangle(arena.x + WIDTH / 2, VUELO_Y + 16, WIDTH, 56, 0xe8504f, 0.25).setDepth(2).setVisible(false);
+    const flecha = level.add
+      .triangle(0, franja.y, 0, 22, 38, 0, 38, 44, 0xe8504f)
+      .setStrokeStyle(4, 0x1c1c22)
+      .setDepth(7)
+      .setVisible(false);
 
     const golpeado = () => {
       pum(level);
@@ -79,15 +97,15 @@ export default function jefe(level: LevelScene) {
     return () => {
       const { paso, t } = pelea;
       if (paso === 'vencido') {
-        sombra.destroy();
+        for (const aviso of [sombra, franja, flecha]) aviso.destroy();
         sprite.body.enable = false;
         sprite.setAlpha(1).play('condor-vuela');
         level.tweens.add({ targets: sprite, x: arena.x + WIDTH + 200, y: -100, duration: 2200, ease: 'Sine.easeIn', onComplete: () => sprite.destroy() });
         return;
       }
       const at = condorEn(paso, t, pelea, suelo, cielo);
-      // It shakes before taking off.
-      const sacude = paso === 'clavado' && t > 0.7 ? Math.sin(t * 150) * 3 : 0;
+      // It shakes before taking off, and with rage before the Fase 2.
+      const sacude = (paso === 'clavado' && t > 0.7) || (paso === 'cambio' && t < 0.4) ? Math.sin(t * 150) * 3 : 0;
       sprite
         .setPosition(at.x + sacude, at.y)
         // Small while still far.
@@ -98,6 +116,13 @@ export default function jefe(level: LevelScene) {
         .setVisible(paso === 'aviso' || paso === 'picada')
         .setX(pelea.blanco)
         .setScale(paso === 'aviso' ? 0.4 + 0.6 * t : 1);
+      const parpadea = paso === 'acecho' && Math.floor(t * 8) % 2 === 0;
+      const hacia = sentido(pelea.turno);
+      franja.setVisible(parpadea);
+      flecha
+        .setVisible(parpadea)
+        .setX(arena.x + (hacia < 0 ? WIDTH - 40 : 40))
+        .setScale(-hacia, 1);
       const { x, y, width, height } = sprite.body;
       const zarpazo = rules.swiping && Phaser.Geom.Intersects.RectangleToRectangle(swipeArea(panda), new Phaser.Geom.Rectangle(x, y, width, height));
       if (zarpazo && pelea.golpear('zarpazo')) golpeado();

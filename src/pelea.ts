@@ -1,10 +1,12 @@
-// The fight with a Jefe, the part all three share: entrance, the golpes left, one golpe per opening and the end.
-// No Phaser: the scene reports what happens and draws what this says. Each Jefe brings its Fase.
+// The fight with a Jefe, the part all three share: entrance, two Fases, the golpes left, one golpe
+// per opening and the end. No Phaser: the scene reports what happens and draws what this says. Each Jefe brings its Fases.
 import { WIDTH } from './level';
 
 export const GOLPES_POR_FASE = 3;
 // From the moment Panda walks in to the first attack.
 export const ENTRADA_MS = 2000;
+// From the last golpe of a Fase to the first attack of the next.
+export const CAMBIO_MS = 2000;
 // The closest to the edges of the Arena that an attack aims.
 const MARGEN = 90;
 
@@ -16,27 +18,32 @@ export type Fase = {
   // The step in which a golpe counts, and with what.
   abierto: string;
   con: readonly Golpe[];
-  // Where the attack goes on after a golpe, or after hurting Panda.
-  retirada: string;
+  // Where the attack goes on after a golpe, or after hurting Panda. Without it, it just goes on.
+  retirada?: string;
+  // Touching it in the open step hurts, unless it is a Pisotón.
+  hiere?: boolean;
 };
 
 export class Pelea {
   golpes = GOLPES_POR_FASE;
+  // Which Fase, from 0, and how many of its attacks are over.
+  fase = 0;
+  turno = 0;
   // Where the current attack aims, and where the one before did.
   blanco: number;
   desde: number;
-  // Into the current attack; negative during the entrance.
+  // Into the current attack; negative during the entrance and the change of Fase.
   private ms = -ENTRADA_MS;
   private golpeado = false;
 
   constructor(
-    private fase: Fase,
-    private arenaX: number,
+    private fases: readonly Fase[],
+    readonly arenaX: number,
   ) {
     this.blanco = this.desde = arenaX + WIDTH - 260;
   }
 
-  // 'entrada', a step of the attack or 'vencido'.
+  // 'entrada', a step of the attack, 'cambio' or 'vencido'.
   get paso() {
     return this.donde().paso;
   }
@@ -55,9 +62,12 @@ export class Pelea {
     if (!this.golpes) return;
     const entrando = this.ms < 0;
     this.ms += ms;
-    const total = this.fase.ataque.reduce((sum, [, dura]) => sum + dura, 0);
+    const total = this.actual.ataque.reduce((sum, [, dura]) => sum + dura, 0);
     if (this.ms < (entrando ? 0 : total)) return;
-    if (!entrando) this.ms -= total;
+    if (!entrando) {
+      this.ms -= total;
+      this.turno++;
+    }
     this.golpeado = false;
     this.desde = this.blanco;
     this.blanco = Math.min(Math.max(pandaX, this.arenaX + MARGEN), this.arenaX + WIDTH - MARGEN);
@@ -65,36 +75,49 @@ export class Pelea {
 
   // Returns whether it counted.
   golpear(con: Golpe) {
-    if (this.golpeado || this.paso !== this.fase.abierto || !this.fase.con.includes(con)) return false;
+    if (this.golpeado || this.paso !== this.actual.abierto || !this.actual.con.includes(con)) return false;
     this.golpes--;
     this.golpeado = true;
-    this.retirar();
+    if (!this.golpes && this.fase < this.fases.length - 1) {
+      this.fase++;
+      this.golpes = GOLPES_POR_FASE;
+      this.turno = 0;
+      this.ms = -CAMBIO_MS;
+    } else this.retirar();
     return true;
   }
 
   // Panda is touching the Jefe; pisando, coming down on top of it. 'dano' is the same as an Enemigo's.
   contacto(pisando: boolean) {
     const paso = this.paso;
-    if (this.golpeado || paso === 'entrada' || paso === 'vencido') return 'nada';
-    if (paso !== this.fase.abierto) return 'dano';
-    return pisando && this.golpear('pisoton') ? 'golpe' : 'nada';
+    if (this.golpeado || paso === 'entrada' || paso === 'cambio' || paso === 'vencido') return 'nada';
+    if (paso !== this.actual.abierto) return 'dano';
+    if (pisando && this.golpear('pisoton')) return 'golpe';
+    return this.actual.hiere ? 'dano' : 'nada';
   }
 
   // Skips ahead to the retirada, never back.
   retirar() {
+    const { ataque, retirada } = this.actual;
+    if (!retirada) return;
     let start = 0;
-    for (const [paso, dura] of this.fase.ataque) {
-      if (paso === this.fase.retirada) break;
+    for (const [paso, dura] of ataque) {
+      if (paso === retirada) break;
       start += dura;
     }
     if (this.ms >= 0) this.ms = Math.max(this.ms, start);
   }
 
+  private get actual() {
+    return this.fases[this.fase];
+  }
+
   private donde() {
     if (!this.golpes) return { paso: 'vencido', t: 0 };
-    if (this.ms < 0) return { paso: 'entrada', t: 1 + this.ms / ENTRADA_MS };
+    if (this.ms < 0)
+      return this.fase ? { paso: 'cambio', t: 1 + this.ms / CAMBIO_MS } : { paso: 'entrada', t: 1 + this.ms / ENTRADA_MS };
     let ms = this.ms;
-    for (const [paso, dura] of this.fase.ataque) {
+    for (const [paso, dura] of this.actual.ataque) {
       if (ms < dura) return { paso, t: ms / dura };
       ms -= dura;
     }

@@ -43,3 +43,11 @@ test('el día termina en una Arena con su Caja, y las dos primeras no se mueven'
   expect(dia.width).toBe(31600 + WIDTH);
   for (const level of resto) expect([level.cajas.length, level.arena]).toEqual([2, undefined]);
 });
+
+test('la Arena del día tiene Ramas firmes, a las que se llega sin Alas de vampiro', () => {
+  const [{ arena, platforms }] = LEVELS;
+  const ramas = platforms.filter((p) => p.x >= arena!.x && p.x + p.width <= arena!.x + WIDTH);
+  expect(ramas.map((r) => [r.kind, !!('floja' in r && r.floja)])).toEqual(Array(3).fill(['rama', false]));
+  // Two low ones from the ground, and a higher one from them: a jump climbs about 137.
+  expect(ramas.map((r) => r.y)).toEqual([360, 250, 360]);
+});

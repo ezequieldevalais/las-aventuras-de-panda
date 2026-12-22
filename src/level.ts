@@ -183,6 +183,8 @@ const DIA: LevelData = {
       [20475, 300, 180], [20820, 370, 120, 'floja'], [21105, 400, 100],
       // Cañadón grande.
       [28210, 330, 150], [28490, 270, 150], [28770, 330, 160],
+      // The Arena: two low ones at the height the Cóndor flies, and a high one to fall on it from.
+      [31440, 360, 200], [31740, 250, 180], [32020, 360, 200],
     ]),
     // The ways up: out of the puente flojo, to the mirador, up the pared and out of the cañadón.
     { kind: 'saliente', x: 8560, y: 400, width: 150 },
