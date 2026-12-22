@@ -12,11 +12,14 @@ export const START_X = 120;
 // A Chimango takes off when Panda is this close behind its x: off screen.
 export const CHIMANGO_SIGHT = 600;
 
-// Estorbos stand on the path, centred on x. The pino is taller than a jump.
+// How tall the solid of an apoyo is.
+export const APOYO_HEIGHT = 24;
+
+// Estorbos stand on the path, centred on x. The Derrumbe is taller than a jump.
 export const ESTORBOS = {
   piedra: { width: 50, height: 40 },
   tronco: { width: 90, height: 34 },
-  pino: { width: 60, height: 160 },
+  derrumbe: { width: 100, height: 240 },
 };
 
 // The Cortadora's speed and the size of what hurts: the man and his mower.
@@ -49,7 +52,8 @@ type LevelData = {
   cascadas: { x: number; y: number; width: number }[];
   // Gaps in the path.
   pozos: { x: number; width: number }[];
-  platforms: { x: number; y: number; width: number }[];
+  // Apoyos, x, y the top-left corner, only solid from above: a Rama of a tree, or a rock ledge down to the ground.
+  platforms: { kind: 'rama' | 'saliente'; x: number; y: number; width: number }[];
   thorns: number[];
   puntosDeControl: number[];
   churros: { x: number; y: number }[];
@@ -77,6 +81,10 @@ const arc = (x: number, y: number, rise: number) => [-70, 0, 70].map((dx) => ({ 
 
 // How high a jump reaches.
 const jumpHeight = JUMP_SPEED ** 2 / (2 * GRAVITY);
+// Whether a jump climbs `rise`, with some margin.
+const canRise = (rise: number) => rise <= jumpHeight * 0.9;
+// Time in the air until a jump comes down `rise` higher than it left.
+const airTime = (rise: number) => (JUMP_SPEED + Math.sqrt(JUMP_SPEED ** 2 - 2 * GRAVITY * rise)) / GRAVITY;
 // How far a jump from the ground carries.
 const jumpDistance = SPEED * ((2 * JUMP_SPEED) / GRAVITY);
 
@@ -95,17 +103,18 @@ const DIA: LevelData = {
     { x: 23800, width: 140 }, { x: 24150, width: 140 }, { x: 24500, width: 140 }, { x: 26400, width: 170 },
     { x: 28300, width: 150 }, { x: 29950, width: 140 }, { x: 30290, width: 140 },
   ],
-  // Solid from below too, so keep them away from Pozos and plants: they would block the jump.
   platforms: [
-    { x: 4300, y: 370, width: 200 },
-    { x: 4580, y: 290, width: 160 },
-    { x: 7150, y: 360, width: 240 },
-    { x: 10450, y: 370, width: 200 },
-    { x: 13100, y: 370, width: 200 },
-    { x: 13380, y: 290, width: 160 },
-    { x: 18100, y: 370, width: 200 },
-    { x: 22260, y: 360, width: 200 },
-    { x: 25500, y: 360, width: 240 },
+    { kind: 'saliente', x: 4300, y: 370, width: 200 },
+    { kind: 'rama', x: 4580, y: 290, width: 160 },
+    { kind: 'rama', x: 7150, y: 360, width: 240 },
+    { kind: 'saliente', x: 10450, y: 370, width: 200 },
+    { kind: 'saliente', x: 13100, y: 370, width: 200 },
+    { kind: 'rama', x: 13380, y: 290, width: 160 },
+    // The tree to climb past the Derrumbe.
+    { kind: 'rama', x: 18100, y: 370, width: 180 },
+    { kind: 'rama', x: 18100, y: 290, width: 150 },
+    { kind: 'saliente', x: 22260, y: 360, width: 200 },
+    { kind: 'rama', x: 25500, y: 360, width: 240 },
   ],
 
   // Each Planta con espinas is centred on its x.
@@ -125,6 +134,9 @@ const DIA: LevelData = {
   // Centre of each Atún. Rows on the path, arcs that follow a jump, and high arcs only the Alas reach.
   atunes: [
     ...[350, 5450, 7600, 10150, 17900, 24800].flatMap(row),
+    // Up the tree and over the Derrumbe.
+    ...[18160, 18230].flatMap((x) => [{ x, y: 340 }, { x, y: 260 }]),
+    { x: 18350, y: 200 },
     // Over Pozos.
     ...[2465, 3765, 6270, 11075, 15480, 20280, 26485, 28375].flatMap((x) => arc(x, 380, 50)),
     // Over Plantas con espinas.
@@ -138,7 +150,7 @@ const DIA: LevelData = {
     { fromX: 4150, toX: 4400 }, { fromX: 5400, toX: 5650 }, { fromX: 6600, toX: 6850 },
     { fromX: 7500, toX: 7800 }, { fromX: 9000, toX: 9300 }, { fromX: 10100, toX: 10400 },
     { fromX: 12100, toX: 12400 }, { fromX: 13200, toX: 13500 }, { fromX: 14750, toX: 14950 },
-    { fromX: 15850, toX: 16050 }, { fromX: 18100, toX: 18400 }, { fromX: 19600, toX: 19800 },
+    { fromX: 15850, toX: 16050 }, { fromX: 19600, toX: 19800 },
     { fromX: 20700, toX: 21000 }, { fromX: 22950, toX: 23250 }, { fromX: 25700, toX: 25950 },
     { fromX: 27300, toX: 27550 }, { fromX: 28500, toX: 28750 }, { fromX: 29200, toX: 29450 },
     { fromX: 30650, toX: 30900 },
@@ -175,6 +187,7 @@ const DIA: LevelData = {
     { kind: 'piedra', x: 2050 },
     { kind: 'tronco', x: 3300 },
     { kind: 'piedra', x: 5820 },
+    { kind: 'derrumbe', x: 18350 },
     { kind: 'tronco', x: 19500 },
     { kind: 'piedra', x: 27900 },
   ],
@@ -223,19 +236,34 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
       const widest = next.x + (next.dx ?? 0) - (x + width);
       const narrowest = next.x - (x + width + dx);
       const rise = y + dy + (kind === 'tronco' ? SINK : 0) - next.y;
-      check(rise <= jumpHeight * 0.9, `cannot jump up from ${x} to ${next.x}`);
-      // Time in the air until she comes down on the next deck.
-      const airTime = (JUMP_SPEED + Math.sqrt(JUMP_SPEED ** 2 - 2 * GRAVITY * rise)) / GRAVITY;
-      check(widest <= SPEED * airTime * 0.75, `cannot jump from ${x} to ${next.x}`);
+      check(canRise(rise), `cannot jump up from ${x} to ${next.x}`);
+      check(widest <= SPEED * airTime(rise) * 0.75, `cannot jump from ${x} to ${next.x}`);
       // Panda's body is 52 wide and Phaser still lands her over gaps of up to about 70.
       check(narrowest >= 80, `Panda could walk from ${x} to ${next.x}`);
     });
   }
+  const hazards = [...gaps.map((g) => [g.x, g.x + g.width]), ...thorns.map((x) => [x - 30, x + 30])];
+  // The x of the first apoyo of the chain that leads to x.
+  function tramoStart(x: number) {
+    let start = x;
+    for (const q of [...platforms].sort((a, b) => b.x - a.x))
+      if (q.x < start && q.x + q.width >= start - 200) start = q.x;
+    return start;
+  }
   for (const p of platforms) {
-    const clear = (from: number, to: number) => p.x >= to + 120 || p.x + p.width <= from - 120;
-    const ok =
-      gaps.every(({ x: from, width }) => clear(from, from + width)) && thorns.every((x) => clear(x - 30, x + 30));
-    check(ok, `platform at ${p.x} blocks a jump`);
+    const clear = (margin: number, from = p.x, to = p.x + p.width) =>
+      hazards.every(([a, b]) => from >= b + margin || to <= a - margin);
+    if (p.kind === 'saliente') {
+      check(clear(120), `platform at ${p.x} blocks a jump`);
+      continue;
+    }
+    // A Rama is passed through from below, so it may hang over a hazard; its tree may not stand on one.
+    check(clear(0, p.x, p.x + 40), `the trunk of the Rama at ${p.x} is on a hazard`);
+    // Hazards in the gaps before this Rama count too.
+    const start = tramoStart(p.x);
+    if (clear(0, start)) continue;
+    const covered = puntosDeControl.some((c) => c < start && start - c <= 400);
+    check(covered, `no Punto de control before the tramo at ${start}`);
   }
   for (const x of thorns) check(onPath(x - 30, x + 30), `plant at ${x} is over a Pozo`);
   const WALKS = [...gatitos, ...ninos, ...arbustos.flatMap(({ x, walk }) => (walk ? [{ fromX: x - walk, toX: x }] : []))];
@@ -288,15 +316,24 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
         atunes.every(({ x, y }) => y < GROUND_Y - height - 10 || off(x, x, 15)),
       `${at} is on top of something`,
     );
-    // Platforms are not to be in the way of the jump; next to a pino they are its step.
-    const margin = kind === 'pino' ? 0 : 60;
+    // Platforms are not to be in the way of the jump; next to a tall Estorbo they are its steps.
+    const margin = canRise(height) ? 60 : 0;
     check(platforms.every((p) => off(p.x, p.x + p.width, margin)), `${at} is under a platform`);
-    // Either a jump from the path clears it, or one from a step that is just before it.
+    // Either a jump from the path clears it, or one from a step just before it that can be reached from the path,
+    // jumping from one step to the next. No Alas de vampiro.
+    const before = steps.filter((t) => t.to <= from);
+    const reached = before.filter((t) => canRise(t.height));
+    // for...of also visits what is pushed while it runs.
+    for (const s of reached) {
+      const next = (t: (typeof steps)[number]) => {
+        const rise = t.height - s.height;
+        const gap = Math.max(0, t.from - s.to, s.from - t.to);
+        return !reached.includes(t) && canRise(rise) && gap <= SPEED * airTime(rise) * 0.75;
+      };
+      reached.push(...before.filter(next));
+    }
     const climbable =
-      height <= jumpHeight * 0.9 ||
-      steps.some(
-        (s) => s.to <= from && from - s.to <= 80 && s.height <= jumpHeight * 0.9 && height - s.height <= jumpHeight * 0.9,
-      );
+      canRise(height) || reached.some((s) => from - s.to <= 80 && canRise(height - s.height));
     check(climbable, `${at} cannot be climbed`);
   }
 
@@ -335,9 +372,6 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
   return { ...data, name, bedX, ground };
 }
 
-// A piedra right before each pino, to climb it from.
-const pinoConPiedra = (x: number) => [{ kind: 'piedra', x: x - 55 }, { kind: 'pino', x }] as const;
-
 // Tarde and noche give each feature its own stretch, so that no landing ends on the next one.
 // A Chimango meets Panda at about its x - 296: at y 445 she jumps over it; at 340 and 250 she stays down,
 // so nothing to jump goes near that spot.
@@ -360,11 +394,18 @@ const TARDE: LevelData = {
     { x: 27040, width: 140 }, { x: 27520, width: 160 }, { x: 27960, width: 160 },
   ],
   platforms: [
-    { x: 8410, y: 370, width: 200 },
-    { x: 8690, y: 290, width: 160 },
-    { x: 16390, y: 370, width: 200 },
-    { x: 26230, y: 370, width: 200 },
-    { x: 26510, y: 290, width: 160 },
+    // First climb: two trees, then over the Derrumbe.
+    { kind: 'rama', x: 6640, y: 370, width: 140 },
+    { kind: 'rama', x: 6890, y: 290, width: 140 },
+    { kind: 'saliente', x: 8410, y: 370, width: 200 },
+    { kind: 'rama', x: 8690, y: 290, width: 160 },
+    // Second climb: three trees, then over the Derrumbe.
+    { kind: 'rama', x: 14700, y: 370, width: 140 },
+    { kind: 'rama', x: 14950, y: 290, width: 130 },
+    { kind: 'rama', x: 15190, y: 290, width: 130 },
+    { kind: 'rama', x: 16390, y: 370, width: 200 },
+    { kind: 'saliente', x: 26230, y: 370, width: 200 },
+    { kind: 'rama', x: 26510, y: 290, width: 160 },
   ],
   thorns: [
     1880, 2690, 4860, 10460, 11040, 11600, 14200, 15670, 18680, 19580, 20130, 20690, 23440, 25050,
@@ -380,6 +421,10 @@ const TARDE: LevelData = {
     ...[1195, 6115, 10180, 13220, 19265, 24680, 28040].flatMap((x) => arc(x, 380, 50)),
     // Over Plantas con espinas.
     ...[1880, 14200, 20690, 29080].flatMap((x) => arc(x, 370, 50)),
+    // From tree to tree and over each Derrumbe.
+    ...[6710, 14770].map((x) => ({ x, y: 340 })),
+    ...[6960, 15015, 15255].map((x) => ({ x, y: 260 })),
+    ...[7100, 15400].map((x) => ({ x, y: 200 })),
     // After each Churro, for the Alas.
     ...[9310, 27130].flatMap((x) => arc(x, 150, 30)),
     // Over the lago.
@@ -401,14 +446,15 @@ const TARDE: LevelData = {
     [{ fromX: 18320, toX: 18390 }],
   ],
   teros: [
-    { x: 590, y: 160 }, { x: 2190, y: 170 }, { x: 3950, y: 170 }, { x: 5160, y: 170 }, { x: 6530, y: 180 },
+    { x: 590, y: 160 }, { x: 2190, y: 170 }, { x: 3950, y: 170 }, { x: 5160, y: 170 }, { x: 6860, y: 160 },
     { x: 7760, y: 170 }, { x: 8710, y: 170 }, { x: 9990, y: 160 }, { x: 11280, y: 160 }, { x: 13410, y: 180 },
-    { x: 14920, y: 180 }, { x: 16030, y: 170 }, { x: 18000, y: 180 }, { x: 20240, y: 160 }, { x: 22200, y: 160 },
+    { x: 14450, y: 180 }, { x: 16030, y: 170 }, { x: 18000, y: 180 }, { x: 20240, y: 160 }, { x: 22200, y: 160 },
     { x: 23740, y: 180 }, { x: 24830, y: 160 }, { x: 25910, y: 170 }, { x: 28160, y: 180 }, { x: 29440, y: 160 },
   ],
   estorbos: [
     { kind: 'tronco', x: 1560 },
-    ...[6900, 15200, 21030].flatMap(pinoConPiedra),
+    { kind: 'derrumbe', x: 7100 },
+    { kind: 'derrumbe', x: 15400 },
     { kind: 'piedra', x: 23120 },
   ],
   // Each Cortadora mows back and forth between fromX and toX.
@@ -425,7 +471,8 @@ const TARDE: LevelData = {
     { x: 2696, y: 445 },
     { x: 5666, y: 340 },
     { x: 11046, y: 250 },
-    { x: 15006, y: 445 },
+    // Crosses the second climb at the height of its high Ramas.
+    { x: 15406, y: 250 },
     { x: 20136, y: 340 },
     { x: 24246, y: 250 },
     { x: 28906, y: 340 },
@@ -459,17 +506,34 @@ const NOCHE: LevelData = {
     { x: 9360, width: 150 }, { x: 12560, width: 170 }, { x: 15110, width: 160 }, { x: 18780, width: 170 },
     { x: 19200, width: 170 }, { x: 21360, width: 170 }, { x: 23930, width: 160 }, { x: 25980, width: 170 },
     { x: 26400, width: 170 }, { x: 27600, width: 140 },
+    // Under the second and third climbs.
+    { x: 11500, width: 170 }, { x: 17170, width: 170 },
   ],
   platforms: [
-    { x: 7720, y: 370, width: 200 },
-    { x: 8000, y: 290, width: 160 },
+    // First climb: three trees over espinas, then over the Derrumbe.
+    { kind: 'rama', x: 4720, y: 370, width: 150 },
+    { kind: 'rama', x: 4950, y: 290, width: 140 },
+    { kind: 'rama', x: 5150, y: 210, width: 130 },
+    // Second climb: four trees, with a Pozo between the second and the third.
+    { kind: 'rama', x: 11300, y: 370, width: 120 },
+    { kind: 'rama', x: 11440, y: 290, width: 140 },
+    { kind: 'rama', x: 11680, y: 290, width: 130 },
+    { kind: 'rama', x: 11870, y: 210, width: 130 },
+    // Third climb: three trees over a Pozo.
+    { kind: 'rama', x: 17000, y: 370, width: 120 },
+    { kind: 'rama', x: 17130, y: 290, width: 180 },
+    { kind: 'rama', x: 17360, y: 210, width: 150 },
+    { kind: 'saliente', x: 7720, y: 370, width: 200 },
+    { kind: 'rama', x: 8000, y: 290, width: 160 },
   ],
   thorns: [
-    2120, 4390, 8310, 8570, 9720, 10990, 13450, 16470, 17870, 20470, 21800, 23470, 24300, 24840,
+    2120, 4390, 8310, 8570, 9720, 10990, 13450, 16470, 17950, 20470, 21800, 23470, 24300, 24840,
     26850,
+    // Under the first climb.
+    4830, 5060,
   ],
   puntosDeControl: [
-    880, 3180, 5750, 8750, 12350, 14900, 18570, 21150, 23730, 25770, 27030, 27850,
+    880, 3180, 4620, 5750, 8750, 11180, 12350, 14900, 16850, 18570, 21150, 23730, 25770, 27030, 27850,
   ],
   churros: [{ x: 8080, y: 250 }],
   atunes: [
@@ -482,15 +546,19 @@ const NOCHE: LevelData = {
     ...arc(8620, 150, 30),
     // Over the high stretches of the river.
     ...[28955, 30690].flatMap((x) => arc(x, 200, 30)),
+    // From tree to tree and over each Derrumbe.
+    ...[4800, 11360, 17060].map((x) => ({ x, y: 340 })),
+    ...[5020, 11510, 11745, 17220].map((x) => ({ x, y: 260 })),
+    ...[5215, 11935, 17435].map((x) => ({ x, y: 180 })),
+    ...[5340, 12070, 17600].map((x) => ({ x, y: 190 })),
   ],
   gatitos: [
     { fromX: 1270, toX: 1370 }, { fromX: 1420, toX: 1520 }, { fromX: 1930, toX: 2030 },
-    { fromX: 4480, toX: 4580 }, { fromX: 4760, toX: 5010 }, { fromX: 5080, toX: 5180 },
     { fromX: 6170, toX: 6270 }, { fromX: 6590, toX: 6690 }, { fromX: 9170, toX: 9270 },
-    { fromX: 9860, toX: 10110 }, { fromX: 10160, toX: 10260 }, { fromX: 11080, toX: 11180 },
-    { fromX: 11230, toX: 11330 }, { fromX: 11690, toX: 11790 }, { fromX: 13690, toX: 13940 },
+    { fromX: 9860, toX: 10110 }, { fromX: 10160, toX: 10260 },
+    { fromX: 11690, toX: 11790 }, { fromX: 13690, toX: 13940 },
     { fromX: 14140, toX: 14240 }, { fromX: 14370, toX: 14620 }, { fromX: 14650, toX: 14750 },
-    { fromX: 15380, toX: 15480 }, { fromX: 16560, toX: 16660 }, { fromX: 17100, toX: 17200 },
+    { fromX: 15380, toX: 15480 }, { fromX: 16560, toX: 16660 },
     { fromX: 19010, toX: 19110 }, { fromX: 19430, toX: 19530 }, { fromX: 19590, toX: 19840 },
     { fromX: 19870, toX: 19970 }, { fromX: 20620, toX: 20870 }, { fromX: 20900, toX: 21000 },
     { fromX: 21610, toX: 21710 }, { fromX: 26210, toX: 26310 }, { fromX: 26660, toX: 26760 },
@@ -504,11 +572,15 @@ const NOCHE: LevelData = {
   teros: [
     { x: 560, y: 160 }, { x: 1290, y: 180 }, { x: 2010, y: 170 }, { x: 2820, y: 160 }, { x: 3630, y: 160 },
     { x: 5090, y: 180 }, { x: 6440, y: 170 }, { x: 7110, y: 170 }, { x: 8000, y: 160 }, { x: 9560, y: 180 },
-    { x: 10240, y: 160 }, { x: 11100, y: 180 }, { x: 11770, y: 170 }, { x: 12840, y: 180 }, { x: 13570, y: 170 },
-    { x: 14300, y: 160 }, { x: 15600, y: 170 }, { x: 16740, y: 160 }, { x: 17980, y: 180 }, { x: 19690, y: 180 },
+    { x: 10240, y: 160 }, { x: 10850, y: 180 }, { x: 11770, y: 170 }, { x: 12840, y: 180 }, { x: 13570, y: 170 },
+    { x: 14300, y: 160 }, { x: 15600, y: 170 }, { x: 16480, y: 160 }, { x: 17980, y: 180 }, { x: 19690, y: 180 },
     { x: 20360, y: 160 }, { x: 21620, y: 160 }, { x: 22710, y: 170 }, { x: 24800, y: 170 }, { x: 26600, y: 180 },
   ],
-  estorbos: [5340, 11950, 17420].flatMap(pinoConPiedra),
+  estorbos: [
+    { kind: 'derrumbe', x: 5340 },
+    { kind: 'derrumbe', x: 12070 },
+    { kind: 'derrumbe', x: 17600 },
+  ],
   cortadoras: [
     { fromX: 3890, toX: 4060 }, { fromX: 10500, toX: 10670 }, { fromX: 15970, toX: 16140 },
     { fromX: 22970, toX: 23140 },
@@ -520,11 +592,14 @@ const NOCHE: LevelData = {
   ],
   chimangos: [
     { x: 1966, y: 445 },
-    { x: 5176, y: 340 },
+    // Crosses the first climb.
+    { x: 5346, y: 250 },
     { x: 10276, y: 250 },
-    { x: 11776, y: 445 },
+    // Crosses the second climb.
+    { x: 12046, y: 250 },
     { x: 14786, y: 340 },
-    { x: 17246, y: 445 },
+    // Crosses the third climb.
+    { x: 17496, y: 250 },
     { x: 21036, y: 250 },
     { x: 24856, y: 445 },
     { x: 27636, y: 340 },
