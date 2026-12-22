@@ -26,7 +26,7 @@
       window.__game.events.off('step', step);
       return;
     }
-    // Shortcut over the Agua: the bot cannot time the Plataformas móviles.
+    // Shortcut over the Agua (lago and river): the bot cannot time the Plataformas móviles, so it teleports past.
     const agua = layout.aguas.find((a) => panda.x > a.x - 45 && panda.x < a.x + a.width);
     if (agua) panda.body.reset(agua.x + agua.width + 60, 420);
     const now = performance.now();
