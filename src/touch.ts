@@ -20,6 +20,7 @@ const BUTTONS = [
   // features/music.ts reads `key`, not `keyCode`.
   { name: 'music', label: 'Música', keyCode: 77, key: 'm', icon: NOTE },
 ];
+type Button = { name: string; label: string; keyCode: number; key?: string; icon: string[] };
 
 export function touchControls(game: Phaser.Game) {
   if (!isTouch) return;
@@ -27,13 +28,14 @@ export function touchControls(game: Phaser.Game) {
 
   const controls = document.createElement('div');
   controls.hidden = true;
-  for (const { name, label, keyCode, icon } of BUTTONS) {
+  const buttons = new Map<Element | null | undefined, Button>();
+  for (const entry of BUTTONS) {
     const button = document.createElement('button');
-    button.className = `touch-${name}`;
-    button.ariaLabel = label;
-    button.dataset.key = String(keyCode);
-    button.append(drawIcon(icon));
+    button.className = `touch-${entry.name}`;
+    button.ariaLabel = entry.label;
+    button.append(drawIcon(entry.icon));
     controls.append(button);
+    buttons.set(button, entry);
   }
   document.body.append(controls);
 
@@ -44,6 +46,9 @@ export function touchControls(game: Phaser.Game) {
   document.body.append(rotate);
   const portrait = matchMedia('(orientation: portrait)');
 
+  // Phaser has a single touch pointer and also takes touches from outside the canvas, unless prevented.
+  // Without this a thumb on a button blocks the screens' buttons, and the overlay lets taps through.
+  for (const element of [controls, rotate]) element.addEventListener('touchstart', (event) => event.preventDefault(), { passive: false });
   game.events.on('step', () => {
     // Every step, not only on rotation: the level may start while already portrait.
     if (portrait.matches && game.scene.isActive('level')) {
@@ -57,22 +62,24 @@ export function touchControls(game: Phaser.Game) {
   });
 
   // Where each finger that started on a button is now: it may slide to another, or off all of them.
-  const fingers = new Map<number, number>();
-  let held = new Set<number>();
-  const press = (type: string, keyCode: number) => {
-    const key = BUTTONS.find((b) => b.keyCode === keyCode)?.key;
-    window.dispatchEvent(new KeyboardEvent(type, { keyCode, key }));
-  };
+  const fingers = new Map<number, Button | undefined>();
+  let held = new Set<Button>();
+  const press = (type: string, { keyCode, key }: Button) => window.dispatchEvent(new KeyboardEvent(type, { keyCode, key }));
   const sync = () => {
-    const now = new Set([...fingers.values()].filter(Boolean));
-    for (const key of held) if (!now.has(key)) press('keyup', key);
-    for (const key of now) if (!held.has(key)) press('keydown', key);
+    const now = new Set([...fingers.values()].filter((b) => b !== undefined));
+    for (const b of held) if (!now.has(b)) press('keyup', b);
+    for (const b of now) if (!held.has(b)) press('keydown', b);
     held = now;
-    for (const button of controls.querySelectorAll('button')) button.classList.toggle('held', now.has(Number(button.dataset.key)));
+    for (const button of controls.children) button.classList.toggle('held', now.has(buttons.get(button)!));
   };
+  // Phaser forgets its keys on pause, restart and level change: press again the arrows still under a finger.
+  // Not the others: they would jump, swipe or pause by themselves.
+  const repress = () => {
+    for (const b of held) if (b.name === 'left' || b.name === 'right') press('keydown', b);
+  };
+  game.events.once('ready', () => game.scene.getScene('level').events.on('create', repress).on('resume', repress));
   const track = ({ pointerId, clientX, clientY }: PointerEvent) => {
-    const under = document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>('[data-key]');
-    fingers.set(pointerId, Number(under?.dataset.key ?? 0));
+    fingers.set(pointerId, buttons.get(document.elementFromPoint(clientX, clientY)?.closest('button')));
     sync();
   };
   const lift = ({ pointerId }: PointerEvent) => {

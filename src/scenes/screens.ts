@@ -9,7 +9,7 @@ import { isTouch } from '../touch';
 export const PAUSE_KEYS = ['P', 'ESC'];
 const NIGHT = 0x1d2b36;
 const CONTROLS = isTouch
-  ? 'Botones ← →: caminar\nBotón ↑: saltar\nBotón del zarpazo: golpe de gatito'
+  ? 'Botones ← →: caminar\nBotón ↑: saltar\nBotón del zarpazo: golpe de gatito\nBotón de la nota: música\nBotón de las barras: pausa'
   : '← → o A / D: caminar\nEspacio o ↑: saltar\nX: golpe de gatito\nM: música\nP o Esc: pausa';
 
 export class StartScene extends Phaser.Scene {
