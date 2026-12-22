@@ -2,7 +2,7 @@
 // or javascript_tool). It starts a fresh level by itself (`__level`
 // 0 día, 1 tarde, 2 noche) and waits for Panda to hop out of the starting Caja; set
 // `__botFrom = x` (tarde 6300 or 14400,
-// noche 4620, 11180 or 16850: just before a Derrumbe)
+// noche 4620: just before a Derrumbe)
 // first to start further along. `await __bot.done` waits for the Camita (over
 // 2 minutes from the start, so poll `__bot` if the tool times out sooner).
 // Every Corazón lost goes to `__bot.log` with what was near Panda.

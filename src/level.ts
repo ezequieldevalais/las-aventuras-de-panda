@@ -95,9 +95,15 @@ const airTime = (rise: number) => (JUMP_SPEED + Math.sqrt(JUMP_SPEED ** 2 - 2 * 
 // How far a jump from the ground carries.
 const jumpDistance = SPEED * ((2 * JUMP_SPEED) / GRAVITY);
 
-// The Día's Sector de Ramas, between its two Cajas: [x, y, width, floja]. The wide ones hold a Punto de control.
-const RAMAS_DIA = (
-  [
+// The Ramas of a Sector: [x, y, width, floja]. The wide ones hold a Punto de control.
+const ramas = (list: [number, number, number, 'floja'?][]) =>
+  list.map(([x, y, width, floja]) => ({ kind: 'rama' as const, x, y, width, floja: !!floja }));
+
+// Room to stand on a Rama at each side of a Planta con espinas, to land before jumping it.
+const ESPINAS_ROOM = 90;
+
+// The Día's Sector de Ramas, between its two Cajas.
+const RAMAS_DIA = ramas([
     [11000, 390, 160], [11270, 330, 140], [11540, 380, 180, 'floja'], [11840, 310, 160], [12140, 390, 220],
     [12470, 390, 180], [12780, 330, 160, 'floja'], [13060, 380, 140], [13340, 310, 180], [13630, 390, 220],
     [13980, 390, 140], [14240, 330, 180, 'floja'], [14560, 380, 160], [14830, 310, 140], [15100, 390, 220],
@@ -105,8 +111,7 @@ const RAMAS_DIA = (
     [16940, 390, 180], [17230, 330, 160], [17520, 380, 140, 'floja'], [17780, 310, 180], [18100, 390, 220],
     [18430, 390, 140], [18700, 330, 180, 'floja'], [19000, 380, 160], [19300, 310, 140], [19550, 390, 220],
     [19900, 390, 160], [20180, 330, 140, 'floja'], [20460, 380, 180], [20750, 310, 160, 'floja'], [21040, 390, 220],
-  ] as [number, number, number, 'floja'?][]
-).map(([x, y, width, floja]) => ({ kind: 'rama' as const, x, y, width, floja: !!floja }));
+]);
 
 // Time to finish: jumping does not slow Panda, so the walk to the Camita is the floor, about 120 s
 // ((31420 - 120) / 260). Lining up swipes, waiting on Enemigos and getting Churros add to it: 2 to 3 min.
@@ -287,7 +292,11 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
     const before = puntosDeControl.filter((c) => c < from && from - c <= 400);
     check(before.length > 0, `no Punto de control before the Sector de Ramas at ${from}`);
     const inside = puntosDeControl.filter((c) => c >= from && c < to).sort((a, b) => a - b);
-    for (const c of inside) check(alturaEn(data, c) !== undefined, `the Punto de control at ${c} is in the air`);
+    for (const c of inside) {
+      check(alturaEn(data, c) !== undefined, `the Punto de control at ${c} is in the air`);
+      const rama = platforms.find((p) => c >= p.x && c <= p.x + p.width)!;
+      check(!thorns.some((x) => x >= rama.x && x <= rama.x + rama.width), `the Rama of the Punto de control at ${c} has espinas`);
+    }
     const marks = [Math.max(...before), ...inside, to];
     marks.slice(1).forEach((c, i) => {
       check(c - marks[i] <= RAMAS_SIN_CONTROL, `too long without a Punto de control after ${marks[i]}`);
@@ -319,7 +328,14 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
     const covered = puntosDeControl.some((c) => c < start && start - c <= 400);
     check(covered, `no Punto de control before the tramo at ${start}`);
   }
-  for (const x of thorns) check(onPath(x - 30, x + 30), `plant at ${x} is over a Pozo`);
+  for (const x of thorns) {
+    if (!enRamas(data, x)) check(onPath(x - 30, x + 30), `plant at ${x} is over a Pozo`);
+    else {
+      const room = 30 + ESPINAS_ROOM;
+      const ok = platforms.some((p) => !p.floja && x - p.x >= room && p.x + p.width - x >= room);
+      check(ok, `the plant at ${x} is not on a firm Rama with room to jump it`);
+    }
+  }
   const WALKS = [...gatitos, ...ninos, ...arbustos.flatMap(({ x, walk }) => (walk ? [{ fromX: x - walk, toX: x }] : []))];
   for (const { x } of arbustos) check(onPath(x - 36, x + 36), `Arbusto at ${x} is over a Pozo`);
   for (const { fromX, toX } of WALKS) check(onPath(fromX - 18, toX + 18), `Enemigo at ${fromX} walks over a Pozo`);
@@ -545,10 +561,21 @@ const [BAJO, MEDIO, ALTO] = [456, 360, 260];
 const flota = (x: number, y: number) => ({ kind: 'tronco' as const, x, y, width: 130, dx: 40, seconds: 3.4 });
 const roca = (x: number, y: number) => ({ x, y, width: 100 });
 
+// The Noche's Sector de Ramas: more flojas, and Plantas con espinas in the middle of the longest ones.
+const RAMAS_NOCHE = ramas([
+  [11430, 390, 150], [11690, 330, 130, 'floja'], [11940, 390, 260], [12320, 330, 130, 'floja'], [12560, 390, 200],
+  [12890, 330, 130, 'floja'], [13140, 310, 120], [13390, 380, 130, 'floja'], [13640, 390, 260], [14020, 390, 200],
+  [14350, 330, 120, 'floja'], [14600, 390, 120, 'floja'], [14850, 330, 260], [15240, 310, 120, 'floja'], [15470, 390, 200],
+  [15800, 330, 260], [16190, 390, 120, 'floja'], [16440, 330, 120, 'floja'], [16670, 390, 260], [17050, 390, 200],
+  [17390, 330, 130, 'floja'], [17640, 310, 120], [17890, 380, 130, 'floja'], [18140, 330, 260], [18520, 390, 200],
+  [18850, 330, 120, 'floja'], [19100, 390, 260], [19490, 310, 120, 'floja'], [19740, 370, 120, 'floja'], [19980, 390, 200],
+  [20310, 330, 260], [20690, 310, 120, 'floja'],
+]);
+
 const NOCHE: LevelData = {
   width: 31600,
   aguas: [RIO],
-  sectoresDeRamas: [],
+  sectoresDeRamas: [{ x: 11330, width: 9620 }],
   plataformasMoviles: [
     flota(28022, BAJO), flota(28456, MEDIO), flota(28890, ALTO), flota(29324, MEDIO),
     flota(29758, BAJO), flota(30192, MEDIO), flota(30626, ALTO), flota(31060, BAJO),
@@ -563,89 +590,76 @@ const NOCHE: LevelData = {
   ],
   pozos: [
     { x: 1060, width: 150 }, { x: 3390, width: 160 }, { x: 5960, width: 150 }, { x: 8960, width: 150 },
-    { x: 9360, width: 150 }, { x: 12560, width: 170 }, { x: 15110, width: 160 }, { x: 18780, width: 170 },
-    { x: 19200, width: 170 }, { x: 21360, width: 170 }, { x: 23930, width: 160 }, { x: 25980, width: 170 },
+    { x: 9360, width: 150 }, { x: 21360, width: 170 }, { x: 23930, width: 160 }, { x: 25980, width: 170 },
     { x: 26400, width: 170 }, { x: 27600, width: 140 },
-    // Under the second and third climbs.
-    { x: 11500, width: 170 }, { x: 17170, width: 170 },
   ],
   platforms: [
+    ...RAMAS_NOCHE,
     // First climb: three trees over espinas, then over the Derrumbe.
     { kind: 'rama', x: 4720, y: 370, width: 150 },
     { kind: 'rama', x: 4950, y: 290, width: 140 },
     { kind: 'rama', x: 5150, y: 210, width: 130 },
-    // Second climb: four trees, with a Pozo between the second and the third.
-    { kind: 'rama', x: 11300, y: 370, width: 120 },
-    { kind: 'rama', x: 11440, y: 290, width: 140 },
-    { kind: 'rama', x: 11680, y: 290, width: 130 },
-    { kind: 'rama', x: 11870, y: 210, width: 130 },
-    // Third climb: three trees over a Pozo.
-    { kind: 'rama', x: 17000, y: 370, width: 120 },
-    { kind: 'rama', x: 17130, y: 290, width: 180 },
-    { kind: 'rama', x: 17360, y: 210, width: 150 },
     { kind: 'saliente', x: 7720, y: 370, width: 200 },
     { kind: 'rama', x: 8000, y: 290, width: 160 },
   ],
   thorns: [
-    2120, 4390, 8310, 8570, 9720, 10990, 13450, 16470, 17950, 20470, 21800, 23470, 24300, 24840,
+    2120, 4390, 8310, 8570, 9720, 10990, 21800, 23470, 24300, 24840,
     26850,
+    // On the Ramas.
+    12070, 13770, 14980, 15930, 16800, 18270, 19230, 20440,
     // Under the first climb.
     4830, 5060,
   ],
   puntosDeControl: [
-    880, 3180, 4620, 5750, 8750, 11180, 12350, 14900, 16850, 18570, 21150, 23730, 25770, 27030, 27850,
+    880, 3180, 4620, 5750, 8750, 11180, 12660, 14120, 15570, 17150, 18620, 20080, 21150, 23730, 25770,
+    27030, 27850,
   ],
   cajas: [11180, 21150],
-  churros: [{ x: 8080, y: 250 }],
+  churros: [
+    { x: 8080, y: 250 },
+    // In the Sector de Ramas, high over a narrow firm Rama between two flojas.
+    { x: 13200, y: 140 },
+    { x: 17700, y: 140 },
+  ],
   atunes: [
-    ...[530, 6380, 13730, 19630, 25010].flatMap(row),
+    ...[530, 6380, 25010].flatMap(row),
+    // Over every third Rama, clear of the espinas.
+    ...RAMAS_NOCHE.filter((_, i) => i % 3 === 1).map((p) => ({ x: p.x + p.width / 2, y: p.y - 40 })),
     // Over Pozos.
-    ...[1135, 6035, 9435, 15190, 19285, 24010, 26485].flatMap((x) => arc(x, 380, 50)),
+    ...[1135, 6035, 9435, 24010, 26485].flatMap((x) => arc(x, 380, 50)),
     // Over Plantas con espinas.
-    ...[2120, 13450, 21800].flatMap((x) => arc(x, 370, 50)),
+    ...[2120, 21800].flatMap((x) => arc(x, 370, 50)),
     // After the Churro, for the Alas.
     ...arc(8620, 150, 30),
     // Over the high stretches of the river.
     ...[28955, 30690].flatMap((x) => arc(x, 200, 30)),
     // From tree to tree and over each Derrumbe.
-    ...[4800, 11360, 17060].map((x) => ({ x, y: 340 })),
-    ...[5020, 11510, 11745, 17220].map((x) => ({ x, y: 260 })),
-    ...[5215, 11935, 17435].map((x) => ({ x, y: 180 })),
-    ...[5340, 12070, 17600].map((x) => ({ x, y: 190 })),
+    { x: 4800, y: 340 }, { x: 5020, y: 260 }, { x: 5215, y: 180 }, { x: 5340, y: 190 },
   ],
   gatitos: [
     { fromX: 1270, toX: 1370 }, { fromX: 1420, toX: 1520 }, { fromX: 1930, toX: 2030 },
     { fromX: 6170, toX: 6270 }, { fromX: 6590, toX: 6690 }, { fromX: 9170, toX: 9270 },
     { fromX: 9860, toX: 10110 }, { fromX: 10160, toX: 10260 },
-    { fromX: 11690, toX: 11790 }, { fromX: 13690, toX: 13940 },
-    { fromX: 14140, toX: 14240 }, { fromX: 14370, toX: 14620 }, { fromX: 14650, toX: 14750 },
-    { fromX: 15380, toX: 15480 }, { fromX: 16560, toX: 16660 },
-    { fromX: 19010, toX: 19110 }, { fromX: 19430, toX: 19530 }, { fromX: 19590, toX: 19840 },
-    { fromX: 19870, toX: 19970 }, { fromX: 20620, toX: 20870 }, { fromX: 20900, toX: 21000 },
     { fromX: 21610, toX: 21710 }, { fromX: 26210, toX: 26310 }, { fromX: 26660, toX: 26760 },
     { fromX: 27220, toX: 27470 },
   ],
-  arbustos: [{ x: 3010, walk: 200 }, { x: 14080 }],
+  arbustos: [{ x: 3010, walk: 200 }],
   bandurrias: [
     [{ fromX: 6740, toX: 6810 }, { fromX: 6950, toX: 7020 }],
-    [{ fromX: 20020, toX: 20090 }, { fromX: 20230, toX: 20300 }],
   ],
   teros: [
     { x: 2010, y: 170 }, { x: 3630, y: 160 }, { x: 6440, y: 170 }, { x: 8000, y: 160 }, { x: 10240, y: 160 },
   ],
-  chaquetas: [],
-  estorbos: [
-    { kind: 'derrumbe', x: 5340 },
-    { kind: 'derrumbe', x: 12070 },
-    { kind: 'derrumbe', x: 17600 },
-  ],
+  // One guards each Churro of the Ramas, above her head.
+  chaquetas: [{ x: 13270, y: 170 }, { x: 17770, y: 170 }],
+  estorbos: [{ kind: 'derrumbe', x: 5340 }],
   cortadoras: [
-    { fromX: 3890, toX: 4060 }, { fromX: 10500, toX: 10670 }, { fromX: 15970, toX: 16140 },
+    { fromX: 3890, toX: 4060 }, { fromX: 10500, toX: 10670 },
     { fromX: 22970, toX: 23140 },
   ],
-  fogones: [2530, 7390, 13120, 18270, 22210, 25470],
+  fogones: [2530, 7390, 22210, 25470],
   ninos: [
-    { fromX: 490, toX: 710 }, { fromX: 6340, toX: 6560 }, { fromX: 15500, toX: 15720 },
+    { fromX: 490, toX: 710 }, { fromX: 6340, toX: 6560 },
     { fromX: 22510, toX: 22730 }, { fromX: 24970, toX: 25190 },
   ],
   chimangos: [
@@ -653,12 +667,6 @@ const NOCHE: LevelData = {
     // Crosses the first climb.
     { x: 5346, y: 250 },
     { x: 10276, y: 250 },
-    // Crosses the second climb.
-    { x: 12046, y: 250 },
-    { x: 14786, y: 340 },
-    // Crosses the third climb.
-    { x: 17496, y: 250 },
-    { x: 21036, y: 250 },
     { x: 24856, y: 445 },
     { x: 27636, y: 340 },
   ],

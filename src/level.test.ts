@@ -86,12 +86,18 @@ test('un hueco de 70 px entre apoyos todavía se cruza caminando', () => {
 });
 
 test('cada nivel tiene claramente más amenazas que el anterior', () => {
-  const amenazas = (l: typeof tarde) =>
-    [l.pozos, l.thorns, l.gatitos, l.teros, l.arbustos.filter((a) => a.walk), l.bandurrias.flat(), l.ninos, l.chimangos, l.cortadoras, l.fogones]
-      .reduce((total, lista) => total + lista.length, 0);
-  const [dia, deTarde, deNoche] = LEVELS.map(amenazas);
+  // The x of each one.
+  const amenazas = (l: typeof tarde) => [
+    ...[...l.pozos, ...l.arbustos.filter((a) => a.walk), ...l.teros, ...l.chimangos].map(({ x }) => x),
+    ...[...l.gatitos, ...l.bandurrias.flat(), ...l.ninos, ...l.cortadoras].map(({ fromX }) => fromX),
+    ...l.thorns,
+    ...l.fogones,
+  ];
+  const [dia, deTarde, deNoche] = LEVELS.map((l) => amenazas(l).length);
   expect(deTarde).toBeGreaterThanOrEqual(dia + 10);
-  expect(deNoche).toBeGreaterThanOrEqual(deTarde + 10);
+  // Without the Tarde's Sector 2: it is a quiet lake.
+  const [desde, hasta] = tarde.cajas;
+  expect(deNoche).toBeGreaterThanOrEqual(amenazas(tarde).filter((x) => x < desde || x > hasta).length + 10);
 });
 
 // The apoyos of the tramo that leads to the Derrumbe at x.
@@ -116,13 +122,11 @@ test.each([
   }
 });
 
-test('a la noche hay tres tramos, con las tres alturas y peligro debajo de alguno', () => {
-  const tramos = noche.estorbos
-    .filter((e) => e.kind === 'derrumbe')
-    .map(({ x }) => tramoHasta(noche, x));
-  expect(tramos.map((t) => t.length)).toEqual([3, 4, 3]);
-  expect(new Set(tramos.flat().map((p) => p.y)).size).toBe(3);
-  expect(noche.pozos.some((z) => tramos.flat().some((p) => p.x < z.x + z.width && p.x + p.width > z.x))).toBe(true);
+test('a la noche queda un tramo, con las tres alturas y espinas debajo', () => {
+  const [tramo, ...otros] = noche.estorbos.filter((e) => e.kind === 'derrumbe').map(({ x }) => tramoHasta(noche, x));
+  expect(otros).toEqual([]);
+  expect(new Set(tramo.map((p) => p.y)).size).toBe(3);
+  expect(noche.thorns.some((x) => tramo.some((p) => x > p.x && x < p.x + p.width))).toBe(true);
 });
 
 test.each(LEVELS)('las Cajas de $name están en los Puntos de control más cercanos a un tercio y a dos tercios', (level) => {
@@ -213,4 +217,42 @@ test('un Churro de las Ramas fuera del alcance de un salto sin Alas de vampiro s
 test('una Chaqueta amarilla de las Ramas no baja hasta Panda parada en la Rama', () => {
   const [{ x }] = churrosDeRamas;
   expect(control({ chaquetas: [{ x, y: 260 }] })).toThrow('the Chaqueta');
+});
+
+const [ramasNoche] = noche.sectoresDeRamas;
+const enLaNoche = (x: number) => x > ramasNoche.x && x < ramasNoche.x + ramasNoche.width;
+const controlNoche = (changes: Partial<typeof noche>) => () => defineLevel('noche', { ...noche, ...changes });
+const ramasDeNoche = noche.platforms.filter((p) => enLaNoche(p.x));
+const sobreLaRama = (p: (typeof ramasDeNoche)[number]) => noche.thorns.filter((x) => x > p.x && x < p.x + p.width);
+
+test('el Sector 2 de la noche es de Ramas, con espinas sobre algunas y más flojas que en el día', () => {
+  const [primera, segunda] = noche.cajas;
+  expect(ramasNoche.x).toBeGreaterThan(primera);
+  expect(ramasNoche.x + ramasNoche.width).toBeLessThan(segunda);
+  expect(ramasDeNoche.filter((p) => sobreLaRama(p).length).length).toBeGreaterThan(3);
+  expect(ramasDeNoche.filter((p) => p.floja).length).toBeGreaterThan(flojas.length);
+});
+
+test('la noche tiene dos Churros en las Ramas, cada uno con su Chaqueta amarilla al lado', () => {
+  const churros = noche.churros.filter(({ x }) => enLaNoche(x));
+  expect(churros).toHaveLength(2);
+  for (const c of churros) expect(noche.chaquetas.some((w) => Math.abs(w.x - c.x) <= 100 && Math.abs(w.y - c.y) <= 60)).toBe(true);
+});
+
+const ancha = ramasDeNoche.find((p) => sobreLaRama(p).length)!;
+const floja = ramasDeNoche.find((p) => p.floja)!;
+
+test.each([
+  ['en el aire', ancha.x - 40],
+  ['en la punta de una Rama, sin lugar para caer antes de saltarlas', ancha.x + 60],
+  ['sobre una Rama floja', floja.x + floja.width / 2],
+])('unas espinas %s se rechazan', (_where, x) => {
+  expect(controlNoche({ thorns: [...noche.thorns, x] })).toThrow('plant');
+});
+
+test('un Punto de control sobre una Rama con espinas se rechaza, aunque esté lejos de la planta', () => {
+  const larga = { ...ancha, width: 500 };
+  const platforms = noche.platforms.map((p) => (p === ancha ? larga : p));
+  const puntosDeControl = [...noche.puntosDeControl, ancha.x + 400];
+  expect(controlNoche({ platforms, puntosDeControl })).toThrow('has espinas');
 });
