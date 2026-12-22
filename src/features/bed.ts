@@ -1,5 +1,6 @@
 import { BED_X, GROUND_Y } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
+import { ronroneo } from '../sounds';
 
 // x, y is the middle of the bottom edge.
 export function drawCamita(scene: Phaser.Scene, x: number, y: number) {
@@ -22,6 +23,7 @@ export default function bed(level: LevelScene) {
   level.physics.add.overlap(level.panda, zone, () => {
     if (level.rules.won) return;
     level.rules.reachBed();
+    ronroneo(level);
     level.panda.sleepAt(BED_X, GROUND_Y - 40);
     const zzz = level.add
       .text(BED_X + 30, GROUND_Y - 80, 'Zzz', { fontSize: '28px', color: '#1c1c22' })

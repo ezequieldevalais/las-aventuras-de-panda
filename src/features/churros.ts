@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { CHURROS } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
+import { salto } from '../sounds';
 
 const FLAP_SPEED = 500;
 const GLIDE_SPEED = 90;
@@ -26,6 +27,7 @@ export default function churros(level: LevelScene) {
     if (!rules.flap()) return;
     panda.setVelocityY(-FLAP_SPEED);
     flapMs = 200;
+    salto(level);
   };
 
   level.onUpdate((_time, delta) => {

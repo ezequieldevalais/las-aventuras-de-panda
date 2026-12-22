@@ -1,6 +1,7 @@
 import { CHECKPOINTS, GROUND_Y, HEIGHT } from '../level';
 import { MAX_HEARTS } from '../rules';
 import type { LevelScene } from '../scenes/LevelScene';
+import { maullido } from '../sounds';
 
 // Corazones on screen, invulnerability blink, Puntos de control and falling into a Pozo.
 export default function health(level: LevelScene) {
@@ -19,6 +20,7 @@ export default function health(level: LevelScene) {
 
     if (panda.y > HEIGHT + 40) {
       const outcome = rules.fall();
+      if (outcome !== 'ignored') maullido(level);
       if (outcome === 'respawn') panda.body!.reset(rules.checkpointX, GROUND_Y - 40);
       if (outcome === 'restart') level.scene.restart();
     }
