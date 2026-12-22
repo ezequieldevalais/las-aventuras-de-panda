@@ -1,4 +1,5 @@
 import { PALETTE, SHINE } from '../art/atun';
+import { pixelText } from '../art/text';
 import { animate } from '../art/texture';
 import { ATUNES, WIDTH } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
@@ -20,10 +21,12 @@ export default function atunes(level: LevelScene) {
   });
 
   level.add.image(WIDTH - 90, 36, 'atun-0').setScrollFactor(0).setDepth(100);
-  const count = level.add
-    .text(WIDTH - 66, 36, '0', { fontSize: '32px', color: '#1c1c22', stroke: '#ffffff', strokeThickness: 4 })
-    .setOrigin(0, 0.5)
-    .setScrollFactor(0)
-    .setDepth(100);
-  level.onUpdate(() => count.setText(String(rules.atunes)));
+  let shown = -1;
+  let count: Phaser.GameObjects.Image | undefined;
+  level.onUpdate(() => {
+    if (shown === rules.atunes) return;
+    shown = rules.atunes;
+    count?.destroy();
+    count = pixelText(level, WIDTH - 66, 36, String(shown), 2, 0x1c1c22).setOrigin(0, 0.5).setScrollFactor(0).setDepth(100);
+  });
 }
