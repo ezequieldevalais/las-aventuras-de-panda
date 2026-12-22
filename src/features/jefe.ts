@@ -10,6 +10,7 @@ import { alturaEn, HEIGHT, WIDTH } from '../level';
 import { CAMBIO_MS, GOLPES_POR_FASE, type Pelea } from '../pelea';
 import type { LevelScene } from '../scenes/LevelScene';
 import { boing, bufido, pum } from '../sounds';
+import { isTouch } from '../touch';
 
 // The fight with the Jefe: the Arena and the marker are for any of them; the rest, for the Cóndor.
 export default function jefe(level: LevelScene) {
@@ -28,10 +29,12 @@ export default function jefe(level: LevelScene) {
 
   // The golpes left, at the top. Returns how to redraw it.
   const marker = (name: string, pelea: Pelea) => {
+    // On touch the Atún counter is at the top centre: under it.
+    const top = isTouch ? 66 : 22;
     const parts = [
-      pixelText(level, WIDTH / 2, 22, name, 2),
+      pixelText(level, WIDTH / 2, top, name, 2),
       ...Array.from({ length: GOLPES_POR_FASE }, (_, i) =>
-        level.add.rectangle(WIDTH / 2 + (i - (GOLPES_POR_FASE - 1) / 2) * 30, 52, 20, 20).setStrokeStyle(4, 0x1c1c22),
+        level.add.rectangle(WIDTH / 2 + (i - (GOLPES_POR_FASE - 1) / 2) * 30, top + 30, 20, 20).setStrokeStyle(4, 0x1c1c22),
       ),
     ];
     for (const part of parts) part.setScrollFactor(0).setDepth(100);
