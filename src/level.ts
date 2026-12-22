@@ -203,11 +203,20 @@ const DIA: LevelData = {
 export const enRamas = ({ sectoresDeRamas }: Pick<LevelData, 'sectoresDeRamas'>, x: number) =>
   sectoresDeRamas.some((s) => x >= s.x && x < s.x + s.width);
 
-// The height of the path at x: in a Sector de Ramas, that of the firm Rama there (undefined over none).
-export function alturaEn(data: Pick<LevelData, 'sectoresDeRamas' | 'platforms'>, x: number) {
-  if (!enRamas(data, x)) return GROUND_Y;
+const enAgua = ({ aguas }: Pick<LevelData, 'aguas'>, x: number) => aguas.some((a) => x >= a.x && x < a.x + a.width);
+
+// Where the path has a gap too wide to jump: a Sector de Ramas or the Agua.
+export const enHueco = (data: Pick<LevelData, 'sectoresDeRamas' | 'aguas'>, x: number) => enRamas(data, x) || enAgua(data, x);
+
+// What holds still at x over such a gap: the firm Ramas, or the rocas.
+const firmes = (data: Pick<LevelData, 'sectoresDeRamas' | 'platforms' | 'rocas'>, x: number) =>
+  enRamas(data, x) ? data.platforms.filter((p) => !p.floja) : data.rocas;
+
+// The height of the path at x: over a gap, that of the firm support there (undefined over none).
+export function alturaEn(data: Pick<LevelData, 'sectoresDeRamas' | 'aguas' | 'platforms' | 'rocas'>, x: number) {
+  if (!enHueco(data, x)) return GROUND_Y;
   // Half of Panda's body from either tip, so she stands on it.
-  return data.platforms.find((p) => !p.floja && x - 26 >= p.x && x + 26 <= p.x + p.width)?.y;
+  return firmes(data, x).find((p) => x - 26 >= p.x && x + 26 <= p.x + p.width)?.y;
 }
 
 // Something to stand on, with its height above the path.
@@ -258,6 +267,8 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
   for (const { x: from, width } of aguas) {
     const to = from + width;
     check(puntosDeControl.some((c) => c < from && from - c <= 400), `no Punto de control before the Agua at ${from}`);
+    for (const c of puntosDeControl.filter((c) => c >= from && c < to))
+      check(alturaEn(data, c) !== undefined, `the Punto de control at ${c} is in the air`);
     // Every jump from one support to the next must work wherever the two happen to be.
     const shore = { kind: 'shore', x: 0, width: 0, y: GROUND_Y, dx: 0, dy: 0 };
     const supports = [
@@ -293,7 +304,7 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
       check(c - marks[i] <= RAMAS_SIN_CONTROL, `too long without a Punto de control after ${marks[i]}`);
     });
   }
-  for (const x of cajas) check(!enRamas(data, x), `the Caja at ${x} is not on firm ground`);
+  for (const x of cajas) check(onPath(x), `the Caja at ${x} is not on firm ground`);
   const hazards = [...gaps.map((g) => [g.x, g.x + g.width]), ...thorns.map((x) => [x - 30, x + 30])];
   // The x of the first apoyo of the chain that leads to x.
   function tramoStart(x: number) {
@@ -329,17 +340,18 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
   }
   // A standing Panda's body is 52 tall.
   for (const { x, y } of churros) {
-    // The sachet's zone reaches 22 below it: a jump straight up from a firm Rama must touch that.
-    const ok = enRamas(data, x)
-      ? platforms.some((p) => !p.floja && x >= p.x && x <= p.x + p.width && p.y > y && canRise(p.y - 52 - (y + 22)))
+    // The sachet's zone reaches 22 below it: a jump straight up from a firm support must touch that.
+    const ok = enHueco(data, x)
+      ? firmes(data, x).some((p) => x >= p.x && x <= p.x + p.width && p.y > y && canRise(p.y - 52 - (y + 22)))
       : onPath(x);
     check(ok, `the Churro at ${x} is out of reach`);
   }
-  // Over the Ramas, a Chaqueta amarilla stays above whoever waits there: its flight and body reach 74 to each side and 42 down.
-  for (const { x, y } of chaquetas.filter((c) => enRamas(data, c.x)))
+  // Over a gap, a Chaqueta amarilla stays above whoever waits there: its flight and body reach 74 to each side and 42 down.
+  const supports = [...platforms, ...rocas, ...plataformasMoviles.map((p) => ({ ...p, width: p.width + (p.dx ?? 0) }))];
+  for (const { x, y } of chaquetas.filter((c) => enHueco(data, c.x)))
     check(
-      platforms.every((p) => p.x >= x + 74 || p.x + p.width <= x - 74 || y + 42 <= p.y - 52),
-      `the Chaqueta at ${x} comes down on a Rama`,
+      supports.every((p) => p.x >= x + 74 || p.x + p.width <= x - 74 || y + 42 <= p.y - 52),
+      `the Chaqueta at ${x} comes down on a support`,
     );
   for (const { x } of teros) check(onPath(x), `something at ${x} is over a Pozo`);
   for (const { x, y } of atunes) {
@@ -355,7 +367,7 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
   }
   for (const c of [START_X, ...puntosDeControl]) {
     const safe =
-      (enRamas(data, c) || onPath(c - 40, c + 40)) &&
+      (enHueco(data, c) || onPath(c - 40, c + 40)) &&
       thorns.every((x) => Math.abs(x - c) >= 150) &&
       WALKS.every(({ fromX, toX }) => c <= fromX - 150 || c >= toX + 150) &&
       teros.every(({ x }) => Math.abs(x - c) >= 300) &&
@@ -435,23 +447,29 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
 // A Chimango meets Panda at about its x - 296: at y 445 she jumps over it; at 340 and 250 she stays down,
 // so nothing to jump goes near that spot.
 
-// The lago Nahuel Huapi: a short stretch before the Camita.
-const LAGO = { x: 30000, width: 1330 };
-const kayak = (x: number) => ({ kind: 'kayak' as const, x, y: 460, width: 130, dx: 70, seconds: 3.2 });
-const tabla = (x: number) => ({ kind: 'tabla' as const, x, y: 420, width: 110, dy: 40, seconds: 2.6 });
+// The lago Nahuel Huapi, the whole Sector 2: calm, its Plataformas móviles barely move.
+const LAGO = { x: 9850, width: 11460 };
+const kayak = (x: number) => ({ kind: 'kayak' as const, x, y: 460, width: 130, dx: 40, seconds: 3.2 });
+const tabla = (x: number) => ({ kind: 'tabla' as const, x, y: 420, width: 110, dy: 20, seconds: 2.6 });
+// Nine stretches of two kayak and tabla pairs, with a wide roca between one and the next, to rest on.
+const TRAMOS_LAGO = Array.from({ length: 9 }, (_, i) => LAGO.x + 100 + i * 1300);
+const ROCAS_LAGO = TRAMOS_LAGO.slice(1).map((x) => ({ x: x - 340, y: 420, width: 240 }));
+// In the middle one, a still roca instead of the first tabla: from it, straight up to the Churro.
+const ROCA_CHURRO = { x: TRAMOS_LAGO[4] + 260, y: 420, width: 110 };
 
 const TARDE: LevelData = {
   width: 31600,
   aguas: [LAGO],
   sectoresDeRamas: [],
-  plataformasMoviles: [kayak(30085), tabla(30370), kayak(30565), tabla(30850), kayak(31045)],
-  rocas: [],
+  plataformasMoviles: TRAMOS_LAGO.flatMap((x) => [kayak(x), tabla(x + 260), kayak(x + 480), tabla(x + 740)]).filter(
+    (p) => p.x !== ROCA_CHURRO.x,
+  ),
+  rocas: [...ROCAS_LAGO, ROCA_CHURRO],
   cascadas: [],
   pozos: [
     { x: 1130, width: 130 }, { x: 3440, width: 140 }, { x: 6040, width: 150 }, { x: 9220, width: 140 },
-    { x: 9690, width: 140 }, { x: 10110, width: 140 }, { x: 12510, width: 140 }, { x: 13140, width: 160 },
-    { x: 17010, width: 150 }, { x: 19190, width: 150 }, { x: 21700, width: 160 }, { x: 24610, width: 140 },
-    { x: 27040, width: 140 }, { x: 27520, width: 160 }, { x: 27960, width: 160 },
+    { x: 21700, width: 160 }, { x: 24610, width: 140 }, { x: 27040, width: 140 }, { x: 27520, width: 160 },
+    { x: 27960, width: 160 },
   ],
   platforms: [
     // First climb: two trees, then over the Derrumbe.
@@ -459,80 +477,68 @@ const TARDE: LevelData = {
     { kind: 'rama', x: 6890, y: 290, width: 140 },
     { kind: 'saliente', x: 8410, y: 370, width: 200 },
     { kind: 'rama', x: 8690, y: 290, width: 160 },
-    // Second climb: three trees, then over the Derrumbe.
-    { kind: 'rama', x: 14700, y: 370, width: 140 },
-    { kind: 'rama', x: 14950, y: 290, width: 130 },
-    { kind: 'rama', x: 15190, y: 290, width: 130 },
-    { kind: 'rama', x: 16390, y: 370, width: 200 },
     { kind: 'saliente', x: 26230, y: 370, width: 200 },
     { kind: 'rama', x: 26510, y: 290, width: 160 },
   ],
   thorns: [
-    1880, 2690, 4860, 10460, 11040, 11600, 14200, 15670, 18680, 19580, 20130, 20690, 23440, 25050,
-    28330, 29080,
+    1880, 2690, 4860, 23440, 25050, 28330, 29080,
   ],
   puntosDeControl: [
-    900, 3210, 5800, 9020, 9460, 12270, 16780, 18960, 21460, 24380, 26840, 27280, 29850,
+    900, 3210, 5800, 9020, 9460,
+    // In the lago, on each wide roca.
+    ...ROCAS_LAGO.map((r) => r.x + r.width / 2),
+    21460, 24380, 26840, 27280, 29850,
   ],
   cajas: [9460, 21460],
-  churros: [{ x: 8770, y: 250 }, { x: 26590, y: 250 }],
+  churros: [{ x: 8770, y: 250 }, { x: ROCA_CHURRO.x + 55, y: 230 }, { x: 26590, y: 250 }],
   atunes: [
-    ...[530, 6470, 11220, 15970, 22140, 29380].flatMap(row),
+    ...[530, 6470, 22140, 29380, 30500].flatMap(row),
     // Over Pozos.
-    ...[1195, 6115, 10180, 13220, 19265, 24680, 28040].flatMap((x) => arc(x, 380, 50)),
+    ...[1195, 6115, 24680, 28040].flatMap((x) => arc(x, 380, 50)),
     // Over Plantas con espinas.
-    ...[1880, 14200, 20690, 29080].flatMap((x) => arc(x, 370, 50)),
+    ...[1880, 29080].flatMap((x) => arc(x, 370, 50)),
     // From tree to tree and over each Derrumbe.
-    ...[6710, 14770].map((x) => ({ x, y: 340 })),
-    ...[6960, 15015, 15255].map((x) => ({ x, y: 260 })),
-    ...[7100, 15400].map((x) => ({ x, y: 200 })),
+    { x: 6710, y: 340 },
+    { x: 6960, y: 260 },
+    { x: 7100, y: 200 },
     // After each Churro, for the Alas.
     ...[9310, 27130].flatMap((x) => arc(x, 150, 30)),
-    // Over the lago.
-    ...[30370, 30850].flatMap((x) => arc(x + 55, 350, 40)),
+    // Over the lago: the first tabla of every other stretch.
+    ...TRAMOS_LAGO.filter((_, i) => i % 2 === 1).flatMap((x) => arc(x + 315, 350, 40)),
   ],
   gatitos: [
     { fromX: 490, toX: 740 }, { fromX: 1320, toX: 1420 }, { fromX: 2150, toX: 2250 },
     { fromX: 3690, toX: 3790 }, { fromX: 5240, toX: 5490 }, { fromX: 6430, toX: 6680 },
-    { fromX: 8290, toX: 8390 }, { fromX: 9890, toX: 9990 }, { fromX: 10620, toX: 10870 },
-    { fromX: 11860, toX: 12110 }, { fromX: 12980, toX: 13080 }, { fromX: 14290, toX: 14390 },
-    { fromX: 14940, toX: 15040 }, { fromX: 15930, toX: 16180 }, { fromX: 18140, toX: 18240 },
-    { fromX: 19710, toX: 19960 }, { fromX: 22100, toX: 22350 }, { fromX: 23820, toX: 24070 },
+    { fromX: 8290, toX: 8390 }, { fromX: 22100, toX: 22350 }, { fromX: 23820, toX: 24070 },
     { fromX: 24860, toX: 24960 }, { fromX: 26110, toX: 26210 }, { fromX: 27740, toX: 27840 },
     { fromX: 28480, toX: 28730 }, { fromX: 29340, toX: 29590 },
   ],
-  arbustos: [{ x: 3020, walk: 200 }, { x: 12910 }, { x: 20460, walk: 200 }],
+  arbustos: [{ x: 3020, walk: 200 }],
   bandurrias: [
     [{ fromX: 7850, toX: 7920 }, { fromX: 8060, toX: 8130 }],
-    [{ fromX: 18320, toX: 18390 }],
   ],
   teros: [
     { x: 590, y: 160 }, { x: 2190, y: 170 }, { x: 3950, y: 170 }, { x: 5160, y: 170 }, { x: 7760, y: 170 },
   ],
-  chaquetas: [],
+  // Guards the Churro of the lago, above whoever stands on its roca.
+  chaquetas: [{ x: ROCA_CHURRO.x + 125, y: 260 }],
   estorbos: [
     { kind: 'tronco', x: 1560 },
     { kind: 'derrumbe', x: 7100 },
-    { kind: 'derrumbe', x: 15400 },
     { kind: 'piedra', x: 23120 },
   ],
   // Each Cortadora mows back and forth between fromX and toX.
-  cortadoras: [{ fromX: 4340, toX: 4510 }, { fromX: 13670, toX: 13840 }, { fromX: 22620, toX: 22790 }],
+  cortadoras: [{ fromX: 4340, toX: 4510 }, { fromX: 22620, toX: 22790 }],
   // Centre of each Fogón, with open path around it to wait and jump.
-  fogones: [7480, 17570, 25490],
+  fogones: [7480, 25490],
   // Each Niño waits at toX and chases Panda without leaving fromX..toX.
   ninos: [
-    { fromX: 3850, toX: 4070 }, { fromX: 11180, toX: 11400 }, { fromX: 17900, toX: 18120 },
-    { fromX: 25810, toX: 26030 },
+    { fromX: 3850, toX: 4070 }, { fromX: 25810, toX: 26030 },
   ],
   // Where each takes off, flying left in a straight line at height y.
   chimangos: [
     { x: 2696, y: 445 },
     { x: 5666, y: 340 },
-    { x: 11046, y: 250 },
-    // Crosses the second climb at the height of its high Ramas.
-    { x: 15406, y: 250 },
-    { x: 20136, y: 340 },
     { x: 24246, y: 250 },
     { x: 28906, y: 340 },
   ],

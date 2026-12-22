@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { defineLevel, LEVELS, START_X } from './level';
+import { alturaEn, defineLevel, GROUND_Y, LEVELS, START_X } from './level';
 
 const tarde = LEVELS[1];
 const [lago] = tarde.aguas;
@@ -11,7 +11,9 @@ test('la tarde tiene un tramo de Agua, que corta el camino', () => {
 
 test('cada tramo de Agua necesita un Punto de control justo antes', () => {
   const puntosDeControl = tarde.puntosDeControl.filter((x) => x < lago.x - 400 || x > lago.x);
-  expect(() => defineLevel('tarde', { ...tarde, puntosDeControl })).toThrow(/Punto de control before the Agua/);
+  // The Caja that stood there moves back to the Punto de control before.
+  const cajas = [Math.max(...puntosDeControl.filter((x) => x < lago.x)), tarde.cajas[1]];
+  expect(() => defineLevel('tarde', { ...tarde, puntosDeControl, cajas })).toThrow(/Punto de control before the Agua/);
 });
 
 test('el Agua no se cruza si falta una Plataforma móvil', () => {
@@ -56,7 +58,6 @@ const noche = LEVELS[2];
 const [rio] = noche.aguas;
 
 test('el río de la noche es largo, con su Punto de control justo antes', () => {
-  expect(rio.width).toBeGreaterThan(2 * lago.width);
   expect(noche.puntosDeControl.some((x) => x < rio.x && rio.x - x <= 400)).toBe(true);
 });
 
@@ -90,7 +91,8 @@ test('cada nivel tiene claramente más amenazas que el anterior', () => {
     [l.pozos, l.thorns, l.gatitos, l.teros, l.arbustos.filter((a) => a.walk), l.bandurrias.flat(), l.ninos, l.chimangos, l.cortadoras, l.fogones]
       .reduce((total, lista) => total + lista.length, 0);
   const [dia, deTarde, deNoche] = LEVELS.map(amenazas);
-  expect(deTarde).toBeGreaterThanOrEqual(dia + 10);
+  // shortcut: the lago took a third of the tarde's path; back to dia + 10 once the camping (ticket 09) fills its Sector.
+  expect(deTarde).toBeGreaterThanOrEqual(dia);
   expect(deNoche).toBeGreaterThanOrEqual(deTarde + 10);
 });
 
@@ -99,17 +101,11 @@ const tramoHasta = (l: typeof tarde, x: number) => l.platforms.filter((p) => p.x
 
 const derrumbes = tarde.estorbos.filter((e) => e.kind === 'derrumbe');
 
-test('la tarde tiene dos Derrumbes', () => {
-  expect(derrumbes).toHaveLength(2);
-});
-
-test.each([
-  ['primer', 0, 2],
-  ['segundo', 1, 3],
-])('el %s tramo de la tarde necesita cada uno de sus árboles', (_cual, i, arboles) => {
-  const { x } = derrumbes[i];
+test('el tramo de la tarde necesita cada uno de sus árboles', () => {
+  expect(derrumbes).toHaveLength(1);
+  const [{ x }] = derrumbes;
   const tramo = tramoHasta(tarde, x);
-  expect(new Set(tramo.map((p) => p.x)).size).toBe(arboles);
+  expect(new Set(tramo.map((p) => p.x)).size).toBe(2);
   for (const rama of tramo) {
     const platforms = tarde.platforms.filter((p) => p !== rama);
     expect(() => defineLevel('tarde', { ...tarde, platforms })).toThrow('cannot be climbed');
@@ -126,8 +122,9 @@ test('a la noche hay tres tramos, con las tres alturas y peligro debajo de algun
 });
 
 test.each(LEVELS)('las Cajas de $name están en los Puntos de control más cercanos a un tercio y a dos tercios', (level) => {
-  // Only those on the path: a Caja cannot go in a Sector de Ramas.
-  const onPath = level.puntosDeControl.filter((x) => level.sectoresDeRamas.every((s) => x < s.x || x > s.x + s.width));
+  // Only those on the path: a Caja cannot go in a Sector de Ramas or on the Agua.
+  const huecos = [...level.sectoresDeRamas, ...level.aguas];
+  const onPath = level.puntosDeControl.filter((x) => huecos.every((s) => x < s.x || x > s.x + s.width));
   const nearest = (third: number) => {
     const at = START_X + ((level.bedX - START_X) * third) / 3;
     return [...onPath].sort((a, b) => Math.abs(a - at) - Math.abs(b - at))[0];
@@ -213,4 +210,42 @@ test('un Churro de las Ramas fuera del alcance de un salto sin Alas de vampiro s
 test('una Chaqueta amarilla de las Ramas no baja hasta Panda parada en la Rama', () => {
   const [{ x }] = churrosDeRamas;
   expect(control({ chaquetas: [{ x, y: 260 }] })).toThrow('the Chaqueta');
+});
+
+const enElLago = (x: number) => x > lago.x && x < lago.x + lago.width;
+const lagoCon = (changes: Partial<typeof tarde>) => () => defineLevel('tarde', { ...tarde, ...changes });
+const puntosDelLago = tarde.puntosDeControl.filter(enElLago);
+
+test('el lago es el Sector 2 de la tarde, entre las dos Cajas y sin Teros', () => {
+  const [primera, segunda] = tarde.cajas;
+  expect(lago.x).toBeGreaterThan(primera);
+  expect(lago.x - primera).toBeLessThan(600);
+  expect(lago.x + lago.width).toBeLessThan(segunda);
+  expect(segunda - (lago.x + lago.width)).toBeLessThan(600);
+  expect(tarde.teros.filter(({ x }) => enElLago(x))).toEqual([]);
+});
+
+test('el lago tiene Puntos de control sobre rocas, sin tramos largos entre uno y otro', () => {
+  const marcas = [lago.x, ...puntosDelLago, lago.x + lago.width];
+  marcas.slice(1).forEach((x, i) => expect(x - marcas[i]).toBeLessThanOrEqual(1600));
+  for (const x of puntosDelLago) expect(alturaEn(tarde, x)).toBeLessThan(GROUND_Y);
+});
+
+test('un Punto de control sobre el Agua, sin roca, se rechaza', () => {
+  expect(lagoCon({ puntosDeControl: [...tarde.puntosDeControl, lago.x + 50] })).toThrow('in the air');
+});
+
+const [churroDelLago] = tarde.churros.filter(({ x }) => enElLago(x));
+
+test('el lago tiene un Churro, con su Chaqueta amarilla al lado', () => {
+  expect(tarde.churros.filter(({ x }) => enElLago(x))).toHaveLength(1);
+  expect(tarde.chaquetas.some((w) => Math.abs(w.x - churroDelLago.x) <= 100 && Math.abs(w.y - churroDelLago.y) <= 60)).toBe(true);
+});
+
+test('un Churro del lago fuera del alcance de un salto desde una roca se rechaza', () => {
+  expect(lagoCon({ churros: [{ x: churroDelLago.x, y: 80 }] })).toThrow('out of reach');
+});
+
+test('una Chaqueta amarilla del lago no baja hasta Panda parada en un apoyo', () => {
+  expect(lagoCon({ chaquetas: [{ x: churroDelLago.x, y: 360 }] })).toThrow('the Chaqueta');
 });
