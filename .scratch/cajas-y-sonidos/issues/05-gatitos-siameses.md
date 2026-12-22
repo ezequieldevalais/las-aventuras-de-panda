@@ -4,8 +4,12 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Cuerpo crema; cara, orejas, patas y cola marrón oscuro; ojos celestes, en todas sus animaciones.
-- [ ] Se mueven, se esconden en los Arbustos y se duermen igual que hoy.
-- [ ] Probado en Chrome, también de noche.
+- [x] Cuerpo crema; cara, orejas, patas y cola marrón oscuro; ojos celestes, en todas sus animaciones.
+- [x] Se mueven, se esconden en los Arbustos y se duermen igual que hoy.
+- [x] Probado en Chrome, también de noche.
+
+## Answer
+
+Hecho en la rama `cajas-y-sonidos`; tests en verde y el bot llega a la Camita en los tres niveles.
