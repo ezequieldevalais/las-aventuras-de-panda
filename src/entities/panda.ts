@@ -34,16 +34,16 @@ export class Panda extends Phaser.Physics.Arcade.Sprite {
   }
 
   control(enabled: boolean) {
-    if (!enabled) return;
     const { left, right, up, space } = this.cursors;
+    // Read every frame, even without control, so no key keeps a stale "just pressed" flag.
+    const pressedSpace = Phaser.Input.Keyboard.JustDown(space);
+    const pressedUp = Phaser.Input.Keyboard.JustDown(up);
+    if (!enabled) return;
     const dir = Number(right.isDown || this.wasd.D.isDown) - Number(left.isDown || this.wasd.A.isDown);
     this.setVelocityX(dir * SPEED);
     if (dir) this.setFlipX(dir < 0);
     this.animateMove(dir);
 
-    // Both keys are read every frame so neither keeps a stale "just pressed" flag.
-    const pressedSpace = Phaser.Input.Keyboard.JustDown(space);
-    const pressedUp = Phaser.Input.Keyboard.JustDown(up);
     if (!pressedSpace && !pressedUp) return;
     if (this.body!.blocked.down) {
       this.setVelocityY(-JUMP_SPEED);

@@ -5,18 +5,18 @@ import Phaser from 'phaser';
 const audio = (scene: Phaser.Scene) => (scene.sound as Phaser.Sound.WebAudioSoundManager).context;
 
 // A gain that fades in and out over `seconds`, plugged into the speakers.
-function envelope(ctx: AudioContext, seconds: number, volume: number) {
+export function envelope(ctx: AudioContext, seconds: number, volume: number, attack = seconds * 0.1) {
   const gain = ctx.createGain();
   const now = ctx.currentTime;
   gain.gain.setValueAtTime(0, now);
-  gain.gain.linearRampToValueAtTime(volume, now + seconds * 0.1);
+  gain.gain.linearRampToValueAtTime(volume, now + attack);
   gain.gain.linearRampToValueAtTime(0, now + seconds);
   gain.connect(ctx.destination);
   return gain;
 }
 
 // An oscillator gliding through `pitches`, evenly spaced over `seconds`.
-function tone(ctx: AudioContext, type: OscillatorType, pitches: number[], seconds: number) {
+export function tone(ctx: AudioContext, type: OscillatorType, pitches: number[], seconds: number) {
   const osc = ctx.createOscillator();
   const now = ctx.currentTime;
   osc.type = type;
@@ -51,13 +51,13 @@ export function bufido(scene: Phaser.Scene) {
   noise(ctx, seconds).connect(sharp);
 }
 
-// The Golpe de gatito reaching a bicho.
+// The Golpe de gatito reaching an Enemigo or a Bandurria.
 export function pum(scene: Phaser.Scene) {
   const ctx = audio(scene);
   tone(ctx, 'sine', [180, 45], 0.18).connect(envelope(ctx, 0.18, 0.6));
 }
 
-// Panda bouncing off a bicho.
+// Panda bouncing off an Enemigo or a Bandurria.
 export function boing(scene: Phaser.Scene) {
   const ctx = audio(scene);
   tone(ctx, 'triangle', [160, 620, 320, 520, 400], 0.3).connect(envelope(ctx, 0.3, 0.3));

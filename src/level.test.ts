@@ -128,6 +128,8 @@ test.each(LEVELS)('las Cajas de $name están en los Puntos de control más cerca
 test.each([
   ['un nivel con una sola Caja', [tarde.cajas[0]], /two Cajas/],
   ['una Caja fuera de un Punto de control', [tarde.cajas[0], tarde.cajas[1] + 10], /Caja at .* Punto de control/],
+  ['las dos Cajas en el mismo lugar', [tarde.cajas[0], tarde.cajas[0]], /different and in path order/],
+  ['las Cajas en orden inverso', [tarde.cajas[1], tarde.cajas[0]], /different and in path order/],
 ])('el control del nivel rechaza: %s', (_what, cajas, error) => {
   expect(() => defineLevel('tarde', { ...tarde, cajas })).toThrow(error);
 });

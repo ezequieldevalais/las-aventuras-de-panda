@@ -5,6 +5,7 @@ import { drawCamita } from '../features/bed';
 import { HEIGHT, LEVELS, WIDTH } from '../level';
 import type { Rules } from '../rules';
 
+export const PAUSE_KEYS = ['P', 'ESC'];
 const NIGHT = 0x1d2b36;
 const CONTROLS = '← → o A / D: caminar\nEspacio o ↑: saltar\nX: golpe de gatito\nM: música\nP o Esc: pausa';
 
@@ -39,7 +40,7 @@ export class PauseScene extends Phaser.Scene {
       this.scene.resume('level');
       this.scene.stop();
     };
-    for (const key of ['P', 'ESC']) this.input.keyboard!.on(`keydown-${key}`, resume);
+    for (const key of PAUSE_KEYS) this.input.keyboard!.on(`keydown-${key}`, resume);
   }
 }
 

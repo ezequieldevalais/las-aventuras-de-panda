@@ -11,7 +11,7 @@ const SWIPE_MS = 150;
 const SWIPE_EVERY_MS = 400;
 
 // The last Caja reached, with the latitas eaten by then.
-type Caja = { x: number; atunes: number[] };
+type Caja = { x: number; eaten: number[] };
 
 export class Rules {
   // Panda is getting in or out of a Caja: no control and nothing hurts her.
@@ -32,7 +32,7 @@ export class Rules {
     private caja?: Caja,
   ) {
     this.puntoDeControlX = caja?.x ?? START_X;
-    this.eaten = [...(caja?.atunes ?? [])];
+    this.eaten = [...(caja?.eaten ?? [])];
     // Back without Corazones: she comes out of it.
     this.inCaja = !!caja;
   }
@@ -144,7 +144,7 @@ export class Rules {
   // Returns whether Panda gets in: only the first time at each Caja.
   reachCaja(x: number) {
     if (this.over || (this.caja && x <= this.caja.x)) return false;
-    this.caja = { x, atunes: [...this.eaten] };
+    this.caja = { x, eaten: [...this.eaten] };
     this.inCaja = true;
     return true;
   }

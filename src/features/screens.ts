@@ -1,4 +1,5 @@
 import type { LevelScene } from '../scenes/LevelScene';
+import { PAUSE_KEYS } from '../scenes/screens';
 
 // Level side of the screens: P or Esc pauses, winning leads to the end screen.
 export default function screens(level: LevelScene) {
@@ -7,7 +8,7 @@ export default function screens(level: LevelScene) {
     level.scene.pause();
     level.scene.launch('pause');
   };
-  for (const key of ['P', 'ESC']) level.input.keyboard!.on(`keydown-${key}`, pause);
+  for (const key of PAUSE_KEYS) level.input.keyboard!.on(`keydown-${key}`, pause);
 
   let ending = false;
   level.onUpdate(() => {

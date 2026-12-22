@@ -18,7 +18,7 @@ export default function cajas(level: LevelScene) {
   const body = panda.body as Phaser.Physics.Arcade.Body;
 
   // Into the Caja at x (unless she is already inside), a moment there, and out.
-  const play = (x: number, front: Phaser.GameObjects.Image, inside: boolean) => {
+  const hopThrough = (x: number, front: Phaser.GameObjects.Image, inside: boolean) => {
     body.enable = false;
     // Over Panda while she is in it, under her the rest of the time.
     front.setDepth(11);
@@ -41,6 +41,8 @@ export default function cajas(level: LevelScene) {
         front.setDepth(3);
         body.enable = true;
         body.reset(x + OUT, STANDING_Y);
+        // reset() clears it until the next physics step: a jump pressed before that would flap.
+        body.blocked.down = true;
         rules.leaveCaja();
       });
     if (inside) out();
@@ -52,11 +54,11 @@ export default function cajas(level: LevelScene) {
     const front = level.add.image(x, GROUND_Y, 'caja-frente-0').setOrigin(0.5, 1).setDepth(3);
     // As tall as the level, so no jump or flap goes over it.
     addZone(level, x, GROUND_Y / 2, 40, GROUND_Y, () => {
-      if (rules.reachCaja(x)) play(x, front, false);
+      if (rules.reachCaja(x)) hopThrough(x, front, false);
     });
     if (rules.inCaja && x === rules.puntoDeControlX) {
       panda.setPosition(x, STANDING_Y);
-      play(x, front, true);
+      hopThrough(x, front, true);
     }
   }
 }

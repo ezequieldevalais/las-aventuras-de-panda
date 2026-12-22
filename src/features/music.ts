@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import type { Level } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
+import { envelope, tone } from '../sounds';
 
 // One original loop per level, one step per entry: MIDI notes, 0 is a rest.
 const MELODIES: Record<Level['name'], { type: OscillatorType; stepMs: number; notes: number[] }> = {
@@ -23,32 +24,37 @@ const MELODIES: Record<Level['name'], { type: OscillatorType; stepMs: number; no
 // Below the quietest effect.
 const VOLUME = 0.04;
 
+// The notes still sounding, to cut them short.
+const ringing = new Set<OscillatorNode>();
+const hush = () => ringing.forEach((osc) => osc.stop());
+
 // Kept outside the scene: the choice survives restarts and level changes.
 let off = false;
 // On the window, so that M also works on the pause screen.
 window.addEventListener('keydown', (event) => {
-  if (event.key.toLowerCase() === 'm' && !event.repeat) off = !off;
+  if (event.key.toLowerCase() !== 'm' || event.repeat) return;
+  off = !off;
+  if (off) hush();
 });
 
 function pluck(ctx: AudioContext, type: OscillatorType, note: number, seconds: number) {
-  const now = ctx.currentTime;
-  const gain = ctx.createGain();
-  gain.gain.setValueAtTime(0, now);
-  gain.gain.linearRampToValueAtTime(VOLUME, now + 0.02);
-  gain.gain.linearRampToValueAtTime(0, now + seconds);
-  gain.connect(ctx.destination);
-  const osc = ctx.createOscillator();
-  osc.type = type;
-  osc.frequency.value = 440 * 2 ** ((note - 69) / 12);
-  osc.connect(gain);
-  osc.start(now);
-  osc.stop(now + seconds);
+  const hz = 440 * 2 ** ((note - 69) / 12);
+  const osc = tone(ctx, type, [hz, hz], seconds);
+  osc.connect(envelope(ctx, seconds, VOLUME, 0.02));
+  ringing.add(osc);
+  osc.onended = () => ringing.delete(osc);
 }
 
 export default function music(level: LevelScene) {
   const { context } = level.sound as Phaser.Sound.WebAudioSoundManager;
   const { type, stepMs, notes } = MELODIES[level.layout.name];
   let step = 0;
+  // The scene's emitter outlives restarts: off first, so it is added once.
+  level.events.off('pause', hush).on('pause', hush);
+  // Panda is asleep.
+  level.onUpdate(() => {
+    if (level.rules.won) hush();
+  });
   // shortcut: notes land on frame ticks (~16 ms jitter); schedule ahead on the audio clock if it is heard.
   // The scene's clock: it stops with the pause and is cleared on restart.
   level.time.addEvent({

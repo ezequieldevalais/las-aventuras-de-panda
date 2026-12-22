@@ -218,6 +218,7 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
   // The spec asks for 2 to 3 minutes: the walk alone covers the minimum.
   check((bedX - START_X) / SPEED >= 120, 'the walk takes under 2 minutes');
   check(cajas.length === 2, 'a level needs two Cajas');
+  check(cajas[0] < cajas[1], 'the two Cajas must be different and in path order');
   for (const x of cajas) check(puntosDeControl.includes(x), `the Caja at ${x} is not on a Punto de control`);
   for (const { x: from, width } of pozos) {
     check(width <= jumpDistance * 0.75, `Pozo at ${from} is too wide to jump`);
