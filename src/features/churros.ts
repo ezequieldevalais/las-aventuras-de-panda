@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { GLOW, PALETTE } from '../art/churro';
+import { animate } from '../art/texture';
 import { CHURROS } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 import { salto } from '../sounds';
@@ -20,50 +22,25 @@ export default function churros(level: LevelScene) {
     });
   }
 
-  const wings = drawWings(level);
-  let flapMs = 0;
   panda.onAirJump = () => {
     if (!rules.flap()) return;
     panda.setVelocityY(-FLAP_SPEED);
-    flapMs = 200;
+    panda.act('flap', 200);
     salto(level);
   };
 
-  level.onUpdate((_time, delta) => {
+  level.onUpdate(() => {
     const body = panda.body!;
     if (body.blocked.down) rules.land();
     else if (rules.wings && panda.jumpHeld && body.velocity.y > GLIDE_SPEED) panda.setVelocityY(GLIDE_SPEED);
-
-    flapMs -= delta;
-    wings
-      .setVisible(rules.wings && !rules.won)
-      .setPosition(panda.x + (panda.flipX ? 4 : -4), panda.y - 2)
-      .setScale(panda.flipX ? -1 : 1, flapMs > 0 ? -0.6 : 1)
-      .setAlpha(panda.alpha);
+    panda.wings = rules.wings;
   });
 }
 
-// A generic sachet with orange cream, no brand.
+// Floats and glows.
 function drawSachet(scene: Phaser.Scene, x: number, y: number) {
-  const g = scene.add.graphics().setPosition(x, y).setDepth(2);
-  g.fillStyle(0xf4f1ea).fillRoundedRect(-9, -18, 18, 40, 4);
-  g.lineStyle(2, 0x1c1c22).strokeRoundedRect(-9, -18, 18, 40, 4);
-  g.fillStyle(0xf28c28).fillRect(-8, -4, 16, 18);
-  // Cream squeezed out of the open top.
-  g.fillCircle(0, -20, 5).fillCircle(3, -25, 4).fillCircle(1, -29, 2.5);
-  return g;
-}
-
-// Bat wings seen from the side, rooted at Panda's back, drawn behind him.
-function drawWings(scene: Phaser.Scene) {
-  const g = scene.add.graphics().setDepth(9);
-  g.fillStyle(0x4b2a63);
-  g.lineStyle(2, 0x1c1c22);
-  for (const scaleX of [-1, 0.55]) {
-    const points = [[0, 0], [-10, -34], [-46, -40], [-36, -26], [-40, -14], [-24, -18], [-22, -4]].map(
-      ([x, y]) => new Phaser.Math.Vector2(scaleX < 0 ? x : -x * scaleX, y),
-    );
-    g.fillPoints(points, true).strokePoints(points, true);
-  }
-  return g;
+  if (!scene.anims.exists('churro')) animate(scene, 'churro', GLOW, PALETTE, 6);
+  const sachet = scene.add.sprite(x, y - 4, 'churro-0').setDepth(2).play('churro');
+  scene.tweens.add({ targets: sachet, y: y + 4, duration: 700, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
+  return sachet;
 }

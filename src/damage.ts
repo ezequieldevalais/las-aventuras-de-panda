@@ -6,6 +6,7 @@ import { maullido } from './sounds';
 function react(level: LevelScene, outcome: 'ignored' | 'hurt' | 'wingsLost' | 'respawn' | 'restart') {
   if (outcome !== 'ignored') maullido(level);
   if (outcome === 'restart') level.scene.restart();
+  else if (outcome !== 'ignored') level.panda.act('hurt', 400);
 }
 
 // The one way to damage Panda by touch: thorns and enemies both call it.

@@ -7,6 +7,8 @@ export const PALETTE: Record<string, number> = {
   P: 0xf2a0ac,
   Y: 0xf2c53d,
   w: 0x74748a, // whiskers
+  V: 0x6b3d8f, // Alas de vampiro
+  v: 0x4b2a63,
 };
 
 const HEAD = [
@@ -83,16 +85,86 @@ const TAIL = [
 
 const LEG = ['KWWWK', 'KWWWK', 'KWWWK', 'KWWWK', 'KWWWK', 'KWWWWK', 'KKKKKK'];
 
+// Alas de vampiro, rooted at their bottom right corner.
+const WING_REST = [
+  'KKK...........',
+  'KVVKKK........',
+  '.KVvVVKKK.....',
+  '.KVVvVVVVKK...',
+  '..KVVvVVVVVK..',
+  '..KVVVvVVVVVK.',
+  '..KVVKVvVvVVVK',
+  '..KVK.KVVKvVVK',
+  '..KK...KK.KVVK',
+  '...........KVK',
+  '............KK',
+];
+
+const WING_UP = [
+  'KK..............',
+  'KVKK............',
+  '.KVVKK..........',
+  '.KVvVVKK........',
+  '..KVvVVVKK......',
+  '..KVVvVVVVKK....',
+  '..KVVVvVVVVVK...',
+  '...KVVVvVVVVVK..',
+  '...KVVKVVvVVVVK.',
+  '...KVK.KVVvVVVVK',
+  '...KK...KVVKVVVK',
+  '..........K.KVVK',
+  '.............KKK',
+];
+
+const WING_FLAT = [
+  'KKK.................',
+  '.KVVKKKKK...........',
+  '..KVVvVVVKKKKKK.....',
+  '..KVVVvVVVVVVVVKKK..',
+  '...KVVVvVVvVVVVVVVKK',
+  '...KVvKVVVvKVVVvVVVK',
+  '...KVK.KVVK.KVVKVVVK',
+  '...KK...KK...KK.KKKK',
+];
+
+// The downstroke crosses in front of the body.
+const WING_DOWN = [...WING_REST].reverse();
+
+// The front paw reaching out in a Golpe de gatito.
+const PAW = [
+  '.KKKKKKKKKK...',
+  'KWWWWWWWWWWKK.',
+  'KWWWWWWWWWWWPK',
+  'KggggggggggWWK',
+  '.KKKKKKKKKKKK.',
+];
+
+// The tail wrapped around her when she lies down.
+const CURLED_TAIL = [
+  '.KK...........................',
+  'KhKK..........................',
+  'KhhKKKKKKKKKKKKKKKKKKKKKKK....',
+  '.KKKKKKKKKKKKKKKKKKKKKKKKK....',
+];
+
+type Wing = 'rest' | 'up' | 'flat' | 'down';
+
 type Pose = {
   body?: number; // pixels down
   head?: number;
   sway?: number; // tail tip, pixels to the right
-  blink?: boolean;
+  blink?: boolean; // eyes closed
+  wing?: Wing;
+  crouch?: number; // pixels the body sinks while the paws stay on the ground
+  paw?: [number, number]; // front near leg reaching out: [x, y] of the paw
+  lying?: boolean;
   // Back far, front far, back near, front near: [foot forward, foot up].
   legs?: [number, number][];
 };
 
-function frame({ body = 0, head = body, sway = 0, blink = false, legs = [] }: Pose) {
+function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lying = false, ...pose }: Pose) {
+  const body = (pose.body ?? 0) + crouch;
+  const head = pose.head ?? body;
   const canvas = Array.from({ length: 32 }, () => Array<string>(44).fill('.'));
   const stamp = (part: string[], x: number, y: number, shift: (row: number) => number = () => 0, merge = false) =>
     part.forEach((row, j) =>
@@ -104,32 +176,111 @@ function frame({ body = 0, head = body, sway = 0, blink = false, legs = [] }: Po
     );
   const leg = (i: number, x: number, far: boolean) => {
     const [forward = 0, up = 0] = legs[i] ?? [];
-    const part = far ? LEG.map((row) => row.replaceAll('W', 'g')) : LEG;
+    const whole = far ? LEG.map((row) => row.replaceAll('W', 'g')) : LEG;
+    const part = whole.slice(crouch);
     // The hip stays put and the foot swings.
-    stamp(part, x, 25 - up, (row) => Math.round((forward * row) / (LEG.length - 1)), !far);
+    stamp(part, x, 25 + crouch - up, (row) => Math.round((forward * row) / (part.length - 1)), !far);
   };
 
-  // The tail bends more the higher it is; its root does not move.
-  stamp(TAIL, 2, 6 + body, (row) => Math.round((sway * (TAIL.length - 1 - row)) / (TAIL.length - 1)));
-  leg(0, 15, true);
-  leg(1, 29, true);
-  stamp(BODY, 8, 15 + body);
-  leg(2, 9, false);
-  leg(3, 25, false);
+  const wings = () => {
+    if (!wing) return;
+    const part = { rest: WING_REST, up: WING_UP, flat: WING_FLAT, down: WING_DOWN }[wing];
+    // Where the bottom right corner goes.
+    const [right, bottom] = { rest: [22, 16], up: [23, 16], flat: [23, 15], down: [22, 26] }[wing];
+    stamp(part, right - part[0].length, bottom - part.length + body);
+  };
   const face = blink ? HEAD.map((row, j) => BLINK[j - 7] ?? row) : HEAD;
-  stamp(face, 24, 5 + head);
-  stamp(WHISKERS, 22, 15 + head);
+  const drawHead = () => {
+    stamp(face, 24, 5 + head);
+    stamp(WHISKERS, 22, 15 + head);
+  };
+
+  if (wing !== 'down') wings();
+  if (lying) {
+    stamp(BODY, 8, 15 + body);
+    drawHead();
+    stamp(CURLED_TAIL, 5, 28);
+  } else {
+    // The tail bends more the higher it is; its root does not move.
+    stamp(TAIL, 2, 6 + body, (row) => Math.round((sway * (TAIL.length - 1 - row)) / (TAIL.length - 1)));
+    leg(0, 15, true);
+    leg(1, 29, true);
+    stamp(BODY, 8, 15 + body);
+    if (wing === 'down') wings();
+    leg(2, 9, false);
+    if (!paw) leg(3, 25, false);
+    drawHead();
+    if (paw) stamp(PAW, ...paw);
+  }
   return canvas.map((row) => row.join(''));
 }
 
-// Breathing, a slow tail and one blink per loop.
-export const IDLE = [0, 1, 2, 2, 2, 1, 0, -1, -2, -2, -2, -1].map((sway, i) =>
-  frame({ sway, body: i % 6 < 3 ? 0 : 1, blink: i === 8 }),
-);
-
 // Diagonal pairs of legs move together; the body rises as they cross.
 const STRIDE: [number, number][] = [[3, 0], [0, 0], [-3, 0], [0, 2]];
-export const WALK = STRIDE.map((a, i) => {
-  const b = STRIDE[(i + 2) % 4];
-  return frame({ legs: [a, b, b, a], body: i % 2 ? -1 : 0, head: i % 2 ? -1 : 0, sway: [1, 0, -1, 0][i] });
-});
+// Stretched out in the air: back legs behind, front legs ahead.
+const LEAP: [number, number][] = [[-3, 1], [3, 2], [-4, 0], [4, 2]];
+const DROP: [number, number][] = [[-1, 0], [2, 0], [-2, 0], [3, 0]];
+
+type Anim = { frames: string[][]; rate: number; repeat?: number };
+
+function animations(alas: boolean): Record<string, Anim> {
+  const wing: Wing | undefined = alas ? 'rest' : undefined;
+  const draw = (pose: Pose) => frame({ wing, ...pose });
+  const asleep = (body: number) => draw({ lying: true, blink: true, body, head: 9 });
+
+  return {
+    // Breathing, a slow tail and one blink per loop.
+    idle: {
+      rate: 5,
+      frames: [0, 1, 2, 2, 2, 1, 0, -1, -2, -2, -2, -1].map((sway, i) =>
+        draw({ sway, body: i % 6 < 3 ? 0 : 1, blink: i === 8 }),
+      ),
+    },
+    walk: {
+      rate: 10,
+      frames: STRIDE.map((a, i) => {
+        const b = STRIDE[(i + 2) % 4];
+        return draw({ legs: [a, b, b, a], body: i % 2 ? -1 : 0, head: i % 2 ? -1 : 0, sway: [1, 0, -1, 0][i] });
+      }),
+    },
+    jump: { rate: 1, frames: [draw({ legs: LEAP, body: -1, head: -2, sway: -2 })] },
+    fall: { rate: 1, frames: [draw({ legs: DROP, head: 1, sway: 3 })] },
+    land: { rate: 16, frames: [draw({ crouch: 3, sway: 2 }), draw({ crouch: 1, sway: 1 })] },
+    swipe: {
+      rate: 20,
+      frames: ([[27, 20], [30, 22], [28, 24]] as [number, number][]).map((paw) =>
+        draw({ paw, sway: -1 }),
+      ),
+    },
+    hurt: {
+      rate: 10,
+      frames: [-3, 2].map((sway) => draw({ sway, blink: true, crouch: 1, head: 2, legs: DROP })),
+    },
+    // Crouches, lies down, closes her eyes.
+    settle: {
+      rate: 4,
+      repeat: 0,
+      frames: [draw({ crouch: 2 }), draw({ crouch: 4 }), draw({ lying: true, body: 3, head: 7 }), asleep(3)],
+    },
+    sleep: { rate: 1.5, frames: [asleep(3), asleep(2)] },
+    ...(alas && {
+      flap: { rate: 15, frames: (['up', 'flat', 'down'] as const).map((w) => draw({ wing: w, legs: LEAP, sway: -1 })) },
+      glide: { rate: 4, frames: [0, 1].map((sway) => draw({ wing: 'flat', legs: LEAP, sway })) },
+    }),
+  };
+}
+
+// Texture animation names: panda-<name>, plus -alas with the Alas de vampiro.
+export const PANDA: Record<string, Anim> = Object.fromEntries(
+  [false, true].flatMap((alas) =>
+    Object.entries(animations(alas)).map(([name, anim]) => [`panda-${name}${alas ? '-alas' : ''}`, anim]),
+  ),
+);
+
+// The three scratches of a Golpe de gatito, 14x20.
+export const CLAWS = Array.from({ length: 20 }, (_, y) =>
+  Array.from({ length: 14 }, (_, x) => {
+    const d = y - Math.round((x * 8) / 13);
+    return d === 0 || d === 6 || d === 12 ? 'W' : d === 1 || d === 7 || d === 13 ? 'g' : '.';
+  }).join(''),
+);

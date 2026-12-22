@@ -1,3 +1,6 @@
+import { BACK, PALETTE, RIM } from '../art/camita';
+import { pixelText } from '../art/text';
+import { animate } from '../art/texture';
 import { BED_X, GROUND_Y } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 import { ronroneo } from '../sounds';
@@ -5,14 +8,14 @@ import { addZone } from '../zone';
 
 // x, y is the middle of the bottom edge.
 export function drawCamita(scene: Phaser.Scene, x: number, y: number) {
-  const g = scene.add.graphics().setPosition(x, y);
-  g.fillStyle(0x8c3b4a).fillRoundedRect(-65, -30, 130, 30, 14);
-  g.fillStyle(0xf4d9a6).fillEllipse(0, -26, 106, 20);
-
+  if (!scene.anims.exists('camita')) {
+    animate(scene, 'camita', [BACK], PALETTE, 1);
+    animate(scene, 'camita-borde', [RIM], PALETTE, 1);
+  }
+  const back = scene.add.image(x, y, 'camita-0').setOrigin(0.5, 1);
   // Front rim, drawn over Panda so he lies inside.
-  const rim = scene.add.graphics().setPosition(x, y).setDepth(11);
-  rim.fillStyle(0xb3505f).fillRoundedRect(-65, -18, 130, 18, 9);
-  return [g, rim];
+  const rim = scene.add.image(x, y, 'camita-borde-0').setOrigin(0.5, 1).setDepth(11);
+  return [back, rim];
 }
 
 // The Camita: the goal of the level.
@@ -25,9 +28,7 @@ export default function bed(level: LevelScene) {
     level.rules.reachBed();
     ronroneo(level);
     level.panda.sleepAt(BED_X, GROUND_Y - 40);
-    const zzz = level.add
-      .text(BED_X + 30, GROUND_Y - 80, 'Zzz', { fontSize: '28px', color: '#1c1c22' })
-      .setDepth(12);
+    const zzz = pixelText(level, BED_X + 50, GROUND_Y - 80, 'Zzz', 1, 0x1c1c22).setDepth(12);
     level.tweens.add({ targets: zzz, y: zzz.y - 30, alpha: 0.2, duration: 1500, repeat: -1 });
   });
 }
