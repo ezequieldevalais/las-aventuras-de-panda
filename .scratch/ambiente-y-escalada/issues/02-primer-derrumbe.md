@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** claimed
+**Status:** resolved
 
 Spec: `.scratch/ambiente-y-escalada/spec.md`. Requiere `tarde-y-noche` mergeada a `main`.
 
