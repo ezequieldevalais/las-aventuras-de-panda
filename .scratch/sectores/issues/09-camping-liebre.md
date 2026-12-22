@@ -4,10 +4,14 @@
 
 **Blocked by:** 08
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] El movimiento de la Liebre vive en las reglas y tiene pruebas
-- [ ] Se la vence con Golpe de gatito o Pisotón, o se la salta
-- [ ] Ningún Punto de control reaparece a Panda encima de una
+- [x] El movimiento de la Liebre vive en las reglas y tiene pruebas
+- [x] Se la vence con Golpe de gatito o Pisotón, o se la salta
+- [x] Ningún Punto de control reaparece a Panda encima de una
 - [ ] La Tarde tiene tres Churros y dura 2 a 3 minutos
-- [ ] Probado en Chrome, también a 844×390 con `?touch`
+- [x] Probado en Chrome, también a 844×390 con `?touch`
+
+## Answer
+
+`features/liebres.ts`; camping en el Sector 3. La Liebre se miró en Chrome a 844×390. La duración no se cronometró jugando.

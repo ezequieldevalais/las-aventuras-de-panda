@@ -1,5 +1,5 @@
 // Game rules. No Phaser imports: scenes report what happens to Panda, this decides the outcome.
-import { LEVELS, START_X } from './level';
+import { GROUND_Y, LEVELS, START_X } from './level';
 
 export const MAX_HEARTS = 3;
 const INVULNERABLE_MS = 1500;
@@ -270,6 +270,30 @@ export function chaquetaFlight(home: { x: number; y: number }, ms: number) {
   return { x: home.x + 60 * zigzag(ms / 3200), y: home.y + 30 * zigzag(ms / 800) };
 }
 
+// A Trucha waits under the Agua, warns there and jumps.
+const QUIETA_MS = 1600;
+const BURBUJAS_MS = 800;
+const SALTO_MS = 1100;
+// Where its arc starts and ends, out of sight.
+const HONDO_Y = GROUND_Y + 30;
+// Half of what it covers sideways.
+const TRUCHA_DRIFT = 20;
+
+// The Trucha whose arc tops out at `home`, `ms` after it starts its wait.
+export function truchaJump(home: { x: number; y: number }, ms: number) {
+  const at = (ms % (QUIETA_MS + BURBUJAS_MS + SALTO_MS)) - QUIETA_MS - BURBUJAS_MS;
+  if (at < 0) {
+    const phase = at < -BURBUJAS_MS ? ('quieta' as const) : ('aviso' as const);
+    return { phase, x: home.x + TRUCHA_DRIFT, y: HONDO_Y };
+  }
+  const t = at / SALTO_MS;
+  return {
+    phase: 'salto' as const,
+    x: home.x + TRUCHA_DRIFT * (1 - 2 * t),
+    y: HONDO_Y - (HONDO_Y - home.y) * 4 * t * (1 - t),
+  };
+}
+
 // Closer than this it would come down almost vertically.
 const TERO_NEAR = 150;
 const TERO_REACH = 240;
@@ -287,4 +311,17 @@ export function teroAttack(from: { x: number; y: number }, panda: { x: number; y
     x: x + dx * (1 - Math.cos(Math.PI * t)),
     y: y + dy * Math.sin(Math.PI * t),
   });
+}
+
+// The Liebre's ears peek out this long before it comes.
+const OREJAS_MS = 800;
+const LIEBRE_SPEED = 240;
+const HOP_MS = 400;
+const HOP_HEIGHT = 40;
+
+// Where a Liebre is `ms` after its ears show at `home`: then it hops to the left and never turns back.
+export function liebreRun(home: { x: number; y: number }, ms: number) {
+  const running = Math.max(0, ms - OREJAS_MS);
+  const t = (running % HOP_MS) / HOP_MS;
+  return { x: home.x - (LIEBRE_SPEED * running) / 1000, y: home.y - HOP_HEIGHT * 4 * t * (1 - t), orejas: ms < OREJAS_MS };
 }

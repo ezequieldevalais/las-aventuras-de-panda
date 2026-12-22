@@ -1,6 +1,6 @@
 import { FLY, PALETTE } from '../art/chaqueta';
 import { animate } from '../art/texture';
-import { addEnemy } from '../enemy';
+import { addEnemy, tumble } from '../enemy';
 import { chaquetaFlight } from '../rules';
 import type { LevelScene } from '../scenes/LevelScene';
 import { zumbido } from '../sounds';
@@ -16,8 +16,7 @@ export default function chaquetas(level: LevelScene) {
 
     addEnemy(level, chaqueta, () => {
       zumbido(level);
-      chaqueta.setFlipY(true);
-      level.tweens.add({ targets: chaqueta, y: 600, duration: 700, ease: 'Sine.easeIn' });
+      tumble(level, chaqueta);
     });
 
     level.onUpdate((_time, delta) => {

@@ -8,6 +8,12 @@ export function swipeArea({ x, y, flipX }: Phaser.Physics.Arcade.Sprite) {
   return new Phaser.Geom.Rectangle(flipX ? x - 66 : x + 16, y - 20, 50, 44);
 }
 
+// Defeated: it tumbles out of the screen.
+export function tumble(level: LevelScene, enemy: Phaser.Physics.Arcade.Sprite) {
+  enemy.setFlipY(true);
+  level.tweens.add({ targets: enemy, y: 600, duration: 700, ease: 'Sine.easeIn' });
+}
+
 // What every Enemigo shares: touching hurts, a Golpe de gatito or a Pisotón defeats.
 // defeat() only has to show it: the body is already off, so it no longer moves or hurts.
 export function addEnemy(level: LevelScene, enemy: Phaser.Physics.Arcade.Sprite, defeat: () => void) {
