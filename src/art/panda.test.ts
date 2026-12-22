@@ -1,8 +1,9 @@
 import { expect, test } from 'vitest';
-import { IDLE, PALETTE, WALK } from './panda';
+import { CLAWS, PALETTE, PANDA } from './panda';
 
 test("Panda's pixel grids are all the same size and only use palette colours", () => {
-  for (const frame of [...IDLE, ...WALK]) {
+  for (const c of CLAWS.join('')) expect(c === '.' || c in PALETTE).toBe(true);
+  for (const frame of Object.values(PANDA).flatMap((anim) => anim.frames)) {
     expect(frame.length).toBe(32);
     for (const row of frame) {
       expect(row.length).toBe(44);

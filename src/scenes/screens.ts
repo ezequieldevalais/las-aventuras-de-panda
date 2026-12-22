@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { drawCamita } from '../features/bed';
 import { HEIGHT, WIDTH } from '../level';
+import type { LevelScene } from './LevelScene';
 
 const NIGHT = 0x1d2b36;
 
@@ -44,7 +45,8 @@ export class EndScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(NIGHT);
     label(this, 90, '¡Panda se durmió!', 48);
     for (const part of drawCamita(this, WIDTH / 2, 370)) part.setScale(2.5);
-    this.add.image(WIDTH / 2, 270, 'panda-dormido').setScale(2.5);
+    const { wings } = (this.scene.get('level') as LevelScene).rules;
+    this.add.sprite(WIDTH / 2, 270, 'panda-sleep-0').setScale(2.5).play(wings ? 'panda-sleep-alas' : 'panda-sleep');
     label(this, 180, 'Zzz', 32).setX(WIDTH / 2 + 130);
     button(this, 450, 'Jugar de nuevo', ['ENTER']);
   }
