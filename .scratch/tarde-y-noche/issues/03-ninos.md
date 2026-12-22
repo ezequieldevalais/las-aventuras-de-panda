@@ -4,11 +4,11 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 Spec: `.scratch/tarde-y-noche/spec.md`, historias 17-20.
 
-- [ ] Tocarlo quita un Corazón o las alas
-- [ ] Se vence con Golpe de gatito o Pisotón
-- [ ] Vencido se sienta a hacer puchero, no daña y no parece lastimado
-- [ ] Probado en Chrome
+- [x] Tocarlo quita un Corazón o las alas
+- [x] Se vence con Golpe de gatito o Pisotón
+- [x] Vencido se sienta a hacer puchero, no daña y no parece lastimado
+- [x] Probado en Chrome

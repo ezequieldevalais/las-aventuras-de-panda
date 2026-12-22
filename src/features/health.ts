@@ -1,7 +1,7 @@
 import { EMPTY, FULL, PALETTE } from '../art/corazon';
 import { animate } from '../art/texture';
 import { fall } from '../damage';
-import { HEIGHT, PUNTOS_DE_CONTROL } from '../level';
+import { HEIGHT } from '../level';
 import { MAX_HEARTS } from '../rules';
 import type { LevelScene } from '../scenes/LevelScene';
 
@@ -19,7 +19,7 @@ export default function health(level: LevelScene) {
 
   level.onUpdate((_time, delta) => {
     rules.tick(delta);
-    for (const x of PUNTOS_DE_CONTROL) if (panda.x >= x) rules.passPuntoDeControl(x);
+    for (const x of level.layout.puntosDeControl) if (panda.x >= x) rules.passPuntoDeControl(x);
 
     if (panda.y > HEIGHT + 40) fall(level);
 

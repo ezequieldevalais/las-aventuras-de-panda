@@ -1,0 +1,117 @@
+import { fall } from '../damage';
+import { GROUND_Y, HEIGHT, SINK, type PlataformaMovil } from '../level';
+import type { LevelScene } from '../scenes/LevelScene';
+import { chapuzon } from '../sounds';
+import { sprite } from './forest';
+
+const SURFACE = GROUND_Y + 8;
+type Support = Omit<PlataformaMovil, 'kind'> & { kind: PlataformaMovil['kind'] | 'roca' };
+
+// The Agua, its Plataformas móviles, rocas and cascadas. Falling in is like falling into a Pozo, with a chapuzón.
+export default function agua(level: LevelScene) {
+  const { aguas, plataformasMoviles, rocas, cascadas } = level.layout;
+  const { panda } = level;
+
+  const waves = aguas.map(({ x, width }) => {
+    sprite(level, 'agua-ola', 0, 0, 64, HEIGHT - SURFACE, (p) => {
+      p.rect(0, 0, 64, HEIGHT - SURFACE, 0x2f6f9f);
+      p.rect(0, 0, 64, 4, 0xa6d2e8);
+      p.rect(8, 4, 24, 2, 0xc4e2f0);
+      p.rect(36, 18, 18, 2, 0x5b9bc4);
+      p.rect(4, 34, 14, 2, 0x5b9bc4);
+      p.rect(0, 46, 64, HEIGHT - SURFACE - 46, 0x255a85);
+    }).destroy();
+    return level.add.tileSprite(x, SURFACE, width / 2, (HEIGHT - SURFACE) / 2, 'agua-ola').setOrigin(0).setScale(2).setDepth(1);
+  });
+
+  // Behind the supports, with no body: they neither push nor hurt.
+  const falls = cascadas.map(({ x, y, width }) => {
+    // The lip sits under the deck of whatever is at this height.
+    const top = y + 10;
+    sprite(level, 'cascada', 0, 0, 64, 64, (p) => {
+      p.rect(0, 0, 64, 64, 0x3d6f9a);
+      for (const [dx, dy, h] of [[6, 0, 28], [20, 24, 34], [34, 8, 22], [50, 36, 26]]) p.rect(dx, dy, 4, h, 0x8fc0de);
+    }).destroy();
+    level.add.rectangle(x - 4, top - 4, width + 8, 8, 0xdff1fa).setOrigin(0).setDepth(0);
+    return level.add.tileSprite(x, top, width / 2, (SURFACE - top) / 2, 'cascada').setOrigin(0).setScale(2).setDepth(0).setAlpha(0.75);
+  });
+
+  const supports: Support[] = [...plataformasMoviles, ...rocas.map((r) => ({ ...r, kind: 'roca' as const, seconds: 1 }))];
+  const boats = supports.map((p) => {
+    const image = drawPlataforma(level, p).setDepth(2);
+    // The deck: an invisible body the image follows. Only solid from above.
+    const deck = level.add.zone(p.x + p.width / 2, p.y + 8, p.width, 16);
+    level.physics.add.existing(deck);
+    const body = deck.body as Phaser.Physics.Arcade.Body;
+    body.setAllowGravity(false).setImmovable(true);
+    body.checkCollision.down = body.checkCollision.left = body.checkCollision.right = false;
+    // Phaser carries whoever stands on it.
+    level.physics.add.collider(panda, deck);
+    return { ...p, body, image, sink: 0 };
+  });
+
+  let seconds = 0;
+  level.onUpdate((_, delta) => {
+    seconds += delta / 1000;
+    for (const wave of waves) wave.tilePositionX = Math.floor(seconds * 12);
+    for (const fall of falls) fall.tilePositionY = -Math.floor(seconds * 60);
+    for (const boat of boats) {
+      const { kind, x, y, width, dx = 0, dy = 0, seconds: period, body, image } = boat;
+      if (kind === 'tronco') {
+        // By position, not body.touching, which flickers while the tronco goes down.
+        const on = Math.abs(panda.body!.bottom - body.y) < 6 && panda.body!.right > body.x && panda.body!.left < body.x + width;
+        boat.sink += ((on ? SINK : 0) - boat.sink) * Math.min(1, delta / 120);
+      }
+      // 0 to 1 and back, slowing at both ends. Steering by velocity is what lets Phaser carry Panda.
+      const t = (1 - Math.cos((2 * Math.PI * seconds) / period)) / 2;
+      body.setVelocity((x + dx * t - body.x) * 10, (y + dy * t + boat.sink - body.y) * 10);
+      image.setPosition(body.x, body.y);
+    }
+
+    const feet = panda.body!.bottom;
+    if (feet > GROUND_Y + 30 && aguas.some(({ x, width }) => panda.x > x && panda.x < x + width)) {
+      splash(level, panda.x);
+      chapuzon(level);
+      fall(level);
+    }
+  });
+}
+
+function drawPlataforma(level: LevelScene, { kind, x, y, width }: Support) {
+  // A roca reaches down to the bottom of the screen.
+  const height = kind === 'roca' ? HEIGHT - y : 28;
+  return sprite(level, `${kind}-${width}-${height}`, x, y, width, height, (p) => {
+    if (kind === 'roca') {
+      p.rect(0, 0, width, height, 0x6d7280);
+      p.rect(0, 0, width, 6, 0xc3c9d4);
+      p.rect(0, 0, 4, height, 0x9aa1ae);
+      p.rect(width - 10, 6, 10, height - 6, 0x4b5060);
+      for (let dy = 24; dy < height; dy += 34) p.rect(14 + (dy % 3) * 12, dy, 30, 4, 0x4b5060);
+    } else if (kind === 'tronco') {
+      p.rect(0, 0, width, 22, 0x8a5a36);
+      p.rect(0, 0, width, 4, 0xd3ad7b);
+      p.rect(0, 18, width, 4, 0x4a2f1e);
+      for (let dx = 18; dx < width - 30; dx += 36) p.rect(dx, 10, 20, 2, 0x5e3c24);
+      // The cut end.
+      p.rect(width - 14, 0, 14, 22, 0xe4c596);
+      p.rect(width - 9, 7, 4, 8, 0x9c7648);
+    } else if (kind === 'kayak') {
+      p.polygon([[0, 0], [width, 0], [width - 22, 26], [22, 26]], 0xd9573b);
+      p.rect(0, 0, width, 4, 0xf0cf7a);
+      p.rect(24, 18, width - 48, 4, 0xa93c28);
+    } else {
+      p.rect(0, 0, width, 14, 0x9c7648);
+      p.rect(0, 0, width, 4, 0xd3ad7b);
+      for (let dx = 0; dx < width; dx += 22) p.rect(dx, 0, 2, 14, 0x74482a);
+      for (const dx of [8, width - 16]) p.rect(dx, 14, 8, 14, 0x5e3c24);
+    }
+  });
+}
+
+// A few drops that jump up and fade.
+function splash(level: LevelScene, x: number) {
+  for (let i = -3; i <= 3; i++) {
+    const drop = level.add.rectangle(x + i * 8, SURFACE, 4, 8, 0xc4e2f0).setDepth(20);
+    level.tweens.add({ targets: drop, x: x + i * 26, y: SURFACE - 70 + Math.abs(i) * 12, alpha: 0, duration: 400, onComplete: () => drop.destroy() });
+  }
+}

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { Panda } from '../entities/panda';
-import { GROUND, GROUND_Y, HEIGHT, LEVEL_WIDTH, PLATFORMS, START_X } from '../level';
+import { GROUND_Y, HEIGHT, START_X, type Level } from '../level';
 import { Rules } from '../rules';
 
 // Every file in src/features is loaded automatically: add a file, don't edit this scene.
@@ -11,6 +11,8 @@ const features = Object.values(
 
 export class LevelScene extends Phaser.Scene {
   rules!: Rules;
+  // The layout of the level being played.
+  layout!: Level;
   panda!: Panda;
   solids!: Phaser.Physics.Arcade.StaticGroup;
   private updaters: ((time: number, delta: number) => void)[] = [];
@@ -36,18 +38,19 @@ export class LevelScene extends Phaser.Scene {
     for (const fn of this.respawners) fn();
   }
 
-  create() {
-    this.rules = new Rules();
+  create({ levelIndex, previousAtunes }: { levelIndex?: number; previousAtunes?: number }) {
+    this.rules = new Rules(levelIndex, previousAtunes);
+    this.layout = this.rules.level;
     this.updaters = [];
     this.respawners = [];
 
     // Open at the bottom so Panda can fall into a Pozo.
-    this.physics.world.setBounds(0, 0, LEVEL_WIDTH, HEIGHT, true, true, true, false);
-    this.cameras.main.setBounds(0, 0, LEVEL_WIDTH, HEIGHT);
+    this.physics.world.setBounds(0, 0, this.layout.width, HEIGHT, true, true, true, false);
+    this.cameras.main.setBounds(0, 0, this.layout.width, HEIGHT);
 
     this.solids = this.physics.add.staticGroup();
-    for (const { fromX, toX } of GROUND) this.addSolid(fromX, GROUND_Y, toX - fromX, HEIGHT - GROUND_Y);
-    for (const p of PLATFORMS) this.addSolid(p.x, p.y, p.width, 24);
+    for (const { fromX, toX } of this.layout.ground) this.addSolid(fromX, GROUND_Y, toX - fromX, HEIGHT - GROUND_Y);
+    for (const p of this.layout.platforms) this.addSolid(p.x, p.y, p.width, 24);
 
     this.panda = new Panda(this, START_X, GROUND_Y - 40);
     this.physics.add.collider(this.panda, this.solids);

@@ -1,7 +1,6 @@
 // Level layout data.
 export const WIDTH = 960;
 export const HEIGHT = 540;
-export const LEVEL_WIDTH = 31600;
 export const GROUND_Y = 470;
 
 // Panda's physics, here so the level can check itself against them.
@@ -10,142 +9,530 @@ export const SPEED = 260;
 export const JUMP_SPEED = 620;
 
 export const START_X = 120;
-export const BED_X = LEVEL_WIDTH - 180;
+// A Chimango takes off when Panda is this close behind its x: off screen.
+export const CHIMANGO_SIGHT = 600;
 
-// Time to finish: jumping does not slow Panda, so the walk to the Camita is the floor, about 120 s
-// ((31366 - 120) / 260). Lining up swipes, waiting on Enemigos and getting Churros add to it: 2 to 3 min.
+// Estorbos stand on the path, centred on x. The pino is taller than a jump.
+export const ESTORBOS = {
+  piedra: { width: 50, height: 40 },
+  tronco: { width: 90, height: 34 },
+  pino: { width: 60, height: 160 },
+};
 
-const POZOS: { x: number; width: number }[] = [
-  { x: 2400, width: 130 }, { x: 3700, width: 130 }, { x: 6200, width: 140 }, { x: 8400, width: 130 },
-  { x: 8750, width: 130 }, { x: 11000, width: 150 }, { x: 12800, width: 140 }, { x: 15400, width: 160 },
-  { x: 17300, width: 140 }, { x: 17640, width: 140 }, { x: 20200, width: 160 }, { x: 21900, width: 150 },
-  { x: 23800, width: 140 }, { x: 24150, width: 140 }, { x: 24500, width: 140 }, { x: 26400, width: 170 },
-  { x: 28300, width: 150 }, { x: 29950, width: 140 }, { x: 30290, width: 140 },
-];
+// The Cortadora's speed and the size of what hurts: the man and his mower.
+export const CORTADORA = { speed: 50, width: 60, height: 56 };
 
-// Stretches of path; a gap between two is a Pozo.
-const END = { x: LEVEL_WIDTH, width: 0 };
-export const GROUND: { fromX: number; toX: number }[] = [...POZOS, END].map(({ x }, i) => ({
-  fromX: i ? POZOS[i - 1].x + POZOS[i - 1].width : 0,
-  toX: x,
-}));
+// A support over the Agua: x, y is the top-left corner of its deck, which goes to x + dx, y + dy (both positive)
+// and back every `seconds`.
+export type PlataformaMovil = {
+  kind: 'kayak' | 'tabla' | 'tronco';
+  x: number;
+  y: number;
+  width: number;
+  dx?: number;
+  dy?: number;
+  seconds: number;
+};
 
-// Solid from below too, so keep them away from Pozos and plants: they would block the jump.
-export const PLATFORMS: { x: number; y: number; width: number }[] = [
-  { x: 4300, y: 370, width: 200 },
-  { x: 4580, y: 290, width: 160 },
-  { x: 7150, y: 360, width: 240 },
-  { x: 10450, y: 370, width: 200 },
-  { x: 13100, y: 370, width: 200 },
-  { x: 13380, y: 290, width: 160 },
-  { x: 18100, y: 370, width: 200 },
-  { x: 22260, y: 360, width: 200 },
-  { x: 25500, y: 360, width: 240 },
-];
+// How far a tronco flotante goes down under Panda.
+export const SINK = 8;
 
-// Each Planta con espinas is centred on its x.
-export const THORNS = [
-  1300, 3100, 4900, 7000, 9500, 11700, 13900, 14500, 16200, 18700, 19300, 22750, 25300, 27100, 28900, 31100,
-];
-// Where Panda reappears after falling into a Pozo.
-export const PUNTOS_DE_CONTROL = [
-  2150, 3450, 5950, 8150, 10750, 12550, 15150, 17050, 19950, 21650, 23550, 26150, 28000, 29700,
-];
-// Centre of each Churro.
-export const CHURROS = [
-  { x: 4660, y: 250 },
-  { x: 13460, y: 250 },
-  { x: 22360, y: 320 },
-];
-// Centre of each Atún. Rows on the path, arcs that follow a jump, and high arcs only the Alas reach.
+// Everything that changes from one level to the next. Add a field here and its entries to the levels below.
+type LevelData = {
+  width: number;
+  // Lake or river: gaps in the path, only crossed on the Plataformas móviles.
+  aguas: { x: number; width: number }[];
+  plataformasMoviles: PlataformaMovil[];
+  // Still supports in the Agua, x, y the top-left corner of the top. Only solid from above.
+  rocas: { x: number; y: number; width: number }[];
+  // Decoration only: a waterfall behind the supports, falling from height y.
+  cascadas: { x: number; y: number; width: number }[];
+  // Gaps in the path.
+  pozos: { x: number; width: number }[];
+  platforms: { x: number; y: number; width: number }[];
+  thorns: number[];
+  puntosDeControl: number[];
+  churros: { x: number; y: number }[];
+  atunes: { x: number; y: number }[];
+  gatitos: { fromX: number; toX: number }[];
+  arbustos: { x: number; walk?: number }[];
+  bandurrias: { fromX: number; toX: number }[][];
+  teros: { x: number; y: number }[];
+  estorbos: { kind: keyof typeof ESTORBOS; x: number }[];
+  cortadoras: { fromX: number; toX: number }[];
+  fogones: number[];
+  ninos: { fromX: number; toX: number }[];
+  // Where each takes off, flying left in a straight line at height y.
+  chimangos: { x: number; y: number }[];
+};
+export type Level = LevelData & {
+  name: 'día' | 'tarde' | 'noche';
+  bedX: number;
+  // Stretches of path; a gap between two is a Pozo.
+  ground: { fromX: number; toX: number }[];
+};
+
 const row = (x: number) => [0, 45, 90].map((dx) => ({ x: x + dx, y: 440 }));
 const arc = (x: number, y: number, rise: number) => [-70, 0, 70].map((dx) => ({ x: x + dx, y: dx ? y : y - rise }));
-export const ATUNES = [
-  ...[350, 5450, 7600, 10150, 17900, 24800].flatMap(row),
-  // Over Pozos.
-  ...[2465, 3765, 6270, 11075, 15480, 20280, 26485, 28375].flatMap((x) => arc(x, 380, 50)),
-  // Over Plantas con espinas.
-  ...[1300, 9500, 16200].flatMap((x) => arc(x, 370, 50)),
-  // After each Churro, above what a jump from the ground or a low platform reaches.
-  ...[5350, 14100, 22750].flatMap((x) => arc(x, 150, 30)),
-];
-// Each Gatito bebé walks back and forth between fromX and toX.
-export const GATITOS: { fromX: number; toX: number }[] = [
-  { fromX: 600, toX: 850 }, { fromX: 1650, toX: 1950 }, { fromX: 2750, toX: 2950 },
-  { fromX: 4150, toX: 4400 }, { fromX: 5400, toX: 5650 }, { fromX: 6600, toX: 6850 },
-  { fromX: 7500, toX: 7800 }, { fromX: 9000, toX: 9300 }, { fromX: 10100, toX: 10400 },
-  { fromX: 12100, toX: 12400 }, { fromX: 13200, toX: 13500 }, { fromX: 14750, toX: 14950 },
-  { fromX: 15850, toX: 16050 }, { fromX: 18100, toX: 18400 }, { fromX: 19600, toX: 19800 },
-  { fromX: 20700, toX: 21000 }, { fromX: 22950, toX: 23250 }, { fromX: 25700, toX: 25950 },
-  { fromX: 27300, toX: 27550 }, { fromX: 28500, toX: 28750 }, { fromX: 29200, toX: 29450 },
-  { fromX: 30650, toX: 30900 },
-];
-// Each Arbusto; with `walk`, a Gatito bebé hides in it and then walks that far to its left and back.
-export const ARBUSTOS: { x: number; walk?: number }[] = [
-  { x: 5250, walk: 200 }, { x: 7980 }, { x: 11500, walk: 200 },
-  { x: 16700 }, { x: 21450, walk: 200 }, { x: 26950, walk: 200 },
-];
-// Bandurrias, alone or in pairs; each walks back and forth between fromX and toX.
-export const BANDURRIAS: { fromX: number; toX: number }[][] = [
-  [{ fromX: 1000, toX: 1100 }],
-  [{ fromX: 9780, toX: 9850 }, { fromX: 9990, toX: 10060 }],
-  [{ fromX: 16450, toX: 16520 }, { fromX: 16750, toX: 16820 }],
-];
-// Where each Tero hovers, far enough from the Puntos de control not to dive on a respawn.
-export const TEROS = [
-  { x: 5150, y: 170 },
-  { x: 7300, y: 160 },
-  { x: 9900, y: 180 },
-  { x: 11500, y: 170 },
-  { x: 14200, y: 160 },
-  { x: 16700, y: 170 },
-  { x: 18900, y: 160 },
-  { x: 21200, y: 180 },
-  { x: 23000, y: 160 },
-  { x: 25000, y: 170 },
-  { x: 27450, y: 190 },
-  { x: 29050, y: 170 },
-  { x: 30700, y: 160 },
-];
+
+// How high a jump reaches.
+const jumpHeight = JUMP_SPEED ** 2 / (2 * GRAVITY);
+// How far a jump from the ground carries.
+const jumpDistance = SPEED * ((2 * JUMP_SPEED) / GRAVITY);
+
+// Time to finish: jumping does not slow Panda, so the walk to the Camita is the floor, about 120 s
+// ((31420 - 120) / 260). Lining up swipes, waiting on Enemigos and getting Churros add to it: 2 to 3 min.
+const DIA: LevelData = {
+  width: 31600,
+  aguas: [],
+  plataformasMoviles: [],
+  rocas: [],
+  cascadas: [],
+  pozos: [
+    { x: 2400, width: 130 }, { x: 3700, width: 130 }, { x: 6200, width: 140 }, { x: 8400, width: 130 },
+    { x: 8750, width: 130 }, { x: 11000, width: 150 }, { x: 12800, width: 140 }, { x: 15400, width: 160 },
+    { x: 17300, width: 140 }, { x: 17640, width: 140 }, { x: 20200, width: 160 }, { x: 21900, width: 150 },
+    { x: 23800, width: 140 }, { x: 24150, width: 140 }, { x: 24500, width: 140 }, { x: 26400, width: 170 },
+    { x: 28300, width: 150 }, { x: 29950, width: 140 }, { x: 30290, width: 140 },
+  ],
+  // Solid from below too, so keep them away from Pozos and plants: they would block the jump.
+  platforms: [
+    { x: 4300, y: 370, width: 200 },
+    { x: 4580, y: 290, width: 160 },
+    { x: 7150, y: 360, width: 240 },
+    { x: 10450, y: 370, width: 200 },
+    { x: 13100, y: 370, width: 200 },
+    { x: 13380, y: 290, width: 160 },
+    { x: 18100, y: 370, width: 200 },
+    { x: 22260, y: 360, width: 200 },
+    { x: 25500, y: 360, width: 240 },
+  ],
+
+  // Each Planta con espinas is centred on its x.
+  thorns: [
+    1300, 3100, 4900, 7000, 9500, 11700, 13900, 14500, 16200, 18700, 19300, 22750, 25300, 27100, 28900, 31100,
+  ],
+  // Where Panda reappears after falling into a Pozo.
+  puntosDeControl: [
+    2150, 3450, 5950, 8150, 10750, 12550, 15150, 17050, 19950, 21650, 23550, 26150, 28000, 29700,
+  ],
+  // Centre of each Churro.
+  churros: [
+    { x: 4660, y: 250 },
+    { x: 13460, y: 250 },
+    { x: 22360, y: 320 },
+  ],
+  // Centre of each Atún. Rows on the path, arcs that follow a jump, and high arcs only the Alas reach.
+  atunes: [
+    ...[350, 5450, 7600, 10150, 17900, 24800].flatMap(row),
+    // Over Pozos.
+    ...[2465, 3765, 6270, 11075, 15480, 20280, 26485, 28375].flatMap((x) => arc(x, 380, 50)),
+    // Over Plantas con espinas.
+    ...[1300, 9500, 16200].flatMap((x) => arc(x, 370, 50)),
+    // After each Churro, above what a jump from the ground or a low platform reaches.
+    ...[5350, 14100, 22750].flatMap((x) => arc(x, 150, 30)),
+  ],
+  // Each Gatito bebé walks back and forth between fromX and toX.
+  gatitos: [
+    { fromX: 600, toX: 850 }, { fromX: 1650, toX: 1950 }, { fromX: 2750, toX: 2950 },
+    { fromX: 4150, toX: 4400 }, { fromX: 5400, toX: 5650 }, { fromX: 6600, toX: 6850 },
+    { fromX: 7500, toX: 7800 }, { fromX: 9000, toX: 9300 }, { fromX: 10100, toX: 10400 },
+    { fromX: 12100, toX: 12400 }, { fromX: 13200, toX: 13500 }, { fromX: 14750, toX: 14950 },
+    { fromX: 15850, toX: 16050 }, { fromX: 18100, toX: 18400 }, { fromX: 19600, toX: 19800 },
+    { fromX: 20700, toX: 21000 }, { fromX: 22950, toX: 23250 }, { fromX: 25700, toX: 25950 },
+    { fromX: 27300, toX: 27550 }, { fromX: 28500, toX: 28750 }, { fromX: 29200, toX: 29450 },
+    { fromX: 30650, toX: 30900 },
+  ],
+  // Each Arbusto; with `walk`, a Gatito bebé hides in it and then walks that far to its left and back.
+  arbustos: [
+    { x: 5250, walk: 200 }, { x: 7980 }, { x: 11500, walk: 200 },
+    { x: 16700 }, { x: 21450, walk: 200 }, { x: 26950, walk: 200 },
+  ],
+  // Bandurrias, alone or in pairs; each walks back and forth between fromX and toX.
+  bandurrias: [
+    [{ fromX: 1000, toX: 1100 }],
+    [{ fromX: 9780, toX: 9850 }, { fromX: 9990, toX: 10060 }],
+    [{ fromX: 16450, toX: 16520 }, { fromX: 16750, toX: 16820 }],
+  ],
+  // Where each Tero hovers, far enough from the Puntos de control not to dive on a respawn.
+  teros: [
+    { x: 5150, y: 170 },
+    { x: 7300, y: 160 },
+    { x: 9900, y: 180 },
+    { x: 11500, y: 170 },
+    { x: 14200, y: 160 },
+    { x: 16700, y: 170 },
+    { x: 18900, y: 160 },
+    { x: 21200, y: 180 },
+    { x: 23000, y: 160 },
+    { x: 25000, y: 170 },
+    { x: 27450, y: 190 },
+    { x: 29050, y: 170 },
+    { x: 30700, y: 160 },
+  ],
+  estorbos: [
+    { kind: 'tronco', x: 1500 },
+    { kind: 'piedra', x: 2050 },
+    { kind: 'tronco', x: 3300 },
+    { kind: 'piedra', x: 5820 },
+    { kind: 'tronco', x: 19500 },
+    { kind: 'piedra', x: 27900 },
+  ],
+  cortadoras: [],
+  fogones: [],
+  ninos: [],
+  chimangos: [],
+};
 
 // Self-check, run on import (so by `npm test` too): a broken layout fails loudly.
-function check(ok: boolean, what: string) {
-  if (!ok) throw new Error(`Level: ${what}`);
+export function defineLevel(name: Level['name'], data: LevelData): Level {
+  const { width, aguas, plataformasMoviles, rocas, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, estorbos, ninos, chimangos } = data;
+  const bedX = width - 180;
+  const end = { x: width, width: 0 };
+  const gaps = [...pozos, ...aguas].sort((a, b) => a.x - b.x);
+  const ground = [...gaps, end].map(({ x }, i) => ({
+    fromX: i ? gaps[i - 1].x + gaps[i - 1].width : 0,
+    toX: x,
+  }));
+
+  function check(ok: boolean, what: string) {
+    if (!ok) throw new Error(`Level ${name}: ${what}`);
+  }
+  const onPath = (from: number, to = from) => ground.some(({ fromX, toX }) => from >= fromX && to <= toX);
+  // The spec asks for 2 to 3 minutes: the walk alone covers the minimum.
+  check((bedX - START_X) / SPEED >= 120, 'the walk takes under 2 minutes');
+  for (const { x: from, width } of pozos) {
+    check(width <= jumpDistance * 0.75, `Pozo at ${from} is too wide to jump`);
+    const covered = puntosDeControl.some((c) => c < from && from - c <= 1000);
+    check(covered, `no Punto de control before the Pozo at ${from}`);
+  }
+  for (const { x: from, width } of aguas) {
+    const to = from + width;
+    check(puntosDeControl.some((c) => c < from && from - c <= 400), `no Punto de control before the Agua at ${from}`);
+    // Every jump from one support to the next must work wherever the two happen to be.
+    const shore = { kind: 'shore', x: 0, width: 0, y: GROUND_Y, dx: 0, dy: 0 };
+    const supports = [
+      { ...shore, x: from },
+      ...[...plataformasMoviles, ...rocas.map((r) => ({ kind: 'roca', dx: 0, dy: 0, ...r }))]
+        .filter((p) => p.x >= from && p.x < to)
+        .sort((a, b) => a.x - b.x),
+      { ...shore, x: to },
+    ];
+    supports.slice(1).forEach((next, i) => {
+      const { kind, x, width, y, dx = 0, dy = 0 } = supports[i];
+      const widest = next.x + (next.dx ?? 0) - (x + width);
+      const narrowest = next.x - (x + width + dx);
+      const rise = y + dy + (kind === 'tronco' ? SINK : 0) - next.y;
+      check(rise <= jumpHeight * 0.9, `cannot jump up from ${x} to ${next.x}`);
+      // Time in the air until she comes down on the next deck.
+      const airTime = (JUMP_SPEED + Math.sqrt(JUMP_SPEED ** 2 - 2 * GRAVITY * rise)) / GRAVITY;
+      check(widest <= SPEED * airTime * 0.75, `cannot jump from ${x} to ${next.x}`);
+      // Panda's body is 52 wide and Phaser still lands her over gaps of up to about 70.
+      check(narrowest >= 80, `Panda could walk from ${x} to ${next.x}`);
+    });
+  }
+  for (const p of platforms) {
+    const clear = (from: number, to: number) => p.x >= to + 120 || p.x + p.width <= from - 120;
+    const ok =
+      gaps.every(({ x: from, width }) => clear(from, from + width)) && thorns.every((x) => clear(x - 30, x + 30));
+    check(ok, `platform at ${p.x} blocks a jump`);
+  }
+  for (const x of thorns) check(onPath(x - 30, x + 30), `plant at ${x} is over a Pozo`);
+  const WALKS = [...gatitos, ...ninos, ...arbustos.flatMap(({ x, walk }) => (walk ? [{ fromX: x - walk, toX: x }] : []))];
+  for (const { x } of arbustos) check(onPath(x - 36, x + 36), `Arbusto at ${x} is over a Pozo`);
+  for (const { fromX, toX } of WALKS) check(onPath(fromX - 18, toX + 18), `Enemigo at ${fromX} walks over a Pozo`);
+  for (const { fromX, toX } of bandurrias.flat()) {
+    check(onPath(fromX - 34, toX + 34), `Bandurria at ${fromX} walks over a Pozo`);
+    check(thorns.every((x) => x <= fromX - 100 || x >= toX + 100), `Bandurria at ${fromX} is on a plant`);
+  }
+  for (const { x } of [...churros, ...teros]) check(onPath(x), `something at ${x} is over a Pozo`);
+  for (const { x, y } of atunes) {
+    // One at walking height must not lead into a plant or a Pozo.
+    if (y > 400)
+      check(
+        onPath(x) &&
+          thorns.every((t) => Math.abs(t - x) >= 80) &&
+          data.fogones.every((f) => Math.abs(f - x) >= 80) &&
+          data.cortadoras.every((c) => x <= c.fromX - 50 || x >= c.toX + 50),
+        `Atún at ${x} is a trap`,
+      );
+  }
+  for (const c of [START_X, ...puntosDeControl]) {
+    const safe =
+      onPath(c - 40, c + 40) &&
+      thorns.every((x) => Math.abs(x - c) >= 150) &&
+      WALKS.every(({ fromX, toX }) => c <= fromX - 150 || c >= toX + 150) &&
+      teros.every(({ x }) => Math.abs(x - c) >= 300) &&
+      bandurrias.flat().every(({ fromX, toX }) => c <= fromX - 150 || c >= toX + 150);
+    check(safe, `respawn at ${c} is not safe`);
+    check(chimangos.every(({ x }) => x <= c || x - c >= CHIMANGO_SIGHT), `a Chimango takes off on the respawn at ${c}`);
+  }
+
+  const solids = estorbos.map(({ kind, x }) => {
+    const { width, height } = ESTORBOS[kind];
+    return { kind, from: x - width / 2, to: x + width / 2, height };
+  });
+  // What Panda can stand on, with its height above the path.
+  const steps = [...solids, ...platforms.map((p) => ({ from: p.x, to: p.x + p.width, height: GROUND_Y - p.y }))];
+  for (const { kind, from, to, height } of solids) {
+    // Whether something `margin` wide around x1..x2 stays off the Estorbo.
+    const off = (x1: number, x2: number, margin: number) => to + margin <= x1 || from - margin >= x2;
+    const at = `Estorbo at ${from}`;
+    check(onPath(from - 120, to + 120), `${at} is too close to a Pozo`);
+    check(
+      thorns.every((x) => off(x, x, 150)) &&
+        [START_X, ...puntosDeControl].every((c) => off(c, c, 60)) &&
+        WALKS.every((w) => off(w.fromX, w.toX, 30)) &&
+        arbustos.every(({ x }) => off(x, x, 60)) &&
+        bandurrias.flat().every((w) => off(w.fromX, w.toX, 60)) &&
+        atunes.every(({ x, y }) => y < GROUND_Y - height - 10 || off(x, x, 15)),
+      `${at} is on top of something`,
+    );
+    // Platforms are not to be in the way of the jump; next to a pino they are its step.
+    const margin = kind === 'pino' ? 0 : 60;
+    check(platforms.every((p) => off(p.x, p.x + p.width, margin)), `${at} is under a platform`);
+    // Either a jump from the path clears it, or one from a step that is just before it.
+    const climbable =
+      height <= jumpHeight * 0.9 ||
+      steps.some(
+        (s) => s.to <= from && from - s.to <= 80 && s.height <= jumpHeight * 0.9 && height - s.height <= jumpHeight * 0.9,
+      );
+    check(climbable, `${at} cannot be climbed`);
+  }
+
+  // Jumping over a Cortadora that moves away is the tight case: the time above it has to cover both bodies.
+  const airtime = (2 * Math.sqrt(JUMP_SPEED ** 2 - 2 * GRAVITY * CORTADORA.height)) / GRAVITY;
+  check((SPEED - CORTADORA.speed) * airtime > 52 + CORTADORA.width, 'a Cortadora is too big to jump');
+  // Nothing within this of where one mows, so there is always room to jump it.
+  const ROOM = 180;
+  for (const { fromX, toX } of data.cortadoras) {
+    const [from, to] = [fromX - ROOM, toX + ROOM];
+    const busy = [
+      ...platforms.map((p) => [p.x, p.x + p.width]),
+      ...thorns.map((x) => [x - 30, x + 30]),
+      ...[...WALKS, ...bandurrias.flat()].map((w) => [w.fromX, w.toX]),
+      ...[START_X, ...puntosDeControl].map((c) => [c, c]),
+      ...solids.map((s) => [s.from, s.to]),
+      // A Fogón needs its own room to wait before it.
+      ...data.fogones.map((x) => [x - 150, x + 150]),
+    ];
+    const ok = onPath(from, to) && busy.every(([a, b]) => b <= from || a >= to);
+    check(ok, `no room to jump the Cortadora at ${fromX}`);
+  }
+
+  for (const x of data.fogones) {
+    const open =
+      onPath(x - 150, x + 150) &&
+      thorns.every((t) => Math.abs(t - x) >= 200) &&
+      platforms.every((p) => p.x >= x + 150 || p.x + p.width <= x - 150) &&
+      arbustos.every((a) => Math.abs(a.x - x) >= 150) &&
+      [...WALKS, ...bandurrias.flat()].every(({ fromX, toX }) => x <= fromX - 150 || x >= toX + 150) &&
+      [START_X, ...puntosDeControl].every((c) => Math.abs(c - x) >= 150) &&
+      solids.every(({ from, to }) => to <= x - 150 || from >= x + 150);
+    check(open, `no room to wait and jump at the Fogón at ${x}`);
+  }
+
+  return { ...data, name, bedX, ground };
 }
-const onPath = (from: number, to = from) => GROUND.some(({ fromX, toX }) => from >= fromX && to <= toX);
-const jumpDistance = SPEED * ((2 * JUMP_SPEED) / GRAVITY);
-// The spec asks for 2 to 3 minutes: the walk alone covers the minimum.
-check((BED_X - START_X) / SPEED >= 120, 'the walk takes under 2 minutes');
-for (const { x: from, width } of POZOS) {
-  check(width <= jumpDistance * 0.75, `Pozo at ${from} is too wide to jump`);
-  const covered = PUNTOS_DE_CONTROL.some((c) => c < from && from - c <= 1000);
-  check(covered, `no Punto de control before the Pozo at ${from}`);
-}
-for (const p of PLATFORMS) {
-  const clear = (from: number, to: number) => p.x >= to + 120 || p.x + p.width <= from - 120;
-  const ok =
-    POZOS.every(({ x: from, width }) => clear(from, from + width)) && THORNS.every((x) => clear(x - 30, x + 30));
-  check(ok, `platform at ${p.x} blocks a jump`);
-}
-for (const x of THORNS) check(onPath(x - 30, x + 30), `plant at ${x} is over a Pozo`);
-const WALKS = [...GATITOS, ...ARBUSTOS.flatMap(({ x, walk }) => (walk ? [{ fromX: x - walk, toX: x }] : []))];
-for (const { x } of ARBUSTOS) check(onPath(x - 36, x + 36), `Arbusto at ${x} is over a Pozo`);
-for (const { fromX, toX } of WALKS) check(onPath(fromX - 18, toX + 18), `Gatito at ${fromX} walks over a Pozo`);
-for (const { fromX, toX } of BANDURRIAS.flat()) {
-  check(onPath(fromX - 34, toX + 34), `Bandurria at ${fromX} walks over a Pozo`);
-  check(THORNS.every((x) => x <= fromX - 100 || x >= toX + 100), `Bandurria at ${fromX} is on a plant`);
-}
-for (const { x } of [...CHURROS, ...TEROS]) check(onPath(x), `something at ${x} is over a Pozo`);
-for (const { x, y } of ATUNES) {
-  // One at walking height must not lead into a plant or a Pozo.
-  if (y > 400) check(onPath(x) && THORNS.every((t) => Math.abs(t - x) >= 80), `Atún at ${x} is a trap`);
-}
-for (const c of [START_X, ...PUNTOS_DE_CONTROL]) {
-  const safe =
-    onPath(c - 40, c + 40) &&
-    THORNS.every((x) => Math.abs(x - c) >= 150) &&
-    WALKS.every(({ fromX, toX }) => c <= fromX - 150 || c >= toX + 150) &&
-    TEROS.every(({ x }) => Math.abs(x - c) >= 300) &&
-    BANDURRIAS.flat().every(({ fromX, toX }) => c <= fromX - 150 || c >= toX + 150);
-  check(safe, `respawn at ${c} is not safe`);
-}
+
+// A piedra right before each pino, to climb it from.
+const pinoConPiedra = (x: number) => [{ kind: 'piedra', x: x - 55 }, { kind: 'pino', x }] as const;
+
+// Tarde and noche give each feature its own stretch, so that no landing ends on the next one.
+// A Chimango meets Panda at about its x - 296: at y 445 she jumps over it; at 340 and 250 she stays down,
+// so nothing to jump goes near that spot.
+
+// The lago Nahuel Huapi: a short stretch before the Camita.
+const LAGO = { x: 30000, width: 1330 };
+const kayak = (x: number) => ({ kind: 'kayak' as const, x, y: 460, width: 130, dx: 70, seconds: 3.2 });
+const tabla = (x: number) => ({ kind: 'tabla' as const, x, y: 420, width: 110, dy: 40, seconds: 2.6 });
+
+const TARDE: LevelData = {
+  width: 31600,
+  aguas: [LAGO],
+  plataformasMoviles: [kayak(30085), tabla(30370), kayak(30565), tabla(30850), kayak(31045)],
+  rocas: [],
+  cascadas: [],
+  pozos: [
+    { x: 1130, width: 130 }, { x: 3440, width: 140 }, { x: 6040, width: 150 }, { x: 9220, width: 140 },
+    { x: 9690, width: 140 }, { x: 10110, width: 140 }, { x: 12510, width: 140 }, { x: 13140, width: 160 },
+    { x: 17010, width: 150 }, { x: 19190, width: 150 }, { x: 21700, width: 160 }, { x: 24610, width: 140 },
+    { x: 27040, width: 140 }, { x: 27520, width: 160 }, { x: 27960, width: 160 },
+  ],
+  platforms: [
+    { x: 8410, y: 370, width: 200 },
+    { x: 8690, y: 290, width: 160 },
+    { x: 16390, y: 370, width: 200 },
+    { x: 26230, y: 370, width: 200 },
+    { x: 26510, y: 290, width: 160 },
+  ],
+  thorns: [
+    1880, 2690, 4860, 10460, 11040, 11600, 14200, 15670, 18680, 19580, 20130, 20690, 23440, 25050,
+    28330, 29080,
+  ],
+  puntosDeControl: [
+    900, 3210, 5800, 9020, 9460, 12270, 16780, 18960, 21460, 24380, 26840, 27280, 29850,
+  ],
+  churros: [{ x: 8770, y: 250 }, { x: 26590, y: 250 }],
+  atunes: [
+    ...[530, 6470, 11220, 15970, 22140, 29380].flatMap(row),
+    // Over Pozos.
+    ...[1195, 6115, 10180, 13220, 19265, 24680, 28040].flatMap((x) => arc(x, 380, 50)),
+    // Over Plantas con espinas.
+    ...[1880, 14200, 20690, 29080].flatMap((x) => arc(x, 370, 50)),
+    // After each Churro, for the Alas.
+    ...[9310, 27130].flatMap((x) => arc(x, 150, 30)),
+    // Over the lago.
+    ...[30370, 30850].flatMap((x) => arc(x + 55, 350, 40)),
+  ],
+  gatitos: [
+    { fromX: 490, toX: 740 }, { fromX: 1320, toX: 1420 }, { fromX: 2150, toX: 2250 },
+    { fromX: 3690, toX: 3790 }, { fromX: 5240, toX: 5490 }, { fromX: 6430, toX: 6680 },
+    { fromX: 8290, toX: 8390 }, { fromX: 9890, toX: 9990 }, { fromX: 10620, toX: 10870 },
+    { fromX: 11860, toX: 12110 }, { fromX: 12980, toX: 13080 }, { fromX: 14290, toX: 14390 },
+    { fromX: 14940, toX: 15040 }, { fromX: 15930, toX: 16180 }, { fromX: 18140, toX: 18240 },
+    { fromX: 19710, toX: 19960 }, { fromX: 22100, toX: 22350 }, { fromX: 23820, toX: 24070 },
+    { fromX: 24860, toX: 24960 }, { fromX: 26110, toX: 26210 }, { fromX: 27740, toX: 27840 },
+    { fromX: 28480, toX: 28730 }, { fromX: 29340, toX: 29590 },
+  ],
+  arbustos: [{ x: 3020, walk: 200 }, { x: 12910 }, { x: 20460, walk: 200 }],
+  bandurrias: [
+    [{ fromX: 7850, toX: 7920 }, { fromX: 8060, toX: 8130 }],
+    [{ fromX: 18320, toX: 18390 }],
+  ],
+  teros: [
+    { x: 590, y: 160 }, { x: 2190, y: 170 }, { x: 3950, y: 170 }, { x: 5160, y: 170 }, { x: 6530, y: 180 },
+    { x: 7760, y: 170 }, { x: 8710, y: 170 }, { x: 9990, y: 160 }, { x: 11280, y: 160 }, { x: 13410, y: 180 },
+    { x: 14920, y: 180 }, { x: 16030, y: 170 }, { x: 18000, y: 180 }, { x: 20240, y: 160 }, { x: 22200, y: 160 },
+    { x: 23740, y: 180 }, { x: 24830, y: 160 }, { x: 25910, y: 170 }, { x: 28160, y: 180 }, { x: 29440, y: 160 },
+  ],
+  estorbos: [
+    { kind: 'tronco', x: 1560 },
+    ...[6900, 15200, 21030].flatMap(pinoConPiedra),
+    { kind: 'piedra', x: 23120 },
+  ],
+  // Each Cortadora mows back and forth between fromX and toX.
+  cortadoras: [{ fromX: 4340, toX: 4510 }, { fromX: 13670, toX: 13840 }, { fromX: 22620, toX: 22790 }],
+  // Centre of each Fogón, with open path around it to wait and jump.
+  fogones: [7480, 17570, 25490],
+  // Each Niño waits at toX and chases Panda without leaving fromX..toX.
+  ninos: [
+    { fromX: 3850, toX: 4070 }, { fromX: 11180, toX: 11400 }, { fromX: 17900, toX: 18120 },
+    { fromX: 25810, toX: 26030 },
+  ],
+  // Where each takes off, flying left in a straight line at height y.
+  chimangos: [
+    { x: 2696, y: 445 },
+    { x: 5666, y: 340 },
+    { x: 11046, y: 250 },
+    { x: 15006, y: 445 },
+    { x: 20136, y: 340 },
+    { x: 24246, y: 250 },
+    { x: 28906, y: 340 },
+  ],
+};
+
+// The night river: long, with cascadas that take the way up and down between three heights.
+// Climbed by rocas and troncos, left by dropping off.
+const RIO = { x: 27940, width: 3372 };
+const [BAJO, MEDIO, ALTO] = [456, 360, 260];
+const flota = (x: number, y: number) => ({ kind: 'tronco' as const, x, y, width: 130, dx: 40, seconds: 3.4 });
+const roca = (x: number, y: number) => ({ x, y, width: 100 });
+
+const NOCHE: LevelData = {
+  width: 31600,
+  aguas: [RIO],
+  plataformasMoviles: [
+    flota(28022, BAJO), flota(28456, MEDIO), flota(28890, ALTO), flota(29324, MEDIO),
+    flota(29758, BAJO), flota(30192, MEDIO), flota(30626, ALTO), flota(31060, BAJO),
+  ],
+  rocas: [
+    roca(28274, MEDIO), roca(28708, ALTO), roca(29142, ALTO), roca(29576, BAJO),
+    roca(30010, MEDIO), roca(30444, ALTO), roca(30878, MEDIO),
+  ],
+  cascadas: [
+    { x: 28250, y: MEDIO, width: 400 }, { x: 28684, y: ALTO, width: 580 }, { x: 29300, y: MEDIO, width: 250 },
+    { x: 29985, y: MEDIO, width: 390 }, { x: 30420, y: ALTO, width: 390 }, { x: 30850, y: MEDIO, width: 160 },
+  ],
+  pozos: [
+    { x: 1060, width: 150 }, { x: 3390, width: 160 }, { x: 5960, width: 150 }, { x: 8960, width: 150 },
+    { x: 9360, width: 150 }, { x: 12560, width: 170 }, { x: 15110, width: 160 }, { x: 18780, width: 170 },
+    { x: 19200, width: 170 }, { x: 21360, width: 170 }, { x: 23930, width: 160 }, { x: 25980, width: 170 },
+    { x: 26400, width: 170 }, { x: 27600, width: 140 },
+  ],
+  platforms: [
+    { x: 7720, y: 370, width: 200 },
+    { x: 8000, y: 290, width: 160 },
+  ],
+  thorns: [
+    2120, 4390, 8310, 8570, 9720, 10990, 13450, 16470, 17870, 20470, 21800, 23470, 24300, 24840,
+    26850,
+  ],
+  puntosDeControl: [
+    880, 3180, 5750, 8750, 12350, 14900, 18570, 21150, 23730, 25770, 27030, 27850,
+  ],
+  churros: [{ x: 8080, y: 250 }],
+  atunes: [
+    ...[530, 6380, 13730, 19630, 25010].flatMap(row),
+    // Over Pozos.
+    ...[1135, 6035, 9435, 15190, 19285, 24010, 26485].flatMap((x) => arc(x, 380, 50)),
+    // Over Plantas con espinas.
+    ...[2120, 13450, 21800].flatMap((x) => arc(x, 370, 50)),
+    // After the Churro, for the Alas.
+    ...arc(8620, 150, 30),
+    // Over the high stretches of the river.
+    ...[28955, 30690].flatMap((x) => arc(x, 200, 30)),
+  ],
+  gatitos: [
+    { fromX: 1270, toX: 1370 }, { fromX: 1420, toX: 1520 }, { fromX: 1930, toX: 2030 },
+    { fromX: 4480, toX: 4580 }, { fromX: 4760, toX: 5010 }, { fromX: 5080, toX: 5180 },
+    { fromX: 6170, toX: 6270 }, { fromX: 6590, toX: 6690 }, { fromX: 9170, toX: 9270 },
+    { fromX: 9860, toX: 10110 }, { fromX: 10160, toX: 10260 }, { fromX: 11080, toX: 11180 },
+    { fromX: 11230, toX: 11330 }, { fromX: 11690, toX: 11790 }, { fromX: 13690, toX: 13940 },
+    { fromX: 14140, toX: 14240 }, { fromX: 14370, toX: 14620 }, { fromX: 14650, toX: 14750 },
+    { fromX: 15380, toX: 15480 }, { fromX: 16560, toX: 16660 }, { fromX: 17100, toX: 17200 },
+    { fromX: 19010, toX: 19110 }, { fromX: 19430, toX: 19530 }, { fromX: 19590, toX: 19840 },
+    { fromX: 19870, toX: 19970 }, { fromX: 20620, toX: 20870 }, { fromX: 20900, toX: 21000 },
+    { fromX: 21610, toX: 21710 }, { fromX: 26210, toX: 26310 }, { fromX: 26660, toX: 26760 },
+    { fromX: 27220, toX: 27470 },
+  ],
+  arbustos: [{ x: 3010, walk: 200 }, { x: 14080 }],
+  bandurrias: [
+    [{ fromX: 6740, toX: 6810 }, { fromX: 6950, toX: 7020 }],
+    [{ fromX: 20020, toX: 20090 }, { fromX: 20230, toX: 20300 }],
+  ],
+  teros: [
+    { x: 560, y: 160 }, { x: 1290, y: 180 }, { x: 2010, y: 170 }, { x: 2820, y: 160 }, { x: 3630, y: 160 },
+    { x: 5090, y: 180 }, { x: 6440, y: 170 }, { x: 7110, y: 170 }, { x: 8000, y: 160 }, { x: 9560, y: 180 },
+    { x: 10240, y: 160 }, { x: 11100, y: 180 }, { x: 11770, y: 170 }, { x: 12840, y: 180 }, { x: 13570, y: 170 },
+    { x: 14300, y: 160 }, { x: 15600, y: 170 }, { x: 16740, y: 160 }, { x: 17980, y: 180 }, { x: 19690, y: 180 },
+    { x: 20360, y: 160 }, { x: 21620, y: 160 }, { x: 22710, y: 170 }, { x: 24800, y: 170 }, { x: 26600, y: 180 },
+  ],
+  estorbos: [5340, 11950, 17420].flatMap(pinoConPiedra),
+  cortadoras: [
+    { fromX: 3890, toX: 4060 }, { fromX: 10500, toX: 10670 }, { fromX: 15970, toX: 16140 },
+    { fromX: 22970, toX: 23140 },
+  ],
+  fogones: [2530, 7390, 13120, 18270, 22210, 25470],
+  ninos: [
+    { fromX: 490, toX: 710 }, { fromX: 6340, toX: 6560 }, { fromX: 15500, toX: 15720 },
+    { fromX: 22510, toX: 22730 }, { fromX: 24970, toX: 25190 },
+  ],
+  chimangos: [
+    { x: 1966, y: 445 },
+    { x: 5176, y: 340 },
+    { x: 10276, y: 250 },
+    { x: 11776, y: 445 },
+    { x: 14786, y: 340 },
+    { x: 17246, y: 445 },
+    { x: 21036, y: 250 },
+    { x: 24856, y: 445 },
+    { x: 27636, y: 340 },
+  ],
+};
+
+export const LEVELS: Level[] = [
+  defineLevel('día', DIA),
+  defineLevel('tarde', TARDE),
+  defineLevel('noche', NOCHE),
+];

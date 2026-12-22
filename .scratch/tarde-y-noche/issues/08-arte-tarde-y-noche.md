@@ -4,9 +4,9 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 Spec: `.scratch/tarde-y-noche/spec.md`, historias 9-12.
 
-- [ ] Panda, enemigos y peligros se ven bien de noche
-- [ ] Probado en Chrome
+- [x] Panda, enemigos y peligros se ven bien de noche
+- [x] Probado en Chrome

@@ -1,5 +1,5 @@
 // Game rules. No Phaser imports: scenes report what happens to Panda, this decides the outcome.
-import { START_X } from './level';
+import { LEVELS, START_X } from './level';
 
 export const MAX_HEARTS = 3;
 const INVULNERABLE_MS = 1500;
@@ -19,6 +19,35 @@ export class Rules {
   private invulnerableMs = 0;
   private flaps = MAX_FLAPS;
   private swipeWaitMs = 0;
+
+  // previousAtunes: the ones from the levels already finished.
+  constructor(
+    readonly levelIndex = 0,
+    private previousAtunes = 0,
+  ) {}
+
+  get level() {
+    return LEVELS[this.levelIndex];
+  }
+
+  get isLastLevel() {
+    return this.levelIndex === LEVELS.length - 1;
+  }
+
+  get totalAtunes() {
+    return this.previousAtunes + this.atunes;
+  }
+
+  // What to start after the Camita: the next level, or after the last one the day again.
+  next() {
+    if (this.isLastLevel) return { levelIndex: 0, previousAtunes: 0 };
+    return { levelIndex: this.levelIndex + 1, previousAtunes: this.totalAtunes };
+  }
+
+  // What to start without Corazones: this same level.
+  retry() {
+    return { levelIndex: this.levelIndex, previousAtunes: this.previousAtunes };
+  }
 
   get invulnerable() {
     return this.invulnerableMs > 0;
@@ -139,4 +168,16 @@ export class Bandurria {
     else if (this.mood === 'chasing') [this.mood, this.ms] = ['panting', PANT_MS];
     else this.mood = 'calm';
   }
+}
+
+const BRASA_MS = 2000;
+// The warning before the llamarada.
+const AVISO_MS = 1000;
+const LLAMARADA_MS = 2000;
+
+// The cycle of a Fogón, `ms` after it starts in brasa baja.
+export function fogonPhase(ms: number) {
+  const at = ms % (BRASA_MS + AVISO_MS + LLAMARADA_MS);
+  if (at < BRASA_MS) return 'brasa';
+  return at < BRASA_MS + AVISO_MS ? 'aviso' : 'llamarada';
 }

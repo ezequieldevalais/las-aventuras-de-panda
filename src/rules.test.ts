@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { START_X } from './level';
-import { Bandurria, Rules } from './rules';
+import { Bandurria, Rules, fogonPhase } from './rules';
 
 test('Panda gana al llegar a la camita', () => {
   const rules = new Rules();
@@ -224,4 +224,52 @@ test('Panda queda Pompuda al perder las Alas de vampiro y al caer en un Pozo', (
   const caida = new Rules();
   caida.fall();
   expect(caida.pompuda).toBe(true);
+});
+
+// Arrives at the Camita of a level with `atunes` eaten in it.
+function finish(rules: Rules, atunes: number) {
+  for (let i = 0; i < atunes; i++) rules.eatAtun();
+  rules.reachBed();
+  const { levelIndex, previousAtunes } = rules.next();
+  return new Rules(levelIndex, previousAtunes);
+}
+
+test('tras el día viene la tarde, luego la noche y de nuevo el día', () => {
+  const day = new Rules();
+  const afternoon = finish(day, 0);
+  const night = finish(afternoon, 0);
+  const again = finish(night, 0);
+  expect([day, afternoon, night, again].map((rules) => rules.level.name)).toEqual(['día', 'tarde', 'noche', 'día']);
+  expect([day, afternoon, night].map((rules) => rules.isLastLevel)).toEqual([false, false, true]);
+});
+
+test('cada nivel empieza con tres Corazones, sin Alas y sin Atunes', () => {
+  const day = new Rules();
+  day.hit();
+  day.tick(2000);
+  day.eatChurro();
+  const afternoon = finish(day, 4);
+  expect([afternoon.hearts, afternoon.wings, afternoon.atunes, afternoon.won]).toEqual([3, false, 0, false]);
+});
+
+test('el total suma los Atunes de los tres niveles y vuelve a cero al jugar de nuevo', () => {
+  const night = finish(finish(new Rules(), 4), 5);
+  night.eatAtun();
+  expect(night.atunes).toBe(1);
+  expect(night.totalAtunes).toBe(10);
+  expect(finish(night, 0).totalAtunes).toBe(0);
+});
+
+test('sin Corazones se reinicia solo el nivel actual, sin perder los Atunes de los anteriores', () => {
+  const afternoon = finish(new Rules(), 4);
+  afternoon.eatAtun();
+  while (afternoon.hit() !== 'restart') afternoon.tick(2000);
+  const { levelIndex, previousAtunes } = afternoon.retry();
+  const retried = new Rules(levelIndex, previousAtunes);
+  expect([retried.level.name, retried.hearts, retried.atunes, retried.totalAtunes]).toEqual(['tarde', 3, 0, 4]);
+});
+
+test('el Fogón alterna brasa baja, aviso y llamarada, y vuelve a empezar', () => {
+  const phases = [0, 1999, 2000, 2999, 3000, 4999, 5000, 8000].map(fogonPhase);
+  expect(phases).toEqual(['brasa', 'brasa', 'aviso', 'aviso', 'llamarada', 'llamarada', 'brasa', 'llamarada']);
 });

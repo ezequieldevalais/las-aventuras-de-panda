@@ -1,13 +1,14 @@
 // Run `npm run dev`, then run this file's contents in the page (Chrome console
-// or javascript_tool). It starts a fresh level by itself; set `__botFrom = x`
+// or javascript_tool). It starts a fresh level by itself (`__level`
+// 0 día, 1 tarde, 2 noche); set `__botFrom = x`
 // first to start further along. `await __bot.done` waits for the Camita (over
 // 2 minutes from the start, so poll `__bot` if the tool times out sooner).
 // Every Corazón lost goes to `__bot.log` with what was near Panda.
 // State for spot checks: __game.scene.getScene('level') -> .panda, .rules.
-// Teleport: level.panda.body.reset(x, y). The bot ignores platforms and Churros.
+// Teleport: level.panda.body.reset(x, y). The bot ignores platforms and Churros,
+// and teleports across the Agua: hop the Plataformas móviles by hand to test them.
 (async () => {
   const L = await import('/src/level.ts');
-  const pits = L.GROUND.slice(0, -1).map((g) => g.toX);
   const key = (type, keyCode) => window.dispatchEvent(new KeyboardEvent(type, { keyCode, bubbles: true }));
   const tap = (code) => { key('keydown', code); setTimeout(() => key('keyup', code), 60); };
   const game = window.__game;
@@ -15,8 +16,11 @@
   const scene = game.scene.getScene('level');
   await new Promise((resolve) => {
     scene.events.once('create', resolve);
-    game.scene.getScenes(true)[0].scene.start('level');
+    // Explicit data: without it Phaser repeats the last level's.
+    game.scene.getScenes(true)[0].scene.start('level', { levelIndex: window.__level ?? 0 });
   });
+  const { layout } = scene;
+  const pits = layout.ground.slice(0, -1).map((g) => g.toX);
   if (window.__botFrom) scene.panda.body.reset(window.__botFrom, L.GROUND_Y - 32);
   let finish;
   const bot = (window.__bot = { t0: Date.now(), hearts: 3, x: 0, won: false, log: [] });
@@ -43,12 +47,27 @@
       finish(bot);
       return;
     }
+    // Shortcut over the Agua (lago and river): the bot cannot time the Plataformas móviles, so it teleports past.
+    const agua = layout.aguas.find((a) => panda.x > a.x - 45 && panda.x < a.x + a.width);
+    if (agua) panda.body.reset(agua.x + agua.width + 60, 420);
     const now = performance.now();
     // Bandurrias are jumped over, never swiped: that would only anger them.
     const near = (o) => o !== panda && !o.texture?.key.startsWith('bandurria') && o.body?.enable && o.body.moves && o.x > panda.x && o.x - panda.x < 105 && Math.abs(o.y - panda.y) < 70;
     if (now - lastSwipe > 150 && level.children.list.some(near)) { tap(88); lastSwipe = now; }
-    const bird = level.children.list.some((o) => o.texture?.key.startsWith('bandurria') && o.x - panda.x > 70 && o.x - panda.x < 110);
-    const hazard = bird || pits.some((x) => panda.x > x - 45 && panda.x < x + 10) || L.THORNS.some((x) => panda.x > x - 110 && panda.x < x - 75);
+    // Cortadoras are jumped from the same distance.
+    const bird = level.children.list.some((o) => /^(bandurria|cortadora)/.test(o.texture?.key) && o.x - panda.x > 40 && o.x - panda.x < (/^cortadora/.test(o.texture.key) && o.body.velocity.x > 0 ? 80 : 110));
+    // Jumps at each Estorbo; pressed against a pino, again from the piedra.
+    const wall = layout.estorbos.some((e) => {
+      const d = e.x - (e.kind === 'tronco' ? 45 : e.kind === 'pino' ? 30 : 25) - panda.x;
+      return d > 0 && d < 80;
+    });
+    // Only the low Chimangos are jumped; the others fly over her.
+    const chimango = level.children.list.some((o) => o.texture?.key.startsWith('chimango') && o.body.enable && o.y > 400 && o.x - panda.x > 70 && o.x - panda.x < 140);
+    // Before a Fogón: wait on the ground for the brasa baja, then jump it.
+    const fire = layout.fogones.find((x) => panda.x > x - 200 && panda.x < x - 60);
+    const wait = fire && panda.body.blocked.down && !level.children.list.some((o) => o.x === fire && o.texture?.key.startsWith('fogon-brasa'));
+    key(wait ? 'keyup' : 'keydown', 39);
+    const hazard = wall || chimango || bird || (fire && !wait && panda.x > fire - 125) || pits.some((x) => panda.x > x - 45 && panda.x < x + 10) || layout.thorns.some((x) => panda.x > x - 110 && panda.x < x - 75);
     if (hazard && panda.body.blocked.down && now - lastJump > 300) { tap(32); lastJump = now; }
   });
   key('keydown', 39);

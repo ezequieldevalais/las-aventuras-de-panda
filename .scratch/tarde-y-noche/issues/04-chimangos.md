@@ -4,10 +4,10 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 Spec: `.scratch/tarde-y-noche/spec.md`, historias 21-23.
 
-- [ ] Tocarlo quita un Corazón o las alas
-- [ ] No se puede vencer
-- [ ] Probado en Chrome
+- [x] Tocarlo quita un Corazón o las alas
+- [x] No se puede vencer
+- [x] Probado en Chrome

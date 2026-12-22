@@ -4,12 +4,12 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 Spec: `.scratch/tarde-y-noche/spec.md`, historias 28-31.
 
-- [ ] El ciclo vive en el módulo de reglas, con tests
-- [ ] Con brasa baja se salta fácil; durante la llamarada hay que esperar
-- [ ] El aviso se ve antes de que suba el fuego
-- [ ] Tocar el fuego quita un Corazón o las alas
-- [ ] Probado en Chrome
+- [x] El ciclo vive en el módulo de reglas, con tests
+- [x] Con brasa baja se salta fácil; durante la llamarada hay que esperar
+- [x] El aviso se ve antes de que suba el fuego
+- [x] Tocar el fuego quita un Corazón o las alas
+- [x] Probado en Chrome

@@ -1,7 +1,8 @@
+import { PAISAJES } from '../art/paisaje';
 import { BACK, PALETTE, RIM } from '../art/camita';
 import { pixelText } from '../art/text';
 import { animate } from '../art/texture';
-import { BED_X, GROUND_Y } from '../level';
+import { GROUND_Y } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 import { ronroneo } from '../sounds';
 import { addZone } from '../zone';
@@ -18,15 +19,16 @@ export function drawCamita(scene: Phaser.Scene, x: number, y: number) {
 
 // The Camita: the goal of the level.
 export default function bed(level: LevelScene) {
-  drawCamita(level, BED_X, GROUND_Y);
+  const { bedX } = level.layout;
+  drawCamita(level, bedX, GROUND_Y);
 
   // As tall as the level, so no jump or flap goes over it.
-  addZone(level, BED_X, GROUND_Y / 2, 60, GROUND_Y, () => {
+  addZone(level, bedX, GROUND_Y / 2, 60, GROUND_Y, () => {
     if (level.rules.won) return;
     level.rules.reachBed();
     ronroneo(level);
-    level.panda.sleepAt(BED_X, GROUND_Y - 40);
-    const zzz = pixelText(level, BED_X + 50, GROUND_Y - 80, 'Zzz', 1, 0x1c1c22).setDepth(12);
+    level.panda.sleepAt(bedX, GROUND_Y - 40);
+    const zzz = pixelText(level, bedX + 50, GROUND_Y - 80, 'Zzz', 1, PAISAJES[level.layout.name].text).setDepth(12);
     level.tweens.add({ targets: zzz, y: zzz.y - 30, alpha: 0.2, duration: 1500, repeat: -1 });
   });
 }

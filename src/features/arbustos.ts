@@ -1,6 +1,6 @@
 import { PALETTE, PEEK, QUIET } from '../art/arbusto';
 import { animate } from '../art/texture';
-import { ARBUSTOS, GROUND_Y } from '../level';
+import { GROUND_Y } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 import { spawnGatito } from './gatitos';
 
@@ -12,7 +12,7 @@ const WARNING_MS = 500;
 export default function arbustos(level: LevelScene) {
   animate(level, 'arbusto', [QUIET], PALETTE, 1);
   animate(level, 'arbusto-asoma', [PEEK], PALETTE, 1);
-  for (const { x, walk } of ARBUSTOS) {
+  for (const { x, walk } of level.layout.arbustos) {
     const bush = level.add.image(x, GROUND_Y, 'arbusto-0').setOrigin(0.5, 1).setDepth(3);
     if (!walk) continue;
 
