@@ -4,10 +4,10 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Carpa con volumen, costuras, parantes y vientos con estacas, en colores fríos.
-- [ ] Leña con corteza y vetas.
-- [ ] Fogonero con más detalle en cara, ropa y piernas, con 2 o 3 cuadros para atizar y la pose echada atrás.
-- [ ] Mismo lugar y tamaño parecido; nada es sólido ni daña.
-- [ ] Probado en Chrome en los tres niveles y en 844 × 390 con `?touch`.
+- [x] Carpa con volumen, costuras, parantes y vientos con estacas, en colores fríos.
+- [x] Leña con corteza y vetas.
+- [x] Fogonero con más detalle en cara, ropa y piernas, con 2 o 3 cuadros para atizar y la pose echada atrás.
+- [x] Mismo lugar y tamaño parecido; nada es sólido ni daña.
+- [x] Probado en Chrome en los tres niveles y en 844 × 390 con `?touch`.

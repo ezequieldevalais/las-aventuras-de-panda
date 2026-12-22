@@ -4,12 +4,12 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] La llama se calcula mientras se juega, sin repetirse, y dos Fogones no se mueven igual.
-- [ ] En llamarada llena el alto y el ancho de la zona que daña, sin pasarse.
-- [ ] El hitbox, el ciclo y el daño no cambian.
-- [ ] El playtest sigue esperando la brasa y saltando los Fogones.
-- [ ] Al pausar, el fuego se detiene.
-- [ ] Un test de la función de la llama: tamaño de la grilla, alto en llamarada, base más ancha que la punta, distinta en dos momentos y con dos semillas.
-- [ ] Probado en Chrome, con tira de cuadros y en 844 × 390 con `?touch`.
+- [x] La llama se calcula mientras se juega, sin repetirse, y dos Fogones no se mueven igual.
+- [x] En llamarada llena el alto y el ancho de la zona que daña, sin pasarse.
+- [x] El hitbox, el ciclo y el daño no cambian.
+- [x] El playtest sigue esperando la brasa y saltando los Fogones.
+- [x] Al pausar, el fuego se detiene.
+- [x] Un test de la función de la llama: tamaño de la grilla, alto en llamarada, base más ancha que la punta, distinta en dos momentos y con dos semillas.
+- [x] Probado en Chrome, con tira de cuadros y en 844 × 390 con `?touch`.

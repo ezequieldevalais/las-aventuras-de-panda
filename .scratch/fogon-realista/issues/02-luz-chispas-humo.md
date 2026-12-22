@@ -4,9 +4,9 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Resplandor chico en la brasa y grande en la llamarada, más visible de Noche.
-- [ ] Chispas que suben y humo que no tapa a Panda, los premios ni los peligros.
-- [ ] Nada es sólido ni daña, y no hay dependencias nuevas.
-- [ ] Probado en Chrome en los tres niveles y en 844 × 390 con `?touch`, sin perder fluidez.
+- [x] Resplandor chico en la brasa y grande en la llamarada, más visible de Noche.
+- [x] Chispas que suben y humo que no tapa a Panda, los premios ni los peligros.
+- [x] Nada es sólido ni daña, y no hay dependencias nuevas.
+- [x] Probado en Chrome en los tres niveles y en 844 × 390 con `?touch`, sin perder fluidez.
