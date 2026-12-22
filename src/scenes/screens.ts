@@ -32,8 +32,12 @@ export class PauseScene extends Phaser.Scene {
 
   create() {
     this.add.rectangle(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT, NIGHT, 0.6);
-    label(this, 90, 'Pausa', 3);
-    label(this, 260, CONTROLS, 2);
+    label(this, 60, 'Pausa', 3);
+    label(this, 220, CONTROLS, 2);
+    // Starts that level from scratch, also the current one.
+    ['ONE', 'TWO', 'THREE'].forEach((key, levelIndex) => {
+      button(this, 400, `Nivel ${levelIndex + 1}`, [key], { levelIndex }, undefined, WIDTH / 2 + (levelIndex - 1) * 240);
+    });
     const resume = (event?: KeyboardEvent) => {
       // A held key repeats and would pause again at once.
       if (event?.repeat) return;
@@ -43,8 +47,8 @@ export class PauseScene extends Phaser.Scene {
       this.scene.stop();
     };
     for (const key of PAUSE_KEYS) this.input.keyboard!.on(`keydown-${key}`, resume);
-    if (isTouch) button(this, 430, 'Seguir', [], {}, () => resume());
-    else label(this, 430, 'P o Esc para seguir', 2);
+    if (isTouch) button(this, 480, 'Seguir', [], {}, () => resume());
+    else label(this, 480, 'P o Esc para seguir', 2);
   }
 }
 
@@ -81,14 +85,14 @@ function label(scene: Phaser.Scene, y: number, text: string, scale: number) {
 }
 
 // Starts a fresh level (the day, without `next`): everything LevelScene.create() sets up is built again.
-function button(scene: Phaser.Scene, y: number, text: string, keys: string[], next = {}, play: () => void = () => scene.scene.start('level', next)) {
-  const caption = label(scene, y, text, 2);
+function button(scene: Phaser.Scene, y: number, text: string, keys: string[], next = {}, play: () => void = () => scene.scene.start('level', next), x = WIDTH / 2) {
+  const caption = label(scene, y, text, 2).setX(x);
   const width = caption.displayWidth + 48;
   const height = caption.displayHeight + 24;
   // Two crossed rectangles leave the corners notched, pixel style.
-  scene.add.rectangle(WIDTH / 2, y, width + 8, height - 8, 0xb3505f);
+  scene.add.rectangle(x, y, width + 8, height - 8, 0xb3505f);
   const hit = scene.add
-    .rectangle(WIDTH / 2, y, width, height, 0xb3505f)
+    .rectangle(x, y, width, height, 0xb3505f)
     .setInteractive({ useHandCursor: true })
     .on('pointerdown', play);
   caption.setDepth(1);
