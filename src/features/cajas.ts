@@ -1,8 +1,10 @@
 import { BACK, FRONT, PALETTE } from '../art/caja';
 import { animate } from '../art/texture';
+import { swipeArea } from '../enemy';
 import { animationKey } from '../entities/panda';
 import { GROUND_Y, START_X } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
+import { bufido } from '../sounds';
 import { addZone } from '../zone';
 
 // Where Panda's sprite stands on the path.
@@ -25,29 +27,47 @@ export default function cajas(level: LevelScene) {
     front.setDepth(11);
     panda.setFlipX(false).play(animationKey('idle', rules.wings));
     // A hop: across in x while going up and down.
-    const jump = (toX: number, delay: number, done: () => void) => {
-      level.tweens.add({ targets: panda, x: toX, delay, duration: 300, onComplete: done });
+    const jump = (toX: number, delay: number, height: number, done: () => void, onUpdate?: () => void) => {
+      const half = height * 3;
+      level.tweens.add({ targets: panda, x: toX, delay, duration: half * 2, onUpdate, onComplete: done });
       // Two steps, not a yoyo: she may come in from mid-air and has to end on the path.
       level.tweens.chain({
         targets: panda,
         delay,
         tweens: [
-          { y: STANDING_Y - 50, duration: 150, ease: 'Quad.easeOut' },
-          { y: STANDING_Y, duration: 150, ease: 'Quad.easeIn' },
+          { y: STANDING_Y - height, duration: half, ease: 'Quad.easeOut' },
+          { y: STANDING_Y, duration: half, ease: 'Quad.easeIn' },
         ],
       });
     };
-    const out = () =>
-      jump(x + OUT, 400, () => {
+    // Out trying to scare: high, bristled, claws first and with a bufido. Only a gesture: the rules don't know.
+    const out = () => {
+      const claws = level.add.image(0, 0, 'panda-claws-0').setDepth(11).setVisible(false);
+      const scare = () => {
+        const area = swipeArea(panda);
+        claws.setPosition(area.centerX, area.centerY).setVisible(true);
+      };
+      // The delayed tween's first update is the take-off.
+      const takeOff = () => {
+        if (claws.visible) return scare();
+        panda.play(animationKey('jump', rules.wings, true));
+        bufido(level);
+        scare();
+      };
+      const land = () => {
+        claws.destroy();
+        panda.play(animationKey('idle', rules.wings));
         front.setDepth(3);
         body.enable = true;
         body.reset(x + OUT, STANDING_Y);
         // reset() clears it until the next physics step: a jump pressed before that would flap.
         body.blocked.down = true;
         rules.leaveCaja();
-      });
+      };
+      jump(x + OUT, 400, 110, land, takeOff);
+    };
     if (inside) out();
-    else jump(x, 0, out);
+    else jump(x, 0, 50, out);
   };
 
   for (const x of [START_X, ...level.layout.cajas]) {
