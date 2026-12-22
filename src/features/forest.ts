@@ -182,14 +182,16 @@ export function sprite(level: LevelScene, key: string, x: number, y: number, wid
   return level.add.image(x, y, key).setOrigin(0).setScale(2);
 }
 
-// Draws one screen-wide tile and repeats it as far as the camera can see at this scroll factor.
+// Draws one screen-wide tile and repeats it as far as the camera can see at this scroll factor, to the right and up.
 // `seed` shapes it, the same in every level; the level's name keys its colours.
 export function layer(level: LevelScene, seed: string, depth: number, factor: number, draw: (p: Pixels, rnd: Rnd) => void) {
   const reach = WIDTH + (level.layout.width - WIDTH) * factor;
-  for (let x = 0; x < reach; x += WIDTH) {
-    sprite(level, `${seed}-${level.layout.name}`, x, 0, WIDTH, HEIGHT, (p) => draw(p, new Phaser.Math.RandomDataGenerator([seed])))
-      .setScrollFactor(factor, 0)
-      .setDepth(depth);
+  for (let y = 0; y > level.layout.top * factor - HEIGHT; y -= HEIGHT) {
+    for (let x = 0; x < reach; x += WIDTH) {
+      sprite(level, `${seed}-${level.layout.name}`, x, y, WIDTH, HEIGHT, (p) => draw(p, new Phaser.Math.RandomDataGenerator([seed])))
+        .setScrollFactor(factor)
+        .setDepth(depth);
+    }
   }
 }
 

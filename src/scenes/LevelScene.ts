@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { Panda } from '../entities/panda';
-import { alturaEn, APOYO_HEIGHT, HEIGHT, type Level } from '../level';
+import { alturaEn, APOYO_HEIGHT, HEIGHT, miraEn, type Level } from '../level';
 import { Rules } from '../rules';
 
 // Every file in src/features is loaded automatically: add a file, don't edit this scene.
@@ -10,12 +10,18 @@ const features = Object.values(
   import.meta.glob<(level: LevelScene) => void>(['../features/*.ts', '!../features/jefe[A-Z]*.ts'], { eager: true, import: 'default' }),
 );
 
+// How much the camera shows above the support Panda is on.
+const VISTA_ARRIBA = 330;
+
 export class LevelScene extends Phaser.Scene {
   rules!: Rules;
   // The layout of the level being played.
   layout!: Level;
   panda!: Panda;
   solids!: Phaser.Physics.Arcade.StaticGroup;
+  // The height of the last support she stood on, and where the camera looks because of it.
+  private apoyo = 0;
+  private mira = { x: 0, y: 0 };
   private updaters: ((time: number, delta: number) => void)[] = [];
 
   private respawners: (() => void)[] = [];
@@ -51,20 +57,22 @@ export class LevelScene extends Phaser.Scene {
     this.respawners = [];
 
     // Open at the bottom so Panda can fall into a Pozo.
-    this.physics.world.setBounds(0, 0, this.layout.width, HEIGHT, true, true, true, false);
-    this.cameras.main.setBounds(0, 0, this.layout.width, HEIGHT);
+    const { width, top } = this.layout;
+    this.setWalls(0, width);
+    this.cameras.main.setBounds(0, top, width, HEIGHT - top);
 
     this.solids = this.physics.add.staticGroup();
     for (const { fromX, toX, y } of this.layout.ground) this.addSolid(fromX, y, toX - fromX, HEIGHT - y);
-    // What is above the screen needs none: the bounds of the world stop her.
-    for (const { fromX, toX, y } of this.layout.roof) if (y > 0) this.addSolid(fromX, 0, toX - fromX, y);
+    // Where it is as high as the level, the bounds of the world stop her.
+    for (const { fromX, toX, y } of this.layout.roof) if (y > top) this.addSolid(fromX, top, toX - fromX, y - top);
     // Those of the Ramas flojas are added by their feature, which takes them away.
     for (const p of this.layout.platforms) if (!p.floja) this.addApoyo(p);
 
     const startX = this.rules.puntoDeControlX;
     this.panda = new Panda(this, startX, alturaEn(this.layout, startX)! - 40);
     this.physics.add.collider(this.panda, this.solids);
-    this.cameras.main.startFollow(this.panda, true, 0.1, 0.1);
+    this.apoyo = alturaEn(this.layout, startX)!;
+    this.followPanda();
 
     for (const feature of features) feature(this);
   }
@@ -72,6 +80,28 @@ export class LevelScene extends Phaser.Scene {
   update(time: number, delta: number) {
     this.panda.control(this.rules.controllable);
     for (const fn of this.updaters) fn(time, delta);
+    this.mirar();
+  }
+
+  // Panda does not get past these two sides, nor over the top of the level.
+  setWalls(x: number, width: number) {
+    const { top } = this.layout;
+    this.physics.world.setBounds(x, top, width, HEIGHT - top, true, true, true, false);
+  }
+
+  followPanda() {
+    const { panda } = this;
+    // Her x as it is when the camera reads it, already moved by the physics.
+    this.mira = { get x() { return panda.x; }, y: 0 };
+    this.mirar();
+    this.cameras.main.startFollow(this.mira, true, 0.1, 0.1);
+  }
+
+  private mirar() {
+    const body = this.panda.body as Phaser.Physics.Arcade.Body;
+    // Hopping through a Caja she has no body, and what it says is old.
+    if (body.enable && body.blocked.down) this.apoyo = body.bottom;
+    this.mira.y = miraEn(this.apoyo, this.panda.y + 32) - VISTA_ARRIBA + HEIGHT / 2;
   }
 
   // Panda jumps through from below and lands on top.

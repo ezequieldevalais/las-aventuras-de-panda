@@ -29,6 +29,7 @@ test.each<[string, Partial<Level>, number, number, string]>([
   ['para saltar un Pozo', pozo, 270, 280, 'no room to jump at 3000'],
   ['para subir un Escalón', { suelo: [[0, 470], [3000, 400]] }, 200, 210, 'no room to jump at 3000'],
   ['para pararse y saltar en un apoyo', { platforms: [rama(3000, 400)] }, 205, 215, 'no room over the apoyo at 3000'],
+  ['para bajar un Escalón caminando', { suelo: [[0, 400], [2900, 470]] }, 330, 345, 'no room to walk off at 2900'],
 ])('el techo deja lugar %s', (_what, changes, bien, mal, error) => {
   expect(control({ ...changes, techo: bajo(bien) })).not.toThrow();
   expect(control({ ...changes, techo: bajo(mal) })).toThrow(error);

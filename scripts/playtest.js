@@ -8,7 +8,8 @@
 // The name screen of the Tabla de tiempos is skipped: nothing is saved.
 // Every Corazón lost goes to `__bot.log` with what was near Panda.
 // State for spot checks: __game.scene.getScene('level') -> .panda, .rules.
-// Teleport: level.panda.body.reset(x, y). The bot ignores platforms and Churros,
+// Teleport: level.panda.body.reset(x, y). The bot ignores platforms and Churros, except to climb a wall by its
+// Salientes (the trepadas of the Cueva): from wherever she is, or falls to, by the fewest jumps to the top,
 // and teleports across the Agua and the Sectores de Ramas: cross them by hand to test them. It does not fight a Jefe.
 // Against a wall it jumps; after 3 s without getting anywhere, or when sent back twice from the same place (a Pozo
 // it keeps falling into), it goes on to the next Punto de control and says so in `__bot.log`.
@@ -38,6 +39,32 @@
   const bot = (window.__bot = { t0: Date.now(), hearts: 3, x: 0, won: false, log: [] });
   bot.done = new Promise((resolve) => (finish = resolve));
   let lastJump = 0, lastSwipe = 0, mark = 0, markAt = performance.now();
+  // The walls too high for a jump, with the apoyos before them: from x on they are climbed, up to the path at `top`.
+  const climbs = layout.ground.slice(1).flatMap((top, i) => {
+    const before = layout.ground[i];
+    const apoyos = layout.platforms.filter((p) => p.kind === 'saliente' && p.x >= before.fromX && p.x + p.width <= top.fromX && (p.colgante || top.fromX - p.x < 400));
+    if (!apoyos.length || (before.y - top.y < 124 && top.fromX - before.toX < 200)) return [];
+    const steps = apoyos.map((p) => ({ from: p.x, to: p.x + p.width, y: p.y }));
+    const floor = { from: before.fromX, to: before.toX, y: before.y };
+    return [{ x: Math.min(...apoyos.map((p) => p.x)) - 200, floor, steps, top: { from: top.fromX, to: top.toX, y: top.y }, since: 0 }];
+  });
+  const jumps = (s, t) => {
+    const rise = s.y - t.y;
+    if (rise > 124) return false;
+    const air = (L.JUMP_SPEED + Math.sqrt(L.JUMP_SPEED ** 2 - 2 * L.GRAVITY * rise)) / L.GRAVITY;
+    return Math.max(0, t.from - s.to, s.from - t.to) <= L.SPEED * air * 0.75;
+  };
+  // The next support on the way from `from` to the top, by the fewest jumps.
+  const nextStep = (climb, from) => {
+    const back = new Map([[climb.top, undefined]]);
+    for (const [t] of back) {
+      if (t !== climb.top && t === from) break;
+      for (const s of [climb.floor, ...climb.steps]) if (!back.has(s) && s.y > t.y && jumps(s, t)) back.set(s, t);
+    }
+    return back.get(from);
+  };
+  let target;
+  const clamp = (x, from, to) => Math.max(from, Math.min(to, x));
   // Where it was each time it was sent back.
   const falls = [];
   const step = () => {
@@ -78,6 +105,36 @@
     }
     // Out of Corazones: a teleport before she is out of the Caja would be undone by the hop.
     if (rules.inCaja) return;
+    const swipe = () => {
+      // Bandurrias are jumped over, never swiped: that would only anger them.
+      const near = (o) => o !== panda && !o.texture?.key.startsWith('bandurria') && o.body?.enable && o.body.moves && o.x > panda.x && o.x - panda.x < 105 && Math.abs(o.y - panda.y) < 70;
+      if (now - lastSwipe > 150 && level.children.list.some(near)) { tap(88); lastSwipe = now; }
+    };
+    const feet = panda.body.bottom;
+    const climb = climbs.find((c) => panda.x > c.x && panda.x < c.top.from + 26 && feet > c.top.y + 2 && feet < c.floor.y + 60);
+    if (climb) {
+      climb.since ||= now;
+      if (now - climb.since > 60000) {
+        const next = layout.puntosDeControl.find((x) => x > climb.top.from) ?? layout.bedX - 100;
+        bot.log.push(`cannot climb to ${climb.top.from}: on to ${next}`);
+        panda.body.reset(next, feetAt(next));
+        return;
+      }
+      [mark, markAt] = [panda.x, now];
+      swipe();
+      const on = panda.body.blocked.down && [...climb.steps, climb.floor].find((s) => Math.abs(s.y - feet) < 3 && panda.x > s.from - 27 && panda.x < s.to + 27);
+      if (on) target = nextStep(climb, on);
+      if (!target) return;
+      // In the air, over the next one. On a support, first to its point nearest to there.
+      const aim = clamp(panda.x, target.from + 30, target.to - 30);
+      const goal = on ? clamp(aim, on.from - 10, on.to + 10) : aim;
+      const off = goal - panda.x;
+      key(off > 6 ? 'keydown' : 'keyup', 39);
+      key(off < -6 ? 'keydown' : 'keyup', 37);
+      if (on && (Math.abs(off) <= 6 || panda.body.blocked.right) && now - lastJump > 300) { tap(32); lastJump = now; }
+      return;
+    }
+    if (target) { target = undefined; key('keyup', 37); }
     let from = panda.x;
     let again = false;
     if (panda.x < mark - 100) {
@@ -93,9 +150,7 @@
       panda.body.reset(next, feetAt(next));
       return;
     }
-    // Bandurrias are jumped over, never swiped: that would only anger them.
-    const near = (o) => o !== panda && !o.texture?.key.startsWith('bandurria') && o.body?.enable && o.body.moves && o.x > panda.x && o.x - panda.x < 105 && Math.abs(o.y - panda.y) < 70;
-    if (now - lastSwipe > 150 && level.children.list.some(near)) { tap(88); lastSwipe = now; }
+    swipe();
     // Before a Derrumbe: up its Ramas, straight up where one is overhead, else across from the edge. No Alas.
     const derrumbe = layout.estorbos.find((e) => e.kind === 'derrumbe' && panda.x < e.x && e.x - panda.x < 800);
     const ramas = derrumbe ? layout.platforms.filter((p) => p.x + p.width <= derrumbe.x && derrumbe.x - p.x < 800) : [];
@@ -130,6 +185,8 @@
     }
     // Cortadoras are jumped from the same distance.
     const bird = level.children.list.some((o) => /^(bandurria|cortadora|liebre-corre)/.test(o.texture?.key) && o.x - panda.x > 40 && o.x - panda.x < (/^cortadora/.test(o.texture.key) && o.body.velocity.x > 0 ? 90 : 110));
+    // A Liebre under Pinchos is met with the swipe instead.
+    const low = layout.pinchos.some((p) => p.punta === 'abajo' && panda.x > p.x - 120 && panda.x < p.x + p.width + 30);
     // Jumps at each piedra and tronco.
     const wall = layout.estorbos.some((e) => {
       if (e.kind === 'derrumbe') return false;
@@ -142,7 +199,7 @@
     const fire = layout.fogones.find((x) => panda.x > x - 200 && panda.x < x - 60);
     const wait = fire && panda.body.blocked.down && !level.children.list.some((o) => o.x === fire && o.texture?.key.startsWith('fogon-brasa'));
     key(wait ? 'keyup' : 'keydown', 39);
-    const hazard = panda.body.blocked.right || wall || chimango || bird || (fire && !wait && panda.x > fire - 125) || edges.some((x) => panda.x > x - 45 && panda.x < x + 10) || drops.some((x) => panda.x > x - 20 && panda.x < x + 10) || layout.thorns.some((x) => panda.x > x - 110 && panda.x < x - 75);
+    const hazard = panda.body.blocked.right || wall || chimango || (bird && !low) || (fire && !wait && panda.x > fire - 125) || edges.some((x) => panda.x > x - 45 && panda.x < x + 10) || drops.some((x) => panda.x > x - 20 && panda.x < x + 10) || layout.thorns.some((x) => panda.x > x - 110 && panda.x < x - 75);
     if (hazard && panda.body.blocked.down && now - lastJump > 300) { tap(32); lastJump = now; }
   };
   // Inside Phaser's loop a throw would repeat every frame without a word in the log.

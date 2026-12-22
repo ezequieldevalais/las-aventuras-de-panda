@@ -2,10 +2,10 @@ import { PAISAJES } from '../art/paisaje';
 import { BACK, PALETTE, RIM } from '../art/camita';
 import { pixelText } from '../art/text';
 import { animate } from '../art/texture';
-import { alturaEn, GROUND_Y } from '../level';
+import { alturaEn } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 import { ronroneo } from '../sounds';
-import { addZone } from '../zone';
+import { addGate } from '../zone';
 
 // x, y is the middle of the bottom edge.
 export function drawCamita(scene: Phaser.Scene, x: number, y: number) {
@@ -23,8 +23,7 @@ export default function bed(level: LevelScene) {
   const ground = alturaEn(level.layout, bedX)!;
   drawCamita(level, bedX, ground);
 
-  // As tall as the level, so no jump or flap goes over it.
-  addZone(level, bedX, GROUND_Y / 2, 60, GROUND_Y, () => {
+  addGate(level, bedX, 60, () => {
     if (level.rules.won) return;
     level.rules.reachBed();
     ronroneo(level);

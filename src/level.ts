@@ -1,7 +1,7 @@
 // Level layout data.
 export const WIDTH = 960;
 export const HEIGHT = 540;
-// The lowest the ground goes; GROUND_TOP is the highest, and APOYO_TOP the highest of an apoyo.
+// The lowest the ground goes. With no techo, GROUND_TOP is the highest, and APOYO_TOP the highest of an apoyo.
 export const GROUND_Y = 470;
 const GROUND_TOP = 260;
 const APOYO_TOP = 190;
@@ -67,11 +67,13 @@ type LevelData = {
   // Gaps in the path.
   pozos: { x: number; width: number }[];
   // Apoyos, x, y the top-left corner, only solid from above: a Rama of a tree, or a rock ledge down to the ground.
-  // A floja one is a Rama floja: it falls under Panda.
-  platforms: { kind: 'rama' | 'saliente'; x: number; y: number; width: number; floja?: boolean }[];
+  // A floja one is a Rama floja: it falls under Panda. A colgante one is a Saliente of a trepada: it comes out of the
+  // rock behind instead of standing on the ground, so it may be over anything.
+  platforms: { kind: 'rama' | 'saliente'; x: number; y: number; width: number; floja?: boolean; colgante?: boolean }[];
   thorns: number[];
   puntosDeControl: number[];
-  // The two Puntos de control nearest a third and two thirds of the way; with an Arena, then the one just before it.
+  // The two Puntos de control nearest a third and two thirds of the way (in the Cueva, at the end of each Sector);
+  // with an Arena, then the one just before it.
   cajas: number[];
   // Where the Jefe is fought: a screen of flat, clear path from x on, before the Camita.
   arena?: { x: number; jefe: 'condor' | 'mochilero' | 'veterinario' };
@@ -105,6 +107,8 @@ export type Level = LevelData & {
   ground: { fromX: number; toX: number; y: number }[];
   // The stretches of the techo.
   roof: { fromX: number; toX: number; y: number }[];
+  // The height it goes up to: 0, one screen, unless its techo goes higher.
+  top: number;
 };
 
 const rowAt = (x: number, y: number) => [0, 45, 90].map((dx) => ({ x: x + dx, y }));
@@ -128,6 +132,10 @@ const walkOver = (drop: number) => 70 + SPEED * Math.sqrt((2 * Math.max(0, drop)
 // The Ramas of a Sector: [x, y, width, floja]. The wide ones hold a Punto de control.
 const ramas = (list: [number, number, number, 'floja'?][]) =>
   list.map(([x, y, width, floja]) => ({ kind: 'rama' as const, x, y, width, floja: !!floja }));
+
+// The Salientes of a trepada: [x, y, width].
+const trepada = (list: [number, number, number][]) =>
+  list.map(([x, y, width]) => ({ kind: 'saliente' as const, x, y, width, colgante: true }));
 
 // Room to stand on a Rama at each side of a Planta con espinas, to land before jumping it.
 const ESPINAS_ROOM = 90;
@@ -300,6 +308,18 @@ export function alturaEn(data: Pick<LevelData, 'suelo' | 'sectoresDeRamas' | 'ag
   return firmes(data, x).find((p) => x - 26 >= p.x && x + 26 <= p.x + p.width)?.y;
 }
 
+// How low Panda's middle gets at x before she counts as fallen: below the screen, or 400 below the lowest edge of a Pozo
+// that is high up.
+export function fondoEn(data: Pick<LevelData, 'suelo' | 'pozos'>, x: number) {
+  const pozo = data.pozos.find((p) => x >= p.x && x < p.x + p.width);
+  const borde = pozo ? Math.max(sueloEn(data, pozo.x - 1), sueloEn(data, pozo.x + pozo.width)) : HEIGHT;
+  return Math.min(HEIGHT + 40, borde + 400);
+}
+
+// The height the camera looks at: the last support Panda stood on, so that it does not bounce with each jump, unless her
+// feet are below it or more than a jump above.
+export const miraEn = (apoyo: number, feet: number) => Math.max(feet, Math.min(apoyo, feet + jumpHeight));
+
 // Something to stand on, at height y. A firm one neither moves nor falls.
 type Step = { from: number; to: number; y: number; firm: boolean };
 // The parts of a step that nothing higher in `solids` covers.
@@ -351,8 +371,10 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = data.t
   const ordered = (list: [number, number][]) => list[0]?.[0] === 0 && list.every(([x], i) => !i || x > list[i - 1][0]);
   check(ordered(suelo), 'the suelo must go from 0 on, in path order');
   check(!techo.length || ordered(techo), 'the techo must go from 0 on, in path order');
-  for (const [x, y] of suelo) check(y >= GROUND_TOP && y <= GROUND_Y, `the ground at ${x} is out of range`);
-  for (const { x, y } of [...platforms, ...rocas, ...plataformasMoviles]) check(y >= APOYO_TOP, `the apoyo at ${x} is too high`);
+  // Under a techo a level may be taller than the screen: the checks of the room it leaves are the limit.
+  const [groundTop, apoyoTop] = techo.length ? [-Infinity, -Infinity] : [GROUND_TOP, APOYO_TOP];
+  for (const [x, y] of suelo) check(y >= groundTop && y <= GROUND_Y, `the ground at ${x} is out of range`);
+  for (const { x, y } of [...platforms, ...rocas, ...plataformasMoviles]) check(y >= apoyoTop, `the apoyo at ${x} is too high`);
 
   const ground = [...gaps, end].flatMap(({ x: toX }, i) => {
     const fromX = i ? gaps[i - 1].x + gaps[i - 1].width : 0;
@@ -371,15 +393,15 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = data.t
     from = Math.max(from, x + width);
   }
   const onPath = (from: number, to = from) => ground.some(({ fromX, toX }) => from >= fromX && to <= toX);
-  // The spec asks for 2 to 3 minutes: the walk alone covers the minimum.
-  check(!!hechoHasta || (bedX - START_X) / SPEED >= 120, 'the walk takes under 2 minutes');
   if (arena) check(cajas.length === 3, 'a level with a Jefe needs three Cajas');
   else check(cajas.length === 2, 'a level needs two Cajas');
   check(cajas.every((x, i) => !i || x > cajas[i - 1]), 'the Cajas must be different and in path order');
   for (const x of cajas) check(puntosDeControl.includes(x), `the Caja at ${x} is not on a Punto de control`);
   for (const { x: from, width } of pozos) {
     const drop = sueloEn(data, from + width) - sueloEn(data, from - 1);
-    check(canJump(width, -drop), `Pozo at ${from} is too wide to jump`);
+    // Or climbed over: that its apoyos lead across is checked with the whole path.
+    const climbed = platforms.some((p) => p.colgante && p.x >= from && p.x + p.width <= from + width);
+    check(climbed || canJump(width, -drop), `Pozo at ${from} is too wide to jump`);
     check(width > walkOver(drop), `Panda could walk over the Pozo at ${from}`);
     const covered = puntosDeControl.some((c) => c < from && from - c <= 1000);
     check(covered, `no Punto de control before the Pozo at ${from}`);
@@ -419,6 +441,8 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = data.t
   for (const { x, width } of [...pozos, ...suelo.slice(1).map(([x]) => ({ x, width: 0 }))]) {
     const [before, after] = [sueloEn(data, x - 1), sueloEn(data, x + width)];
     if (width || after < before) check(headroom(x - 80, x + width + 60, Math.min(before, after), JUMP_ROOM), `no room to jump at ${x}`);
+    // Down an Escalón: her whole body, 52 wide and tall, leaves the edge before it starts to fall.
+    else check(headroom(x, x + 60, before, 60), `no room to walk off at ${x}`);
   }
   for (const p of platforms) check(headroom(p.x, p.x + p.width, p.y, 195), `no room over the apoyo at ${p.x}`);
   // Whether it is all rock at x, from height `top` down to `bottom`.
@@ -432,6 +456,10 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = data.t
     check(rooted, `the Pinchos at ${x} grow out of no rock`);
     const passable = punta !== 'abajo' || ground.every((g) => g.toX <= left || g.fromX >= right || y + height + 10 <= g.y - 52);
     check(passable, `the Pinchos at ${x} block the way`);
+    for (const p of platforms) {
+      const off = right <= p.x || left >= p.x + p.width || y + height <= p.y - 52 || y >= p.y;
+      check(off, `the Pinchos at ${x} are on the apoyo at ${p.x}`);
+    }
   }
 
   const asStep = (p: { x: number; y: number; width: number; floja?: boolean }) => ({ from: p.x, to: p.x + p.width, y: p.y, firm: !p.floja });
@@ -476,6 +504,25 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = data.t
   const reached = reach(at(START_X), steps, leads);
   const leaves = reach(at(bedX), steps, (s, t) => leads(t, s));
   check(reached.some((s) => leaves.includes(s)), `the path is cut after ${Math.max(...reached.map((s) => s.to))}`);
+  for (const p of platforms.filter((p) => p.colgante))
+    check(reached.some((s) => s.from === p.x && s.y === p.y), `the apoyo at ${p.x} is out of reach`);
+  // The spec asks for 2 to 3 minutes: the walk alone covers the minimum, with the zigzag of the trepadas.
+  check(!!hechoHasta || recorrido() / SPEED >= 120, 'the walk takes under 2 minutes');
+  // The least she moves sideways from the start to the Camita, from one step to the nearest point of the next.
+  function recorrido() {
+    const best = new Map(at(START_X).map((s) => [s, { x: START_X, walked: 0 }]));
+    // A step found again by a shorter way goes back to the end of the Map, so that this visits it again.
+    for (const [s, { x: from, walked }] of best)
+      for (const t of steps) {
+        if (!leads(s, t)) continue;
+        const x = Math.max(t.from, Math.min(t.to, from));
+        const total = walked + Math.abs(x - from);
+        if (total >= (best.get(t)?.walked ?? Infinity)) continue;
+        best.delete(t);
+        best.set(t, { x, walked: total });
+      }
+    return Math.min(...at(bedX).map((s) => best.get(s)!).map(({ x, walked }) => walked + bedX - x));
+  }
   // Getting in counts with the longest jump, getting out only with a comfortable one.
   const couldReach = reach(at(START_X), steps, (s, t) => connects(s, t, walls, couldJump));
   for (const s of couldReach) check(leaves.includes(s), `there is no way out of ${s.from}`);
@@ -497,6 +544,7 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = data.t
   for (const p of platforms) {
     // Its tree comes up from below the screen, and the Sector has its own checks.
     if (p.kind === 'rama' && enRamas(data, p.x)) continue;
+    if (p.colgante) continue;
     const clear = (margin: number, from = p.x, to = p.x + p.width) =>
       hazards.every(([a, b]) => from >= b + margin || to <= a - margin);
     if (p.kind === 'saliente') {
@@ -572,10 +620,12 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = data.t
       );
   }
   for (const c of [START_X, ...puntosDeControl]) {
+    const feet = alturaEn(data, c)!;
     const safe =
       (enHueco(data, c) || onPath(c - 40, c + 40)) &&
       thorns.every((x) => Math.abs(x - c) >= 150) &&
-      pinchos.every((p) => c <= p.x - 150 || c >= p.x + p.width + 150) &&
+      // Only those she could touch from there: not under her feet nor above her jump.
+      pinchos.every((p) => c <= p.x - 150 || c >= p.x + p.width + 150 || p.y >= feet || p.y + p.height <= feet - JUMP_ROOM) &&
       WALKS.every(({ fromX, toX }) => c <= fromX - 150 || c >= toX + 150) &&
       teros.every(({ x }) => Math.abs(x - c) >= 300) &&
       chaquetas.every(({ x }) => Math.abs(x - c) >= 150) &&
@@ -683,7 +733,7 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = data.t
     check(open, `no room to wait and jump at the Fogón at ${x}`);
   }
 
-  return { ...data, name, bedX, ground, roof };
+  return { ...data, name, bedX, ground, roof, top: Math.min(0, ...techo.map(([, y]) => y)) };
 }
 
 // Tarde and noche give each feature its own stretch, so that no landing ends on the next one.
@@ -990,8 +1040,8 @@ const NOCHE: LevelData = {
 // The approved map, with what is still to be built: .scratch/cueva/diseno.md.
 const CUEVA: LevelData = {
   width: 29760,
-  // shortcut: only the Sector 1 is built; the climb and the gas replace the rest.
-  hechoHasta: 11000,
+  // shortcut: only the Sectores 1 and 2 are built; the gas replaces the rest.
+  hechoHasta: 18200,
   suelo: [
     // La boca, then techo bajo.
     [0, 470], [2250, 400],
@@ -1001,13 +1051,20 @@ const CUEVA: LevelData = {
     [5700, 260], [6300, 330], [7300, 400],
     // La corrida.
     [8670, 470],
+    // Up la garganta to el balcón, up la chimenea to la cornisa, and up el pozo negro to la cima.
+    [11860, 50], [13760, -1210], [15800, -1630],
+    // La bajada.
+    [16700, -1420], [17050, -1210], [17450, -930],
     // Flat until it is built. Cut in pieces, each drawn as one texture: a longer one would be too big for a phone.
-    ...[11860, 13760, 15800, 17450, 20100, 22600, 24300, 26800, 28000].map((x): [number, number] => [x, 470]),
+    ...[20100, 22600, 24300, 26800, 28000].map((x): [number, number] => [x, -930]),
   ],
-  // Above 0 it is out of sight.
   techo: [
     [0, 150], [1700, 300], [2100, 120], [2640, 230], [2900, 60], [4150, 120], [4230, 30], [5300, -60], [6400, -200], [7300, 120],
     [9300, 300], [9700, 150], [11000, -300],
+    // Up over la chimenea and la cornisa, then over el pozo negro and la cima.
+    [11860, -280], [12760, -1530], [14350, -1380], [14650, -1530], [15000, -1960],
+    // La bajada. Its end is past the edge she walks off, or it would stop her there.
+    [16700, -1840], [17120, -1390], [17280, -1640], [17600, -1250],
   ],
   pinchos: [
     { x: 1720, y: 300, width: 360, height: 20, punta: 'abajo' },
@@ -1017,22 +1074,53 @@ const CUEVA: LevelData = {
     // At the foot of the pared.
     { x: 5680, y: 345, width: 20, height: 50, punta: 'izquierda' },
     { x: 9320, y: 300, width: 360, height: 20, punta: 'abajo' },
+    // La garganta.
+    { x: 11000, y: -20, width: 20, height: 170, punta: 'derecha' },
+    { x: 11840, y: 190, width: 20, height: 140, punta: 'izquierda' },
+    // La chimenea, up both walls.
+    { x: 12760, y: -440, width: 20, height: 160, punta: 'derecha' },
+    { x: 13740, y: -500, width: 20, height: 80, punta: 'izquierda' },
+    { x: 13740, y: -720, width: 20, height: 100, punta: 'izquierda' },
+    { x: 12760, y: -780, width: 20, height: 220, punta: 'derecha' },
+    { x: 13740, y: -1080, width: 20, height: 80, punta: 'izquierda' },
+    { x: 12760, y: -985, width: 20, height: 85, punta: 'derecha' },
+    // Over the Liebre of la cornisa.
+    { x: 14370, y: -1380, width: 260, height: 20, punta: 'abajo' },
+    // El pozo negro.
+    { x: 15000, y: -1700, width: 20, height: 170, punta: 'derecha' },
+    { x: 15780, y: -1520, width: 20, height: 140, punta: 'izquierda' },
+    // La bajada. Not from the very corner of the rock, which she slides down when she walks off the first drop.
+    { x: 17150, y: -1390, width: 120, height: 20, punta: 'abajo' },
   ],
   aguas: [],
   sectoresDeRamas: [],
   plataformasMoviles: [],
   rocas: [],
   cascadas: [],
-  pozos: [{ x: 3250, width: 150 }, { x: 3800, width: 140 }, { x: 4340, width: 180 }, { x: 8500, width: 170 }],
+  pozos: [{ x: 3250, width: 150 }, { x: 3800, width: 140 }, { x: 4340, width: 180 }, { x: 8500, width: 170 }, { x: 15180, width: 620 }],
   platforms: [
     // Up the pared, then el jardín.
     { kind: 'saliente', x: 5450, y: 330, width: 160 },
     { kind: 'saliente', x: 6450, y: 225, width: 160 },
+    { kind: 'saliente', x: 6720, y: 120, width: 180 },
+    ...trepada([
+      // La garganta.
+      [11510, 365, 180], [11230, 260, 200], [11540, 155, 200],
+      // La chimenea, with a rest at the fifth and at the tenth.
+      [12840, -47, 180], [13060, -144, 180], [13360, -241, 220], [13620, -338, 140], [12900, -435, 610],
+      [13620, -532, 140], [13310, -629, 280], [13000, -726, 200], [12760, -823, 140], [13010, -920, 320],
+      [13440, -1017, 140], [13620, -1114, 140],
+      // The repisa of the Burbujero, a detour from the second rest.
+      [12760, -1017, 130],
+      // El pozo negro.
+      [15280, -1294, 140], [15530, -1378, 140], [15290, -1462, 140], [15540, -1546, 150],
+    ]),
   ],
   thorns: [],
-  puntosDeControl: [3050, 3590, 4660, 5400, 6250, 7150, 8370, 10700, 18000],
+  puntosDeControl: [3050, 3590, 4660, 5400, 6250, 7150, 8370, 10700, 12050, 13900, 14850, 15980, 18000],
   cajas: [10700, 18000],
-  churros: [],
+  // In el jardín, over the first rest of la chimenea and over el pozo negro.
+  churros: [{ x: 6810, y: -20 }, { x: 12960, y: -570 }, { x: 15360, y: -1600 }],
   atunes: [
     ...row(400), ...row(1150),
     // At walking height, under the Pinchos.
@@ -1042,10 +1130,26 @@ const CUEVA: LevelData = {
     // Up the pared.
     { x: 5490, y: 290 }, { x: 5570, y: 290 }, { x: 5655, y: 230 }, { x: 5790, y: 230 },
     // El jardín.
-    { x: 6500, y: 185 }, { x: 6560, y: 185 }, ...rowAt(6950, 300),
+    { x: 6500, y: 185 }, { x: 6560, y: 185 }, { x: 6750, y: 80 }, { x: 6865, y: 80 }, ...rowAt(6950, 300),
     // Colgados, and over its Pozo.
     ...rowAt(7400, 370), { x: 8585, y: 290 },
     ...row(10480),
+    ...[
+      // La garganta.
+      [11570, 325], [11630, 325], [11330, 220], [11640, 115],
+      // El balcón.
+      [12120, 20], [12165, 20], [12210, 20], [12650, 20],
+      // La chimenea, one over each apoyo that leads up.
+      [12930, -87], [13150, -184], [13470, -281], [13670, -378], [13200, -475], [13670, -572],
+      [13450, -669], [13100, -766], [12850, -863], [13170, -960], [13510, -1057], [13670, -1154],
+      // La cornisa.
+      [14000, -1240], [14045, -1240], [14090, -1240], [14135, -1240], [14180, -1240],
+      // El pozo negro.
+      [15350, -1334], [15600, -1418], [15615, -1586],
+    ].map(([x, y]) => ({ x, y })),
+    // La cima, then down the first drop and the last.
+    ...rowAt(16100, -1660), ...rowAt(16400, -1660),
+    { x: 16790, y: -1620 }, { x: 16830, y: -1550 }, { x: 17560, y: -1135 }, { x: 17620, y: -1030 },
   ],
   gatitos: [],
   arbustos: [],
@@ -1055,10 +1159,10 @@ const CUEVA: LevelData = {
   estorbos: [],
   cortadoras: [],
   fogones: [],
-  ninos: [{ fromX: 4900, toX: 5250 }, { fromX: 10250, toX: 10420 }],
+  ninos: [{ fromX: 4900, toX: 5250 }, { fromX: 10250, toX: 10420 }, { fromX: 12300, toX: 12500 }, { fromX: 17680, toX: 17820 }],
   chimangos: [],
   // Under the Pinchos: no jumping it.
-  liebres: [10050],
+  liebres: [10050, 14680],
   truchas: [],
 };
 

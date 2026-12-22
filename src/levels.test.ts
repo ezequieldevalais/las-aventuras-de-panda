@@ -1,6 +1,6 @@
 // What every redesign of the real levels has to keep. None of it depends on where things are.
 import { expect, test } from 'vitest';
-import { alturaEn, defineLevel, enHueco, GRAVITY, GROUND_Y, JUMP_SPEED, LEVELS, SPEED, START_X, WIDTH, type Level } from './level';
+import { alturaEn, defineLevel, enHueco, fondoEn, GRAVITY, GROUND_Y, HEIGHT, JUMP_SPEED, LEVELS, SPEED, START_X, WIDTH, type Level } from './level';
 
 const [dia, tarde, noche, cueva] = LEVELS;
 // The ones in the forest: the Cueva has its own rules.
@@ -149,4 +149,37 @@ test('la Cueva estrena los Pinchos, en el techo y en la pared, y trae Niños y L
 test('los primeros Pinchos de la Cueva están lejos de cualquier Pozo o Escalón', () => {
   const [first] = [...cueva.pinchos].sort((a, b) => a.x - b.x);
   expect(cueva.ground.some((g) => first.x >= g.fromX + 150 && first.x + first.width <= g.toX - 150)).toBe(true);
+});
+
+test('en los niveles del bosque la cámara no sube y la caída se mide como siempre', () => {
+  for (const level of BOSQUE) {
+    expect(level.top).toBe(0);
+    for (const { x, width } of level.pozos) expect(fondoEn(level, x + width / 2)).toBe(HEIGHT + 40);
+  }
+});
+
+// Without `apoyo` the path of the Cueva is cut.
+const hacenFalta = (apoyos: Level['platforms']) =>
+  apoyos.filter((apoyo) => {
+    try {
+      defineLevel('cueva', { ...cueva, platforms: cueva.platforms.filter((p) => p !== apoyo) });
+    } catch (error) {
+      return /the path is cut/.test(String(error));
+    }
+    return false;
+  });
+
+test('el Sector 2 tiene tres trepadas y cada apoyo es necesario, salvo la repisa del Burbujero', () => {
+  const entre = (from: number, to: number) => cueva.platforms.filter((p) => p.colgante && p.x >= from && p.x < to);
+  const [garganta, chimenea, negro] = [entre(11000, 11860), entre(12760, 13760), entre(15000, 15800)];
+  expect([garganta, chimenea, negro].map((t) => hacenFalta(t).length)).toEqual([3, 12, 4]);
+  const [repisa, ...resto] = chimenea.filter((p) => !hacenFalta(chimenea).includes(p));
+  expect([repisa.x, repisa.y, resto]).toEqual([12760, -1017, []]);
+});
+
+test('las Cajas de la Cueva están al final de cada Sector', () => {
+  const trepada = Math.min(...cueva.platforms.filter((p) => p.colgante).map((p) => p.x));
+  expect(cueva.cajas[0]).toBe(Math.max(...cueva.puntosDeControl.filter((x) => x < trepada)));
+  // After the last drop of the Sector 2.
+  expect(cueva.cajas[1]).toBeGreaterThan(cueva.suelo.filter(([, y], i) => i && y > cueva.suelo[i - 1][1]).at(-1)![0]);
 });
