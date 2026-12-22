@@ -130,6 +130,6 @@ function path(level: LevelScene) {
     g.lineStyle(3, 0x9c7648).lineBetween(from, GROUND_Y + 1, to, GROUND_Y + 1);
     g.lineBetween(from, GROUND_Y + 22, to, GROUND_Y + 22);
     g.fillStyle(0xb58e5e);
-    for (let x = from + 20; x < to - 8; x += 47) g.fillEllipse(x, GROUND_Y + 8 + (x % 3) * 4, 9, 5);
+    for (let x = from + 20; x < to - 8; x += 47) g.fillEllipse(x, GROUND_Y + 8 + (x % 3) * 4, 9, 5, 8);
   }
 }

@@ -1,7 +1,5 @@
 import Phaser from 'phaser';
-
-const SPEED = 260;
-const JUMP_SPEED = 620;
+import { JUMP_SPEED, SPEED } from '../level';
 
 const BLACK = 0x1c1c22;
 const WHITE = 0xffffff;

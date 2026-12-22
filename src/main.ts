@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { HEIGHT, WIDTH } from './level';
+import { GRAVITY, HEIGHT, WIDTH } from './level';
 import { LevelScene } from './scenes/LevelScene';
 import { EndScene, PauseScene, StartScene } from './scenes/screens';
 
@@ -9,6 +9,6 @@ new Phaser.Game({
   height: HEIGHT,
   backgroundColor: '#a9d8f0',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 1400 } } },
+  physics: { default: 'arcade', arcade: { gravity: { x: 0, y: GRAVITY } } },
   scene: [StartScene, LevelScene, PauseScene, EndScene],
 });
