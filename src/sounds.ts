@@ -1,0 +1,71 @@
+// Every sound is synthesized here with WebAudio: no music, no audio files.
+import Phaser from 'phaser';
+
+// Phaser's own context: it is already unlocked by the first key press and suspended with the game.
+const audio = (scene: Phaser.Scene) => (scene.sound as Phaser.Sound.WebAudioSoundManager).context;
+
+// A gain that fades in and out over `seconds`, plugged into the speakers.
+function envelope(ctx: AudioContext, seconds: number, volume: number) {
+  const gain = ctx.createGain();
+  const now = ctx.currentTime;
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(volume, now + seconds * 0.1);
+  gain.gain.linearRampToValueAtTime(0, now + seconds);
+  gain.connect(ctx.destination);
+  return gain;
+}
+
+// An oscillator gliding through `pitches`, evenly spaced over `seconds`.
+function tone(ctx: AudioContext, type: OscillatorType, pitches: number[], seconds: number) {
+  const osc = ctx.createOscillator();
+  const now = ctx.currentTime;
+  osc.type = type;
+  osc.frequency.setValueAtTime(pitches[0], now);
+  pitches.slice(1).forEach((hz, i) => {
+    osc.frequency.linearRampToValueAtTime(hz, now + (seconds * (i + 1)) / (pitches.length - 1));
+  });
+  osc.start(now);
+  osc.stop(now + seconds);
+  return osc;
+}
+
+export function salto(scene: Phaser.Scene) {
+  const ctx = audio(scene);
+  tone(ctx, 'square', [260, 620], 0.15).connect(envelope(ctx, 0.15, 0.08));
+}
+
+export function golpe(scene: Phaser.Scene) {
+  const ctx = audio(scene);
+  tone(ctx, 'sawtooth', [900, 120], 0.12).connect(envelope(ctx, 0.12, 0.15));
+}
+
+export function maullido(scene: Phaser.Scene) {
+  const ctx = audio(scene);
+  // The filter opens and closes like a mouth: "mi-a-u".
+  const mouth = ctx.createBiquadFilter();
+  mouth.type = 'bandpass';
+  mouth.Q.value = 3;
+  mouth.frequency.setValueAtTime(2000, ctx.currentTime);
+  mouth.frequency.linearRampToValueAtTime(700, ctx.currentTime + 0.6);
+  mouth.connect(envelope(ctx, 0.6, 0.5));
+  tone(ctx, 'sawtooth', [550, 800, 420], 0.6).connect(mouth);
+}
+
+export function ronroneo(scene: Phaser.Scene) {
+  const ctx = audio(scene);
+  const seconds = 4;
+  // A low buzz whose volume flutters 25 times a second.
+  const flutter = ctx.createGain();
+  flutter.gain.value = 0.5;
+  flutter.connect(envelope(ctx, seconds, 0.6));
+  // The square wave swings the gain between 0 and 1.
+  const depth = ctx.createGain();
+  depth.gain.value = 0.5;
+  depth.connect(flutter.gain);
+  tone(ctx, 'square', [25, 25], seconds).connect(depth);
+  const muffle = ctx.createBiquadFilter();
+  muffle.type = 'lowpass';
+  muffle.frequency.value = 400;
+  muffle.connect(flutter);
+  tone(ctx, 'sawtooth', [55, 48], seconds).connect(muffle);
+}
