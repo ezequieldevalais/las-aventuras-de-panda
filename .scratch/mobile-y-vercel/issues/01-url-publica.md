@@ -4,8 +4,12 @@
 
 **Blocked by:** La feature `cajas-y-sonidos` mergeada en `main`.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] La URL de producción abre sin cuenta ni contraseña y se llega a jugar.
-- [ ] No se suben los worktrees ni `.scratch`.
-- [ ] Se deploya solo lo mergeado en `main`.
+- [x] La URL de producción abre sin cuenta ni contraseña y se llega a jugar.
+- [x] No se suben los worktrees ni `.scratch`.
+- [x] Se deploya solo lo mergeado en `main`.
+
+## Answer
+
+https://las-aventuras-de-panda.vercel.app (proyecto `las-aventuras-de-panda`, deploy del `main` 20c656c, probado en Chrome). Para redeployar: CLI desde una copia de lo commiteado, con `vercel deploy --prod --scope bosquedeabetos`.
