@@ -4,9 +4,13 @@
 
 **Blocked by:** 05, 06
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Cuatro Churros en el Día
-- [ ] Los dos de las Ramas tienen su Chaqueta amarilla al lado y se pueden alcanzar sin Alas
-- [ ] El Sector sigue siendo cruzable sin agarrarlos
-- [ ] Probado en Chrome, también a 844×390 con `?touch`
+- [x] Cuatro Churros en el Día
+- [x] Los dos de las Ramas tienen su Chaqueta amarilla al lado y se pueden alcanzar sin Alas
+- [x] El Sector sigue siendo cruzable sin agarrarlos
+- [x] Probado en Chrome, también a 844×390 con `?touch`
+
+## Answer
+
+Cuatro Churros; los dos de las Ramas se alcanzan con un salto desde una Rama firme.

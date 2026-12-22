@@ -4,8 +4,12 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Día, Tarde y Noche quedan con 4 o 5 Teros cada uno
-- [ ] Ningún Tero en el Sector 2 del Día, de la Tarde ni de la Noche
-- [ ] Los tres niveles siguen siendo válidos y las pruebas pasan
+- [x] Día, Tarde y Noche quedan con 4 o 5 Teros cada uno
+- [x] Ningún Tero en el Sector 2 del Día, de la Tarde ni de la Noche
+- [x] Los tres niveles siguen siendo válidos y las pruebas pasan
+
+## Answer
+
+5 Teros por nivel, ninguno en el Sector 2.

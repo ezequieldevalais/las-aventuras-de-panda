@@ -4,13 +4,17 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] En Chrome, un apretar y soltar en el mismo cuadro hace saltar a Panda (antes del arreglo no salta)
-- [ ] Con un botón Saltar sostenido, tocar el otro salta o aletea
-- [ ] Aletear y planear funcionan con teclado y con `?touch` a 844×390
-- [ ] Queda anotado que falta que el usuario lo pruebe en el Moto G72
+- [x] En Chrome, un apretar y soltar en el mismo cuadro hace saltar a Panda (antes del arreglo no salta)
+- [x] Con un botón Saltar sostenido, tocar el otro salta o aletea
+- [x] Aletear y planear funcionan con teclado y con `?touch` a 844×390
+- [x] Queda anotado que falta que el usuario lo pruebe en el Moto G72
 
 ## Comments
 
 - Falta que el usuario pruebe el salto táctil en el Moto G72.
+
+## Answer
+
+Verificado en Chrome: apretar y soltar en el mismo cuadro salta (en `main` anterior no saltaba); el segundo botón Saltar responde con el primero sostenido. Falta la prueba del usuario en el Moto G72.

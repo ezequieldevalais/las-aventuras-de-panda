@@ -4,10 +4,14 @@
 
 **Blocked by:** 04
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] El ciclo (firme, tiembla, caída, vuelve) vive en las reglas y tiene pruebas
-- [ ] Se distingue a la vista de una Rama firme
-- [ ] Al reaparecer, todas las Ramas flojas están en su lugar
-- [ ] Ningún Punto de control está sobre una Rama floja
-- [ ] El Sector se cruza sin Alas, probado en Chrome
+- [x] El ciclo (firme, tiembla, caída, vuelve) vive en las reglas y tiene pruebas
+- [x] Se distingue a la vista de una Rama firme
+- [x] Al reaparecer, todas las Ramas flojas están en su lugar
+- [x] Ningún Punto de control está sobre una Rama floja
+- [x] El Sector se cruza sin Alas, probado en Chrome
+
+## Answer
+
+8 Ramas flojas en el Día; el script cruzó el Sector sin Alas y sin caídas.
