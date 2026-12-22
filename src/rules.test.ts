@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { START_X } from './level';
-import { Bandurria, Rules } from './rules';
+import { Bandurria, Rules, fogonPhase } from './rules';
 
 test('Panda gana al llegar a la camita', () => {
   const rules = new Rules();
@@ -240,4 +240,9 @@ test('sin Corazones se reinicia solo el nivel actual, sin perder los Atunes de l
   const { levelIndex, previousAtunes } = afternoon.retry();
   const retried = new Rules(levelIndex, previousAtunes);
   expect([retried.level.name, retried.hearts, retried.atunes, retried.totalAtunes]).toEqual(['tarde', 3, 0, 4]);
+});
+
+test('el Fogón alterna brasa baja, aviso y llamarada, y vuelve a empezar', () => {
+  const phases = [0, 1999, 2000, 2999, 3000, 4999, 5000, 8000].map(fogonPhase);
+  expect(phases).toEqual(['brasa', 'brasa', 'aviso', 'aviso', 'llamarada', 'llamarada', 'brasa', 'llamarada']);
 });

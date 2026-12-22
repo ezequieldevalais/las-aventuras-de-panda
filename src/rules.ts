@@ -161,3 +161,15 @@ export class Bandurria {
     else this.mood = 'calm';
   }
 }
+
+const BRASA_MS = 2000;
+// The warning before the llamarada.
+const AVISO_MS = 1000;
+const LLAMARADA_MS = 2000;
+
+// The cycle of a Fogón, `ms` after it starts in brasa baja.
+export function fogonPhase(ms: number) {
+  const at = ms % (BRASA_MS + AVISO_MS + LLAMARADA_MS);
+  if (at < BRASA_MS) return 'brasa';
+  return at < BRASA_MS + AVISO_MS ? 'aviso' : 'llamarada';
+}

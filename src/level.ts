@@ -38,6 +38,7 @@ type LevelData = {
   teros: { x: number; y: number }[];
   estorbos: { kind: keyof typeof ESTORBOS; x: number }[];
   cortadoras: { fromX: number; toX: number }[];
+  fogones: number[];
   ninos: { fromX: number; toX: number }[];
   // Where each takes off, flying left in a straight line at height y.
   chimangos: { x: number; y: number }[];
@@ -152,6 +153,7 @@ const DIA: LevelData = {
     { kind: 'piedra', x: 27900 },
   ],
   cortadoras: [],
+  fogones: [],
   ninos: [],
   chimangos: [],
 };
@@ -256,6 +258,16 @@ export function defineLevel(name: string, data: LevelData): Level {
     check(ok, `no room to jump the Cortadora at ${fromX}`);
   }
 
+  for (const x of data.fogones) {
+    const open =
+      onPath(x - 150, x + 150) &&
+      thorns.every((t) => Math.abs(t - x) >= 200) &&
+      platforms.every((p) => p.x >= x + 150 || p.x + p.width <= x - 150) &&
+      [...WALKS, ...bandurrias.flat()].every(({ fromX, toX }) => x <= fromX - 150 || x >= toX + 150) &&
+      [START_X, ...puntosDeControl].every((c) => Math.abs(c - x) >= 150);
+    check(open, `no room to wait and jump at the Fogón at ${x}`);
+  }
+
   return { ...data, name, bedX, ground };
 }
 
@@ -290,6 +302,8 @@ const TARDE: LevelData = {
 
 const NOCHE: LevelData = {
   ...DIA,
+  // Centre of each Fogón, with open path around it to wait and jump.
+  fogones: [1500, 5800, 11900, 13700, 23400],
   ninos: [...NINOS_TARDE, { fromX: 6380, toX: 6560 }, { fromX: 20420, toX: 20660 }],
   chimangos: [
     ...CHIMANGOS_TARDE,

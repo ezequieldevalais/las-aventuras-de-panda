@@ -38,7 +38,11 @@
     });
     // Only the low Chimangos are jumped; the others fly over her.
     const chimango = level.children.list.some((o) => o.texture?.key.startsWith('chimango') && o.body.enable && o.y > 400 && o.x - panda.x > 70 && o.x - panda.x < 140);
-    const hazard = wall || chimango || bird || pits.some((x) => panda.x > x - 45 && panda.x < x + 10) || layout.thorns.some((x) => panda.x > x - 110 && panda.x < x - 75);
+    // Before a Fogón: wait on the ground for the brasa baja, then jump it.
+    const fire = layout.fogones.find((x) => panda.x > x - 200 && panda.x < x - 60);
+    const wait = fire && panda.body.blocked.down && !level.children.list.some((o) => o.x === fire && o.texture?.key.startsWith('fogon-brasa'));
+    key(wait ? 'keyup' : 'keydown', 39);
+    const hazard = wall || chimango || bird || (fire && !wait && panda.x > fire - 125) || pits.some((x) => panda.x > x - 45 && panda.x < x + 10) || layout.thorns.some((x) => panda.x > x - 110 && panda.x < x - 75);
     if (hazard && panda.body.blocked.down && now - lastJump > 300) { tap(32); lastJump = now; }
   };
   key('keydown', 39);
