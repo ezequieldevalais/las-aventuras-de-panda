@@ -10,7 +10,7 @@
 - [x] No corre en la pausa ni durante el Show
 - [x] Sigue donde estaba al volver desde una Caja; empieza de cero en otro nivel o al elegirlo desde la pausa
 - [x] Probado en las reglas
-- [ ] Probado en Chrome, también a 844×390 con `?touch`, sin que los botones lo tapen
+- [x] Probado en Chrome, también a 844×390 con `?touch`, sin que los botones lo tapen
 
 ## Answer
 
