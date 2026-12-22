@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GROUND, GROUND_Y, HEIGHT, LEVEL_WIDTH, PLATFORMS, WIDTH } from '../level';
+import { GROUND_Y, HEIGHT, WIDTH } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 
 type Rnd = Phaser.Math.RandomDataGenerator;
@@ -87,7 +87,7 @@ function sprite(level: LevelScene, key: string, x: number, y: number, width: num
 
 // Draws one screen-wide tile and repeats it as far as the camera can see at this scroll factor.
 function layer(level: LevelScene, key: string, depth: number, factor: number, draw: (p: Pixels, rnd: Rnd) => void) {
-  const reach = WIDTH + (LEVEL_WIDTH - WIDTH) * factor;
+  const reach = WIDTH + (level.layout.width - WIDTH) * factor;
   for (let x = 0; x < reach; x += WIDTH) {
     sprite(level, key, x, 0, WIDTH, HEIGHT, (p) => draw(p, new Phaser.Math.RandomDataGenerator([key])))
       .setScrollFactor(factor, 0)
@@ -181,9 +181,9 @@ function bushes(p: Pixels, rnd: Rnd) {
 // The dirt camino over each stretch of ground, leaving the Pozos open.
 function path(level: LevelScene) {
   const height = HEIGHT - GROUND_Y;
-  GROUND.forEach(({ fromX, toX }, i) => {
+  level.layout.ground.forEach(({ fromX, toX }) => {
     const width = toX - fromX;
-    sprite(level, `camino-${i}`, fromX, GROUND_Y, width, height, (p) => {
+    sprite(level, `camino-${width}`, fromX, GROUND_Y, width, height, (p) => {
       p.rect(0, 0, width, height, 0x8a5a36);
       p.rect(0, 0, width, 22, 0xd3ad7b);
       p.rect(0, 0, width, 2, 0x9c7648);
@@ -204,8 +204,8 @@ function path(level: LevelScene) {
 // The gap between two stretches: broken earth walls and darkness below.
 function pozos(level: LevelScene) {
   const height = HEIGHT - GROUND_Y;
-  GROUND.slice(1).forEach(({ fromX }, i) => {
-    const left = GROUND[i].toX;
+  level.layout.ground.slice(1).forEach(({ fromX }, i) => {
+    const left = level.layout.ground[i].toX;
     const width = fromX - left;
     sprite(level, `pozo-${width}`, left, GROUND_Y, width, height, (p) => {
       p.rect(0, 0, width, height, 0x2b2430);
@@ -224,7 +224,7 @@ function pozos(level: LevelScene) {
 
 // Floating ledges of earth with grass on top, exactly the size of their solid.
 function platforms(level: LevelScene) {
-  for (const { x, y, width } of PLATFORMS) {
+  for (const { x, y, width } of level.layout.platforms) {
     sprite(level, `plataforma-${width}`, x, y, width, 24, (p) => {
       p.rect(0, 0, width, 24, 0x8a5a36);
       p.rect(0, 0, width, 10, 0x5f9e4a);

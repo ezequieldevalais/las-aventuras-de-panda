@@ -1,14 +1,14 @@
 import { FALL_ASLEEP, PALETTE, SLEEP, WALK } from '../art/gatito';
 import { animate } from '../art/texture';
 import { addEnemy } from '../enemy';
-import { GATITOS, GROUND_Y } from '../level';
+import { GROUND_Y } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 
 const GATITO_SPEED = 60;
 
 // Gatitos bebé: walk the path; defeated, they fall asleep where they are.
 export default function gatitos(level: LevelScene) {
-  for (const { fromX, toX } of GATITOS) spawnGatito(level, fromX, toX);
+  for (const { fromX, toX } of level.layout.gatitos) spawnGatito(level, fromX, toX);
 }
 
 // Starts at toX, walking left.
