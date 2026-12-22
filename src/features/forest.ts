@@ -76,7 +76,7 @@ class Pixels {
 }
 
 // Draws a texture once (it outlives restarts) and places it at scale 2.
-function sprite(level: LevelScene, key: string, x: number, y: number, width: number, height: number, draw: (p: Pixels) => void) {
+export function sprite(level: LevelScene, key: string, x: number, y: number, width: number, height: number, draw: (p: Pixels) => void) {
   if (!level.textures.exists(key)) {
     const texture = level.textures.createCanvas(key, width / 2, height / 2)!;
     draw(new Pixels(texture.context, width / 2));
@@ -201,12 +201,10 @@ function path(level: LevelScene) {
   });
 }
 
-// The gap between two stretches: broken earth walls and darkness below.
+// A Pozo: broken earth walls and darkness below.
 function pozos(level: LevelScene) {
   const height = HEIGHT - GROUND_Y;
-  level.layout.ground.slice(1).forEach(({ fromX }, i) => {
-    const left = level.layout.ground[i].toX;
-    const width = fromX - left;
+  level.layout.pozos.forEach(({ x: left, width }) => {
     sprite(level, `pozo-${width}`, left, GROUND_Y, width, height, (p) => {
       p.rect(0, 0, width, height, 0x2b2430);
       p.rect(0, 52, width, height - 52, 0x1c1822);
