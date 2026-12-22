@@ -1,7 +1,7 @@
 import { DIVE, FLEE, FLY, PALETTE } from '../art/tero';
 import { animate } from '../art/texture';
 import { addEnemy } from '../enemy';
-import { GROUND_Y, TEROS } from '../level';
+import { GROUND_Y } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 
 const SIGHT = 240;
@@ -15,7 +15,7 @@ export default function teros(level: LevelScene) {
   animate(level, 'tero-huye', FLEE, PALETTE, 16);
   const { panda } = level;
 
-  for (const { x, y } of TEROS) {
+  for (const { x, y } of level.layout.teros) {
     const tero = level.physics.add.sprite(x, y, 'tero-vuela-0').setDepth(5).play('tero-vuela');
     tero.body.setAllowGravity(false).setSize(36, 24).setOffset(10, 14);
     let dive: Phaser.Tweens.Tween | undefined;

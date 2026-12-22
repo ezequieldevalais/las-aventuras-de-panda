@@ -4,7 +4,7 @@ import { pixelText } from '../art/text';
 import { animate } from '../art/texture';
 import { hurt } from '../damage';
 import { swipeArea } from '../enemy';
-import { BANDURRIAS, GROUND, GROUND_Y } from '../level';
+import { GROUND_Y } from '../level';
 import { Bandurria } from '../rules';
 import type { LevelScene } from '../scenes/LevelScene';
 import { graznido } from '../sounds';
@@ -36,7 +36,7 @@ export default function bandurrias(level: LevelScene) {
   const birds: Phaser.Physics.Arcade.Sprite[] = [];
 
   let i = 0;
-  for (const group of BANDURRIAS) {
+  for (const group of level.layout.bandurrias) {
     const moods = group.map(() => new Bandurria());
     const bother = () => {
       // Every partner has to get the news, so no short-circuit.
@@ -51,7 +51,7 @@ export default function bandurrias(level: LevelScene) {
       // Centred, so it still fits when flipped.
       bird.body.setAllowGravity(false).setSize(40, 36).setOffset(14, 24);
       // The stretch of path it lives on: a chase stops at the edge of a Pozo.
-      const path = GROUND.find((g) => fromX >= g.fromX && toX <= g.toX)!;
+      const path = level.layout.ground.find((g) => fromX >= g.fromX && toX <= g.toX)!;
 
       level.physics.add.overlap(panda, bird, () => {
         const body = panda.body as Phaser.Physics.Arcade.Body;
