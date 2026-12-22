@@ -26,7 +26,7 @@ export const CORTADORA = { speed: 50, width: 60, height: 56 };
 // A support over the Agua: x, y is the top-left corner of its deck, which goes to x + dx, y + dy (both positive)
 // and back every `seconds`.
 export type PlataformaMovil = {
-  kind: 'kayak' | 'tabla';
+  kind: 'kayak' | 'tabla' | 'tronco';
   x: number;
   y: number;
   width: number;
@@ -35,11 +35,18 @@ export type PlataformaMovil = {
   seconds: number;
 };
 
+// How far a tronco flotante goes down under Panda.
+export const SINK = 8;
+
 type LevelData = {
   width: number;
   // Lake or river: gaps in the path, only crossed on the Plataformas móviles.
   aguas: { x: number; width: number }[];
   plataformasMoviles: PlataformaMovil[];
+  // Still supports in the Agua, x, y the top-left corner of the top. Only solid from above.
+  rocas: { x: number; y: number; width: number }[];
+  // Decoration only: a waterfall behind the supports, falling from height y.
+  cascadas: { x: number; y: number; width: number }[];
   // Gaps in the path.
   pozos: { x: number; width: number }[];
   platforms: { x: number; y: number; width: number }[];
@@ -79,6 +86,8 @@ const DIA: LevelData = {
   width: 31600,
   aguas: [],
   plataformasMoviles: [],
+  rocas: [],
+  cascadas: [],
   pozos: [
     { x: 2400, width: 130 }, { x: 3700, width: 130 }, { x: 6200, width: 140 }, { x: 8400, width: 130 },
     { x: 8750, width: 130 }, { x: 11000, width: 150 }, { x: 12800, width: 140 }, { x: 15400, width: 160 },
@@ -177,7 +186,7 @@ const DIA: LevelData = {
 
 // Self-check, run on import (so by `npm test` too): a broken layout fails loudly.
 export function defineLevel(name: string, data: LevelData): Level {
-  const { width, aguas, plataformasMoviles, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, estorbos, ninos, chimangos } = data;
+  const { width, aguas, plataformasMoviles, rocas, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, estorbos, ninos, chimangos } = data;
   const bedX = width - 180;
   const end = { x: width, width: 0 };
   const gaps = [...pozos, ...aguas].sort((a, b) => a.x - b.x);
@@ -201,18 +210,21 @@ export function defineLevel(name: string, data: LevelData): Level {
     const to = from + width;
     check(puntosDeControl.some((c) => c < from && from - c <= 400), `no Punto de control before the Agua at ${from}`);
     // Every jump from one support to the next must work wherever the two happen to be.
-    const shore = { x: 0, width: 0, y: GROUND_Y, dx: 0, dy: 0 };
+    const shore = { kind: 'shore', x: 0, width: 0, y: GROUND_Y, dx: 0, dy: 0 };
     const supports = [
       { ...shore, x: from },
-      ...plataformasMoviles.filter((p) => p.x >= from && p.x < to).sort((a, b) => a.x - b.x),
+      ...[...plataformasMoviles, ...rocas.map((r) => ({ kind: 'roca', dx: 0, dy: 0, ...r }))]
+        .filter((p) => p.x >= from && p.x < to)
+        .sort((a, b) => a.x - b.x),
       { ...shore, x: to },
     ];
     supports.slice(1).forEach((next, i) => {
-      const { x, width, y, dx = 0, dy = 0 } = supports[i];
+      const { kind, x, width, y, dx = 0, dy = 0 } = supports[i];
       const widest = next.x + (next.dx ?? 0) - (x + width);
       const narrowest = next.x - (x + width + dx);
-      // Time in the air until she comes down on the next deck; NaN if it is higher than the jump.
-      const rise = y + dy - next.y;
+      const rise = y + dy + (kind === 'tronco' ? SINK : 0) - next.y;
+      check(rise <= jumpHeight * 0.9, `cannot jump up from ${x} to ${next.x}`);
+      // Time in the air until she comes down on the next deck.
       const airTime = (JUMP_SPEED + Math.sqrt(JUMP_SPEED ** 2 - 2 * GRAVITY * rise)) / GRAVITY;
       check(widest <= SPEED * airTime * 0.75, `cannot jump from ${x} to ${next.x}`);
       // Panda's body is 52 wide.
@@ -354,8 +366,32 @@ const TARDE: LevelData = {
   chimangos: CHIMANGOS_TARDE,
 };
 
+// The night river: long, with cascadas that take the way up and down between three heights.
+// Climbed by rocas and troncos, left by dropping off.
+const RIO = { x: 31600, width: 3260 };
+const [BAJO, MEDIO, ALTO] = [456, 360, 260];
+const flota = (x: number, y: number) => ({ kind: 'tronco' as const, x, y, width: 130, dx: 60, seconds: 3.4 });
+const roca = (x: number, y: number) => ({ x, y, width: 100 });
+
 const NOCHE: LevelData = {
   ...DIA,
+  width: 35200,
+  aguas: [RIO],
+  plataformasMoviles: [
+    flota(31665, BAJO), flota(32080, MEDIO), flota(32495, ALTO), flota(32920, MEDIO),
+    flota(33345, BAJO), flota(33760, MEDIO), flota(34175, ALTO), flota(34605, BAJO),
+  ],
+  rocas: [
+    roca(31915, MEDIO), roca(32330, ALTO), roca(32750, ALTO), roca(33180, BAJO),
+    roca(33595, MEDIO), roca(34010, ALTO), roca(34435, MEDIO),
+  ],
+  cascadas: [
+    { x: 31890, y: MEDIO, width: 400 }, { x: 32300, y: ALTO, width: 560 }, { x: 32880, y: MEDIO, width: 250 },
+    { x: 33570, y: MEDIO, width: 390 }, { x: 33980, y: ALTO, width: 390 }, { x: 34400, y: MEDIO, width: 160 },
+  ],
+  puntosDeControl: [...DIA.puntosDeControl, 31450],
+  // Over the high stretches.
+  atunes: [...DIA.atunes, ...[32560, 34240].flatMap((x) => arc(x, 200, 30))],
   // Centre of each Fogón, with open path around it to wait and jump.
   fogones: [7950, 11900, 13700, 18900, 23400],
   ninos: [...NINOS_TARDE, { fromX: 6380, toX: 6560 }, { fromX: 20420, toX: 20660 }],

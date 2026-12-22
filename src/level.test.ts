@@ -36,3 +36,28 @@ test.each([
 ])('el control del nivel rechaza una %s', (_what, changes, error) => {
   expect(() => defineLevel('prueba', { ...tarde, ...changes })).toThrow(error);
 });
+
+const noche = LEVELS[2];
+const [rio] = noche.aguas;
+
+test('el río de la noche es largo, con su Punto de control justo antes', () => {
+  expect(rio.width).toBeGreaterThan(2 * lago.width);
+  expect(noche.puntosDeControl.some((x) => x < rio.x && rio.x - x <= 400)).toBe(true);
+});
+
+test('una roca cuenta como apoyo para cruzar el Agua', () => {
+  const sinRocas = () => defineLevel('prueba', { ...noche, rocas: [] });
+  expect(sinRocas).toThrow(/cannot jump/);
+});
+
+// Un salto llega a unos 137 px; el control deja margen y cuenta lo que se hunde el tronco.
+test.each([
+  ['360, a un salto del tronco', 360, false],
+  ['340, justo de más porque el tronco se hunde', 340, true],
+  ['300, demasiado alta', 300, true],
+])('subir a una roca en %s', (_what, y, falla) => {
+  const rocas = noche.rocas.map((r, i) => (i === 0 ? { ...r, y } : r));
+  const control = () => defineLevel('prueba', { ...noche, rocas });
+  if (falla) expect(control).toThrow(/cannot jump/);
+  else expect(control).not.toThrow();
+});
