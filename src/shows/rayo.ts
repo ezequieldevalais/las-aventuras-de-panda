@@ -22,6 +22,7 @@ const rayo: Show = (level, puppet) => {
   const hit = { x: camera.scrollX + target.x, y: target.y + 45 };
   const dir = hit.x < puppet.x ? -1 : 1;
   const floor = floorUnder(level, puppet.x, puppet.y + 32) - 32;
+  const { y } = puppet;
   level.tweens.add({ targets: puppet, y: floor, duration: 300, ease: 'Quad.easeIn' });
   puppet.setFlipX(dir < 0).play(animationKey('shades', wings));
 
@@ -60,6 +61,8 @@ const rayo: Show = (level, puppet) => {
       { alpha: 0, duration: 100, onStart: () => void puppet.play(animationKey('tiptoe', wings)) },
     ],
   });
+  // Back up to where she was, which may be mid jump.
+  level.tweens.add({ targets: puppet, y, delay: 9000, duration: 300 });
   const melody = play(level, MELODY);
   return () => {
     melody.remove();

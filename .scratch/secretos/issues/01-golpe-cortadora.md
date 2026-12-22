@@ -8,7 +8,7 @@
 
 Spec: `../spec.md`
 
-- [ ] Dos cajas de golpe (señor alta y angosta, máquina baja), unos píxeles más chicas que el dibujo
-- [ ] Se espejan cuando va hacia la izquierda
-- [ ] Un test comprueba que las cajas no cubren el aire sobre la máquina
-- [ ] El Golpe de gatito sigue sin hacerle nada
+- [x] Dos cajas de golpe (señor alta y angosta, máquina baja), unos píxeles más chicas que el dibujo
+- [x] Se espejan cuando va hacia la izquierda
+- [x] Un test comprueba que las cajas no cubren el aire sobre la máquina
+- [x] El Golpe de gatito sigue sin hacerle nada

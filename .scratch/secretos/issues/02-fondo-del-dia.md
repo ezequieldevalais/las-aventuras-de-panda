@@ -8,6 +8,6 @@
 
 Spec: `../spec.md`
 
-- [ ] Solo en el Día
-- [ ] Detrás de los abetos, sin cuerpo físico
-- [ ] No se confunden con una Bandurria ni un Chimango
+- [x] Solo en el Día
+- [x] Detrás de los abetos, sin cuerpo físico
+- [x] No se confunden con una Bandurria ni un Chimango

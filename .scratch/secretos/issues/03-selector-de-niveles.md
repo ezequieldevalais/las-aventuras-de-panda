@@ -8,8 +8,8 @@
 
 Spec: `../spec.md`
 
-- [ ] Clic, dedo y teclas 1, 2 y 3
-- [ ] El nivel elegido empieza con 3 Corazones, sin Alas de vampiro y con 0 Atunes
-- [ ] Elegir el nivel actual lo reinicia
-- [ ] Se puede seguir jugando sin cambiar de nivel
-- [ ] Los botones y los controles entran en la pantalla, también a 844×390 con ?touch
+- [x] Clic, dedo y teclas 1, 2 y 3
+- [x] El nivel elegido empieza con 3 Corazones, sin Alas de vampiro y con 0 Atunes
+- [x] Elegir el nivel actual lo reinicia
+- [x] Se puede seguir jugando sin cambiar de nivel
+- [x] Los botones y los controles entran en la pantalla, también a 844×390 con ?touch

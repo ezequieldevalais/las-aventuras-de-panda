@@ -8,6 +8,6 @@
 
 Spec: `../spec.md`
 
-- [ ] Rompe solo la montaña que está en pantalla; sus repeticiones quedan enteras
-- [ ] Queda rota en los tres niveles, también al jugar de nuevo o elegir nivel, hasta recargar
-- [ ] Se guarda en memoria, no en el navegador
+- [x] Rompe solo la montaña que está en pantalla; sus repeticiones quedan enteras
+- [x] Queda rota en los tres niveles, también al jugar de nuevo o elegir nivel, hasta recargar
+- [x] Se guarda en memoria, no en el navegador

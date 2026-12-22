@@ -25,12 +25,12 @@ export function floorUnder(level: LevelScene, x: number, feet: number) {
 const baile: Show = (level, puppet) => {
   const { wings } = level.rules;
   const pose = (name: string) => () => void puppet.play(animationKey(name, wings));
-  const { x } = puppet;
+  const { x, y } = puppet;
   // Glides towards the middle of the screen, facing the other way.
   const dir = x < level.cameras.main.midPoint.x ? 1 : -1;
-  level.tweens.add({ targets: puppet, y: floorUnder(level, x, puppet.y + 32) - 32, duration: 300, ease: 'Quad.easeIn' });
+  level.tweens.add({ targets: puppet, y: floorUnder(level, x, y + 32) - 32, duration: 300, ease: 'Quad.easeIn' });
   puppet.setFlipX(dir > 0).play(animationKey('shades', wings));
-  // 10 s in all.
+  // Under 10 s in all.
   level.tweens.chain({
     targets: puppet,
     tweens: [
@@ -40,6 +40,8 @@ const baile: Show = (level, puppet) => {
       { scaleX: -1, duration: 180, yoyo: true, repeat: 5, onStart: pose('shades') },
       // Up on her toes with a little hop, and hold it.
       { y: '-=24', duration: 200, yoyo: true, ease: 'Quad.easeOut', onStart: pose('tiptoe') },
+      // Back up to where she was, which may be mid jump.
+      { y, delay: 400, duration: 300 },
     ],
   });
   const melody = play(level, MELODY);

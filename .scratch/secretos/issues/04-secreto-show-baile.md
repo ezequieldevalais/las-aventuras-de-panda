@@ -8,9 +8,9 @@
 
 Spec: `../spec.md`
 
-- [ ] El Show dura 10 s de tiempo de juego y la Pausa lo congela
-- [ ] Sin daño, control, Golpe de gatito ni Lavado
-- [ ] Al terminar conserva posición, Corazones y Alas de vampiro
-- [ ] Una sola vez por Partida, también al volver desde una Caja
-- [ ] Respeta la música apagada
-- [ ] Las reglas del Show tienen tests sin Phaser
+- [x] El Show dura 10 s de tiempo de juego y la Pausa lo congela
+- [x] Sin daño, control, Golpe de gatito ni Lavado
+- [x] Al terminar conserva posición, Corazones y Alas de vampiro
+- [x] Una sola vez por Partida, también al volver desde una Caja
+- [x] Respeta la música apagada
+- [x] Las reglas del Show tienen tests sin Phaser

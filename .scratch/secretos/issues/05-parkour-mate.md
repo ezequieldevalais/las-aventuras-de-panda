@@ -8,7 +8,7 @@
 
 Spec: `../spec.md`
 
-- [ ] Se la ve tomar el Mate antes de arrancar
-- [ ] Rebotes en los bordes, vueltas en el aire y carreras, con la cámara quieta
-- [ ] Ignora el terreno y termina donde empezó
-- [ ] Música original
+- [x] Se la ve tomar el Mate antes de arrancar
+- [x] Rebotes en los bordes, vueltas en el aire y carreras, con la cámara quieta
+- [x] Ignora el terreno y termina donde empezó
+- [x] Música original
