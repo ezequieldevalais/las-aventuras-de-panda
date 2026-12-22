@@ -20,7 +20,7 @@ El juego queda publicado en Vercel con una URL pública. En un celular en horizo
 ### Controles táctiles
 
 3. Como jugador en celular, quiero botones ◀ y ▶ abajo a la izquierda, para caminar con el pulgar izquierdo.
-4. Como jugador en celular, quiero un botón Saltar abajo a la derecha, para saltar con el pulgar derecho.
+4. Como jugador en celular, quiero un botón Saltar abajo a la derecha y otro arriba de las flechas, para saltar con cualquiera de los dos pulgares.
 5. Como jugador en celular con las Alas de vampiro, quiero tocar Saltar en el aire para aletear y mantenerlo para planear, igual que con la tecla.
 6. Como jugador en celular, quiero un botón de Golpe de gatito junto al de Saltar.
 7. Como jugador en celular, quiero caminar, saltar y golpear a la vez con varios dedos.

@@ -38,6 +38,8 @@ body.touch {
 .touch-left { left: 3vmin; }
 .touch-right { left: calc(5vmin + var(--size)); }
 .touch-jump { right: 3vmin; }
+/* Centred over the two arrows. */
+.touch-jump-left { left: calc(4vmin + var(--size) / 2); bottom: calc(5vmin + var(--size)); }
 .touch-swipe { right: calc(5vmin + var(--size)); }
 
 .touch-pause, .touch-music { --size: 12vmin; top: 3vmin; bottom: auto; }

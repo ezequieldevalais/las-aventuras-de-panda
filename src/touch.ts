@@ -14,13 +14,13 @@ const NOTE = ['..####', '..#..#', '..#..#', '..#..#', '###.##', '###.##', '.....
 const BUTTONS = [
   { name: 'left', label: 'Izquierda', keyCode: 37, icon: LEFT },
   { name: 'right', label: 'Derecha', keyCode: 39, icon: RIGHT },
-  { name: 'jump', label: 'Saltar', keyCode: 32, icon: UP },
+  { name: 'jump', label: 'Saltar', keyCode: 32, icon: UP, also: 'jump-left' },
   { name: 'swipe', label: 'Golpe de gatito', keyCode: 88, icon: CLAWS },
   { name: 'pause', label: 'Pausa', keyCode: 80, icon: BARS },
   // features/music.ts reads `key`, not `keyCode`.
   { name: 'music', label: 'Música', keyCode: 77, key: 'm', icon: NOTE },
 ];
-type Button = { name: string; label: string; keyCode: number; key?: string; icon: string[] };
+type Button = { name: string; label: string; keyCode: number; key?: string; icon: string[]; also?: string };
 
 export function touchControls(game: Phaser.Game) {
   if (!isTouch) return;
@@ -30,12 +30,15 @@ export function touchControls(game: Phaser.Game) {
   controls.hidden = true;
   const buttons = new Map<Element | null | undefined, Button>();
   for (const entry of BUTTONS) {
-    const button = document.createElement('button');
-    button.className = `touch-${entry.name}`;
-    button.ariaLabel = entry.label;
-    button.append(drawIcon(entry.icon));
-    controls.append(button);
-    buttons.set(button, entry);
+    // `also` is a second button for the same key.
+    for (const name of entry.also ? [entry.name, entry.also] : [entry.name]) {
+      const button = document.createElement('button');
+      button.className = `touch-${name}`;
+      button.ariaLabel = entry.label;
+      button.append(drawIcon(entry.icon));
+      controls.append(button);
+      buttons.set(button, entry);
+    }
   }
   document.body.append(controls);
 
