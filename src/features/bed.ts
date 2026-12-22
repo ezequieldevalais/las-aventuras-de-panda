@@ -1,15 +1,21 @@
 import { BED_X, GROUND_Y } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 
-// The Camita: the goal of the level.
-export default function bed(level: LevelScene) {
-  const g = level.add.graphics().setPosition(BED_X, GROUND_Y);
+// x, y is the middle of the bottom edge.
+export function drawCamita(scene: Phaser.Scene, x: number, y: number) {
+  const g = scene.add.graphics().setPosition(x, y);
   g.fillStyle(0x8c3b4a).fillRoundedRect(-65, -30, 130, 30, 14);
   g.fillStyle(0xf4d9a6).fillEllipse(0, -26, 106, 20);
 
   // Front rim, drawn over Panda so he lies inside.
-  const rim = level.add.graphics().setPosition(BED_X, GROUND_Y).setDepth(11);
+  const rim = scene.add.graphics().setPosition(x, y).setDepth(11);
   rim.fillStyle(0xb3505f).fillRoundedRect(-65, -18, 130, 18, 9);
+  return [g, rim];
+}
+
+// The Camita: the goal of the level.
+export default function bed(level: LevelScene) {
+  drawCamita(level, BED_X, GROUND_Y);
 
   const zone = level.add.zone(BED_X, GROUND_Y - 40, 60, 80);
   level.physics.add.existing(zone, true);
