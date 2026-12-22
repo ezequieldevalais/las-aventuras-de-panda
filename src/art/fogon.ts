@@ -13,9 +13,12 @@ export const PALETTE: Record<string, number> = {
   W: 0xfff3b0,
 };
 
-// All fire frames are 22x105 (210 px tall in game), standing on the bottom row.
-const W = 22;
-const H = 105;
+// All fire frames are this size (210 px tall in game), standing on the bottom row.
+export const W = 22;
+export const H = 105;
+// How tall the painted flames are, in cells; the aviso flickers up to this.
+export const BRASA_ALTO = 5;
+export const AVISO_ALTO = 11;
 
 // Crossed logs in a ring of stones, drawn in front of the flames: low in the middle, so the brasa shows.
 export const BASE = [
@@ -53,5 +56,5 @@ function fire(height: number, t: number, sparks = 0) {
   return stamp(W, H, [[grid, 0, 0], ...dots]);
 }
 
-export const BRASA = [0, 1, 2].map((t) => fire(5, t));
-export const AVISO = [0, 1, 2].map((t) => fire(t % 2 ? 11 : 8, t, 10));
+export const BRASA = [0, 1, 2].map((t) => fire(BRASA_ALTO, t));
+export const AVISO = [0, 1, 2].map((t) => fire(t % 2 ? AVISO_ALTO : 8, t, 10));

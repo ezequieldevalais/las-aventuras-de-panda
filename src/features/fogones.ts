@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { CARPA, LENA, PALETTE as CAMPAMENTO } from '../art/decorado';
-import { AVISO, BASE, BRASA, CHISPA, HUMO, PALETTE } from '../art/fogon';
+import { AVISO, AVISO_ALTO, BASE, BRASA, BRASA_ALTO, CHISPA, H, HUMO, PALETTE, W } from '../art/fogon';
 import { ATIZA, ATRAS, PALETTE as FOGONERO } from '../art/fogonero';
 import { llama, LLAMARADA, PALETTE as LLAMA } from '../art/llama';
 import { PAISAJES } from '../art/paisaje';
@@ -48,8 +48,8 @@ export default function fogones(level: LevelScene) {
       sprite.setVisible(now !== 'llamarada').play(`fogon-${now === 'brasa' ? 'brasa' : 'aviso'}`, true);
       fogonero.play(now === 'llamarada' ? 'fogonero-atras' : 'fogonero', true);
       const tall = flame(now === 'llamarada', ms, delta);
-      // The painted flames are 5 cells high in the brasa and about 11 in the aviso.
-      glow(Math.max(tall, now === 'brasa' ? 5 : 11), ms);
+      // Never smaller than the painted flames.
+      glow(Math.max(tall, now === 'brasa' ? BRASA_ALTO : AVISO_ALTO), ms);
     });
 
     addZone(level, x, ground - FLAME_HEIGHT / 2, 36, FLAME_HEIGHT, () => {
@@ -62,7 +62,7 @@ export default function fogones(level: LevelScene) {
 function liveFlame(level: LevelScene, x: number, ground: number, i: number) {
   const key = `fogon-llama-${i}`;
   // Textures outlive restarts.
-  const texture = (level.textures.exists(key) ? level.textures.get(key) : level.textures.createCanvas(key, 22, 105)!) as Phaser.Textures.CanvasTexture;
+  const texture = (level.textures.exists(key) ? level.textures.get(key) : level.textures.createCanvas(key, W, H)!) as Phaser.Textures.CanvasTexture;
   texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
   const image = level.add.image(x, ground, key).setOrigin(0.5, 1).setScale(2).setDepth(2).setVisible(false);
   let tall = 0;
@@ -71,7 +71,7 @@ function liveFlame(level: LevelScene, x: number, ground: number, i: number) {
   return (flaring: boolean, ms: number, delta: number) => {
     // It starts from the height of the aviso.
     const goal = flaring ? LLAMARADA : 0;
-    if (flaring) tall = Math.max(tall, 11);
+    if (flaring) tall = Math.max(tall, AVISO_ALTO);
     tall += (goal - tall) * Math.min(1, (delta / 1000) * (goal > tall ? 9 : 4));
     rise += (delta / 1000) * (18 + tall * 0.75);
     image.setVisible(tall > 8);
@@ -80,7 +80,7 @@ function liveFlame(level: LevelScene, x: number, ground: number, i: number) {
     if (!image.visible || due > 0) return tall;
     due += 1000 / 30;
     const { context } = texture;
-    context.clearRect(0, 0, 22, 105);
+    context.clearRect(0, 0, W, H);
     llama(ms / 1000, rise, tall, i * 37).forEach((row, y) =>
       [...row].forEach((c, column) => {
         if (c === '.') return;
@@ -111,7 +111,7 @@ function ambience(level: LevelScene, x: number, ground: number, i: number) {
   }
   const strength = level.layout.name === 'noche' ? 0.6 : 0.3;
   const glow = level.add.image(x, ground, key).setDepth(1.5).setBlendMode(Phaser.BlendModes.ADD);
-  // Where sparks and smoke are born, in px above the ground.
+  // The flame's height in cells: sparks and smoke are born from it.
   let from = 0;
   const smoke = level.add.particles(x, ground, 'fogon-humo-0', {
     x: { min: -6, max: 6 },

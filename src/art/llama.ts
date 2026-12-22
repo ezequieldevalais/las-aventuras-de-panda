@@ -1,18 +1,15 @@
 // The live flame of the llamarada, computed while playing. No Phaser here.
+import { H, PALETTE as FOGON, W } from './fogon';
 
 // [colour, opacity], hottest first, with the minimum heat of each.
 export const PALETTE: Record<string, [number, number]> = {
-  W: [0xfff3b0, 1],
-  Y: [0xffd23f, 1],
+  W: [FOGON.W, 1],
+  Y: [FOGON.Y, 1],
   N: [0xf8941e, 1],
-  O: [0xf26b1d, 0.9],
-  R: [0xb3261e, 0.6],
+  O: [FOGON.O, 0.9],
+  R: [FOGON.R, 0.6],
 };
 const HEAT: [number, string][] = [[0.95, 'W'], [0.72, 'Y'], [0.48, 'N'], [0.26, 'O'], [0.09, 'R']];
-
-// The grid of the other fire frames: logs on the bottom row, the flame from 4 cells up.
-const W = 22;
-const H = 105;
 
 const hash = (x: number, y: number) => {
   const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
@@ -31,7 +28,7 @@ export const LLAMARADA = 95;
 // At `t` seconds, `tall` cells high, its tongues `rise` cells into their climb.
 export function llama(t: number, rise: number, tall: number, seed: number) {
   return Array.from({ length: H }, (_, y) => {
-    const h = H - 4 - y;
+    const h = H - 4 - y; // from 4 cells up, on the logs like the painted flames
     const u = h / tall;
     // The zone that hurts ends 100 cells above the ground.
     if (h <= 0 || h > 96 || u > 1.06) return '.'.repeat(W);

@@ -50,7 +50,7 @@ lean = (noise(seed + h / 22 - rise / 22, t) - 0.5) * 7 * Math.min(1, u * 1.5);
 n = 0.65 * noise(seed + x / 4.2, (h - rise) / 11) + 0.35 * noise(x / 2.3, (h - rise * 1.5) / 6 + seed);
 d = Math.abs(x - 10.5 - lean) / (9.5 - 4.5 * Math.min(1, u));
 heat = u > 1.06 ? 0 : 1.08 - 0.65 * u - 0.75 * d ** 3 - (n - 0.45) * (0.8 + 2.2 * u);
-// altura: tall += (objetivo - tall) * min(1, dt * (objetivo > tall ? 9 : 4)); llamarada = 101
+// altura: tall += (objetivo - tall) * min(1, dt * (objetivo > tall ? 9 : 4)); llamarada = 95 (no 101: filas y columnas se recortan y las puntas se afinan para no salir de la zona que daña)
 // colores [calor mínimo, color, opacidad]
 // [0.95 #fff3b0 1] [0.72 #ffd23f 1] [0.48 #f8941e 1] [0.26 #f26b1d 0.9] [0.09 #b3261e 0.6]
 ```
