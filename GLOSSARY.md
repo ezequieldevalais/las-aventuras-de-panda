@@ -163,6 +163,9 @@ _Avoid_: plataforma, base
 **Tramo**:
 Apoyos encadenados por los que se trepa, como los que llevan a pasar un Derrumbe.
 
+**Trepada**:
+Una parte de la Cueva en la que se sube de apoyo en apoyo hasta un suelo mucho más alto, con la cámara siguiendo a Panda.
+
 **Agua**:
 El lago o el río; caer en ella es como caer en un Pozo.
 

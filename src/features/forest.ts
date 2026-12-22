@@ -351,7 +351,7 @@ export function tierra(level: LevelScene, x: number, y: number, width: number, h
     p.rect(0, 0, 256, 128, 0x8a5a36);
     for (let i = 0; i < 12; i++) p.rect(rnd.between(0, 124) * 2, rnd.between(2, 60) * 2, rnd.pick([4, 6, 10]), 4, rnd.pick([0x74482a, 0xa06d45]));
   }).destroy();
-  return level.add.tileSprite(x, y, width / 2, height / 2, 'tierra').setOrigin(0).setScale(2).setDepth(1).setTint(tint);
+  level.add.tileSprite(x, y, width / 2, height / 2, 'tierra').setOrigin(0).setScale(2).setDepth(1).setTint(tint);
 }
 
 // A broken bank of earth with hanging roots and grass, `height` tall from `top` down. On the left edge of a texture

@@ -10,8 +10,8 @@
 // State for spot checks: __game.scene.getScene('level') -> .panda, .rules.
 // Teleport: level.panda.body.reset(x, y). The bot ignores platforms and Churros, except to climb a wall by its
 // Salientes and Plataformas móviles (the trepadas of the Cueva): from wherever she is, or falls to, by the fewest jumps
-// to the top, waiting for the moment to jump to what moves. Before a Fuga de gas it waits for the fire to go out,
-// and teleports across the Agua and the Sectores de Ramas: cross them by hand to test them. It does not fight a Jefe.
+// to the top, waiting for the moment to jump to what moves. Before a Fuga de gas it waits for the fire to go out.
+// It teleports across the Agua and the Sectores de Ramas: cross them by hand to test them. It does not fight a Jefe.
 // Against a wall it jumps; after 3 s without getting anywhere, or when sent back twice from the same place (a Pozo
 // it keeps falling into), it goes on to the next Punto de control and says so in `__bot.log`.
 // If the bot itself throws, it stops, with the error in `__bot.log`. To look at one spot instead: `scripts/go.js`.

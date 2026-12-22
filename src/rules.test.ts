@@ -299,10 +299,10 @@ test('la Fuga de gas está 2 s apagada, silba 1 s, larga fuego 1,5 s y vuelve a 
 
 test('tres Fugas de gas corridas un tercio de vuelta nunca largan fuego a la vez', () => {
   for (let ms = 0; ms < 9000; ms += 50) {
-    const fuegos = [0, 1 / 3, 2 / 3].filter((fase) => fugaPhase(ms, fase) === 'fuego');
+    const fuegos = [0, 1 / 3, 2 / 3].filter((desfase) => fugaPhase(ms, desfase) === 'fuego');
     expect(fuegos.length).toBeLessThanOrEqual(1);
   }
-  expect([0, 1 / 3, 2 / 3].map((fase) => fugaPhase(0, fase))).toEqual(['apagada', 'apagada', 'fuego']);
+  expect([0, 1 / 3, 2 / 3].map((desfase) => fugaPhase(0, desfase))).toEqual(['apagada', 'apagada', 'fuego']);
 });
 
 // Loses every Corazón and builds what the level restarts as.

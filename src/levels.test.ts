@@ -206,7 +206,7 @@ test('hay Fugas de gas en el piso, en las paredes y en el techo, y solo en la Cu
 test('las tres Fugas de la caldera nunca largan fuego a la vez', () => {
   const tres = entre(cueva.fugas, 23500, 24301);
   expect(tres).toHaveLength(3);
-  for (let ms = 0; ms < 4500; ms += 50) expect(tres.filter((f) => fugaPhase(ms, f.fase) === 'fuego').length).toBeLessThanOrEqual(1);
+  for (let ms = 0; ms < 4500; ms += 50) expect(tres.filter((f) => fugaPhase(ms, f.desfase) === 'fuego').length).toBeLessThanOrEqual(1);
 });
 
 test('las Cajas de la Cueva están al final de cada Sector', () => {

@@ -32,7 +32,7 @@ export const ESTORBOS = {
 export const CORTADORA = { speed: 50, width: 52, height: 66 };
 
 // A support over the Agua, or the losa of a trepada: x, y is the top-left corner of its deck, which goes to
-// x + dx, y + dy (both positive) and back every `seconds`. `fase` is where in its turn it starts: 0.5, at the far end.
+// x + dx, y + dy (both positive) and back every `seconds`. `desfase` is where in its turn it starts: 0.5, at the far end.
 export type PlataformaMovil = {
   kind: 'kayak' | 'tabla' | 'tronco' | 'losa';
   x: number;
@@ -41,17 +41,17 @@ export type PlataformaMovil = {
   dx?: number;
   dy?: number;
   seconds: number;
-  fase?: number;
+  desfase?: number;
 };
 
 // Where its corner is after `seconds`, slowing at both ends.
-export function plataformaEn({ x, y, dx = 0, dy = 0, seconds: turn, fase = 0 }: Omit<PlataformaMovil, 'kind'>, seconds: number) {
-  const t = (1 - Math.cos(2 * Math.PI * (seconds / turn + fase))) / 2;
+export function plataformaEn({ x, y, dx = 0, dy = 0, seconds: turn, desfase = 0 }: Omit<PlataformaMovil, 'kind'>, seconds: number) {
+  const t = (1 - Math.cos(2 * Math.PI * (seconds / turn + desfase))) / 2;
   return { x: x + dx * t, y: y + dy * t };
 }
 
-// A Fuga de gas: x, y is the middle of its mouth, `punta` where the fire goes and `fase` as in fugaPhase.
-type Fuga = { x: number; y: number; punta: 'arriba' | 'abajo' | 'izquierda' | 'derecha'; fase?: number };
+// A Fuga de gas: x, y is the middle of its mouth, `punta` where the fire goes and `desfase` as in fugaPhase.
+type Fuga = { x: number; y: number; punta: 'arriba' | 'abajo' | 'izquierda' | 'derecha'; desfase?: number };
 export const FUEGO = { largo: 140, ancho: 36 };
 
 // All that the fire of a Fuga covers.
@@ -1115,7 +1115,7 @@ const NOCHE: LevelData = {
 };
 
 // The slabs that hang in la caldera. They share one turn, so that the moment to jump between two comes back in each.
-const losa = (x: number, y: number, width: number, way: { dx?: number; dy?: number; fase?: number }) => ({ kind: 'losa' as const, x, y, width, seconds: 5, ...way });
+const losa = (x: number, y: number, width: number, way: { dx?: number; dy?: number; desfase?: number }) => ({ kind: 'losa' as const, x, y, width, seconds: 5, ...way });
 
 // The approved map, with what is still to be built: .scratch/cueva/diseno.md.
 const CUEVA: LevelData = {
@@ -1191,17 +1191,17 @@ const CUEVA: LevelData = {
     // The first one, alone.
     { x: 18750, y: -930, punta: 'arriba' },
     // Tres caños, one at a time.
-    { x: 19600, y: -1110, punta: 'abajo', fase: 0.5 },
+    { x: 19600, y: -1110, punta: 'abajo', desfase: 0.5 },
     { x: 20100, y: -965, punta: 'izquierda' },
-    { x: 20420, y: -1000, punta: 'arriba', fase: 0.4 },
+    { x: 20420, y: -1000, punta: 'arriba', desfase: 0.4 },
     // Fuego sobre el vacío: out of a caño that hangs over the first Pozo and over the third.
     { x: 20975, y: -1150, punta: 'abajo' },
-    { x: 21250, y: -1000, punta: 'arriba', fase: 0.6 },
-    { x: 22090, y: -1080, punta: 'abajo', fase: 0.3 },
+    { x: 21250, y: -1000, punta: 'arriba', desfase: 0.6 },
+    { x: 22090, y: -1080, punta: 'abajo', desfase: 0.3 },
     // La caldera, a third of a turn apart.
     { x: 23500, y: -300, punta: 'derecha' },
-    { x: 24300, y: -465, punta: 'izquierda', fase: 1 / 3 },
-    { x: 24300, y: -1005, punta: 'izquierda', fase: 2 / 3 },
+    { x: 24300, y: -465, punta: 'izquierda', desfase: 1 / 3 },
+    { x: 24300, y: -1005, punta: 'izquierda', desfase: 2 / 3 },
     // El examen.
     { x: 26010, y: -1330, punta: 'arriba' },
   ],
@@ -1210,9 +1210,9 @@ const CUEVA: LevelData = {
   // La caldera: to and fro, up and down, to and fro, and the two of the last crossing in opposite ways.
   plataformasMoviles: [
     losa(23730, -340, 110, { dx: 140 }),
-    losa(24010, -700, 120, { dy: 180, fase: 0.5 }),
+    losa(24010, -700, 120, { dy: 180, desfase: 0.5 }),
     losa(23860, -880, 120, { dx: 170 }),
-    losa(23560, -1150, 120, { dx: 160, fase: 0.5 }),
+    losa(23560, -1150, 120, { dx: 160, desfase: 0.5 }),
     losa(23920, -1240, 120, { dx: 210 }),
   ],
   rocas: [],

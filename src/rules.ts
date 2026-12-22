@@ -300,10 +300,10 @@ const APAGADA_MS = 2000;
 const SILBIDO_MS = 1000;
 const FUEGO_MS = 1500;
 
-// The cycle of a Fuga de gas, `ms` after the level starts; `fase` is how far into its turn it starts, from 0 to 1.
-export function fugaPhase(ms: number, fase = 0) {
+// The cycle of a Fuga de gas, `ms` after the level starts; `desfase` is how far into its turn it starts, from 0 to 1.
+export function fugaPhase(ms: number, desfase = 0) {
   const turn = APAGADA_MS + SILBIDO_MS + FUEGO_MS;
-  const at = (ms + fase * turn) % turn;
+  const at = (ms + desfase * turn) % turn;
   if (at < APAGADA_MS) return 'apagada';
   return at < APAGADA_MS + SILBIDO_MS ? 'aviso' : 'fuego';
 }

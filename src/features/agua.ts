@@ -7,7 +7,7 @@ import { sprite } from './forest';
 const SURFACE = GROUND_Y + 8;
 type Support = Omit<PlataformaMovil, 'kind'> & { kind: PlataformaMovil['kind'] | 'roca' };
 
-// The Agua, its Plataformas móviles, rocas and cascadas. Falling in is like falling into a Pozo, with a chapuzón.
+// The Agua, its rocas and cascadas, and every Plataforma móvil, also the losas of the Cueva. Falling in is like falling into a Pozo, with a chapuzón.
 export default function agua(level: LevelScene) {
   const { aguas, plataformasMoviles, rocas, cascadas } = level.layout;
   const { panda } = level;

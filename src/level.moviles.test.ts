@@ -18,13 +18,13 @@ const caldera = (changes: Partial<Level> = {}): Partial<Level> => ({
   ...changes,
 });
 
-test('una Plataforma móvil va y vuelve en una vuelta, y su fase dice dónde empieza', () => {
+test('una Plataforma móvil va y vuelve en una vuelta, y su desfase dice dónde empieza', () => {
   const p = losa(100, 200, { dx: 160, dy: 40 });
   expect(plataformaEn(p, 0)).toEqual({ x: 100, y: 200 });
   expect(plataformaEn(p, 2.5)).toEqual({ x: 260, y: 240 });
   expect(plataformaEn(p, 1.25).x).toBeCloseTo(180);
   expect(plataformaEn(p, 5).x).toBeCloseTo(100);
-  expect(plataformaEn({ ...p, fase: 0.5 }, 0)).toEqual({ x: 260, y: 240 });
+  expect(plataformaEn({ ...p, desfase: 0.5 }, 0)).toEqual({ x: 260, y: 240 });
 });
 
 test('una trepada sobre Plataformas móviles necesita cada uno de sus apoyos', () => {
@@ -48,9 +48,9 @@ test.each<[string, Partial<Level>, string]>([
   expect(control(caldera(changes))).toThrow(error);
 });
 
-// Two that go to and fro over a still one, the second one starting at `fase`.
-const cruce = (x: number, fase: number) =>
-  control(caldera({ platforms: [repisa(2780, 155, 200)], plataformasMoviles: [losa(2250, 365, { dx: 160, fase: 0.5 }), losa(x, 260, { dx: 160, fase })] }));
+// Two that go to and fro over a still one, the second one starting at `desfase`.
+const cruce = (x: number, desfase: number) =>
+  control(caldera({ platforms: [repisa(2780, 155, 200)], plataformasMoviles: [losa(2250, 365, { dx: 160, desfase: 0.5 }), losa(x, 260, { dx: 160, desfase })] }));
 
 test('entre dos que se mueven de costado, se salta cuando se acercan', () => {
   expect(cruce(2600, 0)).not.toThrow();

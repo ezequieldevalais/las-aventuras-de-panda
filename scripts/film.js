@@ -29,8 +29,7 @@ window.film = async (levelIndex, { fuga, times = fuga === undefined ? TIMES : TI
   const boca = layout.fugas[fuga];
   const { x, y } = boca ?? layout.secreto;
   // Beside a Fuga, on the path: to compare sizes with.
-  const cerca = boca && layout.ground.find((g) => x - 200 >= g.fromX && x - 200 < g.toX);
-  if (boca) panda.body.reset(x - 200, (cerca?.y ?? y) - 32);
+  if (boca) panda.body.reset(x - 200, ((await import('/src/level.ts')).alturaEn(layout, x - 200) ?? y) - 32);
   else panda.body.reset(x, y);
   // The camera is there before she gets it: a Show reads worldView, which only preRender updates.
   cameras.main.centerOn(x, y).preRender();

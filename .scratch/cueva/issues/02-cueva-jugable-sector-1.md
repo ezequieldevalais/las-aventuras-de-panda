@@ -1,6 +1,6 @@
 # 02: Cueva jugable y Sector 1
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Modelo:** Opus 5.6 (`claude-opus-5-6`)
 
@@ -13,7 +13,7 @@
 - [x] Es el cuarto nivel; después de su Camita vuelve el Día, y el inicio, sus teclas, el total de Atunes y la Tabla de tiempos cuentan cuatro
 - [x] Los Pinchos en paredes y techos sacan un Corazón y se distinguen de la roca
 - [x] Panda, los peligros y los apoyos se ven bien sobre el fondo oscuro; la Montaña rota no aparece
-- [ ] El Sector 1 coincide con el diseño y las comprobaciones del nivel pasan sin aflojarse para los otros niveles
+- [x] El Sector 1 coincide con el diseño y las comprobaciones del nivel pasan sin aflojarse para los otros niveles
 - [x] Probado en Chrome y en 844 × 390 con `?touch`
 
 ## Comments
@@ -27,3 +27,5 @@ La Tabla de tiempos ya cuenta cuatro niveles, y el ticket 03 resolvió lo que qu
 
 - Los Pinchos llevan `punta`: `abajo`, `izquierda` o `derecha`. El control exige que salgan de la roca, sea suelo o techo.
 - Con techo, el llano máximo es de 1.700 px y no 1.500: el primer Trecho aprobado mide eso. Los cambios de altura del techo también lo cortan.
+
+- Resuelto: lo único del Sector 1 que falta son los Topos y los Murciélagos, que son los tickets 05 y 06.

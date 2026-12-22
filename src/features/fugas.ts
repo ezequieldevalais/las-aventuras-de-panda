@@ -13,7 +13,7 @@ import { sprite } from './forest';
 const GIRO = { arriba: 0, derecha: 90, abajo: 180, izquierda: -90 };
 // What shines inside the mouth in each phase. The playtest looks for the texture of each.
 const BOCA = { apagada: 0x1c1c22, aviso: 0xc8f5d4, fuego: 0xffd23f };
-type Fase = keyof typeof BOCA;
+type Momento = keyof typeof BOCA;
 // How much of the caño sticks out of the rock, and how much of it shows inside.
 const [AFUERA, ADENTRO] = [6, 34];
 // From this far on it is not heard.
@@ -27,7 +27,7 @@ export default function fugas(level: LevelScene) {
   level.onUpdate((_time, delta) => (ms += delta));
 
   level.layout.fugas.forEach((fuga, i) => {
-    const { x, y, punta, fase } = fuga;
+    const { x, y, punta, desfase } = fuga;
     const angle = GIRO[punta];
     const [dx, dy] = [Math.sin((angle * Math.PI) / 180), -Math.cos((angle * Math.PI) / 180)];
     // One of the techo hangs all the way down to its mouth.
@@ -44,7 +44,7 @@ export default function fugas(level: LevelScene) {
       frequency: 35,
       emitting: false,
     }).setDepth(2);
-    const phase = () => fugaPhase(ms, fase);
+    const phase = () => fugaPhase(ms, desfase);
     let was = phase();
     level.onUpdate((_time, delta) => {
       const now = phase();
@@ -69,7 +69,7 @@ export default function fugas(level: LevelScene) {
 // The caño, one texture for each phase, with the middle of its mouth as the origin.
 function drawCano(level: LevelScene, adentro: number) {
   const [width, height] = [32, AFUERA + adentro];
-  const draw = (phase: Fase) =>
+  const draw = (phase: Momento) =>
     sprite(level, `fuga-${adentro}-${phase}`, 0, 0, width, height, (p) => {
       p.rect(6, 8, 20, height - 8, 0x1c1c22);
       p.rect(8, 8, 16, height - 10, 0xb0803c);
