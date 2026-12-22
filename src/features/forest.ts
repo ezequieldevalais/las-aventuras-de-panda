@@ -19,6 +19,9 @@ export default function forest(level: LevelScene) {
   layer(level, 'bosque-matas', -10, 0.75, (p, rnd) => bushes(p, rnd, c));
   path(level, c.terrain);
   pozos(level, c.terrain);
+  // Darkness under the Ramas. A rectangle: a texture that wide would be too big for a phone.
+  for (const { x, width } of level.layout.sectoresDeRamas)
+    level.add.rectangle(x, GROUND_Y, width, HEIGHT - GROUND_Y, 0x1c1822).setOrigin(0).setDepth(-7);
 }
 
 // Fixed to the screen, behind everything.

@@ -1,7 +1,7 @@
 import { EMPTY, FULL, PALETTE } from '../art/corazon';
 import { animate } from '../art/texture';
 import { fall } from '../damage';
-import { HEIGHT } from '../level';
+import { alturaEn, HEIGHT } from '../level';
 import { MAX_HEARTS } from '../rules';
 import type { LevelScene } from '../scenes/LevelScene';
 
@@ -19,7 +19,10 @@ export default function health(level: LevelScene) {
 
   level.onUpdate((_time, delta) => {
     rules.tick(delta, panda.still);
-    for (const x of level.layout.puntosDeControl) if (panda.x >= x) rules.passPuntoDeControl(x);
+    const { bottom } = panda.body as Phaser.Physics.Arcade.Body;
+    // Not while below it: falling short of a Rama does not earn its Punto de control.
+    for (const x of level.layout.puntosDeControl)
+      if (panda.x >= x && bottom <= alturaEn(level.layout, x)! + 2) rules.passPuntoDeControl(x);
 
     if (panda.y > HEIGHT + 40) fall(level);
 

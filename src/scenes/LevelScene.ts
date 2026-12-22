@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { Panda } from '../entities/panda';
-import { APOYO_HEIGHT, GROUND_Y, HEIGHT, type Level } from '../level';
+import { alturaEn, APOYO_HEIGHT, GROUND_Y, HEIGHT, type Level } from '../level';
 import { Rules } from '../rules';
 
 // Every file in src/features is loaded automatically: add a file, don't edit this scene.
@@ -34,7 +34,8 @@ export class LevelScene extends Phaser.Scene {
   }
 
   respawn() {
-    this.panda.body!.reset(this.rules.puntoDeControlX, GROUND_Y - 40);
+    const x = this.rules.puntoDeControlX;
+    this.panda.body!.reset(x, alturaEn(this.layout, x)! - 40);
     for (const fn of this.respawners) fn();
   }
 

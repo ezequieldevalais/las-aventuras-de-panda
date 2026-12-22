@@ -1,14 +1,14 @@
 // Run `npm run dev`, then run this file's contents in the page (Chrome console
 // or javascript_tool). It starts a fresh level by itself (`__level`
 // 0 día, 1 tarde, 2 noche) and waits for Panda to hop out of the starting Caja; set
-// `__botFrom = x` (día 17900, tarde 6300 or 14400,
+// `__botFrom = x` (tarde 6300 or 14400,
 // noche 4620, 11180 or 16850: just before a Derrumbe)
 // first to start further along. `await __bot.done` waits for the Camita (over
 // 2 minutes from the start, so poll `__bot` if the tool times out sooner).
 // Every Corazón lost goes to `__bot.log` with what was near Panda.
 // State for spot checks: __game.scene.getScene('level') -> .panda, .rules.
 // Teleport: level.panda.body.reset(x, y). The bot ignores platforms and Churros,
-// and teleports across the Agua: hop the Plataformas móviles by hand to test them.
+// and teleports across the Agua and the Sectores de Ramas: cross them by hand to test them.
 (async () => {
   const L = await import('/src/level.ts');
   const key = (type, keyCode) => window.dispatchEvent(new KeyboardEvent(type, { keyCode, bubbles: true }));
@@ -51,8 +51,8 @@
       finish(bot);
       return;
     }
-    // Shortcut over the Agua (lago and river): the bot cannot time the Plataformas móviles, so it teleports past.
-    const agua = layout.aguas.find((a) => panda.x > a.x - 45 && panda.x < a.x + a.width);
+    // Shortcut over the Agua (lago and river) and the Sectores de Ramas: the bot cannot cross them, so it teleports past.
+    const agua = [...layout.aguas, ...layout.sectoresDeRamas].find((a) => panda.x > a.x - 45 && panda.x < a.x + a.width);
     if (agua) panda.body.reset(agua.x + agua.width + 60, 420);
     const now = performance.now();
     // Bandurrias are jumped over, never swiped: that would only anger them.

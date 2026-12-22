@@ -1,8 +1,18 @@
 import { expect, test } from 'vitest';
 import { defineLevel, LEVELS, type Level } from './level';
 
+// The día without its Sector de Ramas: these cases are about the path.
+const [ramas] = LEVELS[0].sectoresDeRamas;
+const fuera = (x: number) => x < ramas.x || x > ramas.x + ramas.width;
+const dia = {
+  ...LEVELS[0],
+  sectoresDeRamas: [],
+  platforms: LEVELS[0].platforms.filter((p) => fuera(p.x)),
+  puntosDeControl: LEVELS[0].puntosDeControl.filter(fuera),
+};
+
 const withEstorbos = (estorbos: Level['estorbos'], changes: Partial<Level> = {}) => () =>
-  defineLevel('día', { ...LEVELS[0], ...changes, estorbos });
+  defineLevel('día', { ...dia, ...changes, estorbos });
 const piedra = (x: number) => ({ kind: 'piedra' as const, x });
 
 test.each([
@@ -33,13 +43,13 @@ test.each([
 
 // The día with nothing around 17900..18500 but what each case puts there.
 // 17480 is near enough for the Pozo of the cases, too far to be just before their tramo.
-const lejos = [...LEVELS[0].puntosDeControl, 17480];
+const lejos = [...dia.puntosDeControl, 17480];
 const sobre = (platforms: Level['platforms'], changes: Partial<Level> = {}) => () =>
-  defineLevel('día', { ...LEVELS[0], platforms, puntosDeControl: lejos, estorbos: [], gatitos: [], teros: [], atunes: [], ...changes });
+  defineLevel('día', { ...dia, platforms, puntosDeControl: lejos, estorbos: [], gatitos: [], teros: [], atunes: [], ...changes });
 const rama = (x: number, width = 180) => ({ kind: 'rama' as const, x, y: 370, width });
 const conPuntoDeControl = (x: number) => [...lejos, x];
-const pozo = [...LEVELS[0].pozos, { x: 18200, width: 130 }];
-const espinas = [...LEVELS[0].thorns, 18250];
+const pozo = [...dia.pozos, { x: 18200, width: 130 }];
+const espinas = [...dia.thorns, 18250];
 
 test.each([
   ['un Pozo', { pozos: pozo }],
@@ -54,8 +64,8 @@ test.each([
 });
 
 test.each([
-  ['un Pozo', { pozos: [...LEVELS[0].pozos, { x: 18030, width: 60 }] }],
-  ['una Planta con espinas', { thorns: [...LEVELS[0].thorns, 18060] }],
+  ['un Pozo', { pozos: [...dia.pozos, { x: 18030, width: 60 }] }],
+  ['una Planta con espinas', { thorns: [...dia.thorns, 18060] }],
 ])('%s en el hueco entre dos Ramas también pide un Punto de control antes del tramo', (_what, peligro) => {
   const tramo = [rama(17900, 120), rama(18100)];
   expect(sobre(tramo, peligro)).toThrow('Punto de control before the tramo');

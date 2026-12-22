@@ -118,9 +118,11 @@ test('a la noche hay tres tramos, con las tres alturas y peligro debajo de algun
 });
 
 test.each(LEVELS)('las Cajas de $name están en los Puntos de control más cercanos a un tercio y a dos tercios', (level) => {
+  // Only those on the path: a Caja cannot go in a Sector de Ramas.
+  const onPath = level.puntosDeControl.filter((x) => level.sectoresDeRamas.every((s) => x < s.x || x > s.x + s.width));
   const nearest = (third: number) => {
     const at = START_X + ((level.bedX - START_X) * third) / 3;
-    return [...level.puntosDeControl].sort((a, b) => Math.abs(a - at) - Math.abs(b - at))[0];
+    return [...onPath].sort((a, b) => Math.abs(a - at) - Math.abs(b - at))[0];
   };
   expect(level.cajas).toEqual([nearest(1), nearest(2)]);
 });
@@ -132,4 +134,41 @@ test.each([
   ['las Cajas en orden inverso', [tarde.cajas[1], tarde.cajas[0]], /different and in path order/],
 ])('el control del nivel rechaza: %s', (_what, cajas, error) => {
   expect(() => defineLevel('tarde', { ...tarde, cajas })).toThrow(error);
+});
+
+const dia = LEVELS[0];
+const [ramas] = dia.sectoresDeRamas;
+const enElSector = (x: number) => x > ramas.x && x < ramas.x + ramas.width;
+const control = (changes: Partial<typeof dia>) => () => defineLevel('día', { ...dia, ...changes });
+
+test('el Sector 2 del día es de Ramas, entre las dos Cajas y sin suelo', () => {
+  const [primera, segunda] = dia.cajas;
+  expect(ramas.x).toBeGreaterThan(primera);
+  expect(ramas.x + ramas.width).toBeLessThan(segunda);
+  expect(dia.ground.every(({ fromX, toX }) => toX <= ramas.x || fromX >= ramas.x + ramas.width)).toBe(true);
+});
+
+test('un Sector de Ramas incruzable sin Alas de vampiro se rechaza', () => {
+  const sinDos = dia.platforms.filter((p) => enElSector(p.x)).slice(1, 3);
+  expect(control({ platforms: dia.platforms.filter((p) => !sinDos.includes(p)) })).toThrow('cannot be crossed');
+});
+
+test('un Punto de control en el aire se rechaza', () => {
+  const [primera] = dia.platforms.filter((p) => enElSector(p.x));
+  const enElAire = primera.x + primera.width + 40;
+  expect(control({ puntosDeControl: [...dia.puntosDeControl, enElAire] })).toThrow('in the air');
+});
+
+test('un tramo largo sin Punto de control se rechaza', () => {
+  const [, segundo] = dia.puntosDeControl.filter(enElSector);
+  const puntosDeControl = dia.puntosDeControl.filter((x) => x !== segundo);
+  expect(control({ puntosDeControl })).toThrow('too long without a Punto de control');
+});
+
+test('un Sector de Ramas necesita un Punto de control justo antes', () => {
+  const [antes, segunda] = dia.cajas;
+  const puntosDeControl = dia.puntosDeControl.filter((x) => x !== antes);
+  // The Caja that stood there moves back to the Punto de control before.
+  const cajas = [Math.max(...puntosDeControl.filter((x) => x < antes)), segunda];
+  expect(control({ puntosDeControl, cajas })).toThrow('before the Sector de Ramas');
 });
