@@ -63,11 +63,3 @@ export const DERRUMBE = outlined(50, 120, (x, y) => {
   if ((y + (x >> 2)) % 37 < 4) return x % 11 < 2 ? 'c' : 'b';
   return (x * 7 + y * 5) % 13 < 3 ? 'b' : 'B';
 });
-
-// A pine with a flat crown, to stand on: tiers of branches over a short trunk.
-export const PINO = outlined(30, 80, (x, y) => {
-  if (y >= 72) return x >= 11 && x <= 18 ? (x < 14 ? 'b' : 'B') : '.';
-  const half = 15 - Math.floor((15 - (y % 16)) / 3);
-  if (Math.abs(x - 14.5) > half) return '.';
-  return y % 16 > 12 || x > 19 ? 'G' : 'g';
-});

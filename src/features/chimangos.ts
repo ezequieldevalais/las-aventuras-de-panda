@@ -7,7 +7,7 @@ import type { LevelScene } from '../scenes/LevelScene';
 // Faster than the Bandurria's chase, slow enough to see it coming.
 const SPEED = 220;
 
-// Chimangos: cross in a straight line through platforms and pinos; touching hurts and nothing defeats them.
+// Chimangos: cross in a straight line through platforms and Derrumbes; touching hurts and nothing defeats them.
 export default function chimangos(level: LevelScene) {
   animate(level, 'chimango-vuela', FLY, PALETTE, 8);
   const { panda } = level;

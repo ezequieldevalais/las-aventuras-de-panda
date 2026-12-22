@@ -1,4 +1,4 @@
-import { DERRUMBE, PALETTE, PIEDRA, PINO, TRONCO } from '../art/estorbos';
+import { DERRUMBE, PALETTE, PIEDRA, TRONCO } from '../art/estorbos';
 import { PAISAJES } from '../art/paisaje';
 import { animate } from '../art/texture';
 import { ESTORBOS, GROUND_Y } from '../level';
@@ -8,7 +8,6 @@ import type { LevelScene } from '../scenes/LevelScene';
 export default function estorbos(level: LevelScene) {
   animate(level, 'piedra', [PIEDRA], PALETTE, 1);
   animate(level, 'tronco', [TRONCO], PALETTE, 1);
-  animate(level, 'pino', [PINO], PALETTE, 1);
   animate(level, 'derrumbe', [DERRUMBE], PALETTE, 1);
   const { terrain } = PAISAJES[level.layout.name];
   for (const { kind, x } of level.layout.estorbos) {

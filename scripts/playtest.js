@@ -1,6 +1,7 @@
 // Run `npm run dev`, then run this file's contents in the page (Chrome console
 // or javascript_tool). It starts a fresh level by itself (`__level`
-// 0 día, 1 tarde, 2 noche); set `__botFrom = x` (día 17900, tarde 6300 or 14400: just before a Derrumbe)
+// 0 día, 1 tarde, 2 noche); set `__botFrom = x` (día 17900, tarde 6300 or 14400,
+// noche 4620, 11180 or 16850: just before a Derrumbe)
 // first to start further along. `await __bot.done` waits for the Camita (over
 // 2 minutes from the start, so poll `__bot` if the tool times out sooner).
 // Every Corazón lost goes to `__bot.log` with what was near Panda.
@@ -70,8 +71,8 @@
         right = !above;
         if (above || edge) bot.up = above;
         if ((above || edge) && now - lastJump > 300) { tap(32); lastJump = now; }
-        // Fell and ran into the Derrumbe: back to the first tree.
-        if (onPath && panda.body.blocked.right) {
+        // Fell past the first Rama, onto the path or its espinas: back to the first tree. A Pozo respawns her instead.
+        if (onPath && (panda.body.blocked.right || panda.x > start + 80)) {
           bot.log.push(`fell before the Derrumbe at ${derrumbe.x}`);
           panda.body.reset(start, L.GROUND_Y - 32);
         }
@@ -81,10 +82,10 @@
     }
     // Cortadoras are jumped from the same distance.
     const bird = level.children.list.some((o) => /^(bandurria|cortadora)/.test(o.texture?.key) && o.x - panda.x > 40 && o.x - panda.x < (/^cortadora/.test(o.texture.key) && o.body.velocity.x > 0 ? 80 : 110));
-    // Jumps at each Estorbo; pressed against a pino, again from the piedra.
+    // Jumps at each piedra and tronco.
     const wall = layout.estorbos.some((e) => {
       if (e.kind === 'derrumbe') return false;
-      const d = e.x - (e.kind === 'tronco' ? 45 : e.kind === 'pino' ? 30 : 25) - panda.x;
+      const d = e.x - (e.kind === 'tronco' ? 45 : 25) - panda.x;
       return d > 0 && d < 80;
     });
     // Only the low Chimangos are jumped; the others fly over her.

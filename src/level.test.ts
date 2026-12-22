@@ -88,8 +88,7 @@ test('cada nivel tiene claramente más amenazas que el anterior', () => {
 
 const derrumbes = tarde.estorbos.filter((e) => e.kind === 'derrumbe');
 
-test('a la tarde dos Derrumbes reemplazan a los pinos', () => {
-  expect(tarde.estorbos.some((e) => e.kind === 'pino')).toBe(false);
+test('la tarde tiene dos Derrumbes', () => {
   expect(derrumbes).toHaveLength(2);
 });
 
@@ -104,4 +103,13 @@ test.each([
     const platforms = tarde.platforms.filter((p) => p !== rama);
     expect(() => defineLevel('tarde', { ...tarde, platforms })).toThrow('cannot be climbed');
   }
+});
+
+test('a la noche hay tres tramos, con las tres alturas y peligro debajo de alguno', () => {
+  const tramos = noche.estorbos
+    .filter((e) => e.kind === 'derrumbe')
+    .map(({ x }) => noche.platforms.filter((p) => p.x < x && x - p.x < 800));
+  expect(tramos.map((t) => t.length)).toEqual([3, 4, 3]);
+  expect(new Set(tramos.flat().map((p) => p.y)).size).toBe(3);
+  expect(noche.pozos.some((z) => tramos.flat().some((p) => p.x < z.x + z.width && p.x + p.width > z.x))).toBe(true);
 });
