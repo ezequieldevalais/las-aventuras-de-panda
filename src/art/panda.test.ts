@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { CLAWS, PALETTE, PANDA } from './panda';
+import { CLAWS, PALETTE, PANDA, WASH_LICKS } from './panda';
 
 test("Panda's pixel grids are all the same size and only use palette colours", () => {
   for (const c of CLAWS.join('')) expect(c === '.' || c in PALETTE).toBe(true);
@@ -20,4 +20,9 @@ test('every animation of Panda has a Pompuda version that looks different', () =
     expect(PANDA[`${name}-pompuda`]?.frames).toHaveLength(PANDA[name].frames.length);
     PANDA[`${name}-pompuda`].frames.forEach((frame, i) => expect(frame).not.toEqual(PANDA[name].frames[i]));
   }
+});
+
+test('every lick of the Lavado shows the tongue', () => {
+  const pink = (i: number) => PANDA['panda-wash'].frames[i].join('').split('P').length;
+  for (const i of WASH_LICKS) expect(pink(i)).toBeGreaterThan(pink(i - 1));
 });

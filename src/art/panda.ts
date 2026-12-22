@@ -309,10 +309,10 @@ function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lyin
   } else if (sit) {
     // The hind leg's side of her, then the front leg she stands on, behind the chest.
     // Twice as long as when she walks: her chest is up.
-    const long = [...LEG.slice(0, 5), ...LEG];
-    stamp(long.map((row) => row.replaceAll('W', 'g')), 31, 20);
+    const longLeg = [...LEG.slice(0, 5), ...LEG];
+    stamp(longLeg.map((row) => row.replaceAll('W', 'g')), 31, 20);
     stamp(SIT_BODY, 10, 13);
-    stamp(long, 27, 20, () => 0, true);
+    stamp(longLeg, 27, 20, () => 0, true);
     // Folded wings ride on the slope of her back.
     if (wing) stamp(WING_FOLD, 8, 15);
     stamp(SIT_TAIL, 4, 27);
@@ -363,6 +363,9 @@ const LEAP: [number, number][] = [[-3, 1], [3, 2], [-4, 0], [4, 2]];
 const DROP: [number, number][] = [[-1, 0], [2, 0], [-2, 0], [3, 0]];
 
 type Anim = { frames: string[][]; rate: number; repeat?: number };
+
+// The frames of 'wash' with the tongue out: each one is heard as a lick.
+export const WASH_LICKS = [2, 4, 6, 16];
 
 function animations(alas: boolean, puffed: boolean): Record<string, Anim> {
   const wing: Wing | undefined = alas ? 'rest' : undefined;
