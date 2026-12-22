@@ -44,6 +44,14 @@ test.each([
   expect(() => defineLevel('tarde', { ...tarde, ...changes })).toThrow(error);
 });
 
+test('ningún Punto de control reaparece a Panda encima de una Chaqueta amarilla', () => {
+  const con = (dx: number) => () =>
+    defineLevel('tarde', { ...tarde, chaquetas: [{ x: tarde.puntosDeControl[1] + dx, y: 420 }] });
+  expect(con(100)).toThrow(/respawn/);
+  expect(con(-100)).toThrow(/respawn/);
+  expect(con(150)).not.toThrow();
+});
+
 const noche = LEVELS[2];
 const [rio] = noche.aguas;
 

@@ -232,6 +232,14 @@ export function fogonPhase(ms: number) {
   return at < BRASA_MS + AVISO_MS ? 'aviso' : 'llamarada';
 }
 
+// -1 to 1 and back in straight lines, once per turn of t; 0 and rising at 0.
+const zigzag = (t: number) => 1 - 4 * Math.abs(((t + 0.25) % 1) - 0.5);
+
+// Where a Chaqueta amarilla is `ms` after it starts at `home`: to and fro, zigzagging up and down.
+export function chaquetaFlight(home: { x: number; y: number }, ms: number) {
+  return { x: home.x + 60 * zigzag(ms / 3200), y: home.y + 30 * zigzag(ms / 800) };
+}
+
 // Closer than this it would come down almost vertically.
 const TERO_NEAR = 150;
 const TERO_REACH = 240;

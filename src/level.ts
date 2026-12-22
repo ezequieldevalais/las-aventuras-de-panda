@@ -64,6 +64,8 @@ type LevelData = {
   arbustos: { x: number; walk?: number }[];
   bandurrias: { fromX: number; toX: number }[][];
   teros: { x: number; y: number }[];
+  // The middle of each Chaqueta amarilla's zigzag. It flies: there may be no ground under it.
+  chaquetas: { x: number; y: number }[];
   estorbos: { kind: keyof typeof ESTORBOS; x: number }[];
   cortadoras: { fromX: number; toX: number }[];
   fogones: number[];
@@ -185,6 +187,8 @@ const DIA: LevelData = {
     { x: 29050, y: 170 },
     { x: 30700, y: 160 },
   ],
+  // At Panda's height, only in the Sector 3.
+  chaquetas: [{ x: 22600, y: 420 }, { x: 24900, y: 420 }, { x: 27700, y: 420 }, { x: 30500, y: 420 }],
   estorbos: [
     { kind: 'tronco', x: 1500 },
     { kind: 'piedra', x: 2050 },
@@ -202,7 +206,7 @@ const DIA: LevelData = {
 
 // Self-check, run on import (so by `npm test` too): a broken layout fails loudly.
 export function defineLevel(name: Level['name'], data: LevelData): Level {
-  const { width, aguas, plataformasMoviles, rocas, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, estorbos, ninos, chimangos, cajas } = data;
+  const { width, aguas, plataformasMoviles, rocas, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, chaquetas, estorbos, ninos, chimangos, cajas } = data;
   const bedX = width - 180;
   const end = { x: width, width: 0 };
   const gaps = [...pozos, ...aguas].sort((a, b) => a.x - b.x);
@@ -297,6 +301,7 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
       thorns.every((x) => Math.abs(x - c) >= 150) &&
       WALKS.every(({ fromX, toX }) => c <= fromX - 150 || c >= toX + 150) &&
       teros.every(({ x }) => Math.abs(x - c) >= 300) &&
+      chaquetas.every(({ x }) => Math.abs(x - c) >= 150) &&
       bandurrias.flat().every(({ fromX, toX }) => c <= fromX - 150 || c >= toX + 150);
     check(safe, `respawn at ${c} is not safe`);
     check(chimangos.every(({ x }) => x <= c || x - c >= CHIMANGO_SIGHT), `a Chimango takes off on the respawn at ${c}`);
@@ -458,6 +463,7 @@ const TARDE: LevelData = {
     { x: 14450, y: 180 }, { x: 16030, y: 170 }, { x: 18000, y: 180 }, { x: 20240, y: 160 }, { x: 22200, y: 160 },
     { x: 23740, y: 180 }, { x: 24830, y: 160 }, { x: 25910, y: 170 }, { x: 28160, y: 180 }, { x: 29440, y: 160 },
   ],
+  chaquetas: [],
   estorbos: [
     { kind: 'tronco', x: 1560 },
     { kind: 'derrumbe', x: 7100 },
@@ -584,6 +590,7 @@ const NOCHE: LevelData = {
     { x: 14300, y: 160 }, { x: 15600, y: 170 }, { x: 16480, y: 160 }, { x: 17980, y: 180 }, { x: 19690, y: 180 },
     { x: 20360, y: 160 }, { x: 21620, y: 160 }, { x: 22710, y: 170 }, { x: 24800, y: 170 }, { x: 26600, y: 180 },
   ],
+  chaquetas: [],
   estorbos: [
     { kind: 'derrumbe', x: 5340 },
     { kind: 'derrumbe', x: 12070 },
