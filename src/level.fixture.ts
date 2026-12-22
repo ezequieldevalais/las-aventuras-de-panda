@@ -1,9 +1,10 @@
 // An invented level for the tests of the control: empty, flat and just long enough to pass.
 // Each case adds only what it needs, so redesigning a real level breaks none of them.
-import { defineLevel, type Level } from './level';
+import { defineLevel, GROUND_Y, type Level } from './level';
 
 export const VACIO: Parameters<typeof defineLevel>[1] = {
   width: 31600,
+  suelo: [[0, GROUND_Y]],
   aguas: [],
   plataformasMoviles: [],
   sectoresDeRamas: [],

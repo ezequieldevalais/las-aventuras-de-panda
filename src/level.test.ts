@@ -15,9 +15,42 @@ test('el nivel inventado pasa el control', () => {
 
 test('un Pozo corta el camino', () => {
   expect(control(conPozo())().ground).toEqual([
-    { fromX: 0, toX: 3000 },
-    { fromX: 3130, toX: 31600 },
+    { fromX: 0, toX: 3000, y: 470 },
+    { fromX: 3130, toX: 31600, y: 470 },
   ]);
+});
+
+// Up two Escalones, and a Pozo whose far bank is one lower.
+const SUELO: Level['suelo'] = [[0, 470], [2000, 400], [2600, 330], [3130, 400]];
+
+test('un Escalón corta el camino, y cada pedazo tiene su altura', () => {
+  expect(control(conPozo({ suelo: SUELO }))().ground).toEqual([
+    { fromX: 0, toX: 2000, y: 470 },
+    { fromX: 2000, toX: 2600, y: 400 },
+    { fromX: 2600, toX: 3000, y: 330 },
+    { fromX: 3130, toX: 31600, y: 400 },
+  ]);
+});
+
+test('la altura del camino cambia justo en el Escalón', () => {
+  const level = control(conPozo({ suelo: SUELO }))();
+  expect([0, 1999, 2000, 2700, 3130, 9000].map((x) => alturaEn(level, x))).toEqual([470, 470, 400, 330, 400, 400]);
+});
+
+test('el control acepta las alturas de las puntas', () => {
+  expect(control({ suelo: [[0, 470], [2000, 260]], platforms: [rama(3000, 190)] })).not.toThrow();
+});
+
+test.each<[string, Partial<Level>, string]>([
+  ['un suelo demasiado alto', { suelo: [[0, 470], [2000, 250]] }, 'ground at 2000 is out of range'],
+  ['un suelo demasiado bajo', { suelo: [[0, 480]] }, 'ground at 0 is out of range'],
+  ['un suelo que no empieza en el comienzo', { suelo: [[100, 470]] }, 'from 0 on, in path order'],
+  ['un suelo desordenado', { suelo: [[0, 470], [3000, 400], [2000, 330]] }, 'from 0 on, in path order'],
+  ['una Rama demasiado alta', { platforms: [rama(3000, 180)] }, 'apoyo at 3000 is too high'],
+  ['una roca demasiado alta', { rocas: [{ x: 5360, y: 180, width: 100 }] }, 'apoyo at 5360 is too high'],
+  ['una Plataforma móvil demasiado alta', { plataformasMoviles: [{ kind: 'tabla', x: 5100, y: 180, width: 100, seconds: 3 }] }, 'apoyo at 5100 is too high'],
+])('el control de las alturas rechaza: %s', (_what, changes, error) => {
+  expect(control(changes)).toThrow(error);
 });
 
 test.each<[string, Partial<Level>, string]>([

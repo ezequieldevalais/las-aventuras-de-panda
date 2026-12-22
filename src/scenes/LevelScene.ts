@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { Panda } from '../entities/panda';
-import { alturaEn, APOYO_HEIGHT, GROUND_Y, HEIGHT, type Level } from '../level';
+import { alturaEn, APOYO_HEIGHT, HEIGHT, type Level } from '../level';
 import { Rules } from '../rules';
 
 // Every file in src/features is loaded automatically: add a file, don't edit this scene.
@@ -54,11 +54,12 @@ export class LevelScene extends Phaser.Scene {
     this.cameras.main.setBounds(0, 0, this.layout.width, HEIGHT);
 
     this.solids = this.physics.add.staticGroup();
-    for (const { fromX, toX } of this.layout.ground) this.addSolid(fromX, GROUND_Y, toX - fromX, HEIGHT - GROUND_Y);
+    for (const { fromX, toX, y } of this.layout.ground) this.addSolid(fromX, y, toX - fromX, HEIGHT - y);
     // Those of the Ramas flojas are added by their feature, which takes them away.
     for (const p of this.layout.platforms) if (!p.floja) this.addApoyo(p);
 
-    this.panda = new Panda(this, this.rules.puntoDeControlX, GROUND_Y - 40);
+    const startX = this.rules.puntoDeControlX;
+    this.panda = new Panda(this, startX, alturaEn(this.layout, startX)! - 40);
     this.physics.add.collider(this.panda, this.solids);
     this.cameras.main.startFollow(this.panda, true, 0.1, 0.1);
 

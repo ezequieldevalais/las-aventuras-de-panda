@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { PAISAJES, type Paisaje } from '../art/paisaje';
-import { GROUND_Y, HEIGHT, WIDTH } from '../level';
+import { alturaEn, enHueco, GROUND_Y, HEIGHT, WIDTH } from '../level';
 import { breakPeak, brokenPeaks, PEAKS, SCROLL_FACTOR } from '../mountain';
 import type { LevelScene } from '../scenes/LevelScene';
 
@@ -21,6 +21,7 @@ export default function forest(level: LevelScene) {
   layer(level, 'bosque-matas', -10, 0.75, (p, rnd) => bushes(p, rnd, c));
   path(level, c.terrain);
   pozos(level, c.terrain);
+  escalones(level, c.terrain);
   // Darkness under the Ramas. A rectangle: a texture that wide would be too big for a phone.
   for (const { x, width } of level.layout.sectoresDeRamas)
     level.add.rectangle(x, GROUND_Y, width, HEIGHT - GROUND_Y, 0x1c1822).setOrigin(0).setDepth(-7);
@@ -281,15 +282,16 @@ function bushes(p: Pixels, rnd: Rnd, { bush, lupin: petals, amancay }: Paisaje) 
   }
 }
 
-// How far the grass sticks up over the path. Drawing only: the solid stays flat at GROUND_Y.
+// How far the grass sticks up over the path. Drawing only: the solid stays flat at the height of its stretch.
 const TUFT = 8;
 
 // The dirt camino over each stretch of ground, leaving the Pozos open.
 function path(level: LevelScene, tint: number) {
   const height = HEIGHT - GROUND_Y;
-  level.layout.ground.forEach(({ fromX, toX }) => {
+  level.layout.ground.forEach(({ fromX, toX, y: top }) => {
     const width = toX - fromX;
-    sprite(level, `camino-${width}`, fromX, GROUND_Y - TUFT, width, height + TUFT, (p) => {
+    if (top < GROUND_Y) tierra(level, fromX, top + height, width, tint);
+    sprite(level, `camino-${width}`, fromX, top - TUFT, width, height + TUFT, (p) => {
       const rnd = new Phaser.Math.RandomDataGenerator([`camino-${width}`]);
       p.rect(0, TUFT, width, height, 0x8a5a36);
       // The trodden earth, with a ragged lower edge.
@@ -332,45 +334,82 @@ function path(level: LevelScene, tint: number) {
   });
 }
 
-// A Pozo: broken banks with hanging roots and grass, and darkness below.
+// The plain earth under the path of a raised stretch. Tiled: a texture that big would be too much for a phone.
+function tierra(level: LevelScene, x: number, y: number, width: number, tint: number) {
+  sprite(level, 'tierra', 0, 0, 256, 128, (p) => {
+    const rnd = new Phaser.Math.RandomDataGenerator(['tierra']);
+    p.rect(0, 0, 256, 128, 0x8a5a36);
+    for (let i = 0; i < 12; i++) p.rect(rnd.between(0, 124) * 2, rnd.between(2, 60) * 2, rnd.pick([4, 6, 10]), 4, rnd.pick([0x74482a, 0xa06d45]));
+  }).destroy();
+  level.add.tileSprite(x, y, width / 2, (HEIGHT - y) / 2, 'tierra').setOrigin(0).setScale(2).setDepth(1).setTint(tint);
+}
+
+// A broken bank of earth with hanging roots and grass, `height` tall from `top` down. On the left edge of a texture
+// `width` wide, facing right, or the other way round if `side` is -1.
+function bank(p: Pixels, rnd: Rnd, side: number, width: number, top: number, height: number) {
+  // A rect `d` away from this bank, towards the open.
+  const rect = (d: number, y: number, w: number, h: number, color: number) =>
+    p.rect(side > 0 ? d : width - d - w, top + y, w, h, color);
+  const at = (d: number) => (side > 0 ? d : width - d);
+  // Never further out than 14, or Panda would seem to fall through earth.
+  let jag = 10;
+  for (let y = 0; y < height; y += 4) {
+    jag = Phaser.Math.Clamp(jag + rnd.pick([-6, -4, 4, 6]), 4, 14);
+    const w = Math.max(2, jag - Math.floor(y / 24) * 2);
+    rect(0, y, w, 4, y < 22 ? 0x9c7648 : 0x5e3c24);
+    // Pale near the top, so the edge shows at night.
+    if (y < 36) rect(w, y, 4, 4, 0xfff0c8);
+    else rect(w, y, 2, 4, 0x3f2a22);
+  }
+  for (const y of [rnd.between(10, 22), rnd.between(28, 44)]) {
+    const d = rnd.between(14, 24);
+    p.line(at(4), top + y, at(d), top + y + rnd.between(2, 8), 0xb58e5e);
+    p.line(at(d), top + y + 6, at(d + rnd.between(-4, 4)), top + y + rnd.between(14, 24), 0xb58e5e);
+  }
+  // Grass leaning out over the edge.
+  rect(0, -2, 12, 4, 0x5f9e4a);
+  for (let d = 0; d < 16; d += 2) {
+    const h = rnd.between(2, 4) * 2;
+    rect(d, d < 8 ? -h : 0, 2, d < 8 ? h : h + 2, rnd.pick([0x5f9e4a, 0x7cba5e]));
+  }
+}
+
+// A Pozo: its two banks, each at the height of its side, and darkness below the lower one.
 function pozos(level: LevelScene, tint: number) {
-  const height = HEIGHT - GROUND_Y;
   level.layout.pozos.forEach(({ x: left, width }) => {
-    const key = `pozo-${left}-${width}`;
-    sprite(level, key, left, GROUND_Y - TUFT, width, height + TUFT, (p) => {
-      const rnd = new Phaser.Math.RandomDataGenerator([key]);
-      p.rect(0, TUFT, width, height, 0x2b2430);
-      p.rect(0, TUFT + 52, width, height - 52, 0x1c1822);
-      for (let x = 0; x < width; x += 4) p.rect(x, TUFT + 50, 2, 2, 0x1c1822);
-      for (const side of [1, -1]) {
-        // A rect `d` away from this bank, towards the middle of the Pozo.
-        const bank = (d: number, y: number, w: number, h: number, color: number) =>
-          p.rect(side > 0 ? d : width - d - w, TUFT + y, w, h, color);
-        const at = (d: number) => (side > 0 ? d : width - d);
-        // Never further in than 14, or Panda would seem to fall through earth.
-        let jag = 10;
-        for (let y = 0; y < height; y += 4) {
-          jag = Phaser.Math.Clamp(jag + rnd.pick([-6, -4, 4, 6]), 4, 14);
-          const w = Math.max(2, jag - Math.floor(y / 24) * 2);
-          bank(0, y, w, 4, y < 22 ? 0x9c7648 : 0x5e3c24);
-          // Pale near the top, so the edge of the Pozo shows at night.
-          if (y < 36) bank(w, y, 4, 4, 0xfff0c8);
-          else bank(w, y, 2, 4, 0x3f2a22);
-        }
-        for (const y of [rnd.between(10, 22), rnd.between(28, 44)]) {
-          const d = rnd.between(14, 24);
-          p.line(at(4), TUFT + y, at(d), TUFT + y + rnd.between(2, 8), 0xb58e5e);
-          p.line(at(d), TUFT + y + 6, at(d + rnd.between(-4, 4)), TUFT + y + rnd.between(14, 24), 0xb58e5e);
-        }
-        // Grass leaning out over the edge.
-        bank(0, -2, 12, 4, 0x5f9e4a);
-        for (let d = 0; d < 16; d += 2) {
-          const h = rnd.between(2, 4) * 2;
-          bank(d, d < 8 ? -h : 0, 2, d < 8 ? h : h + 2, rnd.pick([0x5f9e4a, 0x7cba5e]));
-        }
-      }
+    const banks = [alturaEn(level.layout, left - 1)!, alturaEn(level.layout, left + width)!];
+    const top = Math.min(...banks) - TUFT;
+    const seed = `pozo-${left}-${width}`;
+    sprite(level, `${seed}-${banks}`, left, top, width, HEIGHT - top, (p) => {
+      const rnd = new Phaser.Math.RandomDataGenerator([seed]);
+      const dark = Math.max(...banks) - top;
+      p.rect(0, dark, width, HEIGHT - top - dark, 0x2b2430);
+      p.rect(0, dark + 52, width, HEIGHT - top - dark - 52, 0x1c1822);
+      for (let x = 0; x < width; x += 4) p.rect(x, dark + 50, 2, 2, 0x1c1822);
+      banks.forEach((y, i) => bank(p, rnd, i ? -1 : 1, width, y - top, HEIGHT - y));
     })
       .setDepth(1)
       .setTint(tint);
   });
+}
+
+// The cut earth where a stretch stands higher than what is next to it: an Escalón, the Agua or a Sector de Ramas.
+function escalones(level: LevelScene, tint: number) {
+  const { layout } = level;
+  // Wide enough for the roots.
+  const width = 40;
+  for (const { fromX, toX, y } of layout.ground)
+    for (const [side, edge, beside] of [[-1, fromX, fromX - 1], [1, toX, toX]]) {
+      if (beside < 0 || beside >= layout.width) continue;
+      // Pozos draw their own banks.
+      if (layout.pozos.some((p) => beside >= p.x && beside < p.x + p.width)) continue;
+      const height = (enHueco(layout, beside) ? GROUND_Y : alturaEn(layout, beside)!) - y;
+      if (height <= 0) continue;
+      const key = `escalon-${edge}-${side}-${height}`;
+      sprite(level, key, side > 0 ? edge : edge - width, y - TUFT, width, height + TUFT, (p) =>
+        bank(p, new Phaser.Math.RandomDataGenerator([key]), side, width, TUFT, height),
+      )
+        .setDepth(1)
+        .setTint(tint);
+    }
 }

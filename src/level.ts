@@ -1,7 +1,10 @@
 // Level layout data.
 export const WIDTH = 960;
 export const HEIGHT = 540;
+// The lowest the ground goes; GROUND_TOP is the highest, and APOYO_TOP the highest of an apoyo.
 export const GROUND_Y = 470;
+const GROUND_TOP = 260;
+const APOYO_TOP = 190;
 
 // Panda's physics, here so the level can check itself against them.
 export const GRAVITY = 1400;
@@ -46,6 +49,8 @@ export const SINK = 8;
 // Everything that changes from one level to the next. Add a field here and its entries to the levels below.
 type LevelData = {
   width: number;
+  // [x, y]: from this x on, the ground is at this height. A change in the middle of the path is an Escalón.
+  suelo: [number, number][];
   // Lake or river: gaps in the path, only crossed on the Plataformas móviles.
   aguas: { x: number; width: number }[];
   plataformasMoviles: PlataformaMovil[];
@@ -88,8 +93,8 @@ type LevelData = {
 export type Level = LevelData & {
   name: 'día' | 'tarde' | 'noche';
   bedX: number;
-  // Stretches of path; a gap between two is a Pozo.
-  ground: { fromX: number; toX: number }[];
+  // Even stretches of path, with their height; between two there is a gap or an Escalón.
+  ground: { fromX: number; toX: number; y: number }[];
 };
 
 const row = (x: number) => [0, 45, 90].map((dx) => ({ x: x + dx, y: 440 }));
@@ -126,6 +131,7 @@ const RAMAS_DIA = ramas([
 // ((31420 - 120) / 260). Lining up swipes, waiting on Enemigos and getting Churros add to it: 2 to 3 min.
 const DIA: LevelData = {
   width: 31600,
+  suelo: [[0, GROUND_Y]],
   aguas: [],
   sectoresDeRamas: [{ x: 10900, width: 10470 }],
   plataformasMoviles: [],
@@ -229,8 +235,9 @@ const firmes = (data: Pick<LevelData, 'sectoresDeRamas' | 'platforms' | 'rocas'>
   enRamas(data, x) ? data.platforms.filter((p) => !p.floja) : data.rocas;
 
 // The height of the path at x: over a gap, that of the firm support there (undefined over none).
-export function alturaEn(data: Pick<LevelData, 'sectoresDeRamas' | 'aguas' | 'platforms' | 'rocas'>, x: number) {
-  if (!enHueco(data, x)) return GROUND_Y;
+// The only place that answers it: whatever stands on the ground asks here.
+export function alturaEn(data: Pick<LevelData, 'suelo' | 'sectoresDeRamas' | 'aguas' | 'platforms' | 'rocas'>, x: number) {
+  if (!enHueco(data, x)) return data.suelo.filter(([from]) => from <= x).at(-1)![1];
   // Half of Panda's body from either tip, so she stands on it.
   return firmes(data, x).find((p) => x - 26 >= p.x && x + 26 <= p.x + p.width)?.y;
 }
@@ -257,18 +264,23 @@ const RAMAS_SIN_CONTROL = 1600;
 
 // Self-check, run on import (so by `npm test` too): a broken layout fails loudly.
 export function defineLevel(name: Level['name'], data: LevelData): Level {
-  const { width, aguas, sectoresDeRamas, plataformasMoviles, rocas, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, chaquetas, estorbos, ninos, chimangos, liebres, truchas, cajas } = data;
+  const { width, suelo, aguas, sectoresDeRamas, plataformasMoviles, rocas, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, chaquetas, estorbos, ninos, chimangos, liebres, truchas, cajas } = data;
   const bedX = width - 180;
   const end = { x: width, width: 0 };
   const gaps = [...pozos, ...aguas, ...sectoresDeRamas].sort((a, b) => a.x - b.x);
-  const ground = [...gaps, end].map(({ x }, i) => ({
-    fromX: i ? gaps[i - 1].x + gaps[i - 1].width : 0,
-    toX: x,
-  }));
 
   function check(ok: boolean, what: string) {
     if (!ok) throw new Error(`Level ${name}: ${what}`);
   }
+  check(suelo[0]?.[0] === 0 && suelo.every(([x], i) => !i || x > suelo[i - 1][0]), 'the suelo must go from 0 on, in path order');
+  for (const [x, y] of suelo) check(y >= GROUND_TOP && y <= GROUND_Y, `the ground at ${x} is out of range`);
+  for (const { x, y } of [...platforms, ...rocas, ...plataformasMoviles]) check(y >= APOYO_TOP, `the apoyo at ${x} is too high`);
+
+  const ground = [...gaps, end].flatMap(({ x: toX }, i) => {
+    const fromX = i ? gaps[i - 1].x + gaps[i - 1].width : 0;
+    const cuts = [fromX, ...suelo.map(([x]) => x).filter((x) => x > fromX && x < toX), toX];
+    return cuts.slice(1).map((to, j) => ({ fromX: cuts[j], toX: to, y: alturaEn(data, cuts[j])! }));
+  });
   const onPath = (from: number, to = from) => ground.some(({ fromX, toX }) => from >= fromX && to <= toX);
   // The spec asks for 2 to 3 minutes: the walk alone covers the minimum.
   check((bedX - START_X) / SPEED >= 120, 'the walk takes under 2 minutes');
@@ -520,6 +532,7 @@ const ROCA_CHURRO = { x: TRECHOS_LAGO[4] + 260, y: 420, width: 110 };
 
 const TARDE: LevelData = {
   width: 31600,
+  suelo: [[0, GROUND_Y]],
   aguas: [LAGO],
   sectoresDeRamas: [],
   plataformasMoviles: TRECHOS_LAGO.flatMap((x) => [kayak(x), tabla(x + 260), kayak(x + 480), tabla(x + 740)]).filter(
@@ -652,6 +665,7 @@ const RAMAS_NOCHE = ramas([
 
 const NOCHE: LevelData = {
   width: 31600,
+  suelo: [[0, GROUND_Y]],
   aguas: RIO,
   sectoresDeRamas: [{ x: 11330, width: 9620 }],
   plataformasMoviles: APOYOS_RIO.filter(({ j }) => j % 2 === 0).map(({ x, y }) => flota(x, y)),

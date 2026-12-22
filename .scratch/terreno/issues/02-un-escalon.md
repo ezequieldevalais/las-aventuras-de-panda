@@ -4,13 +4,13 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Modelo:** Opus
 
 Spec: `../spec.md`
 
-- [ ] Primero, antes de dibujar: probar en Chrome un Escalón y una pared de dos Escalones; Panda no se engancha en las esquinas
-- [ ] El control rechaza alturas fuera de rango y apoyos más arriba de 190, con pruebas
-- [ ] La altura del suelo en una x se responde en un solo lugar
-- [ ] Los tres niveles se ven y se juegan igual que antes, comprobado en Chrome
+- [x] Primero, antes de dibujar: probar en Chrome un Escalón y una pared de dos Escalones; Panda no se engancha en las esquinas
+- [x] El control rechaza alturas fuera de rango y apoyos más arriba de 190, con pruebas
+- [x] La altura del suelo en una x se responde en un solo lugar
+- [x] Los tres niveles se ven y se juegan igual que antes, comprobado en Chrome
