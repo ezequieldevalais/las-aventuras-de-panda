@@ -21,7 +21,7 @@ Cada unidad de resistencia de Panda; empieza con tres.
 _Avoid_: vida
 
 **Pompuda**:
-El estado de Panda con el pelo erizado tras perder un Corazón o las Alas de vampiro, durante el cual nada que la toque la daña. Un Pozo o el Agua sí.
+El estado de Panda con el pelo erizado tras perder un Corazón o las Alas de vampiro, o durante el susto, en el cual nada que la toque la daña. Un Pozo o el Agua sí.
 _Avoid_: invulnerable, inflada
 
 **Lavado**:
@@ -167,7 +167,7 @@ Apoyos encadenados por los que se trepa, como los que llevan a pasar un Derrumbe
 El lago o el río; caer en ella es como caer en un Pozo.
 
 **Plataforma móvil**:
-Un apoyo que se mueve sobre el Agua: el kayak, la tabla de muelle y el tronco flotante.
+Un apoyo que se mueve: el kayak, la tabla de muelle y el tronco flotante sobre el Agua, y la losa colgante en la Cueva.
 
 **Roca**:
 Un apoyo quieto sobre el Agua, para trepar entre troncos; solo es sólido desde arriba.
@@ -232,6 +232,13 @@ El Jefe del tercer nivel, que también le da miedo a Panda; ataca con una red y 
 **Perro**:
 El Jefe de la Cueva: un perro callejero.
 _Avoid_: lobo
+
+**Susto**:
+Los primeros 2 segundos de la pelea, cuando aparece el Jefe: Panda se pone Pompuda, sin perder ningún Corazón, y no tiene control ni puede ser dañada.
+
+**Golpe** (a un Jefe):
+Cada acierto de Panda contra un Jefe; con 3 se termina la Fase. Cuenta uno por ocasión y solo cuando el Jefe es vulnerable: con un Pisotón, un Golpe de gatito o una vacuna devuelta, según la Fase.
+_Avoid_: daño, punto de vida
 
 **Camita**:
 La meta del nivel, al final del camino, donde Panda se duerme.

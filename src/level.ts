@@ -67,8 +67,10 @@ type LevelData = {
   platforms: { kind: 'rama' | 'saliente'; x: number; y: number; width: number; floja?: boolean }[];
   thorns: number[];
   puntosDeControl: number[];
-  // The two Puntos de control nearest a third and two thirds of the way.
+  // The two Puntos de control nearest a third and two thirds of the way; with an Arena, then the one just before it.
   cajas: number[];
+  // Where the Jefe is fought: a screen of flat, clear path from x on, before the Camita.
+  arena?: { x: number; jefe: 'condor' | 'mochilero' | 'veterinario' };
   churros: { x: number; y: number }[];
   atunes: { x: number; y: number }[];
   gatitos: { fromX: number; toX: number }[];
@@ -125,7 +127,8 @@ const ESPINAS_ROOM = 90;
 // Time to finish: jumping does not slow Panda, so the walk to the Camita is the floor, about 120 s
 // ((31420 - 120) / 260). Lining up swipes, waiting on Enemigos and getting Churros add to it: 2 to 3 min.
 const DIA: LevelData = {
-  width: 31600,
+  // The last screen is the Arena.
+  width: 31600 + WIDTH,
   // 16 Trechos that go up, look out and come down. No two in a row are the same idea.
   suelo: [
     [0, 470],
@@ -180,6 +183,8 @@ const DIA: LevelData = {
       [20475, 300, 180], [20820, 370, 120, 'floja'], [21105, 400, 100],
       // Cañadón grande.
       [28210, 330, 150], [28490, 270, 150], [28770, 330, 160],
+      // The Arena: two low ones at the height the Cóndor flies, and a high one to fall on it from.
+      [31440, 360, 200], [31740, 250, 180], [32020, 360, 200],
     ]),
     // The ways up: out of the puente flojo, to the mirador, up the pared and out of the cañadón.
     { kind: 'saliente', x: 8560, y: 400, width: 150 },
@@ -191,9 +196,10 @@ const DIA: LevelData = {
   thorns: [1000, 5760, 6380, 17530, 22000, 25820, 28580, 29870],
   // Where Panda reappears after falling into a Pozo.
   puntosDeControl: [
-    3000, 3550, 4720, 5200, 7250, 9300, 10750, 12275, 13500, 14900, 16130, 17160, 18880, 20010, 21650, 23700, 27900, 29350, 30040,
+    3000, 3550, 4720, 5200, 7250, 9300, 10750, 12275, 13500, 14900, 16130, 17160, 18880, 20010, 21650, 23700, 27900, 29350, 30040, 31300,
   ],
-  cajas: [10750, 21650],
+  cajas: [10750, 21650, 31300],
+  arena: { x: 31350, jefe: 'condor' },
   // Centre of each Churro, all on the high way.
   churros: [{ x: 6360, y: 190 }, { x: 18080, y: 140 }, { x: 20565, y: 150 }, { x: 23400, y: 170 }],
   // Centre of each Atún. Most mark a high way, one over each Rama without a Churro.
@@ -319,7 +325,7 @@ const LLANO = 1500;
 // Self-check, run on import (so by `npm test` too): a broken layout fails loudly.
 // `llano` is only for the invented levels of the tests, which are flat.
 export function defineLevel(name: Level['name'], data: LevelData, llano = LLANO): Level {
-  const { width, suelo, aguas, sectoresDeRamas, plataformasMoviles, rocas, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, chaquetas, estorbos, ninos, chimangos, liebres, truchas, cajas } = data;
+  const { width, suelo, aguas, sectoresDeRamas, plataformasMoviles, rocas, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, chaquetas, estorbos, ninos, chimangos, liebres, truchas, cajas, arena } = data;
   const bedX = width - 180;
   const end = { x: width, width: 0 };
   const gaps = [...pozos, ...aguas, ...sectoresDeRamas].sort((a, b) => a.x - b.x);
@@ -338,7 +344,7 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = LLANO)
   });
   const cambios = [
     ...suelo.filter(([, y], i) => i && y !== suelo[i - 1][1]).map(([x]) => ({ x, width: 0 })),
-    ...platforms, ...aguas, end,
+    ...platforms, ...aguas, ...(arena ? [{ x: arena.x, width: WIDTH }] : []), end,
   ].sort((a, b) => a.x - b.x);
   let from = 0;
   for (const { x, width } of cambios) {
@@ -348,8 +354,9 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = LLANO)
   const onPath = (from: number, to = from) => ground.some(({ fromX, toX }) => from >= fromX && to <= toX);
   // The spec asks for 2 to 3 minutes: the walk alone covers the minimum.
   check((bedX - START_X) / SPEED >= 120, 'the walk takes under 2 minutes');
-  check(cajas.length === 2, 'a level needs two Cajas');
-  check(cajas[0] < cajas[1], 'the two Cajas must be different and in path order');
+  if (arena) check(cajas.length === 3, 'a level with a Jefe needs three Cajas');
+  else check(cajas.length === 2, 'a level needs two Cajas');
+  check(cajas.every((x, i) => !i || x > cajas[i - 1]), 'the Cajas must be different and in path order');
   for (const x of cajas) check(puntosDeControl.includes(x), `the Caja at ${x} is not on a Punto de control`);
   for (const { x: from, width } of pozos) {
     const drop = sueloEn(data, from + width) - sueloEn(data, from - 1);
@@ -536,6 +543,30 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = LLANO)
       `the Chimango at ${x} flies through the ground`,
     );
 
+  if (arena) {
+    const [from, to] = [arena.x, arena.x + WIDTH];
+    check(from > cajas[2] && from - cajas[2] <= 200, 'the third Caja is not just before the Arena');
+    check(to <= bedX - 66, 'the Arena has the Camita in sight');
+    check(onPath(from, to), 'the Arena is not flat path');
+    // All that each thing covers; firm Ramas are the only ones allowed in.
+    const cosas = [
+      ...thorns.map((x) => [x - 30, x + 30]),
+      ...[...atunes, ...churros, ...(data.secreto ? [data.secreto] : [])].map(({ x }) => [x, x]),
+      ...[...WALKS, ...bandurrias.flat(), ...data.cortadoras].map((w) => [w.fromX, w.toX]),
+      ...arbustos.map(({ x }) => [x - 36, x + 36]),
+      // As far as a Tero dives and a Chaqueta amarilla zigzags.
+      ...teros.map(({ x }) => [x - 240, x + 240]),
+      ...chaquetas.map(({ x }) => [x - 74, x + 74]),
+      ...data.fogones.map((x) => [x - 30, x + 30]),
+      ...solids.map((s) => [s.from, s.to]),
+      ...liebres.map((x) => [x - LIEBRE_RUN, x]),
+      // It flies left from its x on.
+      ...chimangos.map(({ x }) => [-Infinity, x]).filter(([, x]) => x > from),
+      ...platforms.filter((p) => p.floja).map((p) => [p.x, p.x + p.width]),
+    ];
+    check(cosas.every(([a, b]) => b < from || a > to), 'the Arena is not clear');
+  }
+
   const { secreto } = data;
   if (secreto) {
     const { x, y } = secreto;
@@ -615,7 +646,8 @@ const kayak = (x: number) => ({ kind: 'kayak' as const, x, y: 460, width: 130, d
 const tabla = (x: number, y = 420, dy = 20) => ({ kind: 'tabla' as const, x, y, width: 110, dy, seconds: dy > 20 ? 3.6 : 2.6 });
 
 const TARDE: LevelData = {
-  width: 31600,
+  // The last screen is the Arena.
+  width: 31600 + WIDTH,
   // 16 Trechos: mesetas, down to the lago, its islands and up to the camping. No two in a row are the same idea.
   suelo: [
     // La meseta, then el bajo.
@@ -676,9 +708,10 @@ const TARDE: LevelData = {
   // Past where a jump into la hondonada comes down, and never where Panda falls from a high way.
   thorns: [700, 2690, 5950, 17860, 24860, 25070, 27580],
   puntosDeControl: [
-    900, 3040, 4330, 6300, 9460, 11030, 12200, 13850, 14725, 15870, 16560, 17650, 19175, 20135, 21460, 23050, 24330, 26850, 28150, 29400,
+    900, 3040, 4330, 6300, 9460, 11030, 12200, 13850, 14725, 15870, 16560, 17650, 19175, 20135, 21460, 23050, 24330, 26850, 28150, 29400, 31300,
   ],
-  cajas: [9460, 21460],
+  cajas: [9460, 21460, 31300],
+  arena: { x: 31350, jefe: 'mochilero' },
   churros: [{ x: 8690, y: 160 }, { x: 14780, y: 100 }, { x: 26900, y: 170 }],
   // High on la isla alta: only a jump from the top Rama gets there.
   secreto: { x: 13025, y: 50, kind: 'mate' },
@@ -743,7 +776,7 @@ const TARDE: LevelData = {
   // Each Niño waits at toX and chases Panda without leaving fromX..toX.
   ninos: [
     { fromX: 1850, toX: 2050 }, { fromX: 4100, toX: 4180 }, { fromX: 7360, toX: 7580 }, { fromX: 13000, toX: 13200 },
-    { fromX: 25500, toX: 25700 }, { fromX: 31080, toX: 31250 },
+    { fromX: 25500, toX: 25700 }, { fromX: 30980, toX: 31150 },
   ],
   // Where each takes off, flying left in a straight line at height y.
   chimangos: [{ x: 2696, y: 445 }, { x: 5900, y: 250 }, { x: 26000, y: 270 }],
@@ -756,7 +789,8 @@ const TARDE: LevelData = {
 const flota = (x: number, y: number) => ({ kind: 'tronco' as const, x, y, width: 130, dx: 40, seconds: 2.6 });
 
 const NOCHE: LevelData = {
-  width: 31600,
+  // The last screen is the Arena.
+  width: 31600 + WIDTH,
   suelo: [
     [0, 470],
     // Pilares, then la cornisa.
@@ -834,9 +868,10 @@ const NOCHE: LevelData = {
   ],
   puntosDeControl: [
     880, 1300, 2280, 3650, 4620, 6250, 8980, 9830, 11180, 12640, 14120, 15500, 16215, 17400, 19000, 20390, 21150, 22772, 24180,
-    24800, 26280, 27360, 28850,
+    24800, 26280, 27360, 28850, 31300,
   ],
-  cajas: [11180, 21150],
+  cajas: [11180, 21150, 31300],
+  arena: { x: 31350, jefe: 'veterinario' },
   churros: [{ x: 8900, y: 170 }, { x: 13565, y: 200 }, { x: 19470, y: 130 }, { x: 25515, y: 100 }, { x: 29640, y: 60 }],
   secreto: { x: 15000, y: 140, kind: 'baculo' },
   atunes: [
@@ -871,7 +906,7 @@ const NOCHE: LevelData = {
       [21834, 300], [22268, 300], [23276, 200], [23710, 300], [25040, 200], [26020, 200], [26575, 390], [27085, 390], [27360, 360],
       [27630, 390], [28140, 390], [29140, 270], [30130, 320],
     ].map(([x, y]) => ({ x, y })),
-    ...row(31180),
+    ...row(31150),
   ],
   gatitos: [
     { fromX: 350, toX: 500 }, { fromX: 2950, toX: 3050 }, { fromX: 5550, toX: 5650 }, { fromX: 6600, toX: 6750 },
