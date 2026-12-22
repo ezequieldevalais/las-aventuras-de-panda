@@ -145,6 +145,9 @@ const DIA: LevelData = {
   // Centre of each Churro.
   churros: [
     { x: 4660, y: 250 },
+    // In the Sector de Ramas, high over a wide firm Rama without a Punto de control.
+    { x: 13420, y: 140 },
+    { x: 17860, y: 140 },
     { x: 22360, y: 320 },
   ],
   // Centre of each Atún. Rows on the path, arcs that follow a jump, and high arcs only the Alas reach.
@@ -182,8 +185,8 @@ const DIA: LevelData = {
     { x: 5150, y: 170 }, { x: 7300, y: 160 },
     { x: 23000, y: 160 }, { x: 27450, y: 190 }, { x: 30700, y: 160 },
   ],
-  // At Panda's height, only in the Sector 3.
-  chaquetas: [{ x: 22600, y: 420 }, { x: 24900, y: 420 }, { x: 27700, y: 420 }, { x: 30500, y: 420 }],
+  // At Panda's height in the Sector 3; in the Ramas, one guards each Churro above her head.
+  chaquetas: [{ x: 13490, y: 170 }, { x: 17930, y: 170 }, { x: 22600, y: 420 }, { x: 24900, y: 420 }, { x: 27700, y: 420 }, { x: 30500, y: 420 }],
   estorbos: [
     { kind: 'tronco', x: 1500 },
     { kind: 'piedra', x: 2050 },
@@ -322,7 +325,21 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
     check(onPath(fromX - 34, toX + 34), `Bandurria at ${fromX} walks over a Pozo`);
     check(thorns.every((x) => x <= fromX - 100 || x >= toX + 100), `Bandurria at ${fromX} is on a plant`);
   }
-  for (const { x } of [...churros, ...teros]) check(onPath(x), `something at ${x} is over a Pozo`);
+  // A standing Panda's body is 52 tall.
+  for (const { x, y } of churros) {
+    // The sachet's zone reaches 22 below it: a jump straight up from a firm Rama must touch that.
+    const ok = inRamas(x)
+      ? platforms.some((p) => !p.floja && x >= p.x && x <= p.x + p.width && p.y > y && canRise(p.y - 52 - (y + 22)))
+      : onPath(x);
+    check(ok, `the Churro at ${x} is out of reach`);
+  }
+  // Over the Ramas, a Chaqueta amarilla stays above whoever waits there: its flight and body reach 74 to each side and 42 down.
+  for (const { x, y } of chaquetas.filter((c) => inRamas(c.x)))
+    check(
+      platforms.every((p) => p.x >= x + 74 || p.x + p.width <= x - 74 || y + 42 <= p.y - 52),
+      `the Chaqueta at ${x} comes down on a Rama`,
+    );
+  for (const { x } of teros) check(onPath(x), `something at ${x} is over a Pozo`);
   for (const { x, y } of atunes) {
     // One at walking height must not lead into a plant or a Pozo.
     if (y > 400)

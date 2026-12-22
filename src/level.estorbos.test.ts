@@ -9,6 +9,7 @@ const dia = {
   sectoresDeRamas: [],
   platforms: LEVELS[0].platforms.filter((p) => fuera(p.x)),
   puntosDeControl: LEVELS[0].puntosDeControl.filter(fuera),
+  chaquetas: LEVELS[0].chaquetas.filter((c) => fuera(c.x)),
 };
 
 const withEstorbos = (estorbos: Level['estorbos'], changes: Partial<Level> = {}) => () =>

@@ -193,3 +193,24 @@ test('un Punto de control sobre una Rama floja se rechaza', () => {
   const [{ x, width }] = flojas;
   expect(control({ puntosDeControl: [...dia.puntosDeControl, x + width / 2] })).toThrow('in the air');
 });
+
+const churrosDeRamas = dia.churros.filter(({ x }) => enElSector(x));
+
+test('el día tiene un Churro en cada Sector de bosque y dos en el de Ramas, cada uno con su Chaqueta amarilla al lado', () => {
+  const [primera, segunda] = dia.cajas;
+  expect(dia.churros).toHaveLength(4);
+  expect(dia.churros.filter(({ x }) => x < primera)).toHaveLength(1);
+  expect(dia.churros.filter(({ x }) => x > segunda)).toHaveLength(1);
+  expect(churrosDeRamas).toHaveLength(2);
+  for (const c of churrosDeRamas) expect(dia.chaquetas.some((w) => Math.abs(w.x - c.x) <= 100 && Math.abs(w.y - c.y) <= 60)).toBe(true);
+});
+
+test('un Churro de las Ramas fuera del alcance de un salto sin Alas de vampiro se rechaza', () => {
+  const [{ x }] = churrosDeRamas;
+  expect(control({ churros: [{ x, y: 80 }] })).toThrow('out of reach');
+});
+
+test('una Chaqueta amarilla de las Ramas no baja hasta Panda parada en la Rama', () => {
+  const [{ x }] = churrosDeRamas;
+  expect(control({ chaquetas: [{ x, y: 260 }] })).toThrow('the Chaqueta');
+});
