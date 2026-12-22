@@ -1,6 +1,6 @@
 # Las aventuras de Panda: Fogón realista
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 
