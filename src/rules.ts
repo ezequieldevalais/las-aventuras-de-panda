@@ -181,3 +181,20 @@ export function fogonPhase(ms: number) {
   if (at < BRASA_MS) return 'brasa';
   return at < BRASA_MS + AVISO_MS ? 'aviso' : 'llamarada';
 }
+
+// Closer than this it would come down almost vertically.
+const TERO_NEAR = 150;
+const TERO_REACH = 240;
+
+// The attack of a Tero from where it hovers, aimed at where Panda is now: half a turn that bottoms
+// out on her and ends on the other side. Returns where it is from 0 to 1 of the flight, or nothing
+// if she is too close or too far.
+export function teroAttack(from: { x: number; y: number }, panda: { x: number; y: number }) {
+  const dx = panda.x - from.x;
+  const dy = panda.y - from.y;
+  if (Math.abs(dx) < TERO_NEAR || Math.abs(dx) > TERO_REACH) return;
+  return (t: number) => ({
+    x: from.x + dx * (1 - Math.cos(Math.PI * t)),
+    y: from.y + dy * Math.sin(Math.PI * t),
+  });
+}
