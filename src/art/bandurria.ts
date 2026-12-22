@@ -115,6 +115,8 @@ export const WALK = [
 // Two jabs at the ground.
 export const PECK = [frame('mid'), frame('down'), frame('mid'), frame('down'), frame('down')];
 export const LOOK = [frame('up')];
+// Warning before the chase: head high, squawking.
+export const ALERT = [frame('up'), frame('gasp')];
 // Running after Panda, jabbing as it goes.
 export const CHASE = [
   frame('mid', [[-4, 0], [4, 0]]),

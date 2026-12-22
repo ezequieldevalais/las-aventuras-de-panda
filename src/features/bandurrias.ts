@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { CHASE, LOOK, PALETTE, PANT, PECK, WALK } from '../art/bandurria';
+import { ALERT, CHASE, LOOK, PALETTE, PANT, PECK, WALK } from '../art/bandurria';
+import { pixelText } from '../art/text';
 import { animate } from '../art/texture';
 import { hurt } from '../damage';
 import { swipeArea } from '../enemy';
@@ -20,11 +21,12 @@ const ROUTINE = [
 const ROUTINE_MS = ROUTINE.reduce((total, step) => total + step.ms, 0);
 
 // Bandurrias mind their own business; touching one hurts and nothing defeats it.
-// Jumping on one or swiping at it angers it and its partner: they chase Panda until tired.
+// Jumping on one or swiping at it alerts it and its partner: after a warning they chase Panda until tired.
 export default function bandurrias(level: LevelScene) {
   animate(level, 'bandurria-walk', WALK, PALETTE, 6);
   animate(level, 'bandurria-peck', PECK, PALETTE, 4);
   animate(level, 'bandurria-look', LOOK, PALETTE, 1);
+  animate(level, 'bandurria-alert', ALERT, PALETTE, 6);
   animate(level, 'bandurria-chase', CHASE, PALETTE, 10);
   animate(level, 'bandurria-pant', PANT, PALETTE, 5);
 
@@ -45,6 +47,7 @@ export default function bandurrias(level: LevelScene) {
       const mood = moods[j];
       const bird = level.physics.add.sprite(fromX, GROUND_Y - 30, 'bandurria-walk-0').setDepth(5);
       birds.push(bird);
+      const warning = pixelText(level, fromX, GROUND_Y - 78, '!', 3, 0xe0404a).setDepth(6).setVisible(false);
       // Centred, so it still fits when flipped.
       bird.body.setAllowGravity(false).setSize(40, 36).setOffset(14, 24);
       // The stretch of path it lives on: a chase stops at the edge of a Pozo.
@@ -83,6 +86,10 @@ export default function bandurrias(level: LevelScene) {
           // Also walks it home after a chase.
           if (bird.x <= fromX) dir = 1;
           else if (bird.x >= toX) dir = -1;
+        } else if (mood.mood === 'alert') {
+          // Stands its ground facing her: time to get away.
+          anim = 'bandurria-alert';
+          dir = Math.sign(panda.x - bird.x) || dir;
         } else if (mood.mood === 'chasing') {
           anim = 'bandurria-chase';
           // Stands and jabs when it is on top of her.
@@ -93,6 +100,7 @@ export default function bandurrias(level: LevelScene) {
           }
           if ((dir < 0 && bird.x <= path.fromX + 34) || (dir > 0 && bird.x >= path.toX - 34)) speed = 0;
         }
+        warning.setX(bird.x).setVisible(mood.mood === 'alert');
         bird.setVelocityX(dir * speed).setFlipX(dir < 0).play(anim, true);
       });
     });

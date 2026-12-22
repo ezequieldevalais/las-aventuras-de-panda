@@ -54,7 +54,7 @@ Todo el juego pasa a pixel art, con personajes animados, con y sin Alas de vampi
 29. Como jugador, quiero perder un Corazón (o las alas) si toco una Bandurria, para tener que cuidarme.
 30. Como jugador, quiero que tocarla de costado no la enoje.
 31. Como jugador, quiero rebotar sin daño al saltarle encima, sin que a ella le pase nada.
-32. Como jugador, quiero que la Bandurria se enoje si le salto encima o le doy un Golpe de gatito, con un graznido, sin poder vencerla.
+32. Como jugador, quiero que la Bandurria se enoje si le salto encima o le doy un Golpe de gatito, sin poder vencerla, y que antes de perseguirme se ponga en alerta 1 segundo, con un graznido y un «!».
 33. Como jugador, quiero que su compañera se enoje también, para que molestar a un par sea más arriesgado.
 34. Como jugador, quiero que la Bandurria enojada me persiga a picotazos unos 4 segundos, un poco más lenta que yo, para poder escapar.
 35. Como jugador, quiero que no cruce Pozos al perseguirme.

@@ -132,10 +132,22 @@ test('cada Atún suma uno, y se conservan al caer en un Pozo', () => {
   expect(rules.atunes).toBe(2);
 });
 
+test('una Bandurria molestada se alerta 1 s antes de perseguir', () => {
+  const bird = new Bandurria();
+  expect(bird.anger()).toBe(true);
+  expect(bird.mood).toBe('alert');
+  bird.tick(900);
+  expect(bird.anger()).toBe(false);
+  expect(bird.mood).toBe('alert');
+  bird.tick(100);
+  expect(bird.mood).toBe('chasing');
+});
+
 test('una Bandurria enojada persigue unos 4 s, jadea unos 2 s y vuelve a estar tranquila', () => {
   const bird = new Bandurria();
   expect(bird.mood).toBe('calm');
   expect(bird.anger()).toBe(true);
+  bird.tick(1000);
   bird.tick(3900);
   expect(bird.mood).toBe('chasing');
   bird.tick(100);
@@ -151,6 +163,7 @@ test('una Bandurria enojada persigue unos 4 s, jadea unos 2 s y vuelve a estar t
 test('molestar a una Bandurria que ya persigue no alarga la persecución', () => {
   const bird = new Bandurria();
   bird.anger();
+  bird.tick(1000);
   bird.tick(3000);
   expect(bird.anger()).toBe(false);
   bird.tick(1000);
@@ -160,16 +173,18 @@ test('molestar a una Bandurria que ya persigue no alarga la persecución', () =>
 test('molestar a una Bandurria que jadea la enoja de nuevo', () => {
   const bird = new Bandurria();
   bird.anger();
+  bird.tick(1000);
   bird.tick(4000);
   expect(bird.anger()).toBe(true);
-  expect(bird.mood).toBe('chasing');
+  expect(bird.mood).toBe('alert');
 });
 
 test('al reaparecer Panda, una Bandurria enojada o jadeando vuelve a estar tranquila', () => {
-  for (const chasedMs of [1000, 4500]) {
+  for (const chasedMs of [500, 2000, 5500]) {
     const bird = new Bandurria();
     bird.anger();
-    bird.tick(chasedMs);
+    bird.tick(Math.min(chasedMs, 1000));
+    bird.tick(Math.max(chasedMs - 1000, 0));
     bird.calm();
     expect(bird.mood).toBe('calm');
     bird.tick(10000);

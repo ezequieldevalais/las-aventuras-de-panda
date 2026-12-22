@@ -100,19 +100,21 @@ export class Rules {
   }
 }
 
+// The warning before a chase.
+const ALERT_MS = 1000;
 const CHASE_MS = 4000;
 const PANT_MS = 2000;
 
-// The mood of one Bandurria: calm until bothered, then it chases, pants and calms down.
+// The mood of one Bandurria: calm until bothered; then it takes alert, chases, pants and calms down.
 export class Bandurria {
-  mood: 'calm' | 'chasing' | 'panting' = 'calm';
+  mood: 'calm' | 'alert' | 'chasing' | 'panting' = 'calm';
   private ms = 0;
 
-  // Returns whether it got angry just now.
+  // Returns whether it took alert just now.
   anger() {
-    if (this.mood === 'chasing') return false;
-    this.mood = 'chasing';
-    this.ms = CHASE_MS;
+    if (this.mood === 'alert' || this.mood === 'chasing') return false;
+    this.mood = 'alert';
+    this.ms = ALERT_MS;
     return true;
   }
 
@@ -125,7 +127,8 @@ export class Bandurria {
     if (this.mood === 'calm') return;
     this.ms -= ms;
     if (this.ms > 0) return;
-    this.mood = this.mood === 'chasing' ? 'panting' : 'calm';
-    this.ms = PANT_MS;
+    if (this.mood === 'alert') [this.mood, this.ms] = ['chasing', CHASE_MS];
+    else if (this.mood === 'chasing') [this.mood, this.ms] = ['panting', PANT_MS];
+    else this.mood = 'calm';
   }
 }
