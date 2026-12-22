@@ -1,0 +1,8 @@
+#!/bin/sh
+# GLOSSARY.md: say "punto de control".
+if git grep --cached -niI checkpoint -- src; then
+  echo 'pre-commit: use "punto de control" (GLOSSARY.md)' >&2
+  exit 1
+fi
+[ -d node_modules ] || npm ci --ignore-scripts || exit 1
+npm test && npm run build

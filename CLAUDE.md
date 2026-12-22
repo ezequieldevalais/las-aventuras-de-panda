@@ -15,4 +15,6 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 ## Workflow
 
 - Every feature is developed in a git worktree. The one exception: changes to the markdown files that describe specs may be committed directly to `main`.
-- A task is done only when it is merged into `main` and has been tested in Chrome.
+- A task is done only when it is merged into `main` and has been tested in Chrome. With parallel tickets, the coordinator tests on the integration branch after each batch of merges.
+- Merge branches yourself; spawn a merger subagent only when there are conflicts.
+- Playtesting in Chrome: `scripts/playtest.js` reads game state and plays the level.

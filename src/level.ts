@@ -91,6 +91,8 @@ function check(ok: boolean, what: string) {
 }
 const onPath = (from: number, to = from) => GROUND.some(({ fromX, toX }) => from >= fromX && to <= toX);
 const jumpDistance = SPEED * ((2 * JUMP_SPEED) / GRAVITY);
+// The spec asks for 2 to 3 minutes: the walk alone covers the minimum.
+check((BED_X - START_X) / SPEED >= 120, 'the walk takes under 2 minutes');
 for (const { x: from, width } of POZOS) {
   check(width <= jumpDistance * 0.75, `Pozo at ${from} is too wide to jump`);
   const covered = PUNTOS_DE_CONTROL.some((c) => c < from && from - c <= 1000);

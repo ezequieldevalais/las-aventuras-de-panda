@@ -3,7 +3,7 @@ import { GRAVITY, HEIGHT, WIDTH } from './level';
 import { LevelScene } from './scenes/LevelScene';
 import { EndScene, PauseScene, StartScene } from './scenes/screens';
 
-new Phaser.Game({
+const game = new Phaser.Game({
   type: Phaser.AUTO,
   width: WIDTH,
   height: HEIGHT,
@@ -12,3 +12,6 @@ new Phaser.Game({
   physics: { default: 'arcade', arcade: { gravity: { x: 0, y: GRAVITY } } },
   scene: [StartScene, LevelScene, PauseScene, EndScene],
 });
+
+// For scripts/playtest.js.
+if (import.meta.env.DEV) Object.assign(window, { __game: game });
