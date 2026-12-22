@@ -4,11 +4,15 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Dos Cajas por nivel, cada una en el Punto de control más cercano a un tercio y a dos tercios; el control de la disposición rechaza un nivel sin dos Cajas o con una fuera de un Punto de control.
-- [ ] Panda entra y sale en cerca de 1 segundo, sin control y sin recibir daño, solo la primera vez que llega.
-- [ ] Al perder los tres Corazones sale de la última Caja con tres Corazones, sin Alas de vampiro y con los Atunes que tenía al llegar; esas latitas no reaparecen y el resto del nivel vuelve a empezar.
-- [ ] Sin Caja alcanzada, o en un nivel o partida nuevos, se empieza desde el principio.
-- [ ] Caer en un Pozo o en el Agua con Corazones de sobra sigue llevando al Punto de control.
-- [ ] Tests de reglas y de disposición; probado en Chrome en los tres niveles.
+- [x] Dos Cajas por nivel, cada una en el Punto de control más cercano a un tercio y a dos tercios; el control de la disposición rechaza un nivel sin dos Cajas o con una fuera de un Punto de control.
+- [x] Panda entra y sale en cerca de 1 segundo, sin control y sin recibir daño, solo la primera vez que llega.
+- [x] Al perder los tres Corazones sale de la última Caja con tres Corazones, sin Alas de vampiro y con los Atunes que tenía al llegar; esas latitas no reaparecen y el resto del nivel vuelve a empezar.
+- [x] Sin Caja alcanzada, o en un nivel o partida nuevos, se empieza desde el principio.
+- [x] Caer en un Pozo o en el Agua con Corazones de sobra sigue llevando al Punto de control.
+- [x] Tests de reglas y de disposición; probado en Chrome en los tres niveles.
+
+## Answer
+
+Hecho en la rama `cajas-y-sonidos`; tests en verde y el bot llega a la Camita en los tres niveles.

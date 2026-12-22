@@ -80,6 +80,12 @@
       key(right ? 'keydown' : 'keyup', 39);
       return;
     }
+    // A Tero swooping from ahead: stand still so it comes in level, and the swipe above meets it.
+    const tero = level.children.list.some((o) => o.texture?.key.startsWith('tero-picada') && o.body.enable && o.x > panda.x && o.x - panda.x < 260);
+    if (tero && panda.body.blocked.down) {
+      key('keyup', 39);
+      return;
+    }
     // Cortadoras are jumped from the same distance.
     const bird = level.children.list.some((o) => /^(bandurria|cortadora)/.test(o.texture?.key) && o.x - panda.x > 40 && o.x - panda.x < (/^cortadora/.test(o.texture.key) && o.body.velocity.x > 0 ? 80 : 110));
     // Jumps at each piedra and tronco.

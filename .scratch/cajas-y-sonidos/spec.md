@@ -1,6 +1,6 @@
 # Las aventuras de Panda: las Cajas, los sonidos y la música
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 

@@ -4,11 +4,15 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Una melodía original en loop por nivel (día alegre, tarde tranquila, noche suave), sintetizada con WebAudio, más baja que los efectos.
-- [ ] M apaga y prende solo la música, y la elección se mantiene al reiniciar o cambiar de nivel.
-- [ ] La música se calla en la pausa y cuando Panda se duerme.
-- [ ] P y Esc pausan y reanudan.
-- [ ] La pantalla de pausa y la de inicio listan caminar, saltar, Golpe de gatito, M y P/Esc.
+- [x] Una melodía original en loop por nivel (día alegre, tarde tranquila, noche suave), sintetizada con WebAudio, más baja que los efectos.
+- [x] M apaga y prende solo la música, y la elección se mantiene al reiniciar o cambiar de nivel.
+- [x] La música se calla en la pausa y cuando Panda se duerme.
+- [x] P y Esc pausan y reanudan.
+- [x] La pantalla de pausa y la de inicio listan caminar, saltar, Golpe de gatito, M y P/Esc.
 - [ ] Probado en Chrome en los tres niveles.
+
+## Answer
+
+Hecho en la rama `cajas-y-sonidos`; tests en verde y el bot llega a la Camita en los tres niveles. Los sonidos y la música no se pudieron escuchar: falta que alguien los pruebe de oído.
