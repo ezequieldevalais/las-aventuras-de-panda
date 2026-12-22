@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { CARPA, LENA, PALETTE as CAMPAMENTO } from '../art/decorado';
-import { AVISO, BASE, BRASA, PALETTE } from '../art/fogon';
+import { AVISO, BASE, BRASA, CHISPA, HUMO, PALETTE } from '../art/fogon';
 import { ATIZA, ATRAS, PALETTE as FOGONERO } from '../art/fogonero';
 import { llama, LLAMARADA, PALETTE as LLAMA } from '../art/llama';
 import { PAISAJES } from '../art/paisaje';
@@ -19,6 +19,8 @@ export default function fogones(level: LevelScene) {
   animate(level, 'fogon-brasa', BRASA, PALETTE, 4);
   animate(level, 'fogon-aviso', AVISO, PALETTE, 10);
   animate(level, 'fogon-base', [BASE], PALETTE, 1);
+  animate(level, 'fogon-chispa', [CHISPA], PALETTE, 1);
+  animate(level, 'fogon-humo', [HUMO], PALETTE, 1);
   animate(level, 'fogonero', ATIZA, FOGONERO, 3);
   animate(level, 'fogonero-atras', [ATRAS], FOGONERO, 1);
   animate(level, 'carpa', [CARPA], CAMPAMENTO, 1);
@@ -38,13 +40,16 @@ export default function fogones(level: LevelScene) {
     // So that they do not all flare at once.
     const phase = () => fogonPhase(ms + i * 1700);
     const flame = liveFlame(level, x, ground, i);
+    const glow = ambience(level, x, ground, i);
     level.add.image(x, ground, 'fogon-base-0').setOrigin(0.5, 1).setDepth(2);
     level.onUpdate((_time, delta) => {
       const now = phase();
       // Hidden in the llamarada, on the aviso: the playtest looks for the brasa's texture.
       sprite.setVisible(now !== 'llamarada').play(`fogon-${now === 'brasa' ? 'brasa' : 'aviso'}`, true);
       fogonero.play(now === 'llamarada' ? 'fogonero-atras' : 'fogonero', true);
-      flame(now === 'llamarada', ms, delta);
+      const tall = flame(now === 'llamarada', ms, delta);
+      // The painted flames are 5 cells high in the brasa and about 11 in the aviso.
+      glow(Math.max(tall, now === 'brasa' ? 5 : 11), ms);
     });
 
     addZone(level, x, ground - FLAME_HEIGHT / 2, 36, FLAME_HEIGHT, () => {
@@ -72,7 +77,7 @@ function liveFlame(level: LevelScene, x: number, ground: number, i: number) {
     image.setVisible(tall > 8);
     // Redrawn 30 times a second, and at once when it shows up.
     due = image.visible ? due - delta : 0;
-    if (!image.visible || due > 0) return;
+    if (!image.visible || due > 0) return tall;
     due += 1000 / 30;
     const { context } = texture;
     context.clearRect(0, 0, 22, 105);
@@ -86,5 +91,54 @@ function liveFlame(level: LevelScene, x: number, ground: number, i: number) {
       }),
     );
     texture.refresh();
+    return tall;
+  };
+}
+
+// The glow, sparks and smoke of one Fogón, following a flame `tall` cells high. Under the prizes,
+// the enemies and Panda, so it never covers them.
+function ambience(level: LevelScene, x: number, ground: number, i: number) {
+  const key = 'fogon-resplandor';
+  if (!level.textures.exists(key)) {
+    const texture = level.textures.createCanvas(key, 128, 128)!;
+    const gradient = texture.context.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gradient.addColorStop(0, 'rgba(255, 150, 50, 1)');
+    gradient.addColorStop(0.4, 'rgba(242, 107, 29, 0.45)');
+    gradient.addColorStop(1, 'rgba(242, 107, 29, 0)');
+    texture.context.fillStyle = gradient;
+    texture.context.fillRect(0, 0, 128, 128);
+    texture.refresh();
+  }
+  const strength = level.layout.name === 'noche' ? 0.6 : 0.3;
+  const glow = level.add.image(x, ground, key).setDepth(1.5).setBlendMode(Phaser.BlendModes.ADD);
+  // Where sparks and smoke are born, in px above the ground.
+  let from = 0;
+  const smoke = level.add.particles(x, ground, 'fogon-humo-0', {
+    x: { min: -6, max: 6 },
+    y: { onEmit: () => -from * 2 - 8 },
+    speedX: { min: -4, max: 14 },
+    speedY: { min: -40, max: -25 },
+    scale: { start: 1, end: 3 },
+    alpha: { start: 0.25, end: 0 },
+    lifespan: 2200,
+    frequency: 250,
+  }).setDepth(1.5);
+  const sparks = level.add.particles(x, ground, 'fogon-chispa-0', {
+    x: { min: -12, max: 12 },
+    y: { onEmit: () => -from - 8 },
+    speedX: { min: -20, max: 20 },
+    speedY: { min: -90, max: -40 },
+    alpha: { start: 1, end: 0 },
+    lifespan: { min: 500, max: 1100 },
+    frequency: 200,
+  }).setDepth(1.5);
+  return (tall: number, ms: number) => {
+    from = tall;
+    const size = tall / LLAMARADA;
+    const flicker = 0.9 + 0.07 * Math.sin(ms / 70 + i) + 0.03 * Math.sin(ms / 23 + i * 2);
+    glow.setY(ground - tall).setScale((0.9 + 1.8 * size) * flicker).setAlpha(strength * flicker);
+    // More sparks and smoke the taller it burns.
+    smoke.frequency = 300 - 180 * size;
+    sparks.frequency = 220 - 180 * size;
   };
 }

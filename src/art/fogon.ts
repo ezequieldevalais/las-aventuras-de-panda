@@ -28,6 +28,10 @@ export const BASE = [
   '.KKKKGGKKKKKKKKGGKKKK.',
 ];
 
+// A spark and a puff of smoke.
+export const CHISPA = ['Y'];
+export const HUMO = ['.gg.', 'gggg', 'gggg', '.gg.'];
+
 // A flame `height` tall on top of the logs; `t` flickers it.
 function fire(height: number, t: number, sparks = 0) {
   const grid = outlined(W, H, (x, y) => {
