@@ -348,3 +348,11 @@ test('a Tero does not attack with Panda almost below or out of reach', () => {
   for (const dx of [0, 149, -149, 241, -241]) expect(teroAttack(from, { x: 500 + dx, y: 460 })).toBeUndefined();
   for (const dx of [150, -150, 240, -240]) expect(teroAttack(from, { x: 500 + dx, y: 460 })).toBeDefined();
 });
+
+test('a Tero flight does not drift when the Tero it left from moves along it', () => {
+  const tero = { ...from };
+  const at = teroAttack(tero, panda)!;
+  Object.assign(tero, at(0.5));
+  expect(at(1).x).toBeCloseTo(100);
+  expect(at(1).y).toBeCloseTo(160);
+});
