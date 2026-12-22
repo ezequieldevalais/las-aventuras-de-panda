@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { CARPA, LENA, PALETTE as CAMPAMENTO } from '../art/decorado';
-import { AVISO, BASE, BRASA, FOGONERO, PALETTE } from '../art/fogon';
+import { AVISO, BASE, BRASA, PALETTE } from '../art/fogon';
+import { ATIZA, ATRAS, PALETTE as FOGONERO } from '../art/fogonero';
 import { llama, LLAMARADA, PALETTE as LLAMA } from '../art/llama';
 import { PAISAJES } from '../art/paisaje';
 import { animate } from '../art/texture';
@@ -18,7 +19,8 @@ export default function fogones(level: LevelScene) {
   animate(level, 'fogon-brasa', BRASA, PALETTE, 4);
   animate(level, 'fogon-aviso', AVISO, PALETTE, 10);
   animate(level, 'fogon-base', [BASE], PALETTE, 1);
-  animate(level, 'fogonero', FOGONERO, PALETTE, 1);
+  animate(level, 'fogonero', ATIZA, FOGONERO, 3);
+  animate(level, 'fogonero-atras', [ATRAS], FOGONERO, 1);
   animate(level, 'carpa', [CARPA], CAMPAMENTO, 1);
   animate(level, 'lena', [LENA], CAMPAMENTO, 1);
   const { panda } = level;
@@ -31,7 +33,7 @@ export default function fogones(level: LevelScene) {
     // Decoration only, within the open path every Fogón has around it.
     level.add.image(x - 96, ground, 'carpa-0').setOrigin(0.5, 1).setDepth(1).setTint(terrain);
     level.add.image(x + 94, ground, 'lena-0').setOrigin(0.5, 1).setDepth(1).setTint(terrain);
-    level.add.image(x + 46, ground, 'fogonero-0').setOrigin(0.5, 1).setDepth(1);
+    const fogonero = level.add.sprite(x + 46, ground, 'fogonero-0').setOrigin(0.5, 1).setDepth(1);
     const sprite = level.add.sprite(x, ground, 'fogon-brasa-0').setOrigin(0.5, 1).setDepth(2);
     // So that they do not all flare at once.
     const phase = () => fogonPhase(ms + i * 1700);
@@ -41,6 +43,7 @@ export default function fogones(level: LevelScene) {
       const now = phase();
       // Hidden in the llamarada, on the aviso: the playtest looks for the brasa's texture.
       sprite.setVisible(now !== 'llamarada').play(`fogon-${now === 'brasa' ? 'brasa' : 'aviso'}`, true);
+      fogonero.play(now === 'llamarada' ? 'fogonero-atras' : 'fogonero', true);
       flame(now === 'llamarada', ms, delta);
     });
 
