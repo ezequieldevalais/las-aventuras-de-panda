@@ -37,3 +37,25 @@ body.touch {
 .touch-right { left: calc(5vmin + var(--size)); }
 .touch-jump { right: 3vmin; }
 .touch-swipe { right: calc(5vmin + var(--size)); }
+
+.touch-pause, .touch-music { --size: 12vmin; top: 3vmin; bottom: auto; }
+.touch-pause { right: 3vmin; }
+.touch-music { right: calc(5vmin + var(--size)); }
+
+/* On the pause screen only the music stays. */
+.paused button:not(.touch-music) { display: none; }
+
+.rotate { display: none; }
+
+@media (orientation: portrait) {
+  .rotate {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    background: #1d2b36;
+    color: #fff;
+    font: bold 8vmin monospace;
+  }
+}

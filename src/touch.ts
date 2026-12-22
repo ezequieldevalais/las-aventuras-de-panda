@@ -8,12 +8,17 @@ export const isTouch = matchMedia('(pointer: coarse)').matches || new URLSearchP
 const RIGHT = ['#....', '##...', '###..', '####.', '###..', '##...', '#....'];
 const LEFT = RIGHT.map((row) => [...row].reverse().join(''));
 const UP = ['...#...', '..###..', '.#####.', '#######', '..###..', '..###..', '..###..'];
+const BARS = Array(7).fill('##.##');
+const NOTE = ['..####', '..#..#', '..#..#', '..#..#', '###.##', '###.##', '......'];
 
 const BUTTONS = [
   { name: 'left', label: 'Izquierda', keyCode: 37, icon: LEFT },
   { name: 'right', label: 'Derecha', keyCode: 39, icon: RIGHT },
   { name: 'jump', label: 'Saltar', keyCode: 32, icon: UP },
   { name: 'swipe', label: 'Golpe de gatito', keyCode: 88, icon: CLAWS },
+  { name: 'pause', label: 'Pausa', keyCode: 80, icon: BARS },
+  // features/music.ts reads `key`, not `keyCode`.
+  { name: 'music', label: 'Música', keyCode: 77, key: 'm', icon: NOTE },
 ];
 
 export function touchControls(game: Phaser.Game) {
@@ -31,12 +36,33 @@ export function touchControls(game: Phaser.Game) {
     controls.append(button);
   }
   document.body.append(controls);
-  game.events.on('step', () => (controls.hidden = !game.scene.isActive('level')));
+
+  // CSS shows it while the screen is portrait, over everything.
+  const rotate = document.createElement('div');
+  rotate.className = 'rotate';
+  rotate.textContent = 'Girá el celular';
+  document.body.append(rotate);
+  const portrait = matchMedia('(orientation: portrait)');
+
+  game.events.on('step', () => {
+    // Every step, not only on rotation: the level may start while already portrait.
+    if (portrait.matches && game.scene.isActive('level')) {
+      const level = game.scene.getScene('level');
+      level.scene.pause();
+      level.scene.launch('pause');
+    }
+    const paused = game.scene.isActive('pause');
+    controls.hidden = !paused && !game.scene.isActive('level');
+    controls.classList.toggle('paused', paused);
+  });
 
   // Where each finger that started on a button is now: it may slide to another, or off all of them.
   const fingers = new Map<number, number>();
   let held = new Set<number>();
-  const press = (type: string, keyCode: number) => window.dispatchEvent(new KeyboardEvent(type, { keyCode }));
+  const press = (type: string, keyCode: number) => {
+    const key = BUTTONS.find((b) => b.keyCode === keyCode)?.key;
+    window.dispatchEvent(new KeyboardEvent(type, { keyCode, key }));
+  };
   const sync = () => {
     const now = new Set([...fingers.values()].filter(Boolean));
     for (const key of held) if (!now.has(key)) press('keyup', key);
