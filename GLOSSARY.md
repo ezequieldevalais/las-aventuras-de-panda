@@ -27,6 +27,27 @@ _Avoid_: invulnerable, inflada
 **Lavado**:
 El gesto de Panda cuando la dejan quieta: se sienta, se lame una pata y se la pasa por la cara. No cambia nada del juego.
 
+**Secreto**:
+El objeto escondido de cada nivel (unos lentes o un mate) que, al agarrarlo, hace que Panda dé su show: un baile, un parkour o un rayo láser.
+_Avoid_: easter egg, huevo de pascua
+
+**Show**:
+Los 10 segundos en los que Panda, tras agarrar un Secreto, baila, hace parkour o tira el rayo láser; no tiene control ni puede ser dañada.
+_Avoid_: animación, cinemática
+
+**Lentes**:
+El Secreto del primer nivel (Panda baila) y del tercero (Panda tira el rayo láser).
+_Avoid_: anteojos, gafas
+
+**Mate**:
+El Secreto del segundo nivel: Panda lo toma y hace parkour.
+
+**Montaña rota**:
+La montaña del fondo que el rayo láser rompe; queda así en todos los niveles hasta recargar la página.
+
+**Partida**:
+Una jugada de un nivel desde su comienzo, incluidas las vueltas desde una Caja; cada Secreto se activa una sola vez en ella.
+
 **Atún**:
 La latita que Panda junta por el camino; cada una vale un punto y no da nada más.
 _Avoid_: moneda, pez
@@ -118,6 +139,15 @@ Un apoyo que se mueve sobre el Agua: el kayak, la tabla de muelle y el tronco fl
 
 **Roca**:
 Un apoyo quieto sobre el Agua, para trepar entre troncos; solo es sólido desde arriba.
+
+**Cóndor**:
+El pájaro grande que planea entre las montañas; es solo decorado.
+
+**Bandada**:
+Grupo de pájaros chicos que vuela en el fondo; es solo decorado.
+
+**Velero**:
+El barquito del lago del fondo; es solo decorado.
 
 **Cascada**:
 La caída de agua detrás del río, que marca los cambios de altura; es solo decorado.
