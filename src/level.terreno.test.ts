@@ -1,6 +1,6 @@
 // The rules of the ground's heights, each broken on an invented level.
 import { expect, test } from 'vitest';
-import { defineLevel, type Level } from './level';
+import { alturaEn, defineLevel, type Level } from './level';
 import { control, rama, VACIO } from './level.fixture';
 
 const puntos = (...x: number[]) => [...VACIO.puntosDeControl, ...x];
@@ -139,4 +139,8 @@ test.each(['día', 'tarde', 'noche'] as const)('el control rechaza en %s un llan
   // A Pozo does not break it, an apoyo does.
   expect(nivel({ suelo: llano, pozos: [{ x: 3000, width: 130 }], puntosDeControl: [2800, ...puntosDeControl] })).toThrow('nothing but flat ground');
   expect(nivel({ suelo: llano, platforms: [rama(2900, 300)] })).not.toThrow();
+});
+
+test('la altura del suelo también se responde a la izquierda del nivel', () => {
+  expect(alturaEn(control({})(), -50)).toBe(470);
 });

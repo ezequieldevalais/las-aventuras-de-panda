@@ -271,7 +271,7 @@ const firmes = (data: Pick<LevelData, 'sectoresDeRamas' | 'platforms' | 'rocas'>
   enRamas(data, x) ? data.platforms.filter((p) => !p.floja) : data.rocas;
 
 // The height of the ground at x, as if there were no gaps.
-const sueloEn = ({ suelo }: Pick<LevelData, 'suelo'>, x: number) => suelo.filter(([from]) => from <= x).at(-1)![1];
+const sueloEn = ({ suelo }: Pick<LevelData, 'suelo'>, x: number) => (suelo.filter(([from]) => from <= x).at(-1) ?? suelo[0])[1];
 
 // The height of the path at x: over a gap, that of the firm support there (undefined over none).
 // The only place that answers it: whatever stands on the ground asks here.
