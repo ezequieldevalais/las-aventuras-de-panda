@@ -29,7 +29,7 @@ La Cortadora solo lastima donde están dibujados el señor y la máquina. El fon
 
 ### Secretos
 
-10. Como jugador, quiero encontrar unos Lentes en el Día, un Mate en la Tarde y unos Lentes en la Noche.
+10. Como jugador, quiero encontrar unos Lentes en el Día, un Mate en la Tarde y un Báculo de mago en la Noche.
 11. Como jugador, quiero que cada Secreto esté en un lugar alto y algo desviado, para sentir que lo descubrí.
 12. Como jugador, quiero verlo cuando paso cerca, para saber que hay algo ahí.
 13. Como jugador, quiero poder llegar sin las Alas de vampiro, para no depender de un Churro.
@@ -55,7 +55,7 @@ La Cortadora solo lastima donde están dibujados el señor y la máquina. El fon
 
 ### Rayo láser (Noche)
 
-27. Como jugador, quiero que Panda se ponga los Lentes y tire un rayo láser gigante hacia el cielo.
+27. Como jugador, quiero que Panda encuentre el Báculo, se ponga un sombrero de mago y tire con él un rayo láser gigante hacia el cielo.
 28. Como jugador, quiero ver cómo el rayo rompe una de las montañas que estoy viendo.
 29. Como jugador, quiero que la Montaña rota siga así el resto del nivel, también después de volver desde una Caja.
 30. Como jugador, quiero que al jugar de nuevo o elegir otro nivel la Montaña rota se vea en los tres paisajes, hasta recargar la página.
@@ -73,7 +73,7 @@ La Cortadora solo lastima donde están dibujados el señor y la máquina. El fon
 
 - **Golpe de la Cortadora:** dos cajas en vez de una, la del señor (alta y angosta) y la de la máquina (baja), ambas unos píxeles más chicas que el dibujo y espejadas cuando va hacia la izquierda. Sigue sin poder vencerse.
 - **Fondo:** solo el paisaje del Día suma adornos. Van detrás de los abetos, sin cuerpo físico y dibujados en pixel art con la paleta pálida del fondo.
-- **Secreto como dato del nivel:** cada nivel declara dónde está el suyo y de qué tipo es (Lentes o Mate). El chequeo automático del nivel exige que se llegue sin Alas de vampiro, igual que ya verifica que los niveles se puedan cruzar.
+- **Secreto como dato del nivel:** cada nivel declara dónde está el suyo y de qué tipo es (Lentes, Mate o Báculo); el tipo decide el Show. El chequeo automático del nivel exige que se llegue sin Alas de vampiro, igual que ya verifica que los niveles se puedan cruzar.
 - **Show en las reglas:** las reglas del juego deciden cuándo empieza y termina el Show (10 s de tiempo de juego, así la Pausa lo congela), que en él no hay daño, control, Golpe de gatito ni Lavado, y que el Secreto queda usado al volver desde una Caja. La escena solo anima.
 - **Coreografías:** son automáticas, con la cámara quieta. El parkour ignora el terreno y termina donde empezó.
 - **Montaña rota:** se guarda en memoria (no en el navegador) qué montaña se rompió. El rayo elige una que esté en pantalla; las repeticiones del fondo en otras partes del nivel quedan enteras.
@@ -100,4 +100,4 @@ La Cortadora solo lastima donde están dibujados el señor y la máquina. El fon
 ## Further Notes
 
 - La Cortadora solo aparece en la Tarde y la Noche.
-- El vocabulario nuevo (Secreto, Show, Lentes, Mate, Montaña rota, Partida, Cóndor, Bandada, Velero) está en `GLOSSARY.md`.
+- El vocabulario nuevo (Secreto, Show, Lentes, Mate, Báculo, Montaña rota, Partida, Cóndor, Bandada, Velero) está en `GLOSSARY.md`.

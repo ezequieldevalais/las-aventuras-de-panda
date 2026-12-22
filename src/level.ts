@@ -79,7 +79,7 @@ type LevelData = {
   // Where each takes off, flying left in a straight line at height y.
   chimangos: { x: number; y: number }[];
   // The middle of the hidden object that starts a Show.
-  secreto?: { x: number; y: number; kind: 'lentes' | 'mate' };
+  secreto?: { x: number; y: number; kind: 'lentes' | 'mate' | 'baculo' };
   // Where each Liebre hides, on the path; it runs to the left.
   liebres: number[];
   // In the Agua: x is where each Trucha jumps, y how high its arc gets.

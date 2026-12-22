@@ -1,6 +1,8 @@
-import { LENTES, MATE, PALETTE } from '../art/secreto';
+import { PALETTE as FUR, PANDA_SHOW } from '../art/panda';
+import { BACULO, BOLA, ESTRELLA, GORRO, LENTES, MATE, NOTA, PALETTE } from '../art/secreto';
 import { animate } from '../art/texture';
 import { animationKey } from '../entities/panda';
+import type { Level } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 import { nam } from '../sounds';
 import baile from '../shows/baile';
@@ -10,16 +12,16 @@ import type { Show } from '../shows/show';
 import { addZone } from '../zone';
 import { hush } from './music';
 
-// By the kind of Secreto; an entry with a level's name overrides it there.
-const SHOWS: Partial<Record<string, Show>> = { lentes: baile, mate: parkour, noche: rayo };
+const SHOWS: Record<NonNullable<Level['secreto']>['kind'], Show> = { lentes: baile, mate: parkour, baculo: rayo };
+const ART = { lentes: [LENTES], mate: [MATE], baculo: [BACULO], gorro: [GORRO], estrella: [ESTRELLA], nota: [NOTA], bola: BOLA };
 
 // The level's Secreto and the Show it gives. The rules say when it ends; this only animates.
 export default function secreto(level: LevelScene) {
   const { rules, panda, layout } = level;
   if (!layout.secreto || rules.secretoUsed) return;
   const { x, y, kind } = layout.secreto;
-  animate(level, 'lentes', [LENTES], PALETTE, 1);
-  animate(level, 'mate', [MATE], PALETTE, 1);
+  for (const [name, frames] of Object.entries(ART)) animate(level, name, frames, PALETTE, 6);
+  for (const [name, { frames, rate }] of Object.entries(PANDA_SHOW)) animate(level, name, frames, FUR, rate);
   // A pulsing glow, to be seen when passing near.
   const glow = level.add.circle(x, y, 22, 0xffe46b, 0.35).setDepth(2);
   const item = level.add.image(x, y - 3, `${kind}-0`).setDepth(2);
@@ -39,7 +41,7 @@ export default function secreto(level: LevelScene) {
     panda.setVisible(false);
     camera.setLerp(0, 0);
     const puppet = level.add.sprite(panda.x, panda.y, animationKey('idle', rules.wings) + '-0').setDepth(10);
-    const stop = (SHOWS[layout.name] ?? SHOWS[kind]!)(level, puppet);
+    const stop = SHOWS[kind](level, puppet);
     end = () => {
       stop();
       level.tweens.killTweensOf(puppet);

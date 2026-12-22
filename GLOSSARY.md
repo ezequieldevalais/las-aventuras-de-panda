@@ -28,7 +28,7 @@ _Avoid_: invulnerable, inflada
 El gesto de Panda cuando la dejan quieta: se sienta, se lame una pata y se la pasa por la cara. No cambia nada del juego.
 
 **Secreto**:
-El objeto escondido de cada nivel (unos lentes o un mate) que, al agarrarlo, hace que Panda dé su show: un baile, un parkour o un rayo láser.
+El objeto escondido de cada nivel (unos lentes, un mate o un báculo de mago) que, al agarrarlo, hace que Panda dé su show: un baile, un parkour o un rayo láser.
 _Avoid_: easter egg, huevo de pascua
 
 **Show**:
@@ -36,11 +36,15 @@ Los 10 segundos en los que Panda, tras agarrar un Secreto, baila, hace parkour o
 _Avoid_: animación, cinemática
 
 **Lentes**:
-El Secreto del primer nivel (Panda baila) y del tercero (Panda tira el rayo láser).
+El Secreto del primer nivel: Panda se los pone y baila.
 _Avoid_: anteojos, gafas
 
 **Mate**:
 El Secreto del segundo nivel: Panda lo toma y hace parkour.
+
+**Báculo**:
+El Secreto del tercer nivel: un báculo de mago con el que Panda, con un sombrero de mago puesto, tira el rayo láser.
+_Avoid_: varita, bastón
 
 **Montaña rota**:
 La montaña del fondo que el rayo láser rompe; queda así en todos los niveles hasta recargar la página.
