@@ -164,3 +164,22 @@ test('molestar a una Bandurria que jadea la enoja de nuevo', () => {
   expect(bird.anger()).toBe(true);
   expect(bird.mood).toBe('chasing');
 });
+
+test('al reaparecer Panda, una Bandurria enojada o jadeando vuelve a estar tranquila', () => {
+  for (const chasedMs of [1000, 4500]) {
+    const bird = new Bandurria();
+    bird.anger();
+    bird.tick(chasedMs);
+    bird.calm();
+    expect(bird.mood).toBe('calm');
+    bird.tick(10000);
+    expect(bird.mood).toBe('calm');
+  }
+});
+
+test('un nivel nuevo empieza con cero Atunes', () => {
+  const rules = new Rules();
+  rules.eatAtun();
+  while (rules.hit() !== 'restart') rules.tick(2000);
+  expect(new Rules().atunes).toBe(0);
+});

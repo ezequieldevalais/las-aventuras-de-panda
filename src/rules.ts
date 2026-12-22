@@ -51,7 +51,7 @@ export class Rules {
     return this.loseHeart() ? 'hurt' : 'restart';
   }
 
-  // Fell into a Pozo: invulnerability does not save him.
+  // Fell into a Pozo: invulnerability does not save her.
   fall() {
     if (this.over) return 'ignored';
     this.wings = false;
@@ -114,6 +114,11 @@ export class Bandurria {
     this.mood = 'chasing';
     this.ms = CHASE_MS;
     return true;
+  }
+
+  // Forgets the chase: Panda reappeared somewhere else.
+  calm() {
+    this.mood = 'calm';
   }
 
   tick(ms: number) {

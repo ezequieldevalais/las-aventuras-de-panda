@@ -22,7 +22,7 @@ export function addEnemy(level: LevelScene, enemy: Phaser.Physics.Arcade.Sprite,
 
   level.physics.add.overlap(level.panda, enemy, () => {
     const panda = level.panda.body as Phaser.Physics.Arcade.Body;
-    // Falling, and his feet were above the Enemigo a step ago.
+    // Falling, and her feet were above the Enemigo a step ago.
     if (panda.velocity.y > 0 && panda.prev.y + panda.height <= previousTop + 8) {
       beat();
       level.panda.setVelocityY(-420);

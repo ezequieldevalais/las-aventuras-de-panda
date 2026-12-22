@@ -8,10 +8,8 @@ import type { LevelScene } from '../scenes/LevelScene';
 // Corazones on screen, invulnerability blink, Puntos de control and falling into a Pozo.
 export default function health(level: LevelScene) {
   const { rules, panda } = level;
-  if (!level.anims.exists('corazon')) {
-    animate(level, 'corazon', [FULL], PALETTE, 1);
-    animate(level, 'corazon-vacio', [EMPTY], PALETTE, 1);
-  }
+  animate(level, 'corazon', [FULL], PALETTE, 1);
+  animate(level, 'corazon-vacio', [EMPTY], PALETTE, 1);
   const hearts = Array.from({ length: MAX_HEARTS }, (_, i) =>
     level.add.image(16 + i * 32, 16, 'corazon-0').setOrigin(0).setScrollFactor(0).setDepth(100),
   );

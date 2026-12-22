@@ -2,7 +2,7 @@ import { swipeArea } from '../enemy';
 import type { LevelScene } from '../scenes/LevelScene';
 import * as sounds from '../sounds';
 
-// Golpe de gatito: X swipes where Panda is looking; enemy.ts decides who it reaches.
+// Golpe de gatito: X swipes where Panda is looking; enemy.ts and bandurrias.ts check who it reaches.
 export default function golpe(level: LevelScene) {
   const claws = level.add.image(0, 0, 'panda-claws-0').setDepth(11).setVisible(false);
 

@@ -48,7 +48,7 @@ const BLINK = [
   'KWWWWWWWWWWWWWWWWK',
 ];
 
-// The heart-shaped patch sits on his side.
+// The heart-shaped patch sits on her side.
 const BODY = [
   '.......KKKKKKKKKKKKK......',
   '....KKKWWWWWWWWWWWWWKKK...',

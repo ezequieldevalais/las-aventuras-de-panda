@@ -1,4 +1,3 @@
-import { GROUND_Y } from './level';
 import type { LevelScene } from './scenes/LevelScene';
 import { maullido } from './sounds';
 
@@ -20,5 +19,5 @@ export function hurt(level: LevelScene) {
 export function fall(level: LevelScene) {
   const outcome = level.rules.fall();
   react(level, outcome);
-  if (outcome === 'respawn') level.panda.body!.reset(level.rules.puntoDeControlX, GROUND_Y - 40);
+  if (outcome === 'respawn') level.respawn();
 }

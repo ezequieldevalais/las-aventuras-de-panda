@@ -8,13 +8,11 @@ const SIGHT = 240;
 const DIVE_MS = 800;
 const REST_MS = 1200;
 
-// Teros: hover, dive at Panda when he comes near; defeated, they fly away.
+// Teros: hover, dive at Panda when she comes near; defeated, they fly away.
 export default function teros(level: LevelScene) {
-  if (!level.textures.exists('tero-vuela-0')) {
-    animate(level, 'tero-vuela', FLY, PALETTE, 8);
-    animate(level, 'tero-picada', DIVE, PALETTE, 1);
-    animate(level, 'tero-huye', FLEE, PALETTE, 16);
-  }
+  animate(level, 'tero-vuela', FLY, PALETTE, 8);
+  animate(level, 'tero-picada', DIVE, PALETTE, 1);
+  animate(level, 'tero-huye', FLEE, PALETTE, 16);
   const { panda } = level;
 
   for (const { x, y } of TEROS) {
@@ -37,7 +35,7 @@ export default function teros(level: LevelScene) {
       if (restMs > 0 || Math.abs(panda.x - tero.x) > SIGHT) return;
       restMs = REST_MS;
       tero.play('tero-picada');
-      // Aims where Panda is now, so he can get out of the way; then climbs back.
+      // Aims where Panda is now, so she can get out of the way; then climbs back.
       dive = level.tweens.add({
         targets: tero,
         x: panda.x,

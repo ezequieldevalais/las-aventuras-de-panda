@@ -1,4 +1,6 @@
 // The Bandurria's pixel art, facing right: 34x30 grids, '.' is transparent. No Phaser here.
+import { stamp } from './stamp';
+
 export const PALETTE: Record<string, number> = {
   K: 0x1c1c22, // outline, face, belly and beak
   o: 0xecc078, // buff neck and breast
@@ -87,29 +89,21 @@ const HEADS = {
   down: [DOWN, 20, 14],
   gasp: [GASP, 19, 7],
   slump: [GASP, 19, 8],
-} as const;
+} satisfies Record<string, [string[], number, number]>;
 
 // Far and near leg: [foot forward, foot up].
 type Legs = [number, number][];
 
 function frame(head: keyof typeof HEADS, legs: Legs = []) {
-  const canvas = Array.from({ length: 30 }, () => Array<string>(34).fill('.'));
-  const dot = (x: number, y: number, c: string) => {
-    if (c !== '.') canvas[y][x] = c;
-  };
-  const stamp = (part: readonly string[], x: number, y: number) =>
-    part.forEach((row, j) => [...row].forEach((c, i) => dot(x + i, y + j, c)));
-
+  const parts: Parameters<typeof stamp>[2] = [];
   [10, 15].forEach((hip, i) => {
     const [forward = 0, up = 0] = legs[i] ?? [];
     const foot = 29 - up;
-    for (let y = 22; y < foot; y++) dot(hip + Math.round((forward * (y - 22)) / (foot - 22)), y, 'R');
-    for (let x = 0; x < 3; x++) dot(hip + forward + x, foot, 'R');
+    for (let y = 22; y < foot; y++) parts.push([['R'], hip + Math.round((forward * (y - 22)) / (foot - 22)), y]);
+    parts.push([['RRR'], hip + forward, foot]);
   });
-  stamp(BODY, 3, 13);
   const [neck, x, y] = HEADS[head];
-  stamp(neck, x, y);
-  return canvas.map((row) => row.join(''));
+  return stamp(34, 30, [...parts, [BODY, 3, 13], [neck, x, y]]);
 }
 
 export const WALK = [

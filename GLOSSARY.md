@@ -1,13 +1,13 @@
 # El juego de Panda
 
-Un plataformero 2D en el que el gato Panda cruza un bosque de Bariloche para irse a dormir.
+Un plataformero 2D en el que la gata Panda cruza un bosque de Bariloche para irse a dormir.
 
 ## Language
 
 ### Personaje y poder
 
 **Panda**:
-El gato que controla el jugador, blanco y negro, con una mancha en forma de corazón.
+La gata que controla el jugador, blanca y negra, con una mancha en forma de corazón.
 
 **Churro**:
 El premio cremoso para gatos que, al comerlo, le da a Panda las Alas de vampiro.

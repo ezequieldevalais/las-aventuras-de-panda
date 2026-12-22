@@ -8,12 +8,10 @@ import { addZone } from '../zone';
 
 // x, y is the middle of the bottom edge.
 export function drawCamita(scene: Phaser.Scene, x: number, y: number) {
-  if (!scene.anims.exists('camita')) {
-    animate(scene, 'camita', [BACK], PALETTE, 1);
-    animate(scene, 'camita-borde', [RIM], PALETTE, 1);
-  }
+  animate(scene, 'camita', [BACK], PALETTE, 1);
+  animate(scene, 'camita-borde', [RIM], PALETTE, 1);
   const back = scene.add.image(x, y, 'camita-0').setOrigin(0.5, 1);
-  // Front rim, drawn over Panda so he lies inside.
+  // Front rim, drawn over Panda so she lies inside.
   const rim = scene.add.image(x, y, 'camita-borde-0').setOrigin(0.5, 1).setDepth(11);
   return [back, rim];
 }

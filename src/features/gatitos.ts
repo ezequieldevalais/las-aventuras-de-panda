@@ -13,11 +13,9 @@ export default function gatitos(level: LevelScene) {
 
 // Starts at toX, walking left.
 export function spawnGatito(level: LevelScene, fromX: number, toX: number) {
-  if (!level.textures.exists('gatito-camina-0')) {
-    animate(level, 'gatito-camina', WALK, PALETTE, 8);
-    animate(level, 'gatito-se-duerme', FALL_ASLEEP, PALETTE, 4);
-    animate(level, 'gatito-duerme', SLEEP, PALETTE, 2);
-  }
+  animate(level, 'gatito-camina', WALK, PALETTE, 8);
+  animate(level, 'gatito-se-duerme', FALL_ASLEEP, PALETTE, 4);
+  animate(level, 'gatito-duerme', SLEEP, PALETTE, 2);
   const gatito = level.physics.add.sprite(toX, GROUND_Y - 18, 'gatito-camina-0').setDepth(5).setFlipX(true);
   gatito.body.setAllowGravity(false).setSize(36, 30).setOffset(6, 6);
   gatito.setVelocityX(-GATITO_SPEED).play('gatito-camina');

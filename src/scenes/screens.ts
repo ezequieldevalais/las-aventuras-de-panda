@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
 import { pixelText } from '../art/text';
+import { animationKey } from '../entities/panda';
 import { drawCamita } from '../features/bed';
 import { ATUNES, HEIGHT, WIDTH } from '../level';
-import type { LevelScene } from './LevelScene';
 
 const NIGHT = 0x1d2b36;
 
@@ -42,14 +42,13 @@ export class EndScene extends Phaser.Scene {
     super('end');
   }
 
-  create({ atunes }: { atunes: number }) {
+  create({ atunes, wings }: { atunes: number; wings: boolean }) {
     this.cameras.main.setBackgroundColor(NIGHT);
     label(this, 395, `juntaste ${atunes} de ${ATUNES.length}`, 2);
     label(this, 90, '¡Panda se durmió!', 3);
-    for (const part of drawCamita(this, WIDTH / 2, 370)) part.setScale(2.5);
-    const { wings } = (this.scene.get('level') as LevelScene).rules;
-    this.add.sprite(WIDTH / 2, 270, 'panda-sleep-0').setScale(2.5).play(wings ? 'panda-sleep-alas' : 'panda-sleep');
-    label(this, 180, 'Zzz', 2).setX(WIDTH / 2 + 130);
+    for (const part of drawCamita(this, WIDTH / 2, 370)) part.setScale(2);
+    this.add.sprite(WIDTH / 2, 290, 'panda-sleep-0').setScale(2).play(animationKey('sleep', wings));
+    label(this, 210, 'Zzz', 2).setX(WIDTH / 2 + 100);
     button(this, 475, 'Jugar de nuevo', ['ENTER']);
   }
 }

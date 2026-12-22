@@ -10,10 +10,8 @@ const WARNING_MS = 500;
 
 // Arbustos: some hide a Gatito bebé, which does not exist until it jumps out. A restart hides them again.
 export default function arbustos(level: LevelScene) {
-  if (!level.textures.exists('arbusto-0')) {
-    animate(level, 'arbusto', [QUIET], PALETTE, 1);
-    animate(level, 'arbusto-asoma', [PEEK], PALETTE, 1);
-  }
+  animate(level, 'arbusto', [QUIET], PALETTE, 1);
+  animate(level, 'arbusto-asoma', [PEEK], PALETTE, 1);
   for (const { x, walk } of ARBUSTOS) {
     const bush = level.add.image(x, GROUND_Y, 'arbusto-0').setOrigin(0.5, 1).setDepth(3);
     if (!walk) continue;

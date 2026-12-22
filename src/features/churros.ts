@@ -39,7 +39,7 @@ export default function churros(level: LevelScene) {
 
 // Floats and glows.
 function drawSachet(scene: Phaser.Scene, x: number, y: number) {
-  if (!scene.anims.exists('churro')) animate(scene, 'churro', GLOW, PALETTE, 6);
+  animate(scene, 'churro', GLOW, PALETTE, 6);
   const sachet = scene.add.sprite(x, y - 4, 'churro-0').setDepth(2).play('churro');
   scene.tweens.add({ targets: sachet, y: y + 4, duration: 700, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
   return sachet;

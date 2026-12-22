@@ -4,6 +4,10 @@ import { animate } from '../art/texture';
 import { JUMP_SPEED, SPEED } from '../level';
 import { salto } from '../sounds';
 
+export function animationKey(name: string, wings: boolean) {
+  return `panda-${name}${wings ? '-alas' : ''}`;
+}
+
 export class Panda extends Phaser.Physics.Arcade.Sprite {
   private cursors: Phaser.Types.Input.Keyboard.CursorKeys;
   private wasd: { A: Phaser.Input.Keyboard.Key; D: Phaser.Input.Keyboard.Key };
@@ -66,21 +70,16 @@ export class Panda extends Phaser.Physics.Arcade.Sprite {
     if (this.scene.time.now < this.actionUntil && (onGround || this.action !== 'land')) name = this.action;
     // Without the Alas de vampiro there is no flapping.
     if (name === 'flap' && !this.wings) name = 'jump';
-    this.play(this.animationKey(name), true);
-  }
-
-  private animationKey(name: string) {
-    return `panda-${name}${this.wings ? '-alas' : ''}`;
+    this.play(animationKey(name, this.wings), true);
   }
 
   sleepAt(x: number, y: number) {
     (this.body as Phaser.Physics.Arcade.Body).enable = false;
-    this.setFlipX(false).setPosition(x, y).play(this.animationKey('settle')).chain(this.animationKey('sleep'));
+    this.setFlipX(false).setPosition(x, y).play(animationKey('settle', this.wings)).chain(animationKey('sleep', this.wings));
   }
 }
 
 function drawTextures(scene: Phaser.Scene) {
-  if (scene.textures.exists('panda-claws-0')) return;
   for (const [name, { frames, rate, repeat }] of Object.entries(PANDA)) animate(scene, name, frames, PALETTE, rate, repeat);
   animate(scene, 'panda-claws', [CLAWS], PALETTE, 1);
 }

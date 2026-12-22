@@ -8,7 +8,7 @@ import { addZone } from '../zone';
 // Latitas de Atún along the way and how many Panda has.
 export default function atunes(level: LevelScene) {
   const { rules } = level;
-  if (!level.textures.exists('atun-0')) animate(level, 'atun', SHINE, PALETTE, 10);
+  animate(level, 'atun', SHINE, PALETTE, 10);
 
   ATUNES.forEach(({ x, y }, i) => {
     const can = level.add.sprite(x, y + 3, 'atun-0').setDepth(2).play('atun');

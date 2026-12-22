@@ -15,6 +15,8 @@ export class LevelScene extends Phaser.Scene {
   solids!: Phaser.Physics.Arcade.StaticGroup;
   private updaters: ((time: number, delta: number) => void)[] = [];
 
+  private respawners: (() => void)[] = [];
+
   constructor() {
     super('level');
   }
@@ -24,9 +26,20 @@ export class LevelScene extends Phaser.Scene {
     this.updaters.push(fn);
   }
 
+  // Panda is back at a Punto de control after falling into a Pozo.
+  onRespawn(fn: () => void) {
+    this.respawners.push(fn);
+  }
+
+  respawn() {
+    this.panda.body!.reset(this.rules.puntoDeControlX, GROUND_Y - 40);
+    for (const fn of this.respawners) fn();
+  }
+
   create() {
     this.rules = new Rules();
     this.updaters = [];
+    this.respawners = [];
 
     // Open at the bottom so Panda can fall into a Pozo.
     this.physics.world.setBounds(0, 0, LEVEL_WIDTH, HEIGHT, true, true, true, false);
