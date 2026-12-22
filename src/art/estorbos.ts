@@ -28,6 +28,17 @@ export const TRONCO = outlined(45, 17, (x, y) => {
   return y < 3 ? 'b' : (x + y * 9) % 13 < 4 ? 'b' : 'B';
 });
 
+// A landslide: a heap of earth with rocks and broken logs stuck in it, ragged at the sides and flat on top.
+export const DERRUMBE = outlined(50, 120, (x, y) => {
+  if (Math.min(x, 49 - x) < ((y >> 2) * 7) % 4) return '.';
+  // One rock in each block of the grid, shifted so they do not line up.
+  const row = y >> 4;
+  const rock = Math.hypot(((x + row * 7) % 17) - 8, ((y % 16) - 8) * 1.4);
+  if (rock < 6) return rock < 3 ? 's' : y % 16 > 9 ? 'd' : 'S';
+  if ((y + (x >> 2)) % 37 < 4) return x % 11 < 2 ? 'c' : 'b';
+  return (x * 7 + y * 5) % 13 < 3 ? 'b' : 'B';
+});
+
 // A pine with a flat crown, to stand on: tiers of branches over a short trunk.
 export const PINO = outlined(30, 80, (x, y) => {
   if (y >= 72) return x >= 11 && x <= 18 ? (x < 14 ? 'b' : 'B') : '.';

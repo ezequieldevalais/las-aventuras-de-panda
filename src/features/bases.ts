@@ -7,14 +7,21 @@ import { sprite } from './forest';
 // behind everything that moves and with no body.
 export default function bases(level: LevelScene) {
   const { name, platforms } = level.layout;
-  for (const base of platforms) (base.kind === 'rama' ? rama : saliente)(level, base, PAISAJES[name]);
+  for (const base of platforms) {
+    if (base.kind === 'saliente') saliente(level, base, PAISAJES[name]);
+    else {
+      // Ramas with the same x come out of one trunk: only the highest brings the tree.
+      if (!platforms.some((o) => o.kind === 'rama' && o.x === base.x && o.y < base.y)) arbol(level, base, PAISAJES[name]);
+      rama(level, base, PAISAJES[name]);
+    }
+  }
 }
 
 type Base = Level['platforms'][number];
 type Colours = (typeof PAISAJES)[Level['name']];
 
-// A whole tree, and the branch that comes out of its trunk to the right.
-function rama(level: LevelScene, { x, y, width }: Base, { bush: [edge, fill, light], terrain }: Colours) {
+// A whole tree, its trunk under the start of the branch.
+function arbol(level: LevelScene, { x, y }: Base, { bush: [edge, fill, light], terrain }: Colours) {
   const top = y - 130;
   const height = GROUND_Y - top;
   sprite(level, `arbol-${level.layout.name}-${height}`, x - 44, top, 128, height, (p) => {
@@ -28,7 +35,10 @@ function rama(level: LevelScene, { x, y, width }: Base, { bush: [edge, fill, lig
   })
     .setDepth(-6)
     .setTint(terrain);
+}
 
+// The branch that comes out of the trunk to the right.
+function rama(level: LevelScene, { x, y, width }: Base, { terrain }: Colours) {
   sprite(level, `rama-${width}`, x, y, width, 24, (p) => {
     // Thick at the trunk, thin at the tip.
     p.polygon([[0, 0], [width, 0], [width, 12], [0, 24]], 0x4a2f1e);

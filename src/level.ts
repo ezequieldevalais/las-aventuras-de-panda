@@ -12,11 +12,12 @@ export const START_X = 120;
 // A Chimango takes off when Panda is this close behind its x: off screen.
 export const CHIMANGO_SIGHT = 600;
 
-// Estorbos stand on the path, centred on x. The pino is taller than a jump.
+// Estorbos stand on the path, centred on x. The pino and the Derrumbe are taller than a jump.
 export const ESTORBOS = {
   piedra: { width: 50, height: 40 },
   tronco: { width: 90, height: 34 },
   pino: { width: 60, height: 160 },
+  derrumbe: { width: 100, height: 240 },
 };
 
 // The Cortadora's speed and the size of what hurts: the man and his mower.
@@ -78,6 +79,8 @@ const arc = (x: number, y: number, rise: number) => [-70, 0, 70].map((dx) => ({ 
 
 // How high a jump reaches.
 const jumpHeight = JUMP_SPEED ** 2 / (2 * GRAVITY);
+// Time in the air until a jump comes down `rise` higher than it left.
+const airTime = (rise: number) => (JUMP_SPEED + Math.sqrt(JUMP_SPEED ** 2 - 2 * GRAVITY * rise)) / GRAVITY;
 // How far a jump from the ground carries.
 const jumpDistance = SPEED * ((2 * JUMP_SPEED) / GRAVITY);
 
@@ -103,7 +106,9 @@ const DIA: LevelData = {
     { kind: 'saliente', x: 10450, y: 370, width: 200 },
     { kind: 'saliente', x: 13100, y: 370, width: 200 },
     { kind: 'rama', x: 13380, y: 290, width: 160 },
-    { kind: 'rama', x: 18100, y: 370, width: 200 },
+    // The tree to climb past the Derrumbe.
+    { kind: 'rama', x: 18100, y: 370, width: 180 },
+    { kind: 'rama', x: 18100, y: 290, width: 150 },
     { kind: 'saliente', x: 22260, y: 360, width: 200 },
     { kind: 'rama', x: 25500, y: 360, width: 240 },
   ],
@@ -125,6 +130,9 @@ const DIA: LevelData = {
   // Centre of each Atún. Rows on the path, arcs that follow a jump, and high arcs only the Alas reach.
   atunes: [
     ...[350, 5450, 7600, 10150, 17900, 24800].flatMap(row),
+    // Up the tree and over the Derrumbe.
+    ...[18160, 18230].flatMap((x) => [{ x, y: 340 }, { x, y: 260 }]),
+    { x: 18350, y: 200 },
     // Over Pozos.
     ...[2465, 3765, 6270, 11075, 15480, 20280, 26485, 28375].flatMap((x) => arc(x, 380, 50)),
     // Over Plantas con espinas.
@@ -138,7 +146,7 @@ const DIA: LevelData = {
     { fromX: 4150, toX: 4400 }, { fromX: 5400, toX: 5650 }, { fromX: 6600, toX: 6850 },
     { fromX: 7500, toX: 7800 }, { fromX: 9000, toX: 9300 }, { fromX: 10100, toX: 10400 },
     { fromX: 12100, toX: 12400 }, { fromX: 13200, toX: 13500 }, { fromX: 14750, toX: 14950 },
-    { fromX: 15850, toX: 16050 }, { fromX: 18100, toX: 18400 }, { fromX: 19600, toX: 19800 },
+    { fromX: 15850, toX: 16050 }, { fromX: 19600, toX: 19800 },
     { fromX: 20700, toX: 21000 }, { fromX: 22950, toX: 23250 }, { fromX: 25700, toX: 25950 },
     { fromX: 27300, toX: 27550 }, { fromX: 28500, toX: 28750 }, { fromX: 29200, toX: 29450 },
     { fromX: 30650, toX: 30900 },
@@ -175,6 +183,7 @@ const DIA: LevelData = {
     { kind: 'piedra', x: 2050 },
     { kind: 'tronco', x: 3300 },
     { kind: 'piedra', x: 5820 },
+    { kind: 'derrumbe', x: 18350 },
     { kind: 'tronco', x: 19500 },
     { kind: 'piedra', x: 27900 },
   ],
@@ -224,9 +233,7 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
       const narrowest = next.x - (x + width + dx);
       const rise = y + dy + (kind === 'tronco' ? SINK : 0) - next.y;
       check(rise <= jumpHeight * 0.9, `cannot jump up from ${x} to ${next.x}`);
-      // Time in the air until she comes down on the next deck.
-      const airTime = (JUMP_SPEED + Math.sqrt(JUMP_SPEED ** 2 - 2 * GRAVITY * rise)) / GRAVITY;
-      check(widest <= SPEED * airTime * 0.75, `cannot jump from ${x} to ${next.x}`);
+      check(widest <= SPEED * airTime(rise) * 0.75, `cannot jump from ${x} to ${next.x}`);
       // Panda's body is 52 wide and Phaser still lands her over gaps of up to about 70.
       check(narrowest >= 80, `Panda could walk from ${x} to ${next.x}`);
     });
@@ -288,15 +295,24 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
         atunes.every(({ x, y }) => y < GROUND_Y - height - 10 || off(x, x, 15)),
       `${at} is on top of something`,
     );
-    // Platforms are not to be in the way of the jump; next to a pino they are its step.
-    const margin = kind === 'pino' ? 0 : 60;
+    // Platforms are not to be in the way of the jump; next to a tall Estorbo they are its steps.
+    const margin = height > jumpHeight * 0.9 ? 0 : 60;
     check(platforms.every((p) => off(p.x, p.x + p.width, margin)), `${at} is under a platform`);
-    // Either a jump from the path clears it, or one from a step that is just before it.
+    // Either a jump from the path clears it, or one from a step just before it that can be reached from the path,
+    // jumping from one step to the next. No Alas de vampiro.
+    const before = steps.filter((t) => t.to <= from);
+    const reached = before.filter((t) => t.height <= jumpHeight * 0.9);
+    // for...of also visits what is pushed while it runs.
+    for (const s of reached) {
+      const next = (t: (typeof steps)[number]) => {
+        const rise = t.height - s.height;
+        const gap = Math.max(0, t.from - s.to, s.from - t.to);
+        return !reached.includes(t) && rise <= jumpHeight * 0.9 && gap <= SPEED * airTime(rise) * 0.75;
+      };
+      reached.push(...before.filter(next));
+    }
     const climbable =
-      height <= jumpHeight * 0.9 ||
-      steps.some(
-        (s) => s.to <= from && from - s.to <= 80 && s.height <= jumpHeight * 0.9 && height - s.height <= jumpHeight * 0.9,
-      );
+      height <= jumpHeight * 0.9 || reached.some((s) => from - s.to <= 80 && height - s.height <= jumpHeight * 0.9);
     check(climbable, `${at} cannot be climbed`);
   }
 

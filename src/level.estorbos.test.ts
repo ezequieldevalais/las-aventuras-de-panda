@@ -24,3 +24,19 @@ test.each([
 ])('un Estorbo no puede estar sobre %s', (_what, x) => {
   expect(withEstorbos([piedra(x)])).toThrow('Estorbo');
 });
+
+const derrumbe = (x: number) => ({ kind: 'derrumbe' as const, x });
+const ramaBaja = { kind: 'rama' as const, x: 18100, y: 370, width: 180 };
+const ramaAlta = { kind: 'rama' as const, x: 18100, y: 290, width: 150 };
+
+test.each([
+  ['sin Ramas', [], false],
+  ['solo con la Rama baja', [ramaBaja], false],
+  ['solo con la Rama alta, fuera de alcance desde el suelo', [ramaAlta], false],
+  ['con la Rama alta lejos de la baja', [{ ...ramaBaja, x: 17900, width: 30 }, ramaAlta], false],
+  ['subiendo de Rama en Rama', [ramaBaja, ramaAlta], true],
+])('un Derrumbe se pasa sin Alas de vampiro %s', (_how, platforms, passable) => {
+  const control = withEstorbos([derrumbe(18350)], { platforms });
+  if (passable) expect(control).not.toThrow();
+  else expect(control).toThrow('cannot be climbed');
+});
