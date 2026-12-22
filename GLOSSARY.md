@@ -82,6 +82,13 @@ Estorbo demasiado alto para saltarlo desde el suelo, que solo se pasa por las Ra
 Apoyo que sale de un árbol: Panda lo atraviesa desde abajo y se para encima.
 _Avoid_: plataforma, base
 
+**Saliente**:
+Apoyo de roca que llega hasta el suelo: Panda lo atraviesa desde abajo y se para encima.
+_Avoid_: plataforma, base
+
+**Tramo**:
+Apoyos encadenados por los que se trepa, como los que llevan a pasar un Derrumbe.
+
 **Agua**:
 El lago o el río; caer en ella es como caer en un Pozo.
 

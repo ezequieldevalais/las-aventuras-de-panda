@@ -86,6 +86,9 @@ test('cada nivel tiene claramente más amenazas que el anterior', () => {
   expect(deNoche).toBeGreaterThanOrEqual(deTarde + 10);
 });
 
+// The apoyos of the tramo that leads to the Derrumbe at x.
+const tramoHasta = (l: typeof tarde, x: number) => l.platforms.filter((p) => p.x < x && x - p.x < 800);
+
 const derrumbes = tarde.estorbos.filter((e) => e.kind === 'derrumbe');
 
 test('la tarde tiene dos Derrumbes', () => {
@@ -97,7 +100,7 @@ test.each([
   ['segundo', 1, 3],
 ])('el %s tramo de la tarde necesita cada uno de sus árboles', (_cual, i, arboles) => {
   const { x } = derrumbes[i];
-  const tramo = tarde.platforms.filter((p) => p.x < x && x - p.x < 800);
+  const tramo = tramoHasta(tarde, x);
   expect(new Set(tramo.map((p) => p.x)).size).toBe(arboles);
   for (const rama of tramo) {
     const platforms = tarde.platforms.filter((p) => p !== rama);
@@ -108,7 +111,7 @@ test.each([
 test('a la noche hay tres tramos, con las tres alturas y peligro debajo de alguno', () => {
   const tramos = noche.estorbos
     .filter((e) => e.kind === 'derrumbe')
-    .map(({ x }) => noche.platforms.filter((p) => p.x < x && x - p.x < 800));
+    .map(({ x }) => tramoHasta(noche, x));
   expect(tramos.map((t) => t.length)).toEqual([3, 4, 3]);
   expect(new Set(tramos.flat().map((p) => p.y)).size).toBe(3);
   expect(noche.pozos.some((z) => tramos.flat().some((p) => p.x < z.x + z.width && p.x + p.width > z.x))).toBe(true);

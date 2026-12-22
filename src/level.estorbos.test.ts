@@ -53,6 +53,15 @@ test.each([
   expect(sobre(tramo, { ...peligro, puntosDeControl: conPuntoDeControl(18050) })).toThrow('Punto de control before the tramo');
 });
 
+test.each([
+  ['un Pozo', { pozos: [...LEVELS[0].pozos, { x: 18030, width: 60 }] }],
+  ['una Planta con espinas', { thorns: [...LEVELS[0].thorns, 18060] }],
+])('%s en el hueco entre dos Ramas también pide un Punto de control antes del tramo', (_what, peligro) => {
+  const tramo = [rama(17900, 120), rama(18100)];
+  expect(sobre(tramo, peligro)).toThrow('Punto de control before the tramo');
+  expect(sobre(tramo, { ...peligro, puntosDeControl: conPuntoDeControl(17850) })).not.toThrow();
+});
+
 test('el tronco de una Rama no puede estar sobre un Pozo', () => {
   const control = sobre([rama(18220)], { pozos: pozo, puntosDeControl: conPuntoDeControl(18000) });
   expect(control).toThrow('trunk');

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { Panda } from '../entities/panda';
-import { GROUND_Y, HEIGHT, START_X, type Level } from '../level';
+import { APOYO_HEIGHT, GROUND_Y, HEIGHT, START_X, type Level } from '../level';
 import { Rules } from '../rules';
 
 // Every file in src/features is loaded automatically: add a file, don't edit this scene.
@@ -52,7 +52,7 @@ export class LevelScene extends Phaser.Scene {
     for (const { fromX, toX } of this.layout.ground) this.addSolid(fromX, GROUND_Y, toX - fromX, HEIGHT - GROUND_Y);
     for (const p of this.layout.platforms) {
       // Panda jumps through from below and lands on top.
-      const { checkCollision } = this.addSolid(p.x, p.y, p.width, 24).body as Phaser.Physics.Arcade.StaticBody;
+      const { checkCollision } = this.addSolid(p.x, p.y, p.width, APOYO_HEIGHT).body as Phaser.Physics.Arcade.StaticBody;
       checkCollision.down = checkCollision.left = checkCollision.right = false;
     }
 

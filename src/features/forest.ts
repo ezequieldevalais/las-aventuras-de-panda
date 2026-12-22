@@ -84,7 +84,7 @@ function night(level: LevelScene) {
 
 // Draws into a texture at half size, so that shown at scale 2 each art pixel is 2x2 in game.
 // Coordinates are in game pixels. Whatever crosses the left or right edge comes back on the other side.
-class Pixels {
+export class Pixels {
   constructor(
     private ctx: CanvasRenderingContext2D,
     private width: number,
