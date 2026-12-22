@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { Panda } from '../entities/panda';
-import { APOYO_HEIGHT, GROUND_Y, HEIGHT, START_X, type Level } from '../level';
+import { APOYO_HEIGHT, GROUND_Y, HEIGHT, type Level } from '../level';
 import { Rules } from '../rules';
 
 // Every file in src/features is loaded automatically: add a file, don't edit this scene.
@@ -38,8 +38,8 @@ export class LevelScene extends Phaser.Scene {
     for (const fn of this.respawners) fn();
   }
 
-  create({ levelIndex, previousAtunes }: { levelIndex?: number; previousAtunes?: number }) {
-    this.rules = new Rules(levelIndex, previousAtunes);
+  create({ levelIndex, previousAtunes, caja }: Partial<ReturnType<Rules['retry']>>) {
+    this.rules = new Rules(levelIndex, previousAtunes, caja);
     this.layout = this.rules.level;
     this.updaters = [];
     this.respawners = [];
@@ -56,7 +56,7 @@ export class LevelScene extends Phaser.Scene {
       checkCollision.down = checkCollision.left = checkCollision.right = false;
     }
 
-    this.panda = new Panda(this, START_X, GROUND_Y - 40);
+    this.panda = new Panda(this, this.rules.puntoDeControlX, GROUND_Y - 40);
     this.physics.add.collider(this.panda, this.solids);
     this.cameras.main.startFollow(this.panda, true, 0.1, 0.1);
 
@@ -64,7 +64,7 @@ export class LevelScene extends Phaser.Scene {
   }
 
   update(time: number, delta: number) {
-    this.panda.control(!this.rules.won);
+    this.panda.control(!this.rules.won && !this.rules.inCaja);
     for (const fn of this.updaters) fn(time, delta);
   }
 

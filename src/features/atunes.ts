@@ -12,10 +12,11 @@ export default function atunes(level: LevelScene) {
   animate(level, 'atun', SHINE, PALETTE, 10);
 
   level.layout.atunes.forEach(({ x, y }, i) => {
+    if (rules.ate(i)) return;
     const can = level.add.sprite(x, y + 3, 'atun-0').setDepth(2).play('atun');
     level.tweens.add({ targets: can, y: y - 3, duration: 700, delay: (i % 3) * 150, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     const zone = addZone(level, x, y, 28, 22, () => {
-      rules.eatAtun();
+      rules.eatAtun(i);
       can.destroy();
       zone.destroy();
     });

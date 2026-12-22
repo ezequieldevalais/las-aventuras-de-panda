@@ -5,7 +5,9 @@ import { drawCamita } from '../features/bed';
 import { HEIGHT, LEVELS, WIDTH } from '../level';
 import type { Rules } from '../rules';
 
+export const PAUSE_KEYS = ['P', 'ESC'];
 const NIGHT = 0x1d2b36;
+const CONTROLS = '← → o A / D: caminar\nEspacio o ↑: saltar\nX: golpe de gatito\nM: música\nP o Esc: pausa';
 
 export class StartScene extends Phaser.Scene {
   constructor() {
@@ -15,7 +17,7 @@ export class StartScene extends Phaser.Scene {
   create() {
     this.cameras.main.setBackgroundColor(NIGHT);
     label(this, 110, 'Las aventuras de Panda', 3);
-    label(this, 260, '← → o A / D: caminar\nEspacio o ↑: saltar\nX: golpe de gatito\nEsc: pausa', 2);
+    label(this, 260, CONTROLS, 2);
     button(this, 430, 'Jugar', ['ENTER', 'SPACE']);
   }
 }
@@ -27,14 +29,18 @@ export class PauseScene extends Phaser.Scene {
 
   create() {
     this.add.rectangle(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT, NIGHT, 0.6);
-    label(this, HEIGHT / 2 - 30, 'Pausa', 3);
-    label(this, HEIGHT / 2 + 40, 'Esc para seguir', 2);
-    this.input.keyboard!.on('keydown-ESC', (event: KeyboardEvent) => {
-      // Otherwise the just-resumed level reads this same Esc and pauses again.
+    label(this, 90, 'Pausa', 3);
+    label(this, 260, CONTROLS, 2);
+    label(this, 430, 'P o Esc para seguir', 2);
+    const resume = (event: KeyboardEvent) => {
+      // A held key repeats and would pause again at once.
+      if (event.repeat) return;
+      // Otherwise the just-resumed level reads this same key and pauses again.
       event.stopPropagation();
       this.scene.resume('level');
       this.scene.stop();
-    });
+    };
+    for (const key of PAUSE_KEYS) this.input.keyboard!.on(`keydown-${key}`, resume);
   }
 }
 

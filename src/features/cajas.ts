@@ -1,0 +1,64 @@
+import { BACK, FRONT, PALETTE } from '../art/caja';
+import { animate } from '../art/texture';
+import { animationKey } from '../entities/panda';
+import { GROUND_Y } from '../level';
+import type { LevelScene } from '../scenes/LevelScene';
+import { addZone } from '../zone';
+
+// Where Panda's sprite stands on the path.
+const STANDING_Y = GROUND_Y - 32;
+// How far past the Caja she lands.
+const OUT = 70;
+
+// Cajas: Panda gets in the first time she reaches one and hops out; without Corazones she comes out of the last.
+export default function cajas(level: LevelScene) {
+  animate(level, 'caja', [BACK], PALETTE, 1);
+  animate(level, 'caja-frente', [FRONT], PALETTE, 1);
+  const { rules, panda } = level;
+  const body = panda.body as Phaser.Physics.Arcade.Body;
+
+  // Into the Caja at x (unless she is already inside), a moment there, and out.
+  const hopThrough = (x: number, front: Phaser.GameObjects.Image, inside: boolean) => {
+    body.enable = false;
+    // Over Panda while she is in it, under her the rest of the time.
+    front.setDepth(11);
+    panda.setFlipX(false).play(animationKey('idle', rules.wings));
+    // A hop: across in x while going up and down.
+    const jump = (toX: number, delay: number, done: () => void) => {
+      level.tweens.add({ targets: panda, x: toX, delay, duration: 300, onComplete: done });
+      // Two steps, not a yoyo: she may come in from mid-air and has to end on the path.
+      level.tweens.chain({
+        targets: panda,
+        delay,
+        tweens: [
+          { y: STANDING_Y - 50, duration: 150, ease: 'Quad.easeOut' },
+          { y: STANDING_Y, duration: 150, ease: 'Quad.easeIn' },
+        ],
+      });
+    };
+    const out = () =>
+      jump(x + OUT, 400, () => {
+        front.setDepth(3);
+        body.enable = true;
+        body.reset(x + OUT, STANDING_Y);
+        // reset() clears it until the next physics step: a jump pressed before that would flap.
+        body.blocked.down = true;
+        rules.leaveCaja();
+      });
+    if (inside) out();
+    else jump(x, 0, out);
+  };
+
+  for (const x of level.layout.cajas) {
+    level.add.image(x, GROUND_Y, 'caja-0').setOrigin(0.5, 1).setDepth(2);
+    const front = level.add.image(x, GROUND_Y, 'caja-frente-0').setOrigin(0.5, 1).setDepth(3);
+    // As tall as the level, so no jump or flap goes over it.
+    addZone(level, x, GROUND_Y / 2, 40, GROUND_Y, () => {
+      if (rules.reachCaja(x)) hopThrough(x, front, false);
+    });
+    if (rules.inCaja && x === rules.puntoDeControlX) {
+      panda.setPosition(x, STANDING_Y);
+      hopThrough(x, front, true);
+    }
+  }
+}
