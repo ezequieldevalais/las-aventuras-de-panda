@@ -4,12 +4,13 @@ import { animationKey } from '../entities/panda';
 import type { LevelScene } from '../scenes/LevelScene';
 import { nam } from '../sounds';
 import baile from '../shows/baile';
+import parkour from '../shows/parkour';
 import type { Show } from '../shows/show';
 import { addZone } from '../zone';
 import { hush } from './music';
 
 // By the kind of Secreto; an entry with a level's name overrides it there.
-const SHOWS: Partial<Record<string, Show>> = { lentes: baile, mate: baile };
+const SHOWS: Partial<Record<string, Show>> = { lentes: baile, mate: parkour };
 
 // The level's Secreto and the Show it gives. The rules say when it ends; this only animates.
 export default function secreto(level: LevelScene) {
