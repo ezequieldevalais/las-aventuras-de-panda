@@ -75,6 +75,8 @@ type LevelData = {
   ninos: { fromX: number; toX: number }[];
   // Where each takes off, flying left in a straight line at height y.
   chimangos: { x: number; y: number }[];
+  // The middle of the hidden object that starts a Show.
+  secreto?: { x: number; y: number; kind: 'lentes' | 'mate' };
 };
 export type Level = LevelData & {
   name: 'día' | 'tarde' | 'noche';
@@ -370,6 +372,23 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
     return { kind, from: x - width / 2, to: x + width / 2, height };
   });
   const steps = [...solids, ...platforms.map(asStep)];
+  const { secreto } = data;
+  if (secreto) {
+    const { x, y } = secreto;
+    // From the path, jumping from one support to the next. A Plataforma móvil counts anywhere along its way.
+    const supports = [
+      ...steps,
+      ...rocas.map((r) => ({ from: r.x, to: r.x + r.width, height: GROUND_Y - r.y })),
+      ...plataformasMoviles.map((p) => ({ from: p.x, to: p.x + p.width + (p.dx ?? 0), height: GROUND_Y - p.y })),
+    ];
+    const path = ground.map(({ fromX, toX }) => ({ from: fromX, to: toX, height: 0 }));
+    // Straight up from one of them: her body, 52 tall, touches the object, which reaches 16 above and below its middle.
+    const ok = reach(path, supports).some(
+      ({ from, to, height }) =>
+        x >= from && x <= to && y - 16 < GROUND_Y - height && canRise(GROUND_Y - height - 52 - (y + 16)),
+    );
+    check(ok, `the Secreto at ${x} is out of reach`);
+  }
   for (const { kind, from, to, height } of solids) {
     // Whether something `margin` wide around x1..x2 stays off the Estorbo.
     const off = (x1: number, x2: number, margin: number) => to + margin <= x1 || from - margin >= x2;

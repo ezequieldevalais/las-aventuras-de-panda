@@ -4,7 +4,8 @@ import type { LevelScene } from '../scenes/LevelScene';
 import { envelope, tone } from '../sounds';
 
 // One original loop per level, one step per entry: MIDI notes, 0 is a rest.
-const MELODIES: Record<Level['name'], { type: OscillatorType; stepMs: number; notes: number[] }> = {
+export type Melody = { type: OscillatorType; stepMs: number; notes: number[] };
+const MELODIES: Record<Level['name'], Melody> = {
   día: {
     type: 'triangle',
     stepMs: 190,
@@ -26,7 +27,7 @@ const VOLUME = 0.04;
 
 // The notes still sounding, to cut them short.
 const ringing = new Set<OscillatorNode>();
-const hush = () => ringing.forEach((osc) => osc.stop());
+export const hush = () => ringing.forEach((osc) => osc.stop());
 
 // Kept outside the scene: the choice survives restarts and level changes.
 let off = false;
@@ -45,24 +46,29 @@ function pluck(ctx: AudioContext, type: OscillatorType, note: number, seconds: n
   osc.onended = () => ringing.delete(osc);
 }
 
-export default function music(level: LevelScene) {
+// Loops `melody` while the scene runs, silent with the music off.
+export function play(level: LevelScene, { type, stepMs, notes }: Melody, muted = () => false) {
   const { context } = level.sound as Phaser.Sound.WebAudioSoundManager;
-  const { type, stepMs, notes } = MELODIES[level.layout.name];
   let step = 0;
+  // shortcut: notes land on frame ticks (~16 ms jitter); schedule ahead on the audio clock if it is heard.
+  // The scene's clock: it stops with the pause and is cleared on restart.
+  return level.time.addEvent({
+    delay: stepMs,
+    loop: true,
+    callback: () => {
+      const note = notes[step++ % notes.length];
+      if (note && !off && !muted()) pluck(context, type, note, (stepMs / 1000) * 1.5);
+    },
+  });
+}
+
+export default function music(level: LevelScene) {
   // The scene's emitter outlives restarts: off first, so it is added once.
   level.events.off('pause', hush).on('pause', hush);
   // Panda is asleep.
   level.onUpdate(() => {
     if (level.rules.won) hush();
   });
-  // shortcut: notes land on frame ticks (~16 ms jitter); schedule ahead on the audio clock if it is heard.
-  // The scene's clock: it stops with the pause and is cleared on restart.
-  level.time.addEvent({
-    delay: stepMs,
-    loop: true,
-    callback: () => {
-      const note = notes[step++ % notes.length];
-      if (note && !off && !level.rules.won) pluck(context, type, note, (stepMs / 1000) * 1.5);
-    },
-  });
+  // Not over the Show's.
+  play(level, MELODIES[level.layout.name], () => level.rules.won || level.rules.inShow);
 }
