@@ -49,7 +49,8 @@ type LevelData = {
   cascadas: { x: number; y: number; width: number }[];
   // Gaps in the path.
   pozos: { x: number; width: number }[];
-  platforms: { x: number; y: number; width: number }[];
+  // Bases, x, y the top-left corner, only solid from above: a Rama of a tree, or a rock ledge down to the ground.
+  platforms: { kind: 'rama' | 'saliente'; x: number; y: number; width: number }[];
   thorns: number[];
   puntosDeControl: number[];
   churros: { x: number; y: number }[];
@@ -95,17 +96,16 @@ const DIA: LevelData = {
     { x: 23800, width: 140 }, { x: 24150, width: 140 }, { x: 24500, width: 140 }, { x: 26400, width: 170 },
     { x: 28300, width: 150 }, { x: 29950, width: 140 }, { x: 30290, width: 140 },
   ],
-  // Solid from below too, so keep them away from Pozos and plants: they would block the jump.
   platforms: [
-    { x: 4300, y: 370, width: 200 },
-    { x: 4580, y: 290, width: 160 },
-    { x: 7150, y: 360, width: 240 },
-    { x: 10450, y: 370, width: 200 },
-    { x: 13100, y: 370, width: 200 },
-    { x: 13380, y: 290, width: 160 },
-    { x: 18100, y: 370, width: 200 },
-    { x: 22260, y: 360, width: 200 },
-    { x: 25500, y: 360, width: 240 },
+    { kind: 'saliente', x: 4300, y: 370, width: 200 },
+    { kind: 'rama', x: 4580, y: 290, width: 160 },
+    { kind: 'rama', x: 7150, y: 360, width: 240 },
+    { kind: 'saliente', x: 10450, y: 370, width: 200 },
+    { kind: 'saliente', x: 13100, y: 370, width: 200 },
+    { kind: 'rama', x: 13380, y: 290, width: 160 },
+    { kind: 'rama', x: 18100, y: 370, width: 200 },
+    { kind: 'saliente', x: 22260, y: 360, width: 200 },
+    { kind: 'rama', x: 25500, y: 360, width: 240 },
   ],
 
   // Each Planta con espinas is centred on its x.
@@ -360,11 +360,11 @@ const TARDE: LevelData = {
     { x: 27040, width: 140 }, { x: 27520, width: 160 }, { x: 27960, width: 160 },
   ],
   platforms: [
-    { x: 8410, y: 370, width: 200 },
-    { x: 8690, y: 290, width: 160 },
-    { x: 16390, y: 370, width: 200 },
-    { x: 26230, y: 370, width: 200 },
-    { x: 26510, y: 290, width: 160 },
+    { kind: 'saliente', x: 8410, y: 370, width: 200 },
+    { kind: 'rama', x: 8690, y: 290, width: 160 },
+    { kind: 'rama', x: 16390, y: 370, width: 200 },
+    { kind: 'saliente', x: 26230, y: 370, width: 200 },
+    { kind: 'rama', x: 26510, y: 290, width: 160 },
   ],
   thorns: [
     1880, 2690, 4860, 10460, 11040, 11600, 14200, 15670, 18680, 19580, 20130, 20690, 23440, 25050,
@@ -461,8 +461,8 @@ const NOCHE: LevelData = {
     { x: 26400, width: 170 }, { x: 27600, width: 140 },
   ],
   platforms: [
-    { x: 7720, y: 370, width: 200 },
-    { x: 8000, y: 290, width: 160 },
+    { kind: 'saliente', x: 7720, y: 370, width: 200 },
+    { kind: 'rama', x: 8000, y: 290, width: 160 },
   ],
   thorns: [
     2120, 4390, 8310, 8570, 9720, 10990, 13450, 16470, 17870, 20470, 21800, 23470, 24300, 24840,

@@ -50,7 +50,11 @@ export class LevelScene extends Phaser.Scene {
 
     this.solids = this.physics.add.staticGroup();
     for (const { fromX, toX } of this.layout.ground) this.addSolid(fromX, GROUND_Y, toX - fromX, HEIGHT - GROUND_Y);
-    for (const p of this.layout.platforms) this.addSolid(p.x, p.y, p.width, 24);
+    for (const p of this.layout.platforms) {
+      // Panda jumps through from below and lands on top.
+      const { checkCollision } = this.addSolid(p.x, p.y, p.width, 24).body as Phaser.Physics.Arcade.StaticBody;
+      checkCollision.down = checkCollision.left = checkCollision.right = false;
+    }
 
     this.panda = new Panda(this, START_X, GROUND_Y - 40);
     this.physics.add.collider(this.panda, this.solids);
@@ -64,8 +68,10 @@ export class LevelScene extends Phaser.Scene {
     for (const fn of this.updaters) fn(time, delta);
   }
 
-  // x, y is the top-left corner. Invisible: features/forest.ts draws the ground and platforms.
+  // x, y is the top-left corner. Invisible: features draw the ground and platforms.
   private addSolid(x: number, y: number, width: number, height: number) {
-    this.solids.add(this.add.rectangle(x + width / 2, y + height / 2, width, height).setVisible(false));
+    const solid = this.add.rectangle(x + width / 2, y + height / 2, width, height).setVisible(false);
+    this.solids.add(solid);
+    return solid;
   }
 }
