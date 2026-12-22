@@ -47,7 +47,7 @@ _Avoid_: pisotón
 ### Mundo
 
 **Enemigo**:
-Un personaje que daña a Panda y que puede ser vencido: el Gatito bebé, el Tero y el Niño.
+Un personaje que daña a Panda y que puede ser vencido: el Gatito bebé, el Tero, el Niño, la Chaqueta amarilla y la Liebre.
 
 **Gatito bebé**:
 Enemigo que camina y molesta; al ser vencido se queda dormido.
@@ -58,6 +58,13 @@ Pájaro enemigo que ataca bajando en semicírculo hasta la altura de Panda y sub
 **Niño**:
 Enemigo: un chico pequeño que molesta a Panda.
 
+**Chaqueta amarilla**:
+Enemigo: una avispa que vuela en zigzag a la altura de Panda.
+_Avoid_: abeja, avispa
+
+**Liebre**:
+Enemigo: viene corriendo hacia Panda a los saltos y sigue de largo; antes de aparecer asoma las orejas.
+
 **Bandurria**:
 Pájaro que anda en la suya y no puede ser vencido; tocarlo daña a Panda. Si Panda le salta encima o le da un Golpe de gatito, lo persigue a picotazos hasta cansarse.
 _Avoid_: enemigo, obstáculo
@@ -66,11 +73,15 @@ _Avoid_: enemigo, obstáculo
 Mata del camino detrás de la cual puede haber un Gatito bebé escondido.
 
 **Obstáculo**:
-Un peligro que no puede ser vencido, solo esquivado: la Planta con espinas, el Pozo, el Agua, el Chimango, el Fogón y la Cortadora.
+Un peligro que no puede ser vencido, solo esquivado: la Planta con espinas, el Pozo, el Agua, el Chimango, el Fogón, la Cortadora y la Trucha.
 _Avoid_: enemigo
 
 **Chimango**:
 Obstáculo: un pájaro que cruza volando en línea recta, sin que nada lo frene. Admite el Rebote.
+
+**Trucha**:
+Obstáculo: un pez que salta desde el Agua en arco.
+_Avoid_: pescado
 
 **Fogón**:
 Obstáculo: un fuego que alterna entre brasa baja y llamarada alta.
@@ -88,6 +99,9 @@ Estorbo demasiado alto para saltarlo desde el suelo, que solo se pasa por las Ra
 **Rama**:
 Apoyo que sale de un árbol: Panda lo atraviesa desde abajo y se para encima.
 _Avoid_: plataforma, base
+
+**Rama floja**:
+Rama seca que se cae poco después de que Panda la pisa, y vuelve a aparecer.
 
 **Saliente**:
 Apoyo de roca que llega hasta el suelo: Panda lo atraviesa desde abajo y se para encima.
@@ -111,12 +125,16 @@ La caída de agua detrás del río, que marca los cambios de altura; es solo dec
 **Fogonero**:
 El señor que acompaña cada Fogón; es parte del dibujo y no interactúa.
 
+**Sector**:
+Cada una de las tres partes de un nivel, separadas por las Cajas; cada una tiene su propio terreno.
+_Avoid_: tramo, parte, mitad
+
 **Punto de control**:
 El lugar del nivel donde Panda reaparece después de caer en un Pozo.
 _Avoid_: checkpoint
 
 **Caja**:
-La caja de cartón en la que Panda se mete al llegar y de la que vuelve a salir, con todos sus Corazones, si los pierde después. Cada nivel empieza dentro de una y tiene otras dos en el camino. De todas sale de un salto, haciéndose la que asusta.
+La caja de cartón en la que Panda se mete al llegar, donde recupera todos sus Corazones, y de la que vuelve a salir si los pierde después. Cada nivel empieza dentro de una y tiene otras dos en el camino. De todas sale de un salto, haciéndose la que asusta.
 _Avoid_: checkpoint, mitad
 
 **Camita**:
