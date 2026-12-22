@@ -163,6 +163,7 @@ export class Rules {
   reachCaja(x: number) {
     if (this.over || (this.caja && x <= this.caja.x)) return false;
     this.caja = { x, eaten: [...this.eaten] };
+    this.hearts = MAX_HEARTS;
     this.inCaja = true;
     return true;
   }
@@ -230,6 +231,14 @@ export function fogonPhase(ms: number) {
   const at = ms % (BRASA_MS + AVISO_MS + LLAMARADA_MS);
   if (at < BRASA_MS) return 'brasa';
   return at < BRASA_MS + AVISO_MS ? 'aviso' : 'llamarada';
+}
+
+// -1 to 1 and back in straight lines, once per turn of t; 0 and rising at 0.
+const zigzag = (t: number) => 1 - 4 * Math.abs(((t + 0.25) % 1) - 0.5);
+
+// Where a Chaqueta amarilla is `ms` after it starts at `home`: to and fro, zigzagging up and down.
+export function chaquetaFlight(home: { x: number; y: number }, ms: number) {
+  return { x: home.x + 60 * zigzag(ms / 3200), y: home.y + 30 * zigzag(ms / 800) };
 }
 
 // Closer than this it would come down almost vertically.

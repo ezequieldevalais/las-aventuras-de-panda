@@ -66,6 +66,8 @@ type LevelData = {
   arbustos: { x: number; walk?: number }[];
   bandurrias: { fromX: number; toX: number }[][];
   teros: { x: number; y: number }[];
+  // The middle of each Chaqueta amarilla's zigzag. It flies: there may be no ground under it.
+  chaquetas: { x: number; y: number }[];
   estorbos: { kind: keyof typeof ESTORBOS; x: number }[];
   cortadoras: { fromX: number; toX: number }[];
   fogones: number[];
@@ -176,15 +178,11 @@ const DIA: LevelData = {
   ],
   // Where each Tero hovers, far enough from the Puntos de control not to dive on a respawn.
   teros: [
-    { x: 5150, y: 170 },
-    { x: 7300, y: 160 },
-    { x: 9900, y: 180 },
-    { x: 23000, y: 160 },
-    { x: 25000, y: 170 },
-    { x: 27450, y: 190 },
-    { x: 29050, y: 170 },
-    { x: 30700, y: 160 },
+    { x: 5150, y: 170 }, { x: 7300, y: 160 },
+    { x: 23000, y: 160 }, { x: 27450, y: 190 }, { x: 30700, y: 160 },
   ],
+  // At Panda's height, only in the Sector 3.
+  chaquetas: [{ x: 22600, y: 420 }, { x: 24900, y: 420 }, { x: 27700, y: 420 }, { x: 30500, y: 420 }],
   estorbos: [
     { kind: 'tronco', x: 1500 },
     { kind: 'piedra', x: 2050 },
@@ -227,7 +225,7 @@ const RAMAS_SIN_CONTROL = 1600;
 
 // Self-check, run on import (so by `npm test` too): a broken layout fails loudly.
 export function defineLevel(name: Level['name'], data: LevelData): Level {
-  const { width, aguas, sectoresDeRamas, plataformasMoviles, rocas, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, estorbos, ninos, chimangos, cajas } = data;
+  const { width, aguas, sectoresDeRamas, plataformasMoviles, rocas, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, chaquetas, estorbos, ninos, chimangos, cajas } = data;
   const bedX = width - 180;
   const end = { x: width, width: 0 };
   const gaps = [...pozos, ...aguas, ...sectoresDeRamas].sort((a, b) => a.x - b.x);
@@ -341,6 +339,7 @@ export function defineLevel(name: Level['name'], data: LevelData): Level {
       thorns.every((x) => Math.abs(x - c) >= 150) &&
       WALKS.every(({ fromX, toX }) => c <= fromX - 150 || c >= toX + 150) &&
       teros.every(({ x }) => Math.abs(x - c) >= 300) &&
+      chaquetas.every(({ x }) => Math.abs(x - c) >= 150) &&
       bandurrias.flat().every(({ fromX, toX }) => c <= fromX - 150 || c >= toX + 150);
     check(safe, `respawn at ${c} is not safe`);
     check(chimangos.every(({ x }) => x <= c || x - c >= CHIMANGO_SIGHT), `a Chimango takes off on the respawn at ${c}`);
@@ -488,11 +487,9 @@ const TARDE: LevelData = {
     [{ fromX: 18320, toX: 18390 }],
   ],
   teros: [
-    { x: 590, y: 160 }, { x: 2190, y: 170 }, { x: 3950, y: 170 }, { x: 5160, y: 170 }, { x: 6860, y: 160 },
-    { x: 7760, y: 170 }, { x: 8710, y: 170 }, { x: 9990, y: 160 }, { x: 11280, y: 160 }, { x: 13410, y: 180 },
-    { x: 14450, y: 180 }, { x: 16030, y: 170 }, { x: 18000, y: 180 }, { x: 20240, y: 160 }, { x: 22200, y: 160 },
-    { x: 23740, y: 180 }, { x: 24830, y: 160 }, { x: 25910, y: 170 }, { x: 28160, y: 180 }, { x: 29440, y: 160 },
+    { x: 590, y: 160 }, { x: 2190, y: 170 }, { x: 3950, y: 170 }, { x: 5160, y: 170 }, { x: 7760, y: 170 },
   ],
+  chaquetas: [],
   estorbos: [
     { kind: 'tronco', x: 1560 },
     { kind: 'derrumbe', x: 7100 },
@@ -614,12 +611,9 @@ const NOCHE: LevelData = {
     [{ fromX: 20020, toX: 20090 }, { fromX: 20230, toX: 20300 }],
   ],
   teros: [
-    { x: 560, y: 160 }, { x: 1290, y: 180 }, { x: 2010, y: 170 }, { x: 2820, y: 160 }, { x: 3630, y: 160 },
-    { x: 5090, y: 180 }, { x: 6440, y: 170 }, { x: 7110, y: 170 }, { x: 8000, y: 160 }, { x: 9560, y: 180 },
-    { x: 10240, y: 160 }, { x: 10850, y: 180 }, { x: 11770, y: 170 }, { x: 12840, y: 180 }, { x: 13570, y: 170 },
-    { x: 14300, y: 160 }, { x: 15600, y: 170 }, { x: 16480, y: 160 }, { x: 17980, y: 180 }, { x: 19690, y: 180 },
-    { x: 20360, y: 160 }, { x: 21620, y: 160 }, { x: 22710, y: 170 }, { x: 24800, y: 170 }, { x: 26600, y: 180 },
+    { x: 2010, y: 170 }, { x: 3630, y: 160 }, { x: 6440, y: 170 }, { x: 8000, y: 160 }, { x: 10240, y: 160 },
   ],
+  chaquetas: [],
   estorbos: [
     { kind: 'derrumbe', x: 5340 },
     { kind: 'derrumbe', x: 12070 },

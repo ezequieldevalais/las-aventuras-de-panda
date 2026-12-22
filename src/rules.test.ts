@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { START_X } from './level';
-import { Bandurria, Rules, fogonPhase, teroAttack } from './rules';
+import { Bandurria, Rules, chaquetaFlight, fogonPhase, teroAttack } from './rules';
 
 // A level with Panda already out of the Caja it starts in.
 function outside(...args: ConstructorParameters<typeof Rules>) {
@@ -374,6 +374,13 @@ test('a Tero flight does not drift when the Tero it left from moves along it', (
   expect(at(1).y).toBeCloseTo(160);
 });
 
+test('la Chaqueta amarilla zigzaguea: sube y baja varias veces mientras va y viene', () => {
+  const home = { x: 1000, y: 420 };
+  const at = (ms: number) => chaquetaFlight(home, ms);
+  expect([0, 200, 400, 600, 800].map((ms) => at(ms).y)).toEqual([420, 450, 420, 390, 420]);
+  expect([0, 800, 1600, 2400, 3200].map((ms) => at(ms).x)).toEqual([1000, 1060, 1000, 940, 1000]);
+});
+
 test('Rebote: caerle encima a un pájaro; subiendo, de costado o Pompuda no', () => {
   const rules = outside();
   // vy, where her feet were a step ago, and the top of the bird.
@@ -417,4 +424,18 @@ test('no hay Lavado dentro de una Caja ni después de ganar', () => {
   won.reachBed();
   still(won, 6000);
   expect(won.lavado).toBe(false);
+});
+
+test('llegar a una Caja devuelve los tres Corazones, solo la primera vez', () => {
+  const rules = outside();
+  rules.hit();
+  rules.tick(1500);
+  rules.hit();
+  expect(rules.hearts).toBe(1);
+  rules.reachCaja(9000);
+  expect(rules.hearts).toBe(3);
+  rules.leaveCaja();
+  rules.tick(1500);
+  rules.hit();
+  expect([rules.reachCaja(9000), rules.hearts]).toEqual([false, 2]);
 });

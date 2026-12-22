@@ -75,6 +75,12 @@ export function chillido(scene: Phaser.Scene) {
   tone(ctx, 'square', [1700, 2600, 1800, 2700, 1400], 0.35).connect(envelope(ctx, 0.35, 0.1));
 }
 
+// A defeated Chaqueta amarilla: a buzz that dies out.
+export function zumbido(scene: Phaser.Scene) {
+  const ctx = audio(scene);
+  tone(ctx, 'sawtooth', [240, 190, 260, 60], 0.35).connect(envelope(ctx, 0.35, 0.15));
+}
+
 // A Chimango taking off: a long, rough cry that falls away.
 export function grito(scene: Phaser.Scene) {
   const ctx = audio(scene);
