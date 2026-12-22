@@ -1,3 +1,5 @@
+import { outlined } from './outline';
+
 // Panda's pixel art, facing right: 44x32 grids, '.' is transparent. No Phaser here.
 export const PALETTE: Record<string, number> = {
   K: 0x1c1c22, // black fur and outline
@@ -39,9 +41,6 @@ const SHADES = [
   '.sKKKKs....sKKKKs.',
   '..ssss......ssss..',
 ];
-
-// Stretched up on the tips of her paws: 3 pixels longer than LEG.
-const TOE_LEG = ['KWWWK', 'KWWWK', 'KWWWK', 'KWWWK', 'KWWWK', 'KWWWK', 'KWWWK', '.KWK.', '.KWK.', '.KKK.'];
 
 // Drawn over rows 10 to 14 of the head, sticking out 2 pixels on each side.
 const WHISKERS = [
@@ -123,6 +122,31 @@ const PUFFED_TAIL = [
   '....K.KKKKKKK',
   '......K.KKKK.',
 ];
+
+// Her body when she stands on her hind legs, with the heart on it.
+const UP_BODY = [
+  '....KKKKKKKK....',
+  '...KWWWWWWWWK...',
+  '..KWWWWWWWWWWK..',
+  '..KWWKKWWKKWWK..',
+  '.KWWKhhKKKKKWWK.',
+  '.KWWKhKKKKKKWWK.',
+  '.KWWWKKKKKKWWWK.',
+  '.KWWWWKKKKWWWWK.',
+  '.KWWWWWKKWWWWWK.',
+  '.KgWWWWWWWWWWgK.',
+  '..KggWWWWWWggK..',
+  '...KKKKKKKKKK...',
+];
+
+// Her body curled up in a somersault.
+const BALL = outlined(26, 26, (x, y) => {
+  const d = Math.hypot(x - 12.5, y - 12.5);
+  if (d > 12) return '.';
+  // The tail goes round her.
+  if (d > 8.5 && y > 15) return d < 9.5 ? 'h' : 'K';
+  return Math.hypot(x - 5, y - 9) < 4 ? 'K' : 'W';
+});
 
 const LEG = ['KWWWK', 'KWWWK', 'KWWWK', 'KWWWK', 'KWWWK', 'KWWWWK', 'KKKKKK'];
 
@@ -259,6 +283,7 @@ const RUB_PAW = [
   '..KKKK.',
 ];
 
+type Point = [number, number];
 type Wing = 'rest' | 'up' | 'flat' | 'down';
 
 type Pose = {
@@ -275,12 +300,15 @@ type Pose = {
   tongue?: boolean;
   puffed?: boolean;
   shades?: boolean;
-  toes?: boolean;
+  // Standing on her hind legs, facing us: where each paw ends, the left one first.
+  up?: { arms: [Point, Point]; feet: [Point, Point] };
+  // Curled up in a somersault.
+  ball?: boolean;
   // Back far, front far, back near, front near: [foot forward, foot up].
   legs?: [number, number][];
 };
 
-function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lying = false, sit, tongue = false, puffed = false, shades = false, toes = false, ...pose }: Pose) {
+function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lying = false, sit, tongue = false, puffed = false, shades = false, up, ball = false, ...pose }: Pose) {
   const body = (pose.body ?? 0) + crouch;
   const head = pose.head ?? body;
   const canvas = Array.from({ length: 32 }, () => Array<string>(44).fill('.'));
@@ -295,9 +323,9 @@ function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lyin
   const leg = (i: number, x: number, far: boolean) => {
     const [forward = 0, up = 0] = legs[i] ?? [];
     const whole = far ? LEG.map((row) => row.replaceAll('W', 'g')) : LEG;
-    const part = toes ? TOE_LEG.map((row) => (far ? row.replaceAll('W', 'g') : row)) : whole.slice(crouch);
+    const part = whole.slice(crouch);
     // The hip stays put and the foot swings.
-    stamp(part, x, (toes ? 22 : 25 + crouch) - up, (row) => Math.round((forward * row) / (part.length - 1)), !far);
+    stamp(part, x, 25 + crouch - up, (row) => Math.round((forward * row) / (part.length - 1)), !far);
   };
 
   const wings = () => {
@@ -310,14 +338,41 @@ function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lyin
     stamp(part, right - part[0].length, bottom - part.length + body - arch);
   };
   const face = blink ? HEAD.map((row, j) => BLINK[j - 7] ?? row) : HEAD;
-  const drawHead = () => {
-    stamp(face, 24, 5 + head);
-    if (shades) stamp(SHADES, 24, 12 + head);
-    stamp(WHISKERS, 22, 15 + head);
+  const drawHead = (x = 24, y = 5) => {
+    stamp(face, x, y + head);
+    if (shades) stamp(SHADES, x, y + 7 + head);
+    stamp(WHISKERS, x - 2, y + 10 + head);
+  };
+  // As thick as LEG. Its outline starts a bit away from the body, so that it grows out of it.
+  const limb = ([x0, y0]: Point, [x1, y1]: Point) => {
+    const long = Math.hypot(x1 - x0, y1 - y0);
+    for (const [c, r, from] of [['K', 2.3, 3], ['W', 1.5, 0]] as const)
+      for (let d = Math.min(from, long); d <= long; d += 0.5) {
+        const [cx, cy] = [Math.round(x0 + ((x1 - x0) * d) / long), Math.round(y0 + ((y1 - y0) * d) / long)];
+        for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (Math.hypot(x, y) <= r) canvas[cy + y][cx + x] = c;
+      }
   };
 
-  if (wing !== 'down' && !sit) wings();
-  if (lying) {
+  if (wing !== 'down' && !sit && !up && !ball) wings();
+  if (up) {
+    if (wing) {
+      stamp(WING_REST, 2, 11 + body);
+      stamp(WING_REST.map((row) => [...row].reverse().join('')), 28, 11 + body);
+    }
+    const tail = puffed ? PUFFED_TAIL : TAIL;
+    stamp(tail, 17 - tail[0].length, 26 - tail.length + body, (row) => Math.round((sway * (tail.length - 1 - row)) / (tail.length - 1)));
+    limb([18, 24 + body], up.feet[0]);
+    limb([25, 24 + body], up.feet[1]);
+    stamp(UP_BODY, 14, 15 + body);
+    drawHead(13, 1);
+    limb([16, 19 + body], up.arms[0]);
+    limb([27, 19 + body], up.arms[1]);
+    for (const [x, y] of up.arms) canvas[y][x] = 'P';
+  } else if (ball) {
+    if (wing) stamp(WING_FOLD, 4, 6);
+    stamp(BALL, 9, 4);
+    drawHead(13, 6);
+  } else if (lying) {
     stamp(BODY, 8, 15 + body);
     drawHead();
     stamp(CURLED_TAIL, 5, 28);
@@ -411,17 +466,6 @@ function animations(alas: boolean, puffed: boolean): Record<string, Anim> {
         draw({ paw, sway: -1 }),
       ),
     },
-    // The baile of the Lentes: standing with them on, the moonwalk (a glide, one paw up) and on tiptoe.
-    shades: { rate: 1, frames: [draw({ shades: true })] },
-    moonwalk: {
-      rate: 8,
-      frames: STRIDE.map((_, i) => {
-        const slide: [number, number][] = [[3, 0], [1, 0], [-1, 0], [-3, 0]];
-        const [a, b] = [slide[i], slide[(i + 2) % 4]];
-        return draw({ shades: true, legs: [a, b, b, a], head: i % 2, sway: [2, 0, -2, 0][i] });
-      }),
-    },
-    tiptoe: { rate: 1, frames: [draw({ shades: true, toes: true, body: -3, sway: -2 })] },
     // The Lavado: sits down, licks a paw, rubs it over her face. 18 frames at 6 a second: 3 s.
     wash: {
       rate: 6,
@@ -464,6 +508,77 @@ export const PANDA: Record<string, Anim> = Object.fromEntries(
       ]),
     ),
   ),
+);
+
+// The poses of the Shows. Never Pompuda: nothing hurts her in one.
+function showPoses(alas: boolean): Record<string, Anim> {
+  const draw = (pose: Pose) => frame({ wing: alas ? 'rest' : undefined, ...pose });
+  const stand: [Point, Point] = [[17, 29], [26, 29]];
+  const cool = (arms: [Point, Point], feet = stand, more: Pose = {}) => draw({ shades: true, up: { arms, feet }, ...more });
+  const plain = (arms: [Point, Point], feet = stand, more: Pose = {}) => draw({ up: { arms, feet }, ...more });
+
+  return {
+    // The baile. Swaying to the beat, snapping one paw and then the other.
+    groove: {
+      rate: 7.4,
+      frames: [
+        cool([[9, 22], [34, 15]], stand, { sway: -2 }),
+        cool([[10, 24], [33, 18]], stand, { body: 1, sway: -1 }),
+        cool([[9, 15], [34, 22]], stand, { sway: 2 }),
+        cool([[10, 18], [33, 24]], stand, { body: 1, sway: 1 }),
+      ],
+    },
+    // A flat foot glides back while the other one waits on its toes.
+    moonwalk: {
+      rate: 10,
+      frames: Array.from({ length: 8 }, (_, i) => {
+        const glide = Math.round(4 - (i % 4) * 2.5);
+        const flat: Point = [21 + glide, 29];
+        const toes: Point = [21 - glide, 27];
+        const swing = i % 4 < 2 ? 0 : 2;
+        return cool([[11, 25 - swing], [32, 23 + swing]], i < 4 ? [flat, toes] : [toes, flat], { head: i % 4 === 1 ? 1 : 0, sway: [2, 1, -1, -2][i % 4] });
+      }),
+    },
+    // Pointing at the sky and at the floor, one side and the other.
+    point: {
+      rate: 3.7,
+      frames: [
+        cool([[11, 26], [36, 7]], [[15, 29], [28, 29]], { sway: -3 }),
+        cool([[7, 7], [32, 26]], [[15, 29], [28, 29]], { sway: 2 }),
+      ],
+    },
+    // A paw on her hip and the other leg kicking.
+    kick: { rate: 1, frames: [cool([[11, 23], [35, 13]], [[17, 29], [36, 25]], { sway: 2 })] },
+    // On the tips of her toes, one paw at the Lentes and the other one down.
+    tiptoe: { rate: 1, frames: [cool([[11, 27], [32, 10]], [[20, 29], [23, 29]], { body: -1, sway: -2 })] },
+    'star-shades': { rate: 1, frames: [cool([[6, 9], [37, 9]], [[10, 28], [33, 28]], { sway: 3 })] },
+
+    // The parkour.
+    drink: { rate: 3, frames: [plain([[20, 21], [27, 21]]), plain([[20, 21], [27, 21]], stand, { blink: true, sway: 1 })] },
+    // A gallop: stretched out, then gathered.
+    run: {
+      rate: 16,
+      frames: [
+        draw({ legs: [[-5, 1], [5, 2], [-5, 0], [5, 2]], body: -1, sway: -3 }),
+        draw({ legs: [[-2, 0], [1, 0], [-3, 2], [1, 0]], sway: -2 }),
+        draw({ legs: [[5, 0], [-5, 1], [5, 1], [-5, 0]], body: 1, sway: -1 }),
+        draw({ legs: [[2, 2], [-2, 0], [2, 0], [-2, 2]], sway: -2 }),
+      ],
+    },
+    ball: { rate: 1, frames: [draw({ ball: true, blink: true })] },
+    // Holding on to a wall ahead of her.
+    wall: { rate: 1, frames: [plain([[35, 12], [36, 20]], [[33, 24], [34, 29]], { sway: 3 })] },
+    star: { rate: 1, frames: [plain([[6, 9], [37, 9]], [[10, 28], [33, 28]], { sway: 3 })] },
+
+    // The rayo, the báculo always in the paw ahead of her: beside her, up high, and aiming with her feet apart.
+    mage: { rate: 3, frames: [0, 1, 0, -1].map((sway, i) => plain([[10, 24], [34, 20]], stand, { sway, blink: i === 3 })) },
+    'mage-up': { rate: 8, frames: [0, 1].map((i) => plain([[8, 15 + i], [35, 8]], [[14, 29], [29, 29]], { sway: 2 - i * 3 })) },
+    'mage-aim': { rate: 12, frames: [0, 1].map((i) => plain([[9, 23 + i], [37, 16]], [[11, 29], [30, 29]], { sway: 3 - i * 2 })) },
+  };
+}
+
+export const PANDA_SHOW: Record<string, Anim> = Object.fromEntries(
+  [false, true].flatMap((alas) => Object.entries(showPoses(alas)).map(([name, anim]) => [`panda-${name}${alas ? '-alas' : ''}`, anim])),
 );
 
 // The three scratches of a Golpe de gatito, 14x20.

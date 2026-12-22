@@ -1,4 +1,6 @@
-// The objects of the Secretos. No Phaser here.
+import { outlined } from './outline';
+
+// The objects of the Secretos and of their Shows. No Phaser here.
 export const PALETTE: Record<string, number> = {
   K: 0x1c1c22,
   W: 0xffffff,
@@ -7,6 +9,11 @@ export const PALETTE: Record<string, number> = {
   M: 0x8a5a36, // gourd
   m: 0x5e3c24,
   S: 0xc9c9d6, // bombilla
+  V: 0x6b3d8f, // wizard's hat
+  v: 0x4b2a63,
+  Y: 0xf2c53d,
+  R: 0xff7a9a, // orb of the Báculo
+  r: 0xff3b6b,
 };
 
 export const LENTES = [
@@ -34,3 +41,55 @@ export const MATE = [
   '..KmmmmmmK..',
   '...KKKKKK...',
 ];
+
+// The wizard's staff: an orb held by golden claws.
+export const BACULO = [
+  '...KKKKK...',
+  '..KRRRRrK..',
+  '.KRWWRRRrK.',
+  '.KRWRRRRrK.',
+  'YKRRRRRRrKY',
+  'YKRRRRRrrKY',
+  'YYKrRRrrKYY',
+  '.YYKKKKKYY.',
+  '..YYYYYYY..',
+  '...KYYYK...',
+  '....KYK....',
+  ...Array.from({ length: 21 }, (_, y) => (y === 9 || y === 13 ? '...KYYYK...' : y > 9 && y < 13 ? '...KmmmK...' : y % 7 === 3 ? '...KMmK....' : '....KMmK...')),
+  '....KKKK...',
+];
+
+// The wizard's hat, its tip bent backwards.
+export const GORRO = [
+  '...KKKK...............',
+  '..KVVVVKK.............',
+  '..KVKKVVVKK...........',
+  '...K..KVVVVK..........',
+  '.......KVVVVK.........',
+  '.......KVVVVVK........',
+  '......KVVVYVVK........',
+  '......KVVYYYVVK.......',
+  '......KVVVYVVvK.......',
+  '.....KVVVVVVVVvK......',
+  '.....KVVVVVVVYvK......',
+  '....KVVVVVVVVVVvK.....',
+  '....KYYYYYYYYYYYYK....',
+  '.KKKKYYYYYYYYYYYYKKKK.',
+  'KVVVVVVVVVVVVVVVVVVvvK',
+  '.KKKvvvvvvvvvvvvvvKKK.',
+  '....KKKKKKKKKKKKKK....',
+];
+
+// White, to be tinted.
+export const ESTRELLA = ['...W...', '...W...', '..WWW..', 'WWWWWWW', '..WWW..', '...W...', '...W...'];
+export const NOTA = ['...WWWWW', '...WWWWW', '...W...W', '...W...W', '...W...W', '.WWW.WWW', 'WWWWWWWW', '.WW..WW.'];
+
+// The mirror ball, turning.
+export const BOLA = [0, 1, 2].map((turn) =>
+  outlined(26, 26, (x, y) => {
+    const [dx, dy] = [x - 12.5, y - 12.5];
+    if (Math.hypot(dx, dy) > 11.5) return '.';
+    if (y % 4 === 0 || (x + turn) % 4 === 0) return 'K';
+    return ['S', 'W', 'S', 'R', 'S', 'Y'][(Math.floor((x + turn) / 4) + Math.floor(y / 4) * 2) % 6];
+  }),
+);
