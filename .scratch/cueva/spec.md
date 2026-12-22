@@ -14,7 +14,7 @@ Un cuarto y último nivel, la Cueva: oscuro, con vegetación oscura y sin pájar
 |---|---|---|
 | 1 | Túnel horizontal | Topos, Niños, Liebres, Murciélagos y Pinchos |
 | 2 | Trepada vertical | Salientes, Murciélagos, Pinchos y el Burbujero |
-| 3 | Túnel y una segunda trepada corta | Fugas de gas y lo anterior |
+| 3 | Túnel y una segunda trepada, sobre plataformas que se mueven | Fugas de gas, Plataformas móviles y lo anterior |
 
 ## User Stories
 
@@ -41,6 +41,7 @@ Un cuarto y último nivel, la Cueva: oscuro, con vegetación oscura y sin pájar
 16. Como jugador, quiero que caer en un Pozo cueste un Corazón y me devuelva a un Punto de control cercano, a su altura.
 17. Como jugador sin Corazones, quiero volver a la última Caja.
 18. Como jugador, quiero ver venir los peligros de arriba antes de estar encima.
+50. Como jugador, quiero que en la trepada del Sector 3 haya plataformas que se muevan, para que trepar ahí sea distinto.
 
 ### Fuga de gas
 
@@ -102,7 +103,7 @@ Un cuarto y último nivel, la Cueva: oscuro, con vegetación oscura y sin pájar
 - **Depende de Jefes finales:** el Perro es un cuarto Jefe sobre el mismo esqueleto de pelea; solo aporta sus ataques y su momento vulnerable. La Cueva se implementa cuando ese spec esté en `main`.
 - **Altura del nivel:** hoy un nivel mide una pantalla de alto. Los datos del nivel pasan a poder ser más altos, y la cámara sigue a Panda también en vertical. Un Pozo sigue siendo caer por debajo del nivel. Los otros tres niveles no cambian.
 - **Trepadas:** el nivel sigue yendo de izquierda a derecha; cada trepada sube y después el recorrido continúa arriba o vuelve a bajar. No hay un modo de juego distinto, ni botones nuevos, ni agarrarse de las paredes: se trepa saltando entre apoyos, con la física actual.
-- **Apoyos:** son los Salientes que ya existen, con dibujo de cueva.
+- **Apoyos:** son los Salientes y, en la trepada del Sector 3, las Plataformas móviles que ya existen, con dibujo de cueva.
 - **Reglas sin Phaser:** el ciclo de la Fuga de gas, el ciclo del Topo, la picada del Murciélago y las Fases del Perro son reglas o funciones puras del tiempo, como el Fogón, la Trucha y la Liebre. La escena informa y dibuja.
 - **Daño:** el del juego. Fuga de gas y Pinchos se comportan como Obstáculos; Topo y Murciélago como Enemigos.
 - **Secreto:** el Burbujero es un Show más, junto al baile, el parkour y el rayo láser.

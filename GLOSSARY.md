@@ -167,7 +167,7 @@ Apoyos encadenados por los que se trepa, como los que llevan a pasar un Derrumbe
 El lago o el río; caer en ella es como caer en un Pozo.
 
 **Plataforma móvil**:
-Un apoyo que se mueve sobre el Agua: el kayak, la tabla de muelle y el tronco flotante.
+Un apoyo que se mueve: el kayak, la tabla de muelle y el tronco flotante sobre el Agua, y la losa colgante en la Cueva.
 
 **Roca**:
 Un apoyo quieto sobre el Agua, para trepar entre troncos; solo es sólido desde arriba.

@@ -4,7 +4,7 @@ Status: aprobado por el usuario el 2026-12-22.
 
 Ticket: `issues/01-diseno-del-nivel.md`. Dibujo del nivel completo, a escala: `mapa.svg` (se abre en el navegador).
 
-**En una línea:** se entra por un túnel, se trepa casi hasta la superficie, se cruza un tramo de gas, se trepa otra vez y se baja en cinco caídas hasta la guarida del Perro.
+**En una línea:** se entra por un túnel, se trepa casi hasta la superficie, se cruza un tramo de gas, se trepa otra vez, ahora sobre plataformas que se mueven, y se baja en cinco caídas hasta la guarida del Perro.
 
 Las distancias salen de un prototipo que verifica las cuentas sin Alas: cada salto, cada Pozo, qué hay abajo si Panda se cae, qué se ve desde cada apoyo y que ningún Punto de control quede pegado a un peligro. Eso prueba que se puede subir, no que se sienta bien: falta jugarlo.
 
@@ -14,11 +14,11 @@ Las distancias salen de un prototipo que verifica las cuentas sin Alas: cada sal
 |---|---|---|
 | Ancho | 29.760 px | 32.560 px |
 | Alto | 2.500 px, unas 4 pantallas y media (de y 540 a y −1.960) | 540 px |
-| Recorrido sin parar, con el zigzag de las trepadas | 132 s | 124 s |
-| Altura trepada en Salientes | 2.660 px (420 + 1.260 + 420 + 560) | – |
+| Recorrido sin parar, con el zigzag de las trepadas | 134 s | 124 s |
+| Altura trepada | 3.270 px (420 + 1.260 + 420 + 1.170) | – |
 | Amenazas | **77** | 66 |
 | Churros | 4: uno en el Sector 1, dos en el 2, uno en el 3 | 5 |
-| Atunes | unos 100 | 78 |
+| Atunes | unos 110 | 78 |
 
 La `y` crece hacia abajo, como hoy: 470 es el suelo más bajo, 0 el borde de arriba de los otros niveles, y lo que está más arriba es negativo.
 
@@ -29,7 +29,7 @@ La `y` crece hacia abajo, como hoy: 470 es el suelo más bajo, 0 el borde de arr
 | La garganta | 2 | 420 | 470 → 50 | 3 |
 | La chimenea | 2 | 1.260 | 50 → −1.210 | 12, todos necesarios, más la repisa del Burbujero |
 | El pozo negro | 2 | 420 | −1.210 → −1.630 | 4 |
-| La caldera | 3 | 560 | −510 → −1.070 | 5 |
+| La caldera | 3 | 1.170 | −160 → −1.330 | 10, todos necesarios: 5 fijos y **5 que se mueven** |
 
 La Arena está en el suelo de siempre (y 470), así el Perro pelea en la misma pantalla que los otros Jefes.
 
@@ -68,19 +68,19 @@ Los saltos se dan como "sube / hueco". El máximo que acepta el control es subir
 | 15. El primer silbido | 18.200–19.300 | Conocer la Fuga de gas | Llano a −930 | Una Fuga en el piso, sola y sin Pozos; bastante después, un Topo bajo Pinchos | 3 Atunes |
 | 16. Tres caños | 19.300–20.700 | Techo, pared y piso | −930, Escalón a −1.000 | Fuga en el techo, Fuga que sale del Escalón y Fuga en el piso, de a una; Pinchos entre las dos primeras | 3 Atunes. Punto en 20.650 |
 | 17. Fuego sobre el vacío | 20.700–22.600 | Saltar a tiempo | −1.000, −930, −860. Pozos de 150, 180 y 180 | Fuga sobre el primer Pozo y sobre el tercero; otra en la primera columna; Topo y Murciélago | 3 Atunes. Puntos en 21.720 y 22.300 |
-| 18. La laguna de hongos | 22.600–23.500 | **Respiro** y desvío | −720, −510. Un Saliente: sube 105 | Ninguno | 5 Atunes y el **Churro**. Punto en 23.400 |
-| 19. La caldera | 23.500–24.300 | Trepar al ritmo del fuego | 6 saltos: suben 90 a 95, huecos de 0 a 110 | Una Fuga de pared en D1, D3 y D5; Pinchos; un Murciélago | 5 Atunes |
-| 20. Todo junto | 24.300–26.800 | El examen | Llano a −1.070, un Pozo de 150 | Topos, Niño bajo Pinchos, Liebre, Fuga, Pozo, dos Murciélagos y otro Niño | 2 Atunes. Puntos en 24.480 y 25.850 |
-| 21. La gran bajada | 26.800–28.000 | **Respiro**: cinco caídas | Caen 350, 280, 280, 350 y 280 | Ninguno: una fila de Atunes marca cada caída | 10 Atunes |
+| 18. La laguna de hongos | 22.600–23.500 | **Respiro** y desvío | −720, −440, −160. Un Saliente: sube 105 | Ninguno | 5 Atunes y el **Churro**. Punto en 23.400 |
+| 19. La caldera | 23.500–24.300 | **Trepar sobre plataformas que se mueven**, entre fuego | 11 saltos: suben 90, huecos de hasta 110 en el momento justo | Una Fuga de pared en D1, D3 y D7; Pinchos; un Murciélago | 10 Atunes |
+| 20. Todo junto | 24.300–26.800 | El examen | Llano a −1.330, un Pozo de 150 | Topos, Niño bajo Pinchos, Liebre, Fuga, Pozo, dos Murciélagos y otro Niño | 2 Atunes. Puntos en 24.480 y 25.850 |
+| 21. La gran bajada | 26.800–28.000 | **Respiro**: cinco caídas | Caen 360 cada una | Ninguno: una fila de Atunes marca cada caída | 10 Atunes |
 | 22. La antesala | 28.000–28.550 | Calma antes del Jefe | Llano a 470 | Ninguno | **Caja 3** en 28.500 |
 | Arena y Camita | 28.550–29.760 | El Perro | Llano a 470 | El Jefe | La Camita, en 29.580 |
 
 ## 3. Las trepadas
 
 Cada carácter son 20 px de ancho y 35 de alto. A la izquierda, la `y`; a la derecha, cada apoyo con su altura.
-`=` Saliente · `#` roca · `>` `<` Pinchos de pared · `M` Murciélago · `«` `»` Fuga prendida · `C` Churro · `B` Burbujero · `.` Pozo
+`=` Saliente · `~` plataforma móvil, en una punta de su recorrido · `#` roca · `>` `<` Pinchos de pared · `M` Murciélago · `«` `»` Fuga prendida · `C` Churro · `B` Burbujero · `.` Pozo
 
-**Qué se ve:** con Panda parada, la cámara muestra 330 px por encima de su apoyo y 210 por debajo. Los saltos suben entre 84 y 105, así que siempre se ven los próximos tres apoyos.
+**Qué se ve:** con Panda parada, la cámara muestra 330 px por encima de su apoyo y 210 por debajo. Los saltos suben entre 84 y 105, así que se ven los próximos tres apoyos.
 
 ### La garganta
 
@@ -213,41 +213,69 @@ Es el único lugar en el que caerse de una trepada cuesta un Corazón. C1 ataja 
 ### La caldera
 
 ```text
- -1262 ###
- -1227 ###
- -1192 ###
- -1157 ###
- -1122 ###
- -1087 ###
- -1052 ###                                        #####
- -1017 ###                                 «««««««#####
-  -982 ###                                ========#####  D5 (-980)
-  -947 ###                                        #####
-  -912 ###                                        #####
-  -877 ###                  ============         <#####  D4 (-890)
-  -842 ###                                       <#####
-  -807 ###»»»»»»»=====                           <#####  D3 (-795)
-  -772 ###                                       <#####
-  -737 ###                                        #####
-  -702 ###>                 ========              #####  D2 (-700)
-  -667    >                                       #####
-  -632    >                                «««««««#####
-  -597                                    ========#####  D1 (-605)
-  -562                                            #####
-  -527                                            #####
-  -492 ################################################
-  -457 ################################################
+ -1522 ###
+ -1487 ###
+ -1452 ###
+ -1417 ###
+ -1382 ###
+ -1347 ###
+ -1312 ###                                        #####
+ -1277 ###                                        #####
+ -1242 ###                     ~~~~~~             #####  D10 (-1240)
+ -1207 ###                                        #####
+ -1172 ###                                        #####
+ -1137 ###   ~~~~~~                               #####  D9 (-1150)
+ -1102 ###                                        #####
+ -1067 ###                     =======            #####  D8 (-1060)
+ -1032 ###                                        #####
+  -997 ###                                 «««««««#####
+  -962 ###                                  ======#####  D7 (-970)
+  -927 ###                                       <#####
+  -892 ###                  ~~~~~~               <#####  D6 (-880)
+  -857 ###                                       <#####
+  -822 ###                                       <#####
+  -787 ###===============================         #####  D5 (-790)
+  -752 ###                                        #####
+  -717 ###>                                       #####
+  -682 ###>                                       #####
+  -647 ###>                                       #####
+  -612 ###>                                       #####
+  -577 ###                                        #####
+  -542 ###                                        #####
+  -507 ###                          ~~~~~         #####  D4 (-520)
+  -472 ###                                 «««««««#####
+  -437 ###                         ===============#####  D3 (-430)
+  -402 ###                                        #####
+  -367 ###                                        #####
+  -332                ~~~~~                       #####  D2 (-340)
+  -297    »»»»»»»                                 #####
+  -262    ======                                  #####  D1 (-250)
+  -227                                            #####
+  -192                                            #####
+  -157 ################################################
+  -122 ################################################
+   -87 ################################################
 ```
 
 | Parada en | Se ve hasta | Entra en pantalla |
 |---|---|---|
-| Piso (−510) | −840 | D1, D2, D3 y las Fugas de D1 y D3 |
-| D2 (−700) | −1.030 | D3, D4, D5 y las tres Fugas |
-| D4 (−890) | −1.220 | D5 con su Fuga y la salida |
+| Piso (−160) | −490 | D1 con su Fuga, D2 y D3: la primera plataforma que se mueve se estudia desde el suelo |
+| D3 (−430) | −760 | La Fuga de la derecha y D4, que sube y baja |
+| D5 (−790) | −1.120 | **Descanso**, de 620 px. Se ven D6, D7 con su Fuga y D8 |
+| D8 (−1.060) | −1.390 | D9, D10 y la salida: el último cruce entero antes de intentarlo |
 
-- **Se espera en el centro y se pasa por los costados.** El piso, D2 y D4 nunca se queman; D1, D3 y D5, sí.
-- Las tres Fugas van con el mismo ritmo, corridas un tercio de ciclo, para que esperar una no obligue a esperar las tres.
-- No hay Pozo: la peor caída es de 380 px.
+| Plataforma | Cómo se mueve | Para qué |
+|---|---|---|
+| D2 | De costado, 140 px | Aprender: se sube en el piso y lleva hasta D3 |
+| D4 | Ascensor, 180 px | No hay otra forma de llegar a D5 |
+| D6 | De costado, 170 px | Llevar hasta D7, donde espera el fuego |
+| D9 y D10 | De costado, 160 y 210 px, **en sentidos opuestos** | El cruce final: se salta cuando se acercan |
+
+- Todas van y vuelven en 5 segundos, frenando en las puntas. Se ven celestes en `mapa.svg`, con su recorrido.
+- **Los 10 apoyos son necesarios**, como en la chimenea: cada uno está al menos 90 px más arriba que el anterior y un salto sube 137.
+- El momento para saltar más corto es el de D9 a D10: dura 1,1 s y se repite en cada vuelta.
+- Las tres Fugas dejan siempre un lugar seguro donde esperar: el piso, la mitad izquierda de D3 y D6. Van corridas un tercio de ciclo.
+- No hay Pozo. D5 ataja casi toda la segunda mitad; la peor caída es de 450 px.
 
 ## 4. La dificultad
 
@@ -265,7 +293,7 @@ Es el único lugar en el que caerse de una trepada cuesta un Corazón. C1 ataja 
 | 14–16 | Bajada con golpes; después el gas solo, y de a uno |
 | 17 | Gas sobre Pozos |
 | **18** | **Respiro** |
-| 19–20 | Trepar con fuego y el examen final: el pico del nivel |
+| 19–20 | Trepar con fuego sobre plataformas móviles y el examen final: el pico del nivel |
 | **21–22** | **Respiro** antes del Perro |
 
 Termina por encima de la Noche: 77 amenazas contra 66, en un nivel más corto, y con el último pico combinando seis peligros distintos. La comprobación que ya existe pide 10 más que el nivel anterior: 77 pasa por una. Recién se puede cumplir cuando estén también el Topo y el Murciélago (tickets 05 y 06).
@@ -276,9 +304,10 @@ Termina por encima de la Noche: 77 amenazas contra 66, en un nivel más corto, y
 2. **La cámara no rebota con cada salto.** Apunta al último apoyo pisado y solo sigue a Panda en el aire si cae por debajo de él o sube más de un salto, por ejemplo con las Alas. En la Arena queda fija.
 3. **Pozos de altura.** El spec dice que un Pozo es caer por debajo del nivel. Desde y −1.210 eso son más de un segundo y medio mirando roca. Propongo que cuente al caer 400 px por debajo del borde: tres cuartos de segundo. En los otros niveles no cambia nada.
 4. **Los Puntos de control siguen siendo una x,** cada uno a la altura de su suelo. Alcanza porque ninguna trepada con Pozo tiene uno adentro.
-5. **Dónde van las Cajas.** La misma regla de los otros niveles: el Punto de control más cercano a cada tercio, pero midiendo el recorrido real, con el zigzag de las trepadas. Coincide con donde termina cada Sector.
+5. **Dónde van las Cajas.** Los otros niveles las ponen en los tercios del ancho. Acá van donde termina cada Sector, que en el recorrido real es el 30 % y el 62 %. La regla de los otros niveles no se toca.
 6. **Duración mínima.** Se mide sobre el recorrido, contando el zigzag de las trepadas. En los otros niveles da lo mismo que hoy.
-7. **Fuga de gas:** fuego de 140 px de largo y 36 de ancho. Punto de partida: 2 s apagada, 1 s de silbido y 1,5 s de fuego.
+7. **Plataformas móviles:** son las que ya existen sobre el Agua, con dibujo de cueva: losas que cuelgan de cadenas. Es el mismo movimiento; cambia que acá se espera el momento justo, mientras que sobre el Agua se llega siempre.
+8. **Fuga de gas:** fuego de 140 px de largo y 36 de ancho. Punto de partida: 2 s apagada, 1 s de silbido y 1,5 s de fuego.
 
 ## 6. Celular (844 × 390)
 
@@ -290,13 +319,14 @@ El juego se ve a 693 × 390. Los botones tapan, en medidas del juego, las dos es
 
 ## Anexo: datos
 
-Salientes: nombre, x, y, ancho. Pozos: x, ancho (el último es el pozo negro). Fugas: x, y de la boca y de dónde sale. Pinchos: x desde, x hasta, y desde, y hasta. Murciélagos: x, y de donde cuelgan. Los Atunes se ubican al programar cada Sector, con las cantidades de la sección 2.
+Salientes: nombre, x, y, ancho. Plataformas móviles: nombre, x, y, ancho, cuánto se mueve de costado, cuánto en alto y en qué punto de la vuelta arranca (0,5 es la otra punta). Pozos: x, ancho (el último es el pozo negro). Fugas: x, y de la boca y de dónde sale. Pinchos: x desde, x hasta, y desde, y hasta. Murciélagos: x, y de donde cuelgan. Los Atunes se ubican al programar cada Sector, con las cantidades de la sección 2.
 
 ```js
-suelo: [[0,470],[2250,400],[3940,330],[4520,400],[5700,260],[6300,330],[7300,400],[8670,470],[11860,50],[13760,-1210],[15800,-1630],[16700,-1420],[17050,-1210],[17450,-930],[20100,-1000],[21630,-930],[22180,-860],[22600,-720],[23000,-510],[24300,-1070],[26800,-720],[27100,-440],[27400,-160],[27700,190],[28000,470]]
-techo: [[0,150],[1700,300],[2100,120],[2640,230],[2900,60],[4150,120],[4230,30],[5300,-60],[6400,-200],[7300,120],[9300,300],[9700,150],[11000,-300],[11860,-280],[12760,-1530],[13760,-1530],[14350,-1380],[14650,-1530],[15000,-1960],[16700,-1840],[17120,-1390],[17280,-1640],[17450,-1250],[18980,-1110],[19220,-1250],[19480,-1110],[19960,-1300],[20800,-1280],[22600,-1200],[23500,-1400],[24300,-1400],[25000,-1240],[25300,-1400],[26800,-1400],[27100,-1050],[27400,-770],[27700,-490],[28000,-140]]
+suelo: [[0,470],[2250,400],[3940,330],[4520,400],[5700,260],[6300,330],[7300,400],[8670,470],[11860,50],[13760,-1210],[15800,-1630],[16700,-1420],[17050,-1210],[17450,-930],[20100,-1000],[21630,-930],[22180,-860],[22600,-720],[23000,-440],[23250,-160],[24300,-1330],[26800,-970],[27100,-610],[27400,-250],[27700,110],[28000,470]]
+techo: [[0,150],[1700,300],[2100,120],[2640,230],[2900,60],[4150,120],[4230,30],[5300,-60],[6400,-200],[7300,120],[9300,300],[9700,150],[11000,-300],[11860,-280],[12760,-1530],[13760,-1530],[14350,-1380],[14650,-1530],[15000,-1960],[16700,-1840],[17120,-1390],[17280,-1640],[17450,-1250],[18980,-1110],[19220,-1250],[19480,-1110],[19960,-1300],[20800,-1280],[22600,-1200],[23500,-1660],[24300,-1660],[25000,-1500],[25300,-1660],[26800,-1660],[27100,-1300],[27400,-940],[27700,-580],[28000,-220]]
 pozos: [[3250,150],[3800,140],[4340,180],[8500,170],[20900,150],[21450,180],[22000,180],[26200,150],[15180,620]]
-salientes: [["pared",5450,330,160],["jardín 1",6450,225,160],["jardín 2",6720,120,180],["laguna",22750,-825,160],["A1",11510,365,180],["A2",11230,260,200],["A3",11540,155,200],["B1",12840,-47,180],["B2",13060,-144,180],["B3",13360,-241,220],["B4",13620,-338,140],["B5",12900,-435,610],["B6",13620,-532,140],["B7",13310,-629,280],["B8",13000,-726,200],["B9",12760,-823,140],["B10",13010,-920,320],["B11",13440,-1017,140],["B12",13620,-1114,140],["Bx",12760,-1017,130],["C1",15280,-1294,140],["C2",15530,-1378,140],["C3",15290,-1462,140],["C4",15540,-1546,150],["D1",24140,-605,160],["D2",23860,-700,170],["D3",23580,-795,170],["D4",23860,-890,235],["D5",24140,-980,160]]
+salientes: [["pared",5450,330,160],["jardín 1",6450,225,160],["jardín 2",6720,120,180],["laguna",22750,-825,160],["A1",11510,365,180],["A2",11230,260,200],["A3",11540,155,200],["B1",12840,-47,180],["B2",13060,-144,180],["B3",13360,-241,220],["B4",13620,-338,140],["B5",12900,-435,610],["B6",13620,-532,140],["B7",13310,-629,280],["B8",13000,-726,200],["B9",12760,-823,140],["B10",13010,-920,320],["B11",13440,-1017,140],["B12",13620,-1114,140],["Bx",12760,-1017,130],["C1",15280,-1294,140],["C2",15530,-1378,140],["C3",15290,-1462,140],["C4",15540,-1546,150],["D1",23500,-250,120],["D3",23990,-430,310],["D5",23500,-790,620],["D7",24170,-970,130],["D8",23920,-1060,140]]
+plataformasMoviles: [["D2",23730,-340,110,140,0,0],["D4",24010,-520,120,0,-180,0],["D6",23860,-880,120,170,0,0],["D9",23560,-1150,120,160,0,0.5],["D10",23920,-1240,120,210,0,0]]
 puntosDeControl: [3050,3590,4660,5400,6250,7150,8370,10700,12050,13900,14850,15980,18000,20650,21720,22300,23400,24480,25850,28500]
 cajas: [10700,18000,28500]
 churros: [[6810,-20],[12960,-570],[15360,-1600],[22830,-965]]
@@ -304,9 +334,9 @@ burbujero: [12815,-1067]
 topos: [800,1900,2380,4180,6050,8120,8950,9820,16950,17200,19100,21880,24850,25460]
 ninos: [[4900,5250],[10250,10420],[12300,12500],[17680,17820],[24950,25150],[26480,26640]]
 liebres: [10050,14680,25700]
-murcielagos: [[7650,120],[8180,120],[11620,-300],[13450,-411],[13100,-896],[12960,-1530],[17320,-1640],[15460,-1960],[21540,-1280],[23700,-1400],[24700,-1400],[26275,-1400]]
-fugas: [[18750,-930,"piso"],[19600,-1110,"techo"],[20100,-965,"pared<"],[20420,-1000,"piso"],[20975,-1150,"techo"],[21250,-1000,"piso"],[22090,-1080,"techo"],[24300,-640,"pared<"],[23500,-825,"pared>"],[24300,-1010,"pared<"],[26010,-1070,"piso"]]
-pinchos: [[1720,2080,300,320,"techo"],[2660,2880,230,250,"techo"],[4160,4225,120,150,"techo"],[5680,5700,345,395,"pared"],[9320,9680,300,320,"techo"],[11000,11020,60,230,"pared"],[11840,11860,190,330,"pared"],[12760,12780,-250,-90,"pared"],[13740,13760,-500,-420,"pared"],[13740,13760,-720,-620,"pared"],[12760,12780,-780,-560,"pared"],[13740,13760,-1080,-1000,"pared"],[12760,12780,-985,-900,"pared"],[14370,14630,-1380,-1360,"techo"],[15780,15800,-1520,-1380,"pared"],[15000,15020,-1580,-1410,"pared"],[17130,17270,-1390,-1370,"techo"],[18990,19210,-1110,-1090,"techo"],[19760,19940,-1110,-1090,"techo"],[23500,23520,-720,-600,"pared"],[24280,24300,-880,-740,"pared"],[25020,25280,-1240,-1220,"techo"]]
+murcielagos: [[7650,120],[8180,120],[11620,-300],[13450,-411],[13100,-896],[12960,-1530],[17320,-1640],[15460,-1960],[21540,-1280],[23700,-1660],[24700,-1660],[26275,-1660]]
+fugas: [[18750,-930,"piso"],[19600,-1110,"techo"],[20100,-965,"pared<"],[20420,-1000,"piso"],[20975,-1150,"techo"],[21250,-1000,"piso"],[22090,-1080,"techo"],[23500,-285,"pared>"],[24300,-465,"pared<"],[24300,-1005,"pared<"],[26010,-1330,"piso"]]
+pinchos: [[1720,2080,300,320,"techo"],[2660,2880,230,250,"techo"],[4160,4225,120,150,"techo"],[5680,5700,345,395,"pared"],[9320,9680,300,320,"techo"],[11000,11020,60,230,"pared"],[11840,11860,190,330,"pared"],[12760,12780,-250,-90,"pared"],[13740,13760,-500,-420,"pared"],[13740,13760,-720,-620,"pared"],[12760,12780,-780,-560,"pared"],[13740,13760,-1080,-1000,"pared"],[12760,12780,-985,-900,"pared"],[14370,14630,-1380,-1360,"techo"],[15780,15800,-1520,-1380,"pared"],[15000,15020,-1580,-1410,"pared"],[17130,17270,-1390,-1370,"techo"],[18990,19210,-1110,-1090,"techo"],[19760,19940,-1110,-1090,"techo"],[23500,23520,-720,-580,"pared"],[24280,24300,-930,-820,"pared"],[25020,25280,-1500,-1480,"techo"]]
 arena: 28550
 width: 29760
 ```
