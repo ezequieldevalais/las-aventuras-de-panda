@@ -246,24 +246,50 @@ function bushes(p: Pixels, rnd: Rnd, { bush, lupin: petals, amancay }: Paisaje) 
   }
 }
 
+// How far the grass sticks up over the path. Drawing only: the solid stays flat at GROUND_Y.
+const TUFT = 8;
+
 // The dirt camino over each stretch of ground, leaving the Pozos open.
 function path(level: LevelScene, tint: number) {
   const height = HEIGHT - GROUND_Y;
   level.layout.ground.forEach(({ fromX, toX }) => {
     const width = toX - fromX;
-    sprite(level, `camino-${width}`, fromX, GROUND_Y, width, height, (p) => {
-      p.rect(0, 0, width, height, 0x8a5a36);
-      p.rect(0, 0, width, 22, 0xd3ad7b);
-      p.rect(0, 0, width, 2, 0x9c7648);
-      p.rect(0, 22, width, 2, 0x9c7648);
-      p.rect(0, 24, width, 4, 0x74482a);
-      // Stops short of the ends, so nothing wraps around into the other side.
-      for (let x = 20; x < width - 14; x += 47) {
-        const y = 6 + (x % 3) * 4;
-        p.rect(x - 4, y, 8, 4, 0xb58e5e);
-        p.rect(x - 2, y - 2, 4, 2, 0xe4c596);
-        p.rect(x - 10, 34 + (x % 5) * 6, 6, 4, 0x74482a);
-        p.rect(x + 12, 40 + (x % 4) * 6, 4, 2, 0xa06d45);
+    sprite(level, `camino-${width}`, fromX, GROUND_Y - TUFT, width, height + TUFT, (p) => {
+      const rnd = new Phaser.Math.RandomDataGenerator([`camino-${width}`]);
+      p.rect(0, TUFT, width, height, 0x8a5a36);
+      // The trodden earth, with a ragged lower edge.
+      for (let x = 0; x < width; ) {
+        const w = Math.min(rnd.between(3, 10) * 2, width - x);
+        const depth = rnd.between(9, 14) * 2;
+        p.rect(x, TUFT, w, depth, 0xd3ad7b);
+        p.rect(x, TUFT + depth, w, 2, 0x9c7648);
+        p.rect(x, TUFT + depth + 2, w, 4, 0x74482a);
+        x += w;
+      }
+      p.rect(0, TUFT, width, 2, 0x9c7648);
+      // Everything below stops short of the ends, so nothing wraps around into the other side.
+      for (let x = 14; x < width - 40; x += rnd.between(26, 60)) {
+        // A loose stone, half sunk or lying on top.
+        const y = TUFT + rnd.pick([-2, 4, 10, 16]);
+        p.rect(x, y, 8, 4, 0xb58e5e);
+        p.rect(x + 2, y - 2, 4, 2, 0xe4c596);
+        p.rect(x, y + 4, 8, 2, 0x74482a);
+        p.rect(x + rnd.between(8, 24), TUFT + rnd.between(36, 62), rnd.pick([4, 6]), 4, rnd.pick([0x74482a, 0xa06d45]));
+      }
+      for (let x = 20; x < width - 40; x += rnd.between(70, 170)) {
+        // A root, forked.
+        const y = TUFT + rnd.between(30, 40);
+        const bend = x + rnd.between(8, 20);
+        p.line(x, y, bend, y + 10, 0x4a2f1e);
+        p.line(bend, y + 10, bend + rnd.between(-6, 14), y + rnd.between(20, 28), 0x4a2f1e);
+        p.line(bend, y + 10, bend + 12, y + 12, 0x4a2f1e);
+      }
+      for (let x = 6; x < width - 16; x += rnd.between(18, 70)) {
+        // A tuft of grass, low enough not to pass for a Planta con espinas.
+        for (let dx = 0; dx < rnd.between(3, 5) * 2; dx += 2) {
+          const h = rnd.between(2, 5) * 2;
+          p.rect(x + dx, TUFT + 2 - h, 2, h, rnd.pick([0x3f7236, 0x5f9e4a, 0x7cba5e]));
+        }
       }
     })
       .setDepth(1)
@@ -271,19 +297,41 @@ function path(level: LevelScene, tint: number) {
   });
 }
 
-// A Pozo: broken earth walls and darkness below.
+// A Pozo: broken banks with hanging roots and grass, and darkness below.
 function pozos(level: LevelScene, tint: number) {
   const height = HEIGHT - GROUND_Y;
   level.layout.pozos.forEach(({ x: left, width }) => {
-    sprite(level, `pozo-${width}`, left, GROUND_Y, width, height, (p) => {
-      p.rect(0, 0, width, height, 0x2b2430);
-      p.rect(0, 52, width, height - 52, 0x1c1822);
-      for (let x = 0; x < width; x += 4) p.rect(x, 50, 2, 2, 0x1c1822);
-      for (let y = 0; y < height; y += 2) {
-        const jag = [8, 10, 8, 6, 4, 6, 8][(y / 2) % 7] - Math.floor(y / 20) * 2;
-        for (const [edge, side] of [[0, 1], [width, -1]]) {
-          p.rect(side > 0 ? edge : edge - jag, y, jag, 2, y < 22 ? 0x9c7648 : 0x5e3c24);
-          p.rect(side > 0 ? edge + jag : edge - jag - 2, y, 2, 2, 0x3f2a22);
+    const key = `pozo-${left}-${width}`;
+    sprite(level, key, left, GROUND_Y - TUFT, width, height + TUFT, (p) => {
+      const rnd = new Phaser.Math.RandomDataGenerator([key]);
+      p.rect(0, TUFT, width, height, 0x2b2430);
+      p.rect(0, TUFT + 52, width, height - 52, 0x1c1822);
+      for (let x = 0; x < width; x += 4) p.rect(x, TUFT + 50, 2, 2, 0x1c1822);
+      for (const side of [1, -1]) {
+        // A rect `d` away from this bank, towards the middle of the Pozo.
+        const bank = (d: number, y: number, w: number, h: number, color: number) =>
+          p.rect(side > 0 ? d : width - d - w, TUFT + y, w, h, color);
+        const at = (d: number) => (side > 0 ? d : width - d);
+        // Never further in than 14, or Panda would seem to fall through earth.
+        let jag = 10;
+        for (let y = 0; y < height; y += 4) {
+          jag = Phaser.Math.Clamp(jag + rnd.pick([-6, -4, 4, 6]), 4, 14);
+          const w = Math.max(2, jag - Math.floor(y / 24) * 2);
+          bank(0, y, w, 4, y < 22 ? 0x9c7648 : 0x5e3c24);
+          // Pale near the top, so the edge of the Pozo shows at night.
+          if (y < 36) bank(w, y, 4, 4, 0xfff0c8);
+          else bank(w, y, 2, 4, 0x3f2a22);
+        }
+        for (const y of [rnd.between(10, 22), rnd.between(28, 44)]) {
+          const d = rnd.between(14, 24);
+          p.line(at(4), TUFT + y, at(d), TUFT + y + rnd.between(2, 8), 0xb58e5e);
+          p.line(at(d), TUFT + y + 6, at(d + rnd.between(-4, 4)), TUFT + y + rnd.between(14, 24), 0xb58e5e);
+        }
+        // Grass leaning out over the edge.
+        bank(0, -2, 12, 4, 0x5f9e4a);
+        for (let d = 0; d < 16; d += 2) {
+          const h = rnd.between(2, 4) * 2;
+          bank(d, d < 8 ? -h : 0, 2, d < 8 ? h : h + 2, rnd.pick([0x5f9e4a, 0x7cba5e]));
         }
       }
     })
