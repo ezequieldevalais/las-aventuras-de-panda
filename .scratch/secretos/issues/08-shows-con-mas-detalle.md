@@ -6,14 +6,14 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 Spec: `../spec.md` (en la Noche, este ticket reemplaza a los Lentes)
 
-- [ ] Baile, parkour y rayo con mucho más detalle en poses y efectos
-- [ ] En la Noche el Secreto se ve como un báculo de mago
-- [ ] Panda se pone un sombrero de mago y el rayo sale del báculo
-- [ ] El rayo sigue grande, se afina con la distancia, tiene partículas y rompe la Montaña
-- [ ] Siguen durando 10 s, con la Pausa que los congela, y terminan donde empezaron
-- [ ] Spec y `GLOSSARY.md` actualizados (Lentes queda solo en el Día; suma el Báculo)
-- [ ] Los tres probados en Chrome, también a 844×390 con ?touch
+- [x] Baile, parkour y rayo con mucho más detalle en poses y efectos
+- [x] En la Noche el Secreto se ve como un báculo de mago
+- [x] Panda se pone un sombrero de mago y el rayo sale del báculo
+- [x] El rayo sigue grande, se afina con la distancia, tiene partículas y rompe la Montaña
+- [x] Siguen durando 10 s, con la Pausa que los congela, y terminan donde empezaron
+- [x] Spec y `GLOSSARY.md` actualizados (Lentes queda solo en el Día; suma el Báculo)
+- [x] Los tres probados en Chrome, también a 844×390 con ?touch

@@ -84,7 +84,7 @@ type LevelData = {
   // Where each takes off, flying left in a straight line at height y.
   chimangos: { x: number; y: number }[];
   // The middle of the hidden object that starts a Show.
-  secreto?: { x: number; y: number; kind: 'lentes' | 'mate' };
+  secreto?: { x: number; y: number; kind: 'lentes' | 'mate' | 'baculo' };
   // Where each Liebre hides, on the path; it runs to the left.
   liebres: number[];
   // In the Agua: x is where each Trucha jumps, y how high its arc gets.
@@ -636,6 +636,8 @@ const TARDE: LevelData = {
     // First climb: two trees, then over the Derrumbe.
     { kind: 'rama', x: 6640, y: 370, width: 140 },
     { kind: 'rama', x: 6890, y: 290, width: 140 },
+    // From the top of the Derrumbe, instead of dropping off it, up to the Secreto.
+    { kind: 'rama', x: 7230, y: 190, width: 130 },
     { kind: 'saliente', x: 8410, y: 370, width: 200 },
     { kind: 'rama', x: 8690, y: 290, width: 160 },
     { kind: 'saliente', x: 26230, y: 370, width: 200 },
@@ -652,6 +654,7 @@ const TARDE: LevelData = {
   ],
   cajas: [9460, 21460],
   churros: [{ x: 8770, y: 250 }, { x: ROCA_CHURRO.x + 55, y: 230 }, { x: 26590, y: 250 }],
+  secreto: { x: 7295, y: 100, kind: 'mate' },
   atunes: [
     ...[530, 6470, 22140, 29380, 30900].flatMap(row),
     // Over Pozos.
@@ -769,6 +772,8 @@ const NOCHE: LevelData = {
     { kind: 'rama', x: 4720, y: 370, width: 150 },
     { kind: 'rama', x: 4950, y: 290, width: 140 },
     { kind: 'rama', x: 5150, y: 210, width: 130 },
+    // Straight up from the second one, instead of going on, to the Secreto.
+    { kind: 'rama', x: 4960, y: 190, width: 120 },
     { kind: 'saliente', x: 7720, y: 370, width: 200 },
     { kind: 'rama', x: 8000, y: 290, width: 160 },
   ],
@@ -790,6 +795,7 @@ const NOCHE: LevelData = {
     { x: 17700, y: 140 },
     ...CHURROS_RIO,
   ],
+  secreto: { x: 5020, y: 115, kind: 'baculo' },
   atunes: [
     ...[530, 6380].flatMap(row),
     // Over every third Rama, clear of the espinas.

@@ -1,6 +1,6 @@
 // What every redesign of the three real levels has to keep. None of it depends on where things are.
 import { expect, test } from 'vitest';
-import { defineLevel, enHueco, LEVELS, START_X } from './level';
+import { alturaEn, defineLevel, enHueco, LEVELS, START_X } from './level';
 
 const [dia, tarde, noche] = LEVELS;
 
@@ -55,12 +55,25 @@ test('a la noche hay espinas sobre algunas Ramas', () => {
 test.each([tarde, noche])('el Derrumbe de $name necesita cada uno de sus apoyos', (level) => {
   const derrumbes = level.estorbos.filter((e) => e.kind === 'derrumbe');
   expect(derrumbes).toHaveLength(1);
-  const tramo = level.platforms.filter((p) => p.x < derrumbes[0].x && derrumbes[0].x - p.x < 800);
+  // The Rama of the Secreto, a detour, is not one of them.
+  const { x } = level.secreto!;
+  const tramo = level.platforms.filter((p) => p.x < derrumbes[0].x && derrumbes[0].x - p.x < 800 && !(p.y === 190 && x > p.x && x < p.x + p.width));
   expect(tramo.length).toBeGreaterThan(1);
   for (const apoyo of tramo) {
     const platforms = level.platforms.filter((p) => p !== apoyo);
     expect(() => defineLevel(level.name, { ...level, platforms })).toThrow('cannot be climbed');
   }
+});
+
+test('cada nivel esconde su propio Secreto en lo alto', () => {
+  expect(LEVELS.map(({ secreto }) => secreto?.kind)).toEqual(['lentes', 'mate', 'baculo']);
+  for (const { secreto } of LEVELS) expect(secreto!.y).toBeLessThan(150);
+});
+
+test.each([tarde, noche])('el Secreto de $name no se alcanza de un salto desde el camino', (level) => {
+  const { x, y } = level.secreto!;
+  // A jump rises 137 and Panda's body is 52 tall; the object reaches 16 below its middle.
+  expect(alturaEn(level, x)! - 52 - 137).toBeGreaterThan(y + 16);
 });
 
 test('en el Día, caer de un camino alto al suelo no lleva a unas espinas', () => {

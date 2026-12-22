@@ -122,5 +122,5 @@ Las pruebas miran lo que pasa (nivel válido o rechazado, resultado de las regla
 ## Further Notes
 
 - «Trecho» y «Escalón» se suman al glosario. «Tramo» sigue siendo los apoyos encadenados por los que se trepa.
-- El ticket 07 de Secretos (ubicar los tres Secretos) queda superado por este rediseño: hacerlo sobre los niveles de hoy sería trabajo doble.
+- El ticket 07 de Secretos (ubicar los tres Secretos) ya está hecho sobre los niveles de hoy; este rediseño los muda a su lugar definitivo.
 - Las distancias del diseño salen de cuentas, no de jugar: hay que ajustarlas probando.

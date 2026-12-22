@@ -178,7 +178,7 @@ Los tres siguen midiendo 31.600 px (la caminata sola son 120 s, más los saltos 
 | 5. Dientes con espinas | 7.300–9.150 | P2 | 330, 400, 330, 260 | Espinas en cada bajo, 2 Teros, **Churro** en la punta |
 | 6. Tres abismos | 9.150–11.330 | P8 | 400, 330, 470 | Pozos de 200, 140 y 190; Cortadora, espinas, **Caja 1** |
 | 7. Copas con espinas | 11.330–13.760 | P5 | sin suelo | 8 Ramas de 390 a 250, 3 flojas, 2 con espinas, **Churro** |
-| 8. Puente sobre espinas | 13.760–15.700 | P3 | 330, fondo 470 | 2 flojas y una firme; **Lentes** al final del puente |
+| 8. Puente sobre espinas | 13.760–15.700 | P3 | 330, fondo 470 | 2 flojas y una firme; **Báculo** al final del puente |
 | 9. Pilares finos | 15.700–17.600 | P6 | 260, 330, 470, 400, 330 | 5 Pozos, columnas de 140 a 160 |
 | 10. Copas altas | 17.600–20.900 | P5 | sin suelo | 11 Ramas de 410 a 200, 4 flojas, 2 con espinas, **Churro** |
 | 11. El río | 20.900–24.094 | P10 | Agua, orilla a 400 | **Caja 2**; dos trechos de hoy, con orillas que suben |
@@ -197,7 +197,7 @@ En la tarde 13 hay dos patrones juntos y en la noche 13 a 15 la cascada vuelve, 
 - **Se mueve:** la primera Liebre pasa del camping a la playa.
 - **Se pierde:** las dos Liebres de la Noche, porque no queda un llano libre de 930 px que no choque con otra cosa, tres de los seis Chimangos de la Tarde y uno de los tres de la Noche.
 - **Falta ubicar:** los Atunes. Conviene ponerlos al final, para marcar el camino de arriba en P3 y P4.
-- **Ticket 07 de Secretos** (ubicarlos, todavía pendiente): este diseño ya propone los tres lugares. Hacerlo antes sería trabajo doble.
+- **Ticket 07 de Secretos** (ubicarlos): ya hecho sobre los niveles de hoy. Este diseño propone los tres lugares definitivos: hay que mudarlos.
 
 ## 5. Control de los niveles y entrega
 
@@ -315,7 +315,7 @@ cajas: [11180,21150]
 churros: [[8900,170], [13565,200], [19470,130], [25515,100], [29640,60]]
 gatitos: [[350,500], [2950,3050], [5550,5650], [6600,6750], [7450,7600], [13850,13950], [14960,15060], [17150,17230], [28450,28650], [30700,30900]]
 teros: [[450,170], [8300,110], [5900,120], [7600,110], [31000,170]]
-secreto: ['lentes',15000,190]
+secreto: ['baculo',15000,190]
 ```
 
 
