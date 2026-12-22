@@ -10,7 +10,7 @@ Spec: `../spec.md`
 
 - [ ] La Noche cumple lo mismo que el Día: tercera Caja, Arena despejada, marcador, salida a la Camita y vuelta a la Fase 1
 - [ ] Se ve más grande que cualquier Enemigo y la red se salta desde el suelo sin Alas
-- [ ] Fase 1: avisa antes de embestir; con la red trabada se le puede pegar una vez
+- [x] Fase 1: avisa antes de embestir; con la red trabada se le puede pegar una vez
 - [ ] Fase 2: una vacuna devuelta que le acierta cuenta como golpe; una que toca a Panda la daña
 - [ ] Funciona con los botones del celular
 - [ ] Probado en las reglas y a mano en Chrome, también a 844×390 con `?touch`
