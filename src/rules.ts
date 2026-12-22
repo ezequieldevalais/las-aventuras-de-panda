@@ -99,3 +99,28 @@ export class Rules {
     return this.hearts > 0;
   }
 }
+
+const CHASE_MS = 4000;
+const PANT_MS = 2000;
+
+// The mood of one Bandurria: calm until bothered, then it chases, pants and calms down.
+export class Bandurria {
+  mood: 'calm' | 'chasing' | 'panting' = 'calm';
+  private ms = 0;
+
+  // Returns whether it got angry just now.
+  anger() {
+    if (this.mood === 'chasing') return false;
+    this.mood = 'chasing';
+    this.ms = CHASE_MS;
+    return true;
+  }
+
+  tick(ms: number) {
+    if (this.mood === 'calm') return;
+    this.ms -= ms;
+    if (this.ms > 0) return;
+    this.mood = this.mood === 'chasing' ? 'panting' : 'calm';
+    this.ms = PANT_MS;
+  }
+}

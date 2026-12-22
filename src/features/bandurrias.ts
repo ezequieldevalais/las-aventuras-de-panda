@@ -1,10 +1,16 @@
-import { LOOK, PALETTE, PECK, WALK } from '../art/bandurria';
+import Phaser from 'phaser';
+import { CHASE, LOOK, PALETTE, PANT, PECK, WALK } from '../art/bandurria';
 import { animate } from '../art/texture';
 import { hurt } from '../damage';
-import { BANDURRIAS, GROUND_Y } from '../level';
+import { swipeArea } from '../enemy';
+import { BANDURRIAS, GROUND, GROUND_Y } from '../level';
+import { Bandurria } from '../rules';
 import type { LevelScene } from '../scenes/LevelScene';
+import { graznido } from '../sounds';
 
 const SPEED = 30;
+// Slower than Panda, so he can get away.
+const CHASE_SPEED = 200;
 // What a Bandurria does, over and over.
 const ROUTINE = [
   { anim: 'bandurria-walk', ms: 1200, speed: SPEED },
@@ -14,29 +20,82 @@ const ROUTINE = [
 const ROUTINE_MS = ROUTINE.reduce((total, step) => total + step.ms, 0);
 
 // Bandurrias mind their own business; touching one hurts and nothing defeats it.
+// Jumping on one or swiping at it angers it and its partner: they chase Panda until tired.
 export default function bandurrias(level: LevelScene) {
   if (!level.anims.exists('bandurria-walk')) {
     animate(level, 'bandurria-walk', WALK, PALETTE, 6);
     animate(level, 'bandurria-peck', PECK, PALETTE, 4);
     animate(level, 'bandurria-look', LOOK, PALETTE, 1);
+    animate(level, 'bandurria-chase', CHASE, PALETTE, 10);
+    animate(level, 'bandurria-pant', PANT, PALETTE, 5);
   }
 
-  BANDURRIAS.flat().forEach(({ fromX, toX }, i) => {
-    const bird = level.physics.add.sprite(fromX, GROUND_Y - 30, 'bandurria-walk-0').setDepth(5);
-    // Centred, so it still fits when flipped.
-    bird.body.setAllowGravity(false).setSize(40, 36).setOffset(14, 24);
-    level.physics.add.overlap(level.panda, bird, () => hurt(level));
+  const { panda } = level;
+  // Panda is bouncing off a Bandurria: still overlapping, but it does not hurt.
+  let bouncing = false;
+  const birds: Phaser.Physics.Arcade.Sprite[] = [];
 
-    let dir = 1;
-    // So that two of them do not move in step.
-    let elapsed = i * 700;
-    level.onUpdate((_time, delta) => {
-      elapsed += delta;
-      let left = elapsed % ROUTINE_MS;
-      const { anim, speed } = ROUTINE.find((step) => (left -= step.ms) < 0)!;
-      if (bird.x <= fromX) dir = 1;
-      else if (bird.x >= toX) dir = -1;
-      bird.setVelocityX(dir * speed).setFlipX(dir < 0).play(anim, true);
+  let i = 0;
+  for (const group of BANDURRIAS) {
+    const moods = group.map(() => new Bandurria());
+    const bother = () => {
+      // Every partner has to get the news, so no short-circuit.
+      if (moods.map((mood) => mood.anger()).includes(true)) graznido(level);
+    };
+
+    group.forEach(({ fromX, toX }, j) => {
+      const mood = moods[j];
+      const bird = level.physics.add.sprite(fromX, GROUND_Y - 30, 'bandurria-walk-0').setDepth(5);
+      birds.push(bird);
+      // Centred, so it still fits when flipped.
+      bird.body.setAllowGravity(false).setSize(40, 36).setOffset(14, 24);
+      // The stretch of path it lives on: a chase stops at the edge of a Pozo.
+      const path = GROUND.find((g) => fromX >= g.fromX && toX <= g.toX)!;
+
+      level.physics.add.overlap(panda, bird, () => {
+        const body = panda.body as Phaser.Physics.Arcade.Body;
+        // Falling, and his feet were above the Bandurria a step ago.
+        if (body.velocity.y > 0 && body.prev.y + body.height <= bird.body.top + 8) {
+          bouncing = true;
+          panda.setVelocityY(-420);
+          bother();
+        } else if (!bouncing) hurt(level);
+      });
+
+      let dir = 1;
+      // So that two of them do not move in step.
+      let elapsed = i++ * 700;
+      level.onUpdate((_time, delta) => {
+        const { x, y, width, height } = bird.body;
+        const bounds = new Phaser.Geom.Rectangle(x, y, width, height);
+        if (level.rules.swiping && Phaser.Geom.Intersects.RectangleToRectangle(swipeArea(panda), bounds)) bother();
+        mood.tick(delta);
+
+        let anim = 'bandurria-pant';
+        let speed = 0;
+        if (mood.mood === 'calm') {
+          elapsed += delta;
+          let left = elapsed % ROUTINE_MS;
+          ({ anim, speed } = ROUTINE.find((step) => (left -= step.ms) < 0)!);
+          // Also walks it home after a chase.
+          if (bird.x <= fromX) dir = 1;
+          else if (bird.x >= toX) dir = -1;
+        } else if (mood.mood === 'chasing') {
+          anim = 'bandurria-chase';
+          // Stands and jabs when it is on top of him.
+          const toPanda = panda.x - bird.x;
+          if (Math.abs(toPanda) > 8) {
+            dir = Math.sign(toPanda);
+            speed = CHASE_SPEED;
+          }
+          if ((dir < 0 && bird.x <= path.fromX + 34) || (dir > 0 && bird.x >= path.toX - 34)) speed = 0;
+        }
+        bird.setVelocityX(dir * speed).setFlipX(dir < 0).play(anim, true);
+      });
     });
+  }
+
+  level.onUpdate(() => {
+    if (bouncing) bouncing = birds.some((bird) => level.physics.overlap(panda, bird));
   });
 }

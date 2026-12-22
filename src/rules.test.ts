@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { START_X } from './level';
-import { Rules } from './rules';
+import { Bandurria, Rules } from './rules';
 
 test('Panda gana al llegar a la camita', () => {
   const rules = new Rules();
@@ -130,4 +130,37 @@ test('cada Atún suma uno, y se conservan al caer en un Pozo', () => {
   rules.eatAtun();
   rules.fall();
   expect(rules.atunes).toBe(2);
+});
+
+test('una Bandurria enojada persigue unos 4 s, jadea unos 2 s y vuelve a estar tranquila', () => {
+  const bird = new Bandurria();
+  expect(bird.mood).toBe('calm');
+  expect(bird.anger()).toBe(true);
+  bird.tick(3900);
+  expect(bird.mood).toBe('chasing');
+  bird.tick(100);
+  expect(bird.mood).toBe('panting');
+  bird.tick(1900);
+  expect(bird.mood).toBe('panting');
+  bird.tick(100);
+  expect(bird.mood).toBe('calm');
+  bird.tick(10000);
+  expect(bird.mood).toBe('calm');
+});
+
+test('molestar a una Bandurria que ya persigue no alarga la persecución', () => {
+  const bird = new Bandurria();
+  bird.anger();
+  bird.tick(3000);
+  expect(bird.anger()).toBe(false);
+  bird.tick(1000);
+  expect(bird.mood).toBe('panting');
+});
+
+test('molestar a una Bandurria que jadea la enoja de nuevo', () => {
+  const bird = new Bandurria();
+  bird.anger();
+  bird.tick(4000);
+  expect(bird.anger()).toBe(true);
+  expect(bird.mood).toBe('chasing');
 });
