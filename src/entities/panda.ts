@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { JUMP_SPEED, SPEED } from '../level';
+import { salto } from '../sounds';
 
 const BLACK = 0x1c1c22;
 const WHITE = 0xffffff;
@@ -34,8 +35,10 @@ export class Panda extends Phaser.Physics.Arcade.Sprite {
     const pressedSpace = Phaser.Input.Keyboard.JustDown(space);
     const pressedUp = Phaser.Input.Keyboard.JustDown(up);
     if (!pressedSpace && !pressedUp) return;
-    if (this.body!.blocked.down) this.setVelocityY(-JUMP_SPEED);
-    else this.onAirJump?.();
+    if (this.body!.blocked.down) {
+      this.setVelocityY(-JUMP_SPEED);
+      salto(this.scene);
+    } else this.onAirJump?.();
   }
 
   get jumpHeld() {
