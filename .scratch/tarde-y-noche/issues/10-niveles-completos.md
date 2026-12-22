@@ -4,9 +4,9 @@
 
 **Blocked by:** 02, 03, 04, 05, 06, 07, 08, 09
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 Spec: `.scratch/tarde-y-noche/spec.md`, historias 6, 7, 13.
 
-- [ ] No hay nada peligroso sobre un punto de reaparición (lo verifica el control del nivel)
-- [ ] Los tres niveles se completan jugando en Chrome
+- [x] No hay nada peligroso sobre un punto de reaparición (lo verifica el control del nivel)
+- [x] Los tres niveles se completan jugando en Chrome
