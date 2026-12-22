@@ -6,6 +6,7 @@ export const PALETTE: Record<string, number> = {
   g: 0xc9c9d6, // white fur in shadow
   P: 0xf2a0ac,
   Y: 0xf2c53d,
+  w: 0x74748a, // whiskers
 };
 
 const HEAD = [
@@ -21,11 +22,20 @@ const HEAD = [
   'KKYKKKYWWWWYKKKYKK',
   'KWWYYYWWWWWWYYYWWK',
   '.KWWWWWWPPWWWWWWK.',
-  '.KWWWWKWWWWKWWWWK.',
-  '..KWWWWKKKKWWWWK..',
+  '.KWWWWWWKKWWWWWWK.',
+  '..KWWWWWWWWWWWWK..',
   '...KKWWWWWWWWKK...',
   '.....KKWWWWKK.....',
   '.......KKKK.......',
+];
+
+// Drawn over rows 10 to 14 of the head, sticking out 2 pixels on each side.
+const WHISKERS = [
+  'ww..................ww',
+  '..wwww..........wwww..',
+  '......................',
+  '..wwww..........wwww..',
+  'ww..................ww',
 ];
 
 // Drawn over rows 7 to 10 of the head.
@@ -108,6 +118,7 @@ function frame({ body = 0, head = body, sway = 0, blink = false, legs = [] }: Po
   leg(3, 25, false);
   const face = blink ? HEAD.map((row, j) => BLINK[j - 7] ?? row) : HEAD;
   stamp(face, 24, 5 + head);
+  stamp(WHISKERS, 22, 15 + head);
   return canvas.map((row) => row.join(''));
 }
 
