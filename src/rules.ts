@@ -2,6 +2,7 @@
 import { PICADA, VUELO } from './condor';
 import { GROUND_Y, LEVELS, START_X } from './level';
 import { Pelea } from './pelea';
+import { EMBESTIDA, VACUNAS } from './veterinario';
 
 export const MAX_HEARTS = 3;
 const INVULNERABLE_MS = 1500;
@@ -19,7 +20,7 @@ export const SHOW_MS = 10000;
 const TRAS_SHOW_MS = 1500;
 
 // The Fases of each Jefe.
-const JEFES = { condor: [PICADA, VUELO] };
+const JEFES = { condor: [PICADA, VUELO], veterinario: [EMBESTIDA, VACUNAS] };
 // This far into the Arena, the fight starts: all of Panda is inside.
 const ENTRAR = 60;
 
