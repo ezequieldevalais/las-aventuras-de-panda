@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] Hay una forma de escuchar las variantes en el navegador
 - [x] El usuario eligió una (lo hace una persona, no el agente)

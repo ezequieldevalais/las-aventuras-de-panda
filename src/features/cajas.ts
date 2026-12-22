@@ -28,15 +28,15 @@ export default function cajas(level: LevelScene) {
     panda.setFlipX(false).play(animationKey('idle', rules.wings));
     // A hop: across in x while going up and down.
     const jump = (toX: number, delay: number, height: number, done: () => void, onUpdate?: () => void) => {
-      const half = height * 3;
-      level.tweens.add({ targets: panda, x: toX, delay, duration: half * 2, onUpdate, onComplete: done });
+      const halfMs = height * 3;
+      level.tweens.add({ targets: panda, x: toX, delay, duration: halfMs * 2, onUpdate, onComplete: done });
       // Two steps, not a yoyo: she may come in from mid-air and has to end on the path.
       level.tweens.chain({
         targets: panda,
         delay,
         tweens: [
-          { y: STANDING_Y - height, duration: half, ease: 'Quad.easeOut' },
-          { y: STANDING_Y, duration: half, ease: 'Quad.easeIn' },
+          { y: STANDING_Y - height, duration: halfMs, ease: 'Quad.easeOut' },
+          { y: STANDING_Y, duration: halfMs, ease: 'Quad.easeIn' },
         ],
       });
     };

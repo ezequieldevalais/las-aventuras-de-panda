@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] Cayendo desde arriba (también planeando) no hay daño y Panda rebota como con la Bandurria
 - [ ] El Chimango no cambia de rumbo ni de velocidad
@@ -12,3 +12,7 @@
 - [ ] El Rebote sobre la Bandurria sigue igual
 - [ ] El grito al despegar se distingue del graznido y del chillido
 - [ ] Probado en Chrome, también a 844×390 con `?touch`, sin errores en consola
+
+## Comments
+
+Rebote probado en Chrome (tarde). El usuario pidió no seguir probando: queda sin probar 844×390 con `?touch`, los tres niveles completos y la consola.

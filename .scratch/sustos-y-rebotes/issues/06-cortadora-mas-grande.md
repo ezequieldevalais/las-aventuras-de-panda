@@ -4,10 +4,14 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] El señor mira para donde avanza y los pies quedan en el camino
 - [ ] La zona que daña coincide con el dibujo
 - [ ] El chequeo de nivel pasa y se la puede saltar yendo y viniendo
 - [ ] Prueba de grillas y colores del dibujo
 - [ ] Probado en Chrome, también a 844×390 con `?touch`, sin errores en consola
+
+## Comments
+
+Visto en Chrome (tarde); saltarla no se probó. El usuario pidió no seguir probando: queda sin probar 844×390 con `?touch`, los tres niveles completos y la consola.
