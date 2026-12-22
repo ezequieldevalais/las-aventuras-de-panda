@@ -1,4 +1,6 @@
 // Colours of the forest in each level. No Phaser here.
+import type { Level } from '../level';
+
 export type Paisaje = {
   // Bands from the top of the screen down to the lake; none: the game's plain day sky.
   sky: number[];
@@ -12,9 +14,11 @@ export type Paisaje = {
   amancay: [fill: number, heart: number];
   // Multiplies the colours of the camino, the Pozos and the platforms.
   terrain: number;
+  // HUD and Zzz lettering over that sky.
+  text: number;
 };
 
-export const PAISAJES: Record<string, Paisaje> = {
+export const PAISAJES: Record<Level['name'], Paisaje> = {
   día: {
     sky: [],
     mountain: [0x93abc9, 0x89a1c1, 0x7f97b8, 0xf4f8fc, 0xd9e6f2],
@@ -26,6 +30,7 @@ export const PAISAJES: Record<string, Paisaje> = {
     lupin: [0xab9bd0, 0xc9bde4],
     amancay: [0xf0cf7a, 0xc98a4a],
     terrain: 0xffffff,
+    text: 0x1c1c22,
   },
   // Sunset over the Nahuel Huapi.
   tarde: {
@@ -39,6 +44,7 @@ export const PAISAJES: Record<string, Paisaje> = {
     lupin: [0xa985b8, 0xcaa8d0],
     amancay: [0xffc266, 0xc4703c],
     terrain: 0xffdcc8,
+    text: 0x1c1c22,
   },
   // Moonlit, not black: Panda's black fur and the dark birds need something lighter behind them.
   noche: {
@@ -52,5 +58,6 @@ export const PAISAJES: Record<string, Paisaje> = {
     lupin: [0x7d7fb4, 0xa0a4d0],
     amancay: [0xb9bd9a, 0x7d7a66],
     terrain: 0xa8b4e0,
+    text: 0xffffff,
   },
 };

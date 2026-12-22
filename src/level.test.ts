@@ -11,22 +11,22 @@ test('la tarde tiene un tramo de Agua, que corta el camino', () => {
 
 test('cada tramo de Agua necesita un Punto de control justo antes', () => {
   const puntosDeControl = tarde.puntosDeControl.filter((x) => x < lago.x - 400 || x > lago.x);
-  expect(() => defineLevel('prueba', { ...tarde, puntosDeControl })).toThrow(/Punto de control before the Agua/);
+  expect(() => defineLevel('tarde', { ...tarde, puntosDeControl })).toThrow(/Punto de control before the Agua/);
 });
 
 test('el Agua no se cruza si falta una Plataforma móvil', () => {
   const plataformasMoviles = tarde.plataformasMoviles.filter((_, i) => i !== 2);
-  expect(() => defineLevel('prueba', { ...tarde, plataformasMoviles })).toThrow(/cannot jump/);
+  expect(() => defineLevel('tarde', { ...tarde, plataformasMoviles })).toThrow(/cannot jump/);
 });
 
 test('el Agua no se cruza si una Plataforma móvil queda demasiado alta', () => {
   const plataformasMoviles = tarde.plataformasMoviles.map((p, i) => (i === 1 ? { ...p, y: 300 } : p));
-  expect(() => defineLevel('prueba', { ...tarde, plataformasMoviles })).toThrow(/cannot jump/);
+  expect(() => defineLevel('tarde', { ...tarde, plataformasMoviles })).toThrow(/cannot jump/);
 });
 
 test('entre apoyos siempre queda Agua: no se cruza caminando', () => {
   const plataformasMoviles = tarde.plataformasMoviles.map((p, i) => (i === 0 ? { ...p, width: p.width + 80 } : p));
-  expect(() => defineLevel('prueba', { ...tarde, plataformasMoviles })).toThrow(/walk/);
+  expect(() => defineLevel('tarde', { ...tarde, plataformasMoviles })).toThrow(/walk/);
 });
 
 const estorbo = (kind: string) => tarde.estorbos.find((e) => e.kind === kind)!.x;
@@ -41,7 +41,7 @@ test.each([
   ['Atún del camino en un Fogón', { atunes: [{ x: fogon, y: 440 }] }, /Atún/],
   ['Atún del camino en el paso de una Cortadora', { atunes: [{ x: cortadora.toX, y: 440 }] }, /Atún/],
 ])('el control del nivel rechaza: %s', (_what, changes, error) => {
-  expect(() => defineLevel('prueba', { ...tarde, ...changes })).toThrow(error);
+  expect(() => defineLevel('tarde', { ...tarde, ...changes })).toThrow(error);
 });
 
 const noche = LEVELS[2];
@@ -53,7 +53,7 @@ test('el río de la noche es largo, con su Punto de control justo antes', () => 
 });
 
 test('una roca cuenta como apoyo para cruzar el Agua', () => {
-  const sinRocas = () => defineLevel('prueba', { ...noche, rocas: [] });
+  const sinRocas = () => defineLevel('noche', { ...noche, rocas: [] });
   expect(sinRocas).toThrow(/cannot jump/);
 });
 
@@ -64,7 +64,24 @@ test.each([
   ['300, demasiado alta', 300, true],
 ])('subir a una roca en %s', (_what, y, falla) => {
   const rocas = noche.rocas.map((r, i) => (i === 0 ? { ...r, y } : r));
-  const control = () => defineLevel('prueba', { ...noche, rocas });
+  const control = () => defineLevel('noche', { ...noche, rocas });
   if (falla) expect(control).toThrow(/cannot jump/);
   else expect(control).not.toThrow();
+});
+
+test('un hueco de 70 px entre apoyos todavía se cruza caminando', () => {
+  const [kayak, tabla] = tarde.plataformasMoviles;
+  // Widens the first kayak until, at its nearest, only 70 px separate it from the tabla.
+  const width = tabla.x - kayak.x - kayak.dx! - 70;
+  const plataformasMoviles = tarde.plataformasMoviles.map((p) => (p === kayak ? { ...p, width } : p));
+  expect(() => defineLevel('tarde', { ...tarde, plataformasMoviles })).toThrow(/walk/);
+});
+
+test('cada nivel tiene claramente más amenazas que el anterior', () => {
+  const amenazas = (l: typeof tarde) =>
+    [l.pozos, l.thorns, l.gatitos, l.teros, l.arbustos.filter((a) => a.walk), l.bandurrias.flat(), l.ninos, l.chimangos, l.cortadoras, l.fogones]
+      .reduce((total, lista) => total + lista.length, 0);
+  const [dia, deTarde, deNoche] = LEVELS.map(amenazas);
+  expect(deTarde).toBeGreaterThanOrEqual(dia + 10);
+  expect(deNoche).toBeGreaterThanOrEqual(deTarde + 10);
 });

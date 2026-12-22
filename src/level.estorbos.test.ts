@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { defineLevel, LEVELS, type Level } from './level';
 
 const withEstorbos = (estorbos: Level['estorbos'], changes: Partial<Level> = {}) => () =>
-  defineLevel('prueba', { ...LEVELS[0], ...changes, estorbos });
+  defineLevel('día', { ...LEVELS[0], ...changes, estorbos });
 const piedra = (x: number) => ({ kind: 'piedra' as const, x });
 const pino = (x: number) => ({ kind: 'pino' as const, x });
 

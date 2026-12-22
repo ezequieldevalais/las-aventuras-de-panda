@@ -1,3 +1,4 @@
+import { PAISAJES } from '../art/paisaje';
 import { PALETTE, SHINE } from '../art/atun';
 import { pixelText } from '../art/text';
 import { animate } from '../art/texture';
@@ -27,6 +28,6 @@ export default function atunes(level: LevelScene) {
     if (shown === rules.atunes) return;
     shown = rules.atunes;
     count?.destroy();
-    count = pixelText(level, WIDTH - 66, 36, String(shown), 2, level.layout.name === 'noche' ? 0xffffff : 0x1c1c22).setOrigin(0, 0.5).setScrollFactor(0).setDepth(100);
+    count = pixelText(level, WIDTH - 66, 36, String(shown), 2, PAISAJES[level.layout.name].text).setOrigin(0, 0.5).setScrollFactor(0).setDepth(100);
   });
 }
