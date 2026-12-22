@@ -252,3 +252,42 @@ test.each<[string, Partial<Level>]>([
   expect(control({ fogones: [3000] })).not.toThrow();
   expect(control({ fogones: [3000], ...changes })).toThrow('at the Fogón');
 });
+
+// An Escalón at 3000: what walks or rests on the ground has to fit whole on one side of it.
+const escalon: Level['suelo'] = [[0, 470], [3000, 400]];
+const enEscalon = (changes: Partial<Level>) => ({ suelo: escalon, ...changes });
+
+test.each<[string, Partial<Level>, string]>([
+  ['un Gatito bebé', { gatitos: [{ fromX: 2900, toX: 3100 }] }, 'Enemigo at 2900'],
+  ['un Niño', { ninos: [{ fromX: 2900, toX: 3100 }] }, 'Enemigo at 2900'],
+  ['una Bandurria', { bandurrias: [[{ fromX: 2900, toX: 3100 }]] }, 'Bandurria at 2900'],
+  ['un Arbusto', { arbustos: [{ x: 3000 }] }, 'Arbusto at 3000'],
+  ['un Estorbo', { estorbos: [{ kind: 'piedra', x: 3100 }] }, 'Estorbo at 3075'],
+  ['una Cortadora', { cortadoras: [{ fromX: 3100, toX: 3250 }] }, 'Cortadora at 3100'],
+  ['un Fogón', { fogones: [3100] }, 'Fogón at 3100'],
+  ['una Liebre', { liebres: [3500] }, 'Liebre at 3500'],
+  ['una Planta con espinas', { thorns: [3010] }, 'plant at 3010'],
+  ['una Caja, con el lugar donde cae Panda', { suelo: [[0, 470], [10070, 400]] }, 'Caja at 10000'],
+  ['la Caja del comienzo', { suelo: [[0, 470], [200, 400]] }, 'Caja at 120'],
+  ['la Camita', { suelo: [[0, 470], [31400, 400]] }, 'Camita'],
+  ['el tronco de una Rama', { platforms: [rama(2980)] }, 'trunk of the Rama at 2980'],
+  ['un Saliente', { platforms: [{ ...rama(2900, 330), kind: 'saliente' }] }, 'Saliente at 2900'],
+])('en un Escalón no entra: %s', (_what, changes, error) => {
+  expect(control(enEscalon(changes))).toThrow(error);
+});
+
+test.each<[string, Partial<Level>, string]>([
+  ['una Rama', { platforms: [rama(3500, 400)] }, 'trunk of the Rama at 3500'],
+  ['un Saliente', { platforms: [{ ...rama(3500, 430), kind: 'saliente' }] }, 'Saliente at 3500'],
+])('no puede quedar enterrado: %s', (_what, changes, error) => {
+  expect(control(enEscalon(changes))).toThrow(error);
+});
+
+test('un Chimango no atraviesa el suelo donde cruza a Panda', () => {
+  const chimango = (y: number) => control(enEscalon({ chimangos: [{ x: 3500, y }] }));
+  expect(chimango(445)).toThrow('Chimango at 3500 flies through the ground');
+  expect(chimango(375)).not.toThrow();
+  // Past the Escalón before Panda is near enough to see it take off.
+  expect(control(enEscalon({ chimangos: [{ x: 2900, y: 445 }] }))).not.toThrow();
+  expect(control(enEscalon({ chimangos: [{ x: 3700, y: 445 }] }))).toThrow('flies through the ground');
+});

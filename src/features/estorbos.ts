@@ -1,7 +1,7 @@
 import { DERRUMBE, PALETTE, PIEDRA, TRONCO } from '../art/estorbos';
 import { PAISAJES } from '../art/paisaje';
 import { animate } from '../art/texture';
-import { ESTORBOS, GROUND_Y } from '../level';
+import { alturaEn, ESTORBOS } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 
 // Estorbos: solid, they stop Panda without hurting and she can stand on them.
@@ -12,7 +12,8 @@ export default function estorbos(level: LevelScene) {
   const { terrain } = PAISAJES[level.layout.name];
   for (const { kind, x } of level.layout.estorbos) {
     const { width, height } = ESTORBOS[kind];
-    level.add.image(x, GROUND_Y, `${kind}-0`).setOrigin(0.5, 1).setDepth(2).setTint(terrain);
-    level.solids.add(level.add.rectangle(x, GROUND_Y - height / 2, width, height).setVisible(false));
+    const ground = alturaEn(level.layout, x)!;
+    level.add.image(x, ground, `${kind}-0`).setOrigin(0.5, 1).setDepth(2).setTint(terrain);
+    level.solids.add(level.add.rectangle(x, ground - height / 2, width, height).setVisible(false));
   }
 }

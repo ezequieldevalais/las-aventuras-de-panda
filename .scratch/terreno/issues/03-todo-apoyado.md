@@ -4,13 +4,13 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Modelo:** Sonnet
 
 Spec: `../spec.md`
 
-- [ ] El control rechaza lo que camina o se apoya y no entra entero en un pedazo parejo, con pruebas
-- [ ] El control rechaza un Chimango que atraviesa el suelo donde cruza a Panda
-- [ ] En Chrome, con un nivel de prueba en altura, cada cosa queda apoyada y sin errores en consola
-- [ ] Los tres niveles se ven y se juegan igual que antes
+- [x] El control rechaza lo que camina o se apoya y no entra entero en un pedazo parejo, con pruebas
+- [x] El control rechaza un Chimango que atraviesa el suelo donde cruza a Panda
+- [x] En Chrome, con un nivel de prueba en altura, cada cosa queda apoyada y sin errores en consola
+- [x] Los tres niveles se ven y se juegan igual que antes

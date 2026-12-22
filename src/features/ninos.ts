@@ -1,7 +1,7 @@
 import { PALETTE, RUN, SIT, STAND } from '../art/nino';
 import { animate } from '../art/texture';
 import { addEnemy } from '../enemy';
-import { GROUND_Y } from '../level';
+import { alturaEn } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 import { uaah } from '../sounds';
 
@@ -17,7 +17,7 @@ export default function ninos(level: LevelScene) {
   const { panda } = level;
 
   for (const { fromX, toX } of level.layout.ninos) {
-    const nino = level.physics.add.sprite(toX, GROUND_Y - 28, 'nino-espera-0').setDepth(5).setFlipX(true);
+    const nino = level.physics.add.sprite(toX, alturaEn(level.layout, toX)! - 28, 'nino-espera-0').setDepth(5).setFlipX(true);
     nino.body.setAllowGravity(false).setSize(28, 46).setOffset(6, 10);
 
     addEnemy(level, nino, () => {

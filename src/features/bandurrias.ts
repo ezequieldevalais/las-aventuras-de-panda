@@ -4,7 +4,7 @@ import { pixelText } from '../art/text';
 import { animate } from '../art/texture';
 import { rebotes } from '../damage';
 import { swipeArea } from '../enemy';
-import { GROUND_Y } from '../level';
+import { alturaEn } from '../level';
 import { Bandurria } from '../rules';
 import type { LevelScene } from '../scenes/LevelScene';
 import { graznido, pum } from '../sounds';
@@ -43,8 +43,9 @@ export default function bandurrias(level: LevelScene) {
 
     group.forEach(({ fromX, toX }, j) => {
       const mood = moods[j];
-      const bird = level.physics.add.sprite(fromX, GROUND_Y - 30, 'bandurria-walk-0').setDepth(5);
-      const warning = pixelText(level, fromX, GROUND_Y - 78, '!', 3, 0xe0404a).setDepth(6).setVisible(false);
+      const ground = alturaEn(level.layout, fromX)!;
+      const bird = level.physics.add.sprite(fromX, ground - 30, 'bandurria-walk-0').setDepth(5);
+      const warning = pixelText(level, fromX, ground - 78, '!', 3, 0xe0404a).setDepth(6).setVisible(false);
       // Centred, so it still fits when flipped.
       bird.body.setAllowGravity(false).setSize(40, 36).setOffset(14, 24);
       // The stretch of path it lives on: a chase stops at the edge of a Pozo.
@@ -59,7 +60,7 @@ export default function bandurrias(level: LevelScene) {
       let elapsed = i++ * 700;
       level.onRespawn(() => {
         mood.calm();
-        bird.body.reset(fromX, GROUND_Y - 30);
+        bird.body.reset(fromX, ground - 30);
       });
       level.onUpdate((_time, delta) => {
         const { x, y, width, height } = bird.body;
