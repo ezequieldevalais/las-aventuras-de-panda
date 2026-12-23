@@ -1,0 +1,28 @@
+#!/bin/sh
+# The Status of tickets and specs tells the truth (docs/agents/issue-tracker.md). Reads the index.
+tickets='.scratch/*/issues/*.md'
+status='^(\*\*)?Status:(\*\*)? +'
+resolved="${status}resolved"
+failed=0
+fail() { echo "pre-commit: $1" >&2; failed=1; }
+
+for t in $(git grep --cached -l '^## Answer' -- "$tickets"); do
+  git grep --cached -qE "$resolved" -- "$t" || fail "$t has ## Answer but is not resolved"
+done
+
+# Only what this commit adds or changes: some old tickets break this rule.
+for t in $(git diff --cached --name-only --no-renames --diff-filter=d -- "$tickets"); do
+  git grep --cached -qE "$resolved" -- "$t" &&
+    git grep --cached -q '^- \[ \] Probado en Chrome' -- "$t" &&
+    fail "$t is resolved with \"Probado en Chrome\" unchecked"
+done
+
+for spec in $(git ls-files -- '.scratch/*/spec.md'); do
+  issues="${spec%spec.md}issues/*.md"
+  [ -n "$(git ls-files -- "$issues")" ] &&
+    [ -z "$(git grep --cached -LE "${status}(resolved|wontfix)" -- "$issues")" ] &&
+    ! git grep --cached -qE "$resolved" -- "$spec" &&
+    fail "$spec is not resolved and all its tickets are resolved or wontfix"
+done
+
+exit $failed

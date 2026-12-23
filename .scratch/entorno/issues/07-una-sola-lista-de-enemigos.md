@@ -11,6 +11,6 @@ Spec: `../spec.md`
 - [x] Agregar un tipo de Enemigo en un solo lugar alcanza para que cuente; si falta, `tsc` falla
 - [x] `npm test` y `npm run build` pasan
 
-## Answer
+## Comments
 
 La lista es `ENEMIGOS_DE` en `src/pantallas.ts`: `Rules.faltan` y `delBoceto` salen de ella. Un tipo nuevo agregado a `Diseno` sin su entrada no compila (TS2741, probado con un tipo de mentira). Para que además aparezca en pantalla, sigue haciendo falta lo de siempre: `armar`, `espejar`, `revisar` y su feature.
