@@ -21,6 +21,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 - Playtesting in Chrome: `scripts/playtest.js` reads game state and plays the level.
 - One spot of a level: `scripts/go.js` teleports Panda there, skipping the Cajas on the way.
 - Jefe changes: `scripts/fight.js` plays the fight with a bot and films it, also for the phone size.
+- Playing a Secreto and its Show for real (Pausa, Alas de vampiro, phone size): `scripts/show.js`.
 - Animation changes, or a moved Secreto: `scripts/film.js` puts a Show in one screenshot, as a film strip.
 - Screen changes: also check them at 844×390 with `?touch`: `celular()` in `scripts/go.js` opens a spot or a Pantalla like that (`pantalla()` for the desktop size).
 - After implementing a spec, recommend deploying (`npm run deploy` publishes `main` to production) and wait.

@@ -7,11 +7,11 @@
 // or `await celular('pantalla', 4, 2)`. Each call loads the game anew.
 // Rejects with the level's error, or after a few seconds if it does not start. After an error of the
 // level the game's loop is dead: reload the page.
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Runs `work` on the level. It gets `start(data)`, which starts the level over with that data; `ready()`, to call
 // once the level is running; and `gaveUp()`.
-const onLevel = async (work) => {
+export const onLevel = async (work) => {
   const game = window.__game;
   const scene = game.scene.getScene('level');
   // Set once it has failed, so that it does not act later.
@@ -80,7 +80,7 @@ window.celular = async (name, ...args) => {
     await wait(50);
   }
   await new Promise((onload, onerror) => {
-    const script = Object.assign(page.document.createElement('script'), { type: 'module', src: '/scripts/go.js', onload, onerror });
+    const script = Object.assign(page.document.createElement('script'), { type: 'module', src: name === 'show' ? '/scripts/show.js' : '/scripts/go.js', onload, onerror });
     page.document.body.append(script);
   });
   return page[name](...args);
