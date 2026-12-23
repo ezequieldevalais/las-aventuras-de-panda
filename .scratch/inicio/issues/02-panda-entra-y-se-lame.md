@@ -4,7 +4,7 @@
 
 **Blocked by:** 01.
 
-**Status:** ready-for-agent
+**Status:** claimed
 
 - [ ] Al abrir, Panda camina hasta el medio, se sienta y se lame
 - [ ] El Lavado se repite mientras se siga en el Inicio
