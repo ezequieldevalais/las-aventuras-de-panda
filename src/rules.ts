@@ -3,6 +3,7 @@ import { CONDOR } from './condor';
 import { GROUND_Y, LEVELS, START_X } from './level';
 import { MOCHILERO } from './mochilero';
 import { Pelea } from './pelea';
+import { PERRO } from './perro';
 import { VETERINARIO } from './veterinario';
 
 export const MAX_HEARTS = 3;
@@ -20,7 +21,7 @@ export const SHOW_MS = 10000;
 // After the Show nothing that touches her hurts for this long: whatever wandered onto her meanwhile.
 const TRAS_SHOW_MS = 1500;
 
-const JEFES = { condor: CONDOR, mochilero: MOCHILERO, veterinario: VETERINARIO };
+const JEFES = { condor: CONDOR, mochilero: MOCHILERO, veterinario: VETERINARIO, perro: PERRO };
 // This far into the Arena, the fight starts: all of Panda is inside.
 const ENTRAR = 60;
 
@@ -307,6 +308,18 @@ export function fugaPhase(ms: number, desfase = 0) {
   return at < APAGADA_MS + SILBIDO_MS ? 'aviso' : 'fuego';
 }
 
+// A Topo is underground, then its mound shakes, then it is out.
+const TOPO_BAJO_MS = 1500;
+const TOPO_AVISO_MS = 600;
+const TOPO_AFUERA_MS = 1500;
+
+// The cycle of a Topo, `ms` after the level starts. It only hurts, and can only be defeated, while 'afuera'.
+export function topoPhase(ms: number) {
+  const at = ms % (TOPO_BAJO_MS + TOPO_AVISO_MS + TOPO_AFUERA_MS);
+  if (at < TOPO_BAJO_MS) return 'bajo';
+  return at < TOPO_BAJO_MS + TOPO_AVISO_MS ? 'aviso' : 'afuera';
+}
+
 // From the step on a Rama floja: it shakes, then it is gone, then it is back.
 const TIEMBLA_MS = 500;
 const CAIDA_MS = 2500;
@@ -398,4 +411,19 @@ export function liebreRun(home: { x: number; y: number }, ms: number) {
   const running = Math.max(0, ms - OREJAS_MS);
   const t = (running % HOP_MS) / HOP_MS;
   return { x: home.x - (LIEBRE_SPEED * running) / 1000, y: home.y - HOP_HEIGHT * 4 * t * (1 - t), orejas: ms < OREJAS_MS };
+}
+
+export const MURCIELAGO_PICADA_MS = 900;
+// The least it covers sideways while leaving, and how high it has climbed one picada's time after the bottom.
+const HUIDA_DRIFT = 150;
+const HUIDA_RISE = 600;
+
+// Where a Murciélago is `ms` after it lets go of `from`: a picada that bottoms out on `target`, where Panda was
+// then, and on it goes, up and away. So she can get out of its way.
+export function murcielagoPicada(from: { x: number; y: number }, target: { x: number; y: number }, ms: number) {
+  const t = ms / MURCIELAGO_PICADA_MS;
+  const dx = target.x - from.x;
+  if (t <= 1) return { x: from.x + dx * t, y: from.y + (target.y - from.y) * Math.sin((Math.PI / 2) * t) };
+  const away = (dx < 0 ? -1 : 1) * Math.max(Math.abs(dx), HUIDA_DRIFT);
+  return { x: target.x + away * (t - 1), y: target.y - HUIDA_RISE * (t - 1) ** 2 };
 }

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { Panda } from '../entities/panda';
-import { alturaEn, APOYO_HEIGHT, HEIGHT, miraEn, type Level } from '../level';
+import { alturaEn, APOYO_HEIGHT, HEIGHT, miraEn, VISTA_ARRIBA, type Level } from '../level';
 import { Rules } from '../rules';
 
 // Every file in src/features is loaded automatically: add a file, don't edit this scene.
@@ -9,9 +9,6 @@ import { Rules } from '../rules';
 const features = Object.values(
   import.meta.glob<(level: LevelScene) => void>(['../features/*.ts', '!../features/jefe[A-Z]*.ts'], { eager: true, import: 'default' }),
 );
-
-// How much the camera shows above the support Panda is on.
-const VISTA_ARRIBA = 330;
 
 export class LevelScene extends Phaser.Scene {
   rules!: Rules;
@@ -83,9 +80,8 @@ export class LevelScene extends Phaser.Scene {
     this.mirar();
   }
 
-  // Panda does not get past these two sides, nor over the top of the level.
-  setWalls(x: number, width: number) {
-    const { top } = this.layout;
+  // Panda does not get past these two sides, nor over `top`, the top of the level unless given.
+  setWalls(x: number, width: number, top = this.layout.top) {
     this.physics.world.setBounds(x, top, width, HEIGHT - top, true, true, true, false);
   }
 

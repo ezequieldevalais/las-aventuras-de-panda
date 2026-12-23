@@ -1,19 +1,20 @@
 import { PALETTE as FUR, PANDA_SHOW } from '../art/panda';
-import { BACULO, BOLA, ESTRELLA, GORRO, LENTES, MATE, NOTA, PALETTE } from '../art/secreto';
+import { BACULO, BOLA, BURBUJA, BURBUJERO, ESTRELLA, GORRO, LENTES, MATE, NOTA, PALETTE } from '../art/secreto';
 import { animate } from '../art/texture';
 import { animationKey } from '../entities/panda';
 import type { Level } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 import { nam } from '../sounds';
 import baile from '../shows/baile';
+import burbujas from '../shows/burbujas';
 import parkour from '../shows/parkour';
 import rayo from '../shows/rayo';
 import type { Show } from '../shows/show';
 import { addZone } from '../zone';
 import { hush } from './music';
 
-const SHOWS: Record<NonNullable<Level['secreto']>['kind'], Show> = { lentes: baile, mate: parkour, baculo: rayo };
-const ART = { lentes: [LENTES], mate: [MATE], baculo: [BACULO], gorro: [GORRO], estrella: [ESTRELLA], nota: [NOTA], bola: BOLA };
+const SHOWS: Record<NonNullable<Level['secreto']>['kind'], Show> = { lentes: baile, mate: parkour, baculo: rayo, burbujero: burbujas };
+const ART = { lentes: [LENTES], mate: [MATE], baculo: [BACULO], gorro: [GORRO], estrella: [ESTRELLA], nota: [NOTA], bola: BOLA, burbujero: [BURBUJERO], burbuja: [BURBUJA] };
 
 // The level's Secreto and the Show it gives. The rules say when it ends; this only animates.
 export default function secreto(level: LevelScene) {

@@ -151,7 +151,13 @@
     const swipe = () => {
       // Bandurrias are jumped over, never swiped: that would only anger them.
       const near = (o) => o !== panda && !o.texture?.key.startsWith('bandurria') && o.body?.enable && o.body.moves && o.x > panda.x && o.x - panda.x < 105 && Math.abs(o.y - panda.y) < 70;
-      if (now - lastSwipe > 150 && level.children.list.some(near)) { tap(88); lastSwipe = now; }
+      // A Murciélago dives from either side: she turns to face it.
+      const bat = level.children.list.find((o) => o.texture?.key.startsWith('murcielago-vuela') && o.body?.enable && Math.abs(o.x - panda.x) < 75 && Math.abs(o.y - panda.y) < 50);
+      if (now - lastSwipe > 150 && (bat || level.children.list.some(near))) {
+        if (bat) panda.setFlipX(bat.x < panda.x);
+        tap(88);
+        lastSwipe = now;
+      }
     };
     const feet = panda.body.bottom;
     const climb = climbs.find((c) => panda.x > c.x && panda.x < c.top.from + 26 && feet > c.top.y + 2 && feet < c.floor.y + 60);
@@ -267,8 +273,10 @@
     // Before a Fuga de gas: wait until there is time to get past the fire.
     const gas = panda.body.blocked.down && enElCamino.some((f) => panda.x > f.x - 150 && panda.x < f.x - 30 && left(f, now) < (f.x + f.width + 40 - panda.x) / L.SPEED + 0.1);
     if (gas) markAt = now;
-    key(wait || gas ? 'keyup' : 'keydown', 39);
-    const hazard = !gas && (panda.body.blocked.right || wall || chimango || (bird && !low) || (fire && !wait && panda.x > fire - 125) || edges.some((x) => panda.x > x - 45 && panda.x < x + 10) || drops.some((x) => panda.x > x - 20 && panda.x < x + 10) || layout.thorns.some((x) => panda.x > x - 110 && panda.x < x - 75));
+    // Before a Topo about to come out: stop short, so that it comes out ahead and the swipe above meets it.
+    const topo = panda.body.blocked.down && level.children.list.some((o) => o.texture?.key.startsWith('topo-tiembla') && o.x - panda.x > 45 && o.x - panda.x < 75);
+    key(wait || gas || topo ? 'keyup' : 'keydown', 39);
+    const hazard = !gas && !topo && (panda.body.blocked.right || wall || chimango || (bird && !low) || (fire && !wait && panda.x > fire - 125) || edges.some((x) => panda.x > x - 45 && panda.x < x + 10) || drops.some((x) => panda.x > x - 20 && panda.x < x + 10) || layout.thorns.some((x) => panda.x > x - 110 && panda.x < x - 75));
     if (hazard && panda.body.blocked.down && now - lastJump > 300) { tap(32); lastJump = now; }
   };
   // Inside Phaser's loop a throw would repeat every frame without a word in the log.

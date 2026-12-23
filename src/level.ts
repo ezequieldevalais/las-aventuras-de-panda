@@ -17,6 +17,10 @@ export const CHIMANGO_SIGHT = 600;
 // A Liebre shows its ears when Panda is this close behind its x (on screen), and runs this far.
 export const LIEBRE_SIGHT = 450;
 export const LIEBRE_RUN = 900;
+// A Murciélago on screen wakes when Panda is below it and this close to either side.
+export const MURCIELAGO_SIGHT = 380;
+// From the rock down to its middle.
+export const MURCIELAGO_CUELGA = 16;
 
 // How tall the solid of an apoyo is.
 export const APOYO_HEIGHT = 24;
@@ -95,7 +99,7 @@ type LevelData = {
   // with an Arena, then the one just before it.
   cajas: number[];
   // Where the Jefe is fought: a screen of flat, clear path from x on, before the Camita.
-  arena?: { x: number; jefe: 'condor' | 'mochilero' | 'veterinario' };
+  arena?: { x: number; jefe: 'condor' | 'mochilero' | 'veterinario' | 'perro' };
   churros: { x: number; y: number }[];
   atunes: { x: number; y: number }[];
   gatitos: { fromX: number; toX: number }[];
@@ -111,11 +115,15 @@ type LevelData = {
   // Where each takes off, flying left in a straight line at height y.
   chimangos: { x: number; y: number }[];
   // The middle of the hidden object that starts a Show.
-  secreto?: { x: number; y: number; kind: 'lentes' | 'mate' | 'baculo' };
+  secreto?: { x: number; y: number; kind: 'lentes' | 'mate' | 'baculo' | 'burbujero' };
   // Where each Liebre hides, on the path; it runs to the left.
   liebres: number[];
+  // Where each Topo comes out of the ground, on the path.
+  topos: number[];
   // In the Agua: x is where each Trucha jumps, y how high its arc gets.
   truchas: { x: number; y: number }[];
+  // Where each Murciélago hangs: x, and y the underside of the rock it holds on to.
+  murcielagos: { x: number; y: number }[];
 };
 export type Level = LevelData & {
   name: 'día' | 'tarde' | 'noche' | 'cueva';
@@ -297,7 +305,9 @@ const DIA: LevelData = {
   // High on the mirador: only a jump from its Rama gets there.
   secreto: { x: 9700, y: 50, kind: 'lentes' },
   liebres: [],
+  topos: [],
   truchas: [],
+  murcielagos: [],
 };
 
 export const enRamas = ({ sectoresDeRamas }: Pick<LevelData, 'sectoresDeRamas'>, x: number) =>
@@ -334,6 +344,8 @@ export function fondoEn(data: Pick<LevelData, 'suelo' | 'pozos'>, x: number) {
   return Math.min(HEIGHT + 40, borde + 400);
 }
 
+// How much shows above the height the camera looks at.
+export const VISTA_ARRIBA = 330;
 // The height the camera looks at: the last support Panda stood on, so that it does not bounce with each jump, unless her
 // feet are below it or more than a jump above.
 export const miraEn = (apoyo: number, feet: number) => Math.max(feet, Math.min(apoyo, feet + jumpHeight));
@@ -408,7 +420,7 @@ const LLANO_CON_TECHO = 1700;
 // Self-check, run on import (so by `npm test` too): a broken layout fails loudly.
 // `llano` is only for the invented levels of the tests, which are flat.
 export function defineLevel(name: Level['name'], data: LevelData, llano = data.techo.length ? LLANO_CON_TECHO : LLANO): Level {
-  const { width, suelo, techo, pinchos, fugas, aguas, sectoresDeRamas, plataformasMoviles, rocas, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, chaquetas, estorbos, ninos, chimangos, liebres, truchas, cajas, arena } = data;
+  const { width, suelo, techo, pinchos, fugas, aguas, sectoresDeRamas, plataformasMoviles, rocas, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, chaquetas, estorbos, ninos, chimangos, liebres, topos, truchas, cajas, arena } = data;
   const bedX = width - 180;
   const end = { x: width, width: 0 };
   const gaps = [...pozos, ...aguas, ...sectoresDeRamas].sort((a, b) => a.x - b.x);
@@ -576,6 +588,19 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = data.t
   for (const p of platforms.filter((p) => p.colgante))
     check(reached.some((s) => s.from === p.x && s.y === p.y), `the apoyo at ${p.x} is out of reach`);
   for (const s of losas) check(reached.includes(s), `the Plataforma móvil at ${s.from} is out of reach`);
+  // After the path: without one of its apoyos, a trepada is first of all cut.
+  for (const { x, y } of data.murcielagos) {
+    const saliente = platforms.some((p) => p.colgante && x >= p.x && x <= p.x + p.width && y === p.y + APOYO_HEIGHT);
+    check(saliente || y === techoEn(data, x), `the Murciélago at ${x} hangs from nothing`);
+    // It wakes when Panda, standing, has it near, above her and on screen.
+    const middle = y + MURCIELAGO_CUELGA;
+    const below = (s: Step) => s.from <= x + MURCIELAGO_SIGHT && s.to >= x - MURCIELAGO_SIGHT && s.y - 32 > middle + 20;
+    // In a trepada, from one of its apoyos: from the path above, she is already out.
+    const tramo = (at: number) => suelo.filter(([from]) => from <= at).length;
+    const trepada = [...platforms.filter((p) => p.colgante).map(asStep), ...losas].filter((s) => below(s) && tramo(s.from) === tramo(x));
+    const wakes = (trepada.length ? trepada : reached.filter(below)).some((s) => middle >= Math.min(0, s.y - VISTA_ARRIBA));
+    check(wakes, `the Murciélago at ${x} never wakes`);
+  }
   // The spec asks for 2 to 3 minutes: the walk alone covers the minimum, with the zigzag of the trepadas.
   check(recorrido() / SPEED >= 120, 'the walk takes under 2 minutes');
   // The least she moves sideways from the start to the Camita, from one step to the nearest point of the next.
@@ -672,6 +697,8 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = data.t
       `the Trucha at ${x} has no open Agua to jump from`,
     );
   for (const { x } of teros) check(onPath(x), `something at ${x} is over a Pozo`);
+  // Its mound, 48 wide.
+  for (const x of topos) check(onPath(x - 24, x + 24), `the Topo at ${x} is over a Pozo`);
   for (const { x, y } of atunes) {
     // Over a gap there is only the Agua or the void, always at the bottom.
     const floorY = enHueco(data, x) ? GROUND_Y : sueloEn(data, x);
@@ -701,6 +728,7 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = data.t
       teros.every(({ x }) => Math.abs(x - c) >= 300) &&
       chaquetas.every(({ x }) => Math.abs(x - c) >= 150) &&
       liebres.every((x) => c >= x + 150 || x - c >= LIEBRE_SIGHT) &&
+      topos.every((x) => Math.abs(x - c) >= 150) &&
       bandurrias.flat().every(({ fromX, toX }) => c <= fromX - 150 || c >= toX + 150);
     check(safe, `respawn at ${c} is not safe`);
     check(chimangos.every(({ x }) => x <= c || x - c >= CHIMANGO_SIGHT), `a Chimango takes off on the respawn at ${c}`);
@@ -731,6 +759,8 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = data.t
       ...data.fogones.map((x) => [x - 30, x + 30]),
       ...solids.map((s) => [s.from, s.to]),
       ...liebres.map((x) => [x - LIEBRE_RUN, x]),
+      ...topos.map((x) => [x - 24, x + 24]),
+      ...data.murcielagos.map(({ x }) => [x - MURCIELAGO_SIGHT, x + MURCIELAGO_SIGHT]),
       // It flies left from its x on.
       ...chimangos.map(({ x }) => [-Infinity, x]).filter(([, x]) => x > from),
       ...platforms.filter((p) => p.floja).map((p) => [p.x, p.x + p.width]),
@@ -802,6 +832,7 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = data.t
       thorns.every((t) => Math.abs(t - x) >= 200) &&
       platforms.every((p) => p.x >= x + 150 || p.x + p.width <= x - 150) &&
       arbustos.every((a) => Math.abs(a.x - x) >= 150) &&
+      topos.every((t) => Math.abs(t - x) >= 150) &&
       [...WALKS, ...bandurrias.flat()].every(({ fromX, toX }) => x <= fromX - 150 || x >= toX + 150) &&
       [START_X, ...puntosDeControl].every((c) => Math.abs(c - x) >= 150) &&
       solids.every(({ from, to }) => to <= x - 150 || from >= x + 150);
@@ -960,7 +991,9 @@ const TARDE: LevelData = {
   chimangos: [{ x: 2696, y: 445 }, { x: 5900, y: 250 }, { x: 26000, y: 270 }],
   // The first one, on la playa.
   liebres: [17460, 26130],
+  topos: [],
   truchas: [],
+  murcielagos: [],
 };
 
 // A sierra: pilares, abismos and a river that climbs. No two Trechos in a row are the same idea.
@@ -1106,12 +1139,14 @@ const NOCHE: LevelData = {
   // The first crosses the climb to the Derrumbe.
   chimangos: [{ x: 5346, y: 170 }, { x: 31000, y: 340 }],
   liebres: [],
+  topos: [],
   // Each between two supports, to meet Panda in mid jump.
   truchas: [
     { x: 22177, y: 230 }, { x: 22359, y: 330 }, { x: 23185, y: 230 }, { x: 23619, y: 230 }, { x: 25159, y: 230 }, { x: 25620, y: 160 },
     { x: 26703, y: 400 }, { x: 26958, y: 400 }, { x: 27503, y: 390 }, { x: 27758, y: 400 }, { x: 28013, y: 400 },
     { x: 29239, y: 230 }, { x: 29789, y: 160 }, { x: 30039, y: 260 }, { x: 30239, y: 350 },
   ],
+  murcielagos: [],
 };
 
 // The slabs that hang in la caldera. They share one turn, so that the moment to jump between two comes back in each.
@@ -1140,18 +1175,18 @@ const CUEVA: LevelData = {
   ],
   techo: [
     [0, 150], [1700, 300], [2100, 120], [2640, 230], [2900, 60], [4150, 120], [4230, 30], [5300, -60], [6400, -200], [7300, 120],
-    [9300, 300], [9700, 150], [11000, -300],
+    [9300, 300], [9700, 150],
+    // Each trepada has it low enough for its last apoyo to see the Murciélago that hangs there.
+    [11000, -160],
     // Up over la chimenea and la cornisa, then over el pozo negro and la cima.
-    [11860, -280], [12760, -1530], [14350, -1380], [14650, -1530], [15000, -1960],
+    [11860, -280], [12760, -1430], [13760, -1530], [14350, -1380], [14650, -1530], [15000, -1860], [15800, -1960],
     // La bajada. Its end is past the edge she walks off, or it would stop her there.
     [16700, -1840], [17120, -1390], [17280, -1640], [17600, -1250],
     // Low for the Pinchos and the caño of tres caños, high over the void.
     [18980, -1110], [19220, -1250], [19480, -1110], [19960, -1300], [20800, -1280], [22600, -1200],
     // The wall of la caldera, with the way in under it: with the Alas nobody gets round the trepada.
-    [23420, -282], [23500, -1660],
+    [23420, -282], [23500, -1550], [24300, -1660],
     [25000, -1500], [25300, -1660], [27100, -1300], [27400, -940], [27700, -580], [28000, -220],
-    // Out of sight. shortcut: it only breaks the llano to the Camita, until the Arena is there (ticket 08).
-    [28550, -200],
   ],
   pinchos: [
     { x: 1720, y: 300, width: 360, height: 20, punta: 'abajo' },
@@ -1245,8 +1280,11 @@ const CUEVA: LevelData = {
     ]),
   ],
   thorns: [],
-  puntosDeControl: [3050, 3590, 4660, 5400, 6250, 7150, 8370, 10700, 12050, 13900, 14850, 15980, 18000, 20650, 21720, 22300, 23400, 24480, 25850],
-  cajas: [10700, 18000],
+  // On its repisa, in la chimenea.
+  secreto: { x: 12815, y: -1067, kind: 'burbujero' },
+  puntosDeControl: [3050, 3590, 4660, 5400, 6250, 7150, 8370, 10700, 12050, 13900, 14850, 15980, 18000, 20650, 21720, 22300, 23400, 24480, 25850, 28500],
+  cajas: [10700, 18000, 28500],
+  arena: { x: 28550, jefe: 'perro' },
   // In el jardín, over the first rest of la chimenea, over el pozo negro and over la laguna.
   churros: [{ x: 6810, y: -20 }, { x: 12960, y: -570 }, { x: 15360, y: -1600 }, { x: 22830, y: -965 }],
   atunes: [
@@ -1310,7 +1348,14 @@ const CUEVA: LevelData = {
   chimangos: [],
   // The first two, under the Pinchos: no jumping them.
   liebres: [10050, 14680, 25700],
+  topos: [800, 1900, 2380, 4180, 6050, 8120, 8950, 9820, 16950, 17200, 19100, 21880, 24850, 25460],
   truchas: [],
+  murcielagos: [
+    { x: 7650, y: 120 }, { x: 8180, y: 120 },
+    // La garganta, la chimenea and el pozo negro.
+    { x: 11620, y: -160 }, { x: 13450, y: -411 }, { x: 13100, y: -896 }, { x: 13400, y: -1430 }, { x: 15460, y: -1860 },
+    { x: 17320, y: -1640 }, { x: 21540, y: -1280 }, { x: 23700, y: -1550 }, { x: 24700, y: -1660 }, { x: 26275, y: -1660 },
+  ],
 };
 
 export const LEVELS: Level[] = [

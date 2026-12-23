@@ -1,4 +1,4 @@
-// The fight with a Jefe, the part all three share: presentación, two Fases, the golpes left, one
+// The fight with a Jefe, the part all four share: presentación, two Fases, the golpes left, one
 // golpe per opening and the cierre. No Phaser: the scene reports what happens and draws what this says.
 import { WIDTH } from './level';
 

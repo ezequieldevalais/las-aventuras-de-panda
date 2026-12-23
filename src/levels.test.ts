@@ -20,7 +20,9 @@ test('cada nivel tiene claramente más amenazas que el anterior', () => {
     ...l.fugas.map(({ x }) => x),
     ...l.fogones,
     ...l.liebres,
+    ...l.topos,
     ...l.truchas.map(({ x }) => x),
+    ...l.murcielagos.map(({ x }) => x),
   ];
   // The Cueva joins once it has all of its own (ticket 09).
   const [deDia, deTarde, deNoche] = BOSQUE.map((l) => amenazas(l).length);
@@ -146,6 +148,14 @@ test('la Cueva estrena los Pinchos, en el techo y en la pared, y trae Niños y L
   for (const level of BOSQUE) expect([level.techo, level.pinchos]).toEqual([[], []]);
   expect(new Set(cueva.pinchos.map((p) => p.punta === 'abajo'))).toEqual(new Set([true, false]));
   expect([cueva.ninos.length > 0, cueva.liebres.length > 0]).toEqual([true, true]);
+});
+
+test('la Cueva estrena los Topos, los catorce del diseño, y el primero está solo', () => {
+  for (const level of BOSQUE) expect(level.topos).toEqual([]);
+  expect(cueva.topos).toHaveLength(14);
+  const [primero] = cueva.topos;
+  const cerca = [...cueva.pinchos, ...cueva.fugas, ...cueva.pozos].map(({ x }) => x).concat(cueva.liebres, cueva.ninos.map((n) => n.toX));
+  expect(cerca.filter((x) => Math.abs(x - primero) < 600)).toEqual([]);
 });
 
 test('los primeros Pinchos de la Cueva están lejos de cualquier Pozo o Escalón', () => {

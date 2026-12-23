@@ -145,6 +145,12 @@ export function tin(scene: Phaser.Scene) {
   tone(ctx, 'sine', [1900, 1900], 0.15).connect(envelope(ctx, 0.15, 0.2, 0.005));
 }
 
+// A bubble popping: "plop".
+export function plop(scene: Phaser.Scene, volume = 0.25) {
+  const ctx = audio(scene);
+  tone(ctx, 'sine', [320, 1100], 0.09).connect(envelope(ctx, 0.09, volume, 0.008));
+}
+
 // Eating a Churro: "ñam", then a shimmer going up.
 export function nam(scene: Phaser.Scene) {
   const ctx = audio(scene);
@@ -220,6 +226,25 @@ export function chapuzon(scene: Phaser.Scene) {
   muffle.frequency.linearRampToValueAtTime(300, ctx.currentTime + seconds);
   muffle.connect(envelope(ctx, seconds, 0.4));
   noise(ctx, seconds).connect(muffle);
+}
+
+// The Perro about to charge: a low growl that trembles.
+export function grunido(scene: Phaser.Scene) {
+  const ctx = audio(scene);
+  tone(ctx, 'sawtooth', [90, 130, 85, 140, 80, 150, 110], 0.7).connect(envelope(ctx, 0.7, 0.25));
+}
+
+// One bark: "¡guau!".
+export function ladrido(scene: Phaser.Scene) {
+  const ctx = audio(scene);
+  const mouth = ctx.createBiquadFilter();
+  mouth.type = 'bandpass';
+  mouth.Q.value = 2;
+  mouth.frequency.setValueAtTime(500, ctx.currentTime);
+  mouth.frequency.linearRampToValueAtTime(1100, ctx.currentTime + 0.08);
+  mouth.frequency.linearRampToValueAtTime(400, ctx.currentTime + 0.22);
+  mouth.connect(envelope(ctx, 0.22, 0.7));
+  tone(ctx, 'sawtooth', [220, 420, 160], 0.22).connect(mouth);
 }
 
 // The Veterinario showing up: a thunderclap that rolls away.

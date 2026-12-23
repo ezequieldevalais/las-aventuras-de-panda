@@ -14,7 +14,36 @@ export const PALETTE: Record<string, number> = {
   Y: 0xf2c53d,
   R: 0xff7a9a, // orb of the Báculo
   r: 0xff3b6b,
+  B: 0x9fe8ff, // soap bubble, and the Burbujero's bottle
+  b: 0x3f9fd0,
 };
+
+// The Burbujero: a bottle of soap with its wand standing in it.
+export const BURBUJERO = [
+  '...KKKK...',
+  '..KBBBBK..',
+  '..KB..BK..',
+  '..KB..BK..',
+  '..KBBBBK..',
+  '...KBBK...',
+  '....KK....',
+  '.KKKYYKKK.',
+  '.KYYYYYYK.',
+  '.KBBBBBBK.',
+  '.KBWBBBbK.',
+  '.KBWBBBbK.',
+  '.KBBBBbbK.',
+  '.KBBBbbbK.',
+  '..KKKKKK..',
+];
+
+// One soap bubble, see-through, white to be tinted.
+export const BURBUJA = Array.from({ length: 14 }, (_, y) =>
+  Array.from({ length: 14 }, (_, x) => {
+    const d = Math.hypot(x - 6.5, y - 6.5);
+    return (d <= 6.5 && d > 5.3) || Math.hypot(x - 4.5, y - 4.5) < 1.3 ? 'W' : '.';
+  }).join(''),
+);
 
 export const LENTES = [
   'ssssssssssssssss',
