@@ -308,6 +308,18 @@ export function fugaPhase(ms: number, desfase = 0) {
   return at < APAGADA_MS + SILBIDO_MS ? 'aviso' : 'fuego';
 }
 
+// A Topo is underground, then its mound shakes, then it is out.
+const TOPO_BAJO_MS = 1500;
+const TOPO_AVISO_MS = 600;
+const TOPO_AFUERA_MS = 1500;
+
+// The cycle of a Topo, `ms` after the level starts. It only hurts, and can only be defeated, while 'afuera'.
+export function topoPhase(ms: number) {
+  const at = ms % (TOPO_BAJO_MS + TOPO_AVISO_MS + TOPO_AFUERA_MS);
+  if (at < TOPO_BAJO_MS) return 'bajo';
+  return at < TOPO_BAJO_MS + TOPO_AVISO_MS ? 'aviso' : 'afuera';
+}
+
 // From the step on a Rama floja: it shakes, then it is gone, then it is back.
 const TIEMBLA_MS = 500;
 const CAIDA_MS = 2500;
