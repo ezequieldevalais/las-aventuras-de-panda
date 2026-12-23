@@ -6,10 +6,10 @@ import { GOLPES_POR_FASE, type Pelea } from '../pelea';
 import type { LevelScene } from '../scenes/LevelScene';
 import { bufido } from '../sounds';
 import { isTouch } from '../touch';
-import condor from './jefeCondor';
-import mochilero from './jefeMochilero';
-import perro from './jefePerro';
-import veterinario from './jefeVeterinario';
+import condor from '../jefes/jefeCondor';
+import mochilero from '../jefes/jefeMochilero';
+import perro from '../jefes/jefePerro';
+import veterinario from '../jefes/jefeVeterinario';
 
 // Each Jefe: its name on the marker, and what builds it on screen. That returns how to draw it, called each frame
 // from the presentación to the end of the cierre, and once more already 'vencido': what it does not destroy then, stays.

@@ -28,7 +28,7 @@ type Diseno = {
   // Added by hand up to 12, in the order the Vueltas take them.
   mas: Mas[];
 };
-type Tipo = 'gatitos' | 'ninos' | 'topos' | 'teros' | 'chaquetas' | 'liebres' | 'murcielagos' | 'bandurrias' | 'chimangos';
+type Tipo = Exclude<keyof Diseno, 'inicio' | 'apoyos' | 'losa' | 'suelo' | 'churro' | 'mas'>;
 type Mas = { [T in Tipo]: [T, NonNullable<Diseno[T]>[number]] }[Tipo];
 
 const DISENOS: Diseno[] = [
@@ -212,8 +212,22 @@ const points = (list: Point[] = []) => list.map(([x, y]) => ({ x, y }));
 const VELOCIDADES = [1, 1.15, 1.3, 1.45, 1.6];
 const ENEMIGOS = 12;
 
-const delBoceto = ({ gatitos, ninos = [], topos = [], teros = [], chaquetas = [], liebres = [], murcielagos = [], bandurrias = [], chimangos = [] }: Diseno) =>
-  [gatitos, ninos, topos, teros, chaquetas, liebres, murcielagos, bandurrias, chimangos].reduce((n, l) => n + l.length, 0);
+// The one list of the kinds of Enemigo, with where each is in a Pantalla. A kind left out does not type-check.
+const ENEMIGOS_DE: Record<Tipo, (p: Pantalla) => unknown[]> = {
+  gatitos: (p) => p.gatitos,
+  ninos: (p) => p.ninos,
+  topos: (p) => p.topos,
+  teros: (p) => p.teros,
+  chaquetas: (p) => p.chaquetas,
+  liebres: (p) => p.liebresDePantalla!,
+  murcielagos: (p) => p.murcielagos,
+  bandurrias: (p) => p.bandurrias.flat(),
+  chimangos: (p) => p.chimangos,
+};
+
+export const cuantosEnemigos = (p: Pantalla) => Object.values(ENEMIGOS_DE).reduce((n, de) => n + de(p).length, 0);
+
+const delBoceto = (d: Diseno) => (Object.keys(ENEMIGOS_DE) as Tipo[]).reduce((n, tipo) => n + (d[tipo]?.length ?? 0), 0);
 
 // The first `cuantos` Enemigos of a design, and no fewer than those of its sketch.
 function conEnemigos(boceto: Diseno, cuantos: number) {
