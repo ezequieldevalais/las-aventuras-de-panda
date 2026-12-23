@@ -1,4 +1,4 @@
-// The Veterinario, facing left: 52x56 grids, feet on the bottom row. No Phaser here.
+// The Veterinario, facing left: 52x60 grids, feet on the bottom row. No Phaser here.
 import { outlined } from './outline';
 
 export const PALETTE: Record<string, number> = {
@@ -13,6 +13,7 @@ export const PALETTE: Record<string, number> = {
   M: 0xb8b8c4, // hoop and needle
   m: 0x8a8a9a, // mesh
   V: 0x9be05a, // vacuna
+  R: 0xd8342c, // cuernitos
 };
 
 type Point = [number, number];
@@ -28,6 +29,9 @@ const line = (x: number, y: number, [ax, ay]: Point, [bx, by]: Point, r = 1) => 
 type Pose = {
   // The middle of the hoop; without it, he holds the jeringa.
   red?: Point;
+  // Beaten: no jeringa either, but the last vacuna stuck in his belly; and then crosses for eyes.
+  clavada?: boolean;
+  cruces?: boolean;
   // Where his hands are.
   mano: Point;
   // How far apart his feet are, and how low he bends.
@@ -35,9 +39,21 @@ type Pose = {
   bajo: number;
 };
 
-const frame = ({ red, mano, paso, bajo }: Pose) =>
-  outlined(52, 56, (x, y) => {
-    if (red) {
+const frame = ({ red, clavada, cruces, mano, paso, bajo }: Pose) =>
+  outlined(52, 60, (x, fila) => {
+    // Four rows over his head, for the cuernitos.
+    const y = fila - 4;
+    const hy = y - bajo;
+    // The cuernitos, in front of everything: wide at the head, and out to a point.
+    for (const [base, side] of [[26, -1], [36, 1]] as const) {
+      const alto = 5 - hy;
+      if (alto >= 0 && alto <= 7 && Math.abs(x - base - (side * alto) / 3) <= 2 - alto / 4) return 'R';
+    }
+    if (clavada) {
+      if (box(x, y, 17, 37, 6, 1)) return 'M';
+      if (box(x, y, 9, 35, 8, 5)) return x < 11 ? 'W' : 'V';
+      if (box(x, y, 6, 37, 3, 1) || box(x, y, 5, 35, 1, 5)) return 'M';
+    } else if (red) {
       const [cx, cy] = red;
       if (oval(x, y, cx, cy, 9, 9)) {
         if (!oval(x, y, cx, cy, 7, 7)) return 'M';
@@ -58,8 +74,10 @@ const frame = ({ red, mano, paso, bajo }: Pose) =>
       const at = (k: number): Point => [mano[0] + ((red[0] - mano[0]) * k) / d, mano[1] + ((red[1] - mano[1]) * k) / d];
       if (line(x, y, at(-6), at(d - 8))) return 'Z';
     }
-    const hy = y - bajo;
     // Head: bald on top, grey on the sides, glasses and moustache.
+    if (cruces && (box(x, hy, 22, 6, 7, 7) || box(x, hy, 30, 6, 7, 7))) {
+      return Math.abs(x - (x < 30 ? 25 : 33)) === Math.abs(hy - 9) ? 'K' : 'W';
+    }
     if (oval(x, hy, 31, 11, 8, 8.5)) {
       if (box(x, hy, 24, 9, 4, 3) || box(x, hy, 30, 9, 4, 3)) return x === 25 || x === 31 ? (hy === 10 ? 'K' : 'W') : 'K';
       if (box(x, hy, 23, 14, 10, 2)) return 'H';
@@ -88,6 +106,10 @@ export const CARGA = [0, 5].map((paso) => frame({ red: [10, 36], mano: [21, 33],
 // Bent over, pulling at the red caught on the ground.
 export const TRABADO = [frame({ red: [10, 46], mano: [21, 36], paso: 5, bajo: 6 })];
 export const JERINGA = [frame({ mano: [15, 24], paso: 2, bajo: 0 })];
+// The same, overhead: to the sky.
+export const AL_CIELO = [frame({ mano: [18, 13], paso: 2, bajo: 0 })];
+// Beaten: the vacuna just got stuck, and on the ground. The scene lays him down.
+export const VENCIDO = [false, true].map((cruces) => frame({ clavada: true, cruces, mano: [15, 27], paso: 2, bajo: 0 }));
 
 // The vacuna in the air, needle first: 16x7.
 export const VACUNA = [

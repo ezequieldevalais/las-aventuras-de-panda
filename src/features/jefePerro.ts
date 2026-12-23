@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import { AGACHADO, CORRE, JADEA, LADRA, MAREADO, ONDA, PALETTE, TOMA } from '../art/perro';
 import { animate } from '../art/texture';
 import { hurt } from '../damage';
-import { alturaEn, WIDTH } from '../level';
+import { alturaEn } from '../level';
 import { sentido, type Pelea } from '../pelea';
 import { Onda, perroEn } from '../perro';
 import type { LevelScene } from '../scenes/LevelScene';
@@ -29,7 +29,7 @@ export default function perro(level: LevelScene, pelea: Pelea) {
   const { rules, panda } = level;
   const arena = level.layout.arena!;
   const suelo = alturaEn(level.layout, arena.x)!;
-  const sprite = level.physics.add.sprite(perroEn('entrada', 0, 0, arena.x), suelo - 36, 'perro-corre-0').setDepth(6);
+  const sprite = level.physics.add.sprite(perroEn('presentacion', 0, 0, arena.x), suelo - 36, 'perro-corre-0').setDepth(6);
   // Lower than he looks: what Panda jumps over.
   sprite.body.setAllowGravity(false).setSize(72, 52).setOffset(12, 20);
   // Which way the embestida or the onda is coming.
@@ -66,15 +66,7 @@ export default function perro(level: LevelScene, pelea: Pelea) {
 
   return (ms: number) => {
     const { paso, turno } = pelea;
-    if (paso === 'vencido') {
-      for (const { image } of ondas) image.destroy();
-      ondas = [];
-      flecha.destroy();
-      sprite.body.enable = false;
-      sprite.setAlpha(1).setFlipX(true).play('perro-corre');
-      level.tweens.add({ targets: sprite, x: arena.x + WIDTH + 150, duration: 2200, onComplete: () => sprite.destroy() });
-      return;
-    }
+    if (paso === 'vencido') return [sprite, flecha].forEach((cosa) => cosa.destroy());
     if (paso !== antes) {
       if (paso === 'aviso') grunido(level);
       if (paso === 'mareado') pum(level);
@@ -83,17 +75,23 @@ export default function perro(level: LevelScene, pelea: Pelea) {
         const regla = new Onda(arena.x);
         ondas.push({ regla, image: level.add.sprite(regla.x, suelo - 20, 'onda-0').setDepth(7).play('onda') });
       }
+      // Beaten: the ondas on their way must not hurt her.
+      if (paso === 'cierre') {
+        for (const { image } of ondas) image.destroy();
+        ondas = [];
+      }
       antes = paso;
     }
     const x = perroEn(paso, pelea.t, turno, arena.x);
     const avance = (APURO * ms) / 1000;
     const corriendo = Math.abs(x - sprite.x) > avance;
     // He faces the way he charges; with the barks to the left, except on the way there.
-    const hacia = !pelea.fase && paso !== 'entrada' ? sentido(turno) : corriendo && x > sprite.x ? 1 : -1;
+    const hacia =
+      paso === 'cierre' ? 1 : !pelea.fase && paso !== 'presentacion' ? sentido(turno) : corriendo && x > sprite.x ? 1 : -1;
     sprite.x += Phaser.Math.Clamp(x - sprite.x, -avance, avance);
     sprite
       .setFlipX(hacia > 0)
-      .setAlpha(pelea.tocado && Math.floor(level.time.now / 60) % 2 ? 0.4 : 1)
+      .setAlpha(pelea.tocado && paso !== 'cierre' && Math.floor(level.time.now / 60) % 2 ? 0.4 : 1)
       .play(`perro-${corriendo ? 'corre' : (POSES[paso] ?? 'corre')}`, true);
     flecha
       .setVisible((paso === 'aviso' || paso === 'toma') && Math.floor(level.time.now / 120) % 2 === 0)

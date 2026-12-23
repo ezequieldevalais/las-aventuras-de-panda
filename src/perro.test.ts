@@ -48,8 +48,8 @@ test('Fase 1: avisa, embiste, y mareado contra la pared se le puede pegar una ve
 
 test('cada embestida cruza la Arena hasta la pared del otro lado', () => {
   const en = (paso: string, t: number, turno = 0) => perroEn(paso, t, turno, 0);
-  expect(en('entrada', 0)).toBeGreaterThan(WIDTH);
-  expect(en('entrada', 1)).toBe(en('aviso', 0));
+  expect(en('presentacion', 0)).toBeGreaterThan(WIDTH);
+  expect(en('presentacion', 1)).toBe(en('aviso', 0));
   expect(en('embestida', 0)).toBe(en('aviso', 0));
   expect(en('embestida', 0)).toBeGreaterThan(WIDTH - 100);
   expect(en('embestida', 1)).toBeLessThan(100);
@@ -70,14 +70,18 @@ test('Fase 2: tres ladridos, cada uno con su aviso, y después jadea', () => {
   expect(pasos).toEqual(['cambio', 'toma', 'ladrido', 'toma', 'ladrido', 'toma', 'ladrido', 'jadea']);
 });
 
-test('jadeando se le puede pegar, y con tres golpes está vencido', () => {
+test('jadeando se le puede pegar, y con tres golpes se va corriendo y queda vencido', () => {
   const pelea = fase2();
   for (let i = 0; i < 3; i++) {
     hasta(pelea, 'jadea');
     expect(pelea.contacto(true)).toBe('golpe');
     if (i < 2) hasta(pelea, 'toma');
   }
-  expect(pelea.paso).toBe('vencido');
+  expect([pelea.paso, pelea.contacto(false)]).toEqual(['cierre', 'nada']);
+  // From where he was panting to wholly off the screen: he is 96 wide.
+  expect(perroEn('cierre', 0, 0, 0)).toBe(perroEn('jadea', 1, 0, 0));
+  expect(perroEn('cierre', 1, 0, 0)).toBeGreaterThan(WIDTH + 48);
+  hasta(pelea, 'vencido');
 });
 
 test('la onda del ladrido cruza toda la Arena hacia la izquierda', () => {

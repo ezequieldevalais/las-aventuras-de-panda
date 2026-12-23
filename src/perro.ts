@@ -1,6 +1,6 @@
 // The Perro's own part of the fight. No Phaser.
 import { WIDTH } from './level';
-import { sentido, type Fase } from './pelea';
+import { sentido, type Fase, type Jefe } from './pelea';
 
 // Fase 1: he crouches, charges across the Arena and, if Panda jumped him, crashes into the wall and is left dizzy.
 export const CARRERA: Fase = {
@@ -19,6 +19,9 @@ export const LADRIDOS: Fase = {
   retirada: 'repone',
 };
 
+// Plain on purpose: his own presentación and cierre are still to be defined.
+export const PERRO: Jefe = { fases: [CARRERA, LADRIDOS], presentacionMs: 2000, cierreMs: 2200 };
+
 // His middle at each end of the Arena: close enough that Panda does not fit behind him.
 export const EXTREMO = 70;
 
@@ -26,7 +29,9 @@ export const EXTREMO = 70;
 export function perroEn(paso: string, t: number, turno: number, arenaX: number) {
   const extremo = (s: number) => arenaX + (s < 0 ? EXTREMO : WIDTH - EXTREMO);
   // He runs in from the right.
-  if (paso === 'entrada') return arenaX + WIDTH + 100 - (100 + EXTREMO) * t;
+  if (paso === 'presentacion') return arenaX + WIDTH + 100 - (100 + EXTREMO) * t;
+  // Beaten, he runs off the way he came.
+  if (paso === 'cierre') return extremo(1) + (EXTREMO + 150) * t;
   if (paso === 'aviso') return extremo(-sentido(turno));
   if (paso === 'embestida') return extremo(-sentido(turno)) + (extremo(sentido(turno)) - extremo(-sentido(turno))) * t;
   if (paso === 'mareado' || paso === 'sale') return extremo(sentido(turno));

@@ -26,3 +26,5 @@ Caja 3 en 28.500, Arena en 28.550, sin el cambio de techo. Pelea en `src/perro.t
 **Arreglo para los cuatro Jefes:** rematar con Golpe de gatito dejaba al Jefe parado y el marcador en 1 (`features/jefe.ts`).
 
 Falta jugarla a mano: los tiempos son de partida.
+
+Ver `../../jefes-ajustes/spec.md`: sin número de Fase, y el Perro también necesita presentación y cierre (por definir).

@@ -1,12 +1,10 @@
-// The fight with a Jefe, the part all four share: entrance, two Fases, the golpes left, one golpe
-// per opening and the end. No Phaser: the scene reports what happens and draws what this says. Each Jefe brings its Fases.
+// The fight with a Jefe, the part all four share: presentación, two Fases, the golpes left, one
+// golpe per opening and the cierre. No Phaser: the scene reports what happens and draws what this says.
 import { WIDTH } from './level';
 
 export const GOLPES_POR_FASE = 3;
-// From the moment Panda walks in to the first attack.
-export const ENTRADA_MS = 2000;
 // From the last golpe of a Fase to the first attack of the next.
-export const CAMBIO_MS = 2000;
+const CAMBIO_MS = 2000;
 // The closest to the edges of the Arena that an attack aims.
 const MARGEN = 90;
 
@@ -28,6 +26,15 @@ export type Fase = {
   anda?: (pelea: Pelea, ms: number, pandaX: number) => void;
 };
 
+// What each Jefe brings to the fight.
+export type Jefe = {
+  fases: readonly Fase[];
+  // From the moment Panda walks in to the first attack: the paso 'presentacion', and her susto.
+  presentacionMs: number;
+  // From the last golpe until it is 'vencido' and the Arena opens: the paso 'cierre'.
+  cierreMs: number;
+};
+
 // The side an attack goes to, -1 left and 1 right: the first one goes left, and then they take turns.
 export const sentido = (turno: number) => (turno % 2 ? 1 : -1);
 
@@ -43,18 +50,19 @@ export class Pelea {
   x: number;
   mira: -1 | 1 = -1;
   girando = 0;
-  // Into the current attack; negative during the entrance and the change of Fase.
-  private ms = -ENTRADA_MS;
+  // Into the current attack; negative during the presentación, the change of Fase and the cierre.
+  private ms: number;
   private golpeado = false;
 
   constructor(
-    private fases: readonly Fase[],
+    private jefe: Jefe,
     readonly arenaX: number,
   ) {
+    this.ms = -jefe.presentacionMs;
     this.blanco = this.desde = this.x = arenaX + WIDTH - 260;
   }
 
-  // 'entrada', a step of the attack, 'cambio' or 'vencido'.
+  // 'presentacion', a step of the attack, 'cambio', 'cierre' or 'vencido'.
   get paso() {
     return this.donde().paso;
   }
@@ -69,10 +77,15 @@ export class Pelea {
     return this.golpeado;
   }
 
+  // Not fighting: nothing of the Jefe hurts and no golpe counts.
+  get tregua() {
+    return ['presentacion', 'cambio', 'cierre', 'vencido'].includes(this.paso);
+  }
+
   tick(ms: number, pandaX: number) {
-    if (!this.golpes) return;
     const entrando = this.ms < 0;
     this.ms += ms;
+    if (!this.golpes) return;
     if (this.ms >= 0) this.actual.anda?.(this, ms, pandaX);
     const total = this.actual.ataque.reduce((sum, [, dura]) => sum + dura, 0);
     if (this.ms < (entrando ? 0 : total)) return;
@@ -106,20 +119,26 @@ export class Pelea {
     if (this.actual.espalda && !this.detras(desde)) return false;
     this.golpes--;
     this.golpeado = true;
-    if (!this.golpes && this.fase < this.fases.length - 1) {
+    if (this.golpes) this.retirar();
+    else if (this.fase < this.jefe.fases.length - 1) {
       this.fase++;
       this.golpes = GOLPES_POR_FASE;
       this.turno = 0;
       this.ms = -CAMBIO_MS;
-    } else this.retirar();
+    } else this.vencer();
     return true;
+  }
+
+  // The fight is won: on to the cierre.
+  vencer() {
+    this.golpes = 0;
+    this.ms = -this.jefe.cierreMs;
   }
 
   // Panda is touching the Jefe; pisando, coming down on top of it. 'dano' is the same as an Enemigo's.
   contacto(pisando: boolean, desde = this.x) {
-    const paso = this.paso;
-    if (this.golpeado || paso === 'entrada' || paso === 'cambio' || paso === 'vencido') return 'nada';
-    if (paso !== this.actual.abierto || (this.actual.espalda && !this.detras(desde))) return 'dano';
+    if (this.golpeado || this.tregua) return 'nada';
+    if (this.paso !== this.actual.abierto || (this.actual.espalda && !this.detras(desde))) return 'dano';
     if (pisando && this.golpear('pisoton', desde)) return 'golpe';
     return this.actual.hiere ? 'dano' : 'nada';
   }
@@ -137,13 +156,14 @@ export class Pelea {
   }
 
   private get actual() {
-    return this.fases[this.fase];
+    return this.jefe.fases[this.fase];
   }
 
   private donde() {
-    if (!this.golpes) return { paso: 'vencido', t: 0 };
+    const { presentacionMs, cierreMs } = this.jefe;
+    if (!this.golpes) return this.ms < 0 ? { paso: 'cierre', t: 1 + this.ms / cierreMs } : { paso: 'vencido', t: 0 };
     if (this.ms < 0)
-      return this.fase ? { paso: 'cambio', t: 1 + this.ms / CAMBIO_MS } : { paso: 'entrada', t: 1 + this.ms / ENTRADA_MS };
+      return this.fase ? { paso: 'cambio', t: 1 + this.ms / CAMBIO_MS } : { paso: 'presentacion', t: 1 + this.ms / presentacionMs };
     let ms = this.ms;
     for (const [paso, dura] of this.actual.ataque) {
       if (ms < dura) return { paso, t: ms / dura };
