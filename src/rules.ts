@@ -400,3 +400,18 @@ export function liebreRun(home: { x: number; y: number }, ms: number) {
   const t = (running % HOP_MS) / HOP_MS;
   return { x: home.x - (LIEBRE_SPEED * running) / 1000, y: home.y - HOP_HEIGHT * 4 * t * (1 - t), orejas: ms < OREJAS_MS };
 }
+
+export const MURCIELAGO_PICADA_MS = 900;
+// The least it covers sideways while leaving, and how high it has climbed one picada's time after the bottom.
+const HUIDA_DRIFT = 150;
+const HUIDA_RISE = 600;
+
+// Where a Murciélago is `ms` after it lets go of `from`: a picada that bottoms out on `target`, where Panda was
+// then, and on it goes, up and away. So she can get out of its way.
+export function murcielagoPicada(from: { x: number; y: number }, target: { x: number; y: number }, ms: number) {
+  const t = ms / MURCIELAGO_PICADA_MS;
+  const dx = target.x - from.x;
+  if (t <= 1) return { x: from.x + dx * t, y: from.y + (target.y - from.y) * Math.sin((Math.PI / 2) * t) };
+  const away = (dx < 0 ? -1 : 1) * Math.max(Math.abs(dx), HUIDA_DRIFT);
+  return { x: target.x + away * (t - 1), y: target.y - HUIDA_RISE * (t - 1) ** 2 };
+}

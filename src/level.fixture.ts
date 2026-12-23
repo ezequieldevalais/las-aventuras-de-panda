@@ -33,6 +33,7 @@ export const VACIO: Parameters<typeof defineLevel>[1] = {
   chimangos: [],
   liebres: [],
   truchas: [],
+  murcielagos: [],
 };
 
 export const control = (changes: Partial<Level> = {}) => () => defineLevel('noche', { ...VACIO, ...changes }, Infinity);

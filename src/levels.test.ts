@@ -21,6 +21,7 @@ test('cada nivel tiene claramente más amenazas que el anterior', () => {
     ...l.fogones,
     ...l.liebres,
     ...l.truchas.map(({ x }) => x),
+    ...l.murcielagos.map(({ x }) => x),
   ];
   // The Cueva joins once it has all of its own (ticket 09).
   const [deDia, deTarde, deNoche] = BOSQUE.map((l) => amenazas(l).length);
