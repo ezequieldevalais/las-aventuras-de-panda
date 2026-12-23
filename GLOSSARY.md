@@ -47,7 +47,7 @@ El Secreto del tercer nivel: un báculo de mago con el que Panda, con un sombrer
 _Avoid_: varita, bastón
 
 **Burbujero**:
-El Secreto de la Cueva: Panda lo sopla, las burbujas llenan la pantalla y las atrapa con las dos patas.
+El Secreto de la Cueva: Panda lo sopla, las burbujas llenan la pantalla y las aplasta con las dos patas.
 
 **Montaña rota**:
 La montaña del fondo que el rayo láser rompe; queda así en todos los niveles hasta recargar la página.
