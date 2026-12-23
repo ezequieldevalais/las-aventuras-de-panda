@@ -1,7 +1,7 @@
 import { COLGADO, DESPIERTO, PALETTE, VUELA } from '../art/murcielago';
 import { animate } from '../art/texture';
 import { addEnemy, tumble } from '../enemy';
-import { MURCIELAGO_SIGHT } from '../level';
+import { MURCIELAGO_CUELGA, MURCIELAGO_SIGHT } from '../level';
 import { MURCIELAGO_PICADA_MS, murcielagoPicada } from '../rules';
 import type { LevelScene } from '../scenes/LevelScene';
 
@@ -19,7 +19,7 @@ export default function murcielagos(level: LevelScene) {
 
   for (const { x, y } of level.layout.murcielagos) {
     // The grid is 32 tall: this far down, its feet are on the rock.
-    const home = { x, y: y + 16 };
+    const home = { x, y: y + MURCIELAGO_CUELGA };
     const bat = level.physics.add.sprite(x, home.y, 'murcielago-colgado-0').setDepth(5);
     bat.body.setAllowGravity(false).setSize(24, 20).setOffset(4, 8);
     // Since it opened its eyes.

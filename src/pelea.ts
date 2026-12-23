@@ -1,4 +1,4 @@
-// The fight with a Jefe, the part all three share: entrance, two Fases, the golpes left, one golpe
+// The fight with a Jefe, the part all four share: entrance, two Fases, the golpes left, one golpe
 // per opening and the end. No Phaser: the scene reports what happens and draws what this says. Each Jefe brings its Fases.
 import { WIDTH } from './level';
 

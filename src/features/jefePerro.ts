@@ -43,8 +43,8 @@ export default function perro(level: LevelScene, pelea: Pelea) {
       rebotar(level);
       golpeado(level, sprite);
     } else if (resultado === 'dano') {
-      // He ran into her: he does not crash. The barks go on.
-      if (pelea.paso === 'embestida' && !rules.invulnerable) pelea.retirar();
+      // He ran into her, even if it does not hurt her: he does not crash. The barks go on.
+      if (pelea.paso === 'embestida') pelea.retirar();
       hurt(level);
     }
   });
