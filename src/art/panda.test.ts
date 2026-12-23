@@ -50,3 +50,18 @@ test('aplastando una burbuja se le ven los dos ojos, corridos hacia donde mira, 
     expect(gap(open)).toBeGreaterThan(gap(shut) + 8);
   }
 });
+
+test('la armadura de samurái le tapa el hocico y le deja los ojos a la vista antes del corte', () => {
+  for (const alas of ['', '-alas']) {
+    for (const name of ['samurai', 'samurai-leap', 'samurai-still']) {
+      const colours = new Set(PANDA_SHOW[`panda-${name}${alas}`].frames.join(''));
+      // Plates, their light, cords, mask and horns.
+      for (const c of 'nNsRY') expect(colours).toContain(c);
+    }
+    const [pose] = PANDA_SHOW[`panda-samurai${alas}`].frames;
+    // The slit of each eye among the gold around it.
+    expect(pose.join('\n').match(/YWKKY|YKKWY/g)).toHaveLength(2);
+    // No pink nose under the mask: the only pink of the head is in the ears.
+    expect(pose.slice(9, 17).join('')).not.toContain('P');
+  }
+});

@@ -12,6 +12,9 @@ export const PALETTE: Record<string, number> = {
   w: 0x74748a, // whiskers
   V: 0x6b3d8f, // Alas de vampiro
   v: 0x4b2a63,
+  n: 0x23386b, // plates of the samurai armour
+  N: 0x4567ad, // and their light
+  R: 0x8e1f35, // its mask
 };
 
 const HEAD = [
@@ -55,6 +58,45 @@ const TURNED_HEAD = [
   '.........KKKK.....',
 ];
 
+// The samurai helmet and mask, drawn from 4 pixels left of the head: ears and eyes stay free. This one is half of it.
+const HELMET = [
+  'KYK..........',
+  'KYYK......KKK',
+  '.KYYK....KNNn',
+  '.KYYYK..KNNnn',
+  '..KYYYKKNNnnn',
+  '..KKYYYYYnnnY',
+  '..KnKKYYYYYYY',
+  '..KnnK.......',
+  '.KsssK.......',
+  '.KnnnK.......',
+  'KssssKRYYYRRR',
+  'KnnnnKRRRRRRs',
+  '.KKKKKRRKKKKK',
+  '......KRWKWKW',
+  '.......KKRRRR',
+  '.........KKRR',
+].map((row) => row + [...row].reverse().join(''));
+
+const TURNED_HELMET = [
+  'KYK..................KYK..',
+  'KYYK......KKKKKK....KYYK..',
+  '.KYYK.....KNNnnnK...KYYK..',
+  '.KYYYK..KNNnnnnnnK.KYYYK..',
+  '..KYYYKKNNnnnnnnnnKYYYK...',
+  '..KnKYYYYYnnnnYYYYYYYK....',
+  '..KnnnnKYYYYYYYYYYKKK.....',
+  '.KnnnnK...................',
+  '.KssssK...................',
+  'KnnnnnK...................',
+  'KssssKKRRYYYRRRRRYYRRK....',
+  'KnnnnKRRRRRRRRRRssRRRK....',
+  '.KKKKKRRRRKKKKKKKKRRRK....',
+  '......KRRRWKWKWKWKRRK.....',
+  '.......KKKRRRRRRRRKK......',
+  '..........KKKRRRKK........',
+];
+
 // The Lentes, drawn over rows 7 to 10 of the head.
 const SHADES = [
   'ssssssssssssssssss',
@@ -79,6 +121,9 @@ const BLINK = [
   'KKKhhhKWWWWKhhhKKK',
   'KWWWWWWWWWWWWWWWWK',
 ];
+
+// Drawn over rows 7 to 9 of the turned head.
+const TURNED_BLINK = ['KKKKKKKKKWWWKKKKK.', 'KKKKhKKKhWWWhKKhK.', 'KKKKKhhhKWWWKhhKK.'];
 
 // The heart-shaped patch sits on her side.
 const BODY = [
@@ -160,6 +205,35 @@ const UP_BODY = [
   '...KKKKKKKKKK...',
 ];
 
+// The samurai armour over it: plates tied with red cords.
+const UP_ARMOUR = [
+  '....KKKK',
+  '...KNNnn',
+  '..KNnnnn',
+  '..Ksnsns',
+  '.KNNnnnn',
+  '.Ksnsnsn',
+  '.KNNnnnn',
+  '.Ksnsnsn',
+  '.KssssYY',
+  '.KNnKNnn',
+  '..KsnKsn',
+  '...KKKKK',
+].map((row) => row + [...row].reverse().join(''));
+const SHOULDER = ['.KKKK.', 'KNNnnK', 'KsnsnK', 'KNnnnK', 'KsnsnK', 'KnnnnK', '.KKKK.'];
+
+// Her katana, always in its sheath: from the pommel, up on the left, to the tip.
+const KATANA = (long: number) =>
+  outlined(long + 5, long + 5, (x, y) => {
+    const along = Math.min(x, y) - 1;
+    const off = Math.abs(x - y);
+    if (along < 0 || Math.max(x, y) > long + 2) return '.';
+    // The guard sticks out between the grip and the sheath.
+    if (along === 6) return off < 3 ? 'Y' : '.';
+    if (off > 1) return '.';
+    return along < 6 ? (along % 2 ? 'W' : 's') : 'R';
+  });
+
 // Her body curled up in a somersault.
 const BALL = outlined(26, 26, (x, y) => {
   const d = Math.hypot(x - 12.5, y - 12.5);
@@ -170,10 +244,14 @@ const BALL = outlined(26, 26, (x, y) => {
 });
 
 // Her body in the air, from the haunch up to the shoulders, with the heart on it.
-const LEAP_BODY = outlined(24, 18, (x, y) => {
+const leapBody = (armour: boolean) => outlined(24, 18, (x, y) => {
   const t = Math.max(0, Math.min(1, ((x - 7) * 9 - (y - 10) * 4) / 97));
   const d = Math.hypot(x - 7 - 9 * t, y - 10 + 4 * t);
   if (d > 6.4) return '.';
+  if (armour) {
+    const band = Math.floor(((x - 7) * 9 - (y - 10) * 4) / 9.85 + 20) % 5;
+    return band === 0 ? 'K' : band === 2 && y % 3 ? 's' : d > 4 && y < 10 ? 'N' : 'n';
+  }
   const heart = ['.KK.KK.', 'KhKKKKK', 'KKKKKKK', '.KKKKK.', '..KKK..', '...K...'][y - 6]?.[x - 5] ?? '.';
   if (heart !== '.') return heart;
   return d > 5 && y > 9 ? 'g' : 'W';
@@ -335,13 +413,17 @@ type Pose = {
   up?: { arms: [Point, Point]; feet: [Point, Point] };
   // In the air, in three quarters: where each front paw ends, the far one first.
   leap?: [Point, Point];
+  // And each back paw, the far one first.
+  hind?: [Point, Point];
+  // Dressed as a samurai: only for `up` and `leap`.
+  samurai?: boolean;
   // Curled up in a somersault.
   ball?: boolean;
   // Back far, front far, back near, front near: [foot forward, foot up].
   legs?: [number, number][];
 };
 
-function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lying = false, sit, tongue = false, puffed = false, shades = false, up, leap, ball = false, ...pose }: Pose) {
+function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lying = false, sit, tongue = false, puffed = false, shades = false, up, leap, hind = [[9, 29], [3, 28]], samurai = false, ball = false, ...pose }: Pose) {
   const body = (pose.body ?? 0) + crouch;
   const head = pose.head ?? body;
   const canvas = Array.from({ length: 32 }, () => Array<string>(44).fill('.'));
@@ -373,6 +455,7 @@ function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lyin
   const face = blink ? HEAD.map((row, j) => BLINK[j - 7] ?? row) : HEAD;
   const drawHead = (x = 24, y = 5) => {
     stamp(face, x, y + head);
+    if (samurai) return stamp(HELMET, x - 4, y + head);
     if (shades) stamp(SHADES, x, y + 7 + head);
     stamp(WHISKERS, x - 2, y + 10 + head);
   };
@@ -393,24 +476,31 @@ function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lyin
       stamp(WING_REST.map((row) => [...row].reverse().join('')), 28, 11 + body);
     }
     stamp(TAIL, 17 - TAIL[0].length, 26 - TAIL.length + body, (row) => Math.round((sway * (TAIL.length - 1 - row)) / (TAIL.length - 1)));
+    if (samurai) stamp(KATANA(23), 3, 4 + body);
     limb([18, 24 + body], up.feet[0]);
     limb([25, 24 + body], up.feet[1]);
-    stamp(UP_BODY, 14, 15 + body);
+    stamp(samurai ? UP_ARMOUR : UP_BODY, 14, 15 + body);
     drawHead(13, 1);
     limb([16, 19 + body], up.arms[0]);
     limb([27, 19 + body], up.arms[1]);
+    if (samurai) for (const x of [12, 26]) stamp(SHOULDER, x, 16 + body);
     for (const [x, y] of up.arms) canvas[y][x] = 'P';
   } else if (leap) {
     const [far, near] = leap;
-    if (wing) stamp(WING_REST, 1, 6);
+    // Raised over the katana, which would hide it.
+    if (wing) stamp(samurai ? WING_UP : WING_REST, 1, samurai ? 0 : 6);
     stamp(TAIL, 0, 7, (row) => Math.round((sway * (TAIL.length - 1 - row)) / (TAIL.length - 1)));
-    limb([13, 24], [9, 29], 'g');
+    limb([13, 24], hind[0], 'g');
     limb([25, 18], far, 'g');
-    stamp(LEAP_BODY, 5, 12);
-    limb([9, 24], [3, 28]);
-    stamp(TURNED_HEAD, 16, 1);
-    stamp(WHISKERS, 14, 11);
+    stamp(leapBody(samurai), 5, 12);
+    limb([9, 24], hind[1]);
+    if (samurai) stamp(KATANA(14), 1, 6);
+    stamp(blink ? TURNED_HEAD.map((row, j) => TURNED_BLINK[j - 7] ?? row) : TURNED_HEAD, 16, 1);
+    // With her eyes closed the mask goes over their lower edge too.
+    if (samurai) stamp(blink ? TURNED_HELMET.map((row) => row.replace(/RY+(?=R)/g, (gold) => 'R'.repeat(gold.length))) : TURNED_HELMET, 12, 1);
+    else stamp(WHISKERS, 14, 11);
     limb([23, 21], near);
+    if (samurai) stamp(SHOULDER, 20, 17);
     for (const [x, y] of leap) stamp(['PP', 'PP'], x, y);
   } else if (ball) {
     if (wing) stamp(WING_FOLD, 4, 6);
@@ -618,6 +708,11 @@ function showPoses(alas: boolean): Record<string, Anim> {
     // shows/burbujas.ts takes her to where they close on it (PAWS).
     'squash-open': { rate: 1, frames: [draw({ leap: [[39, 5], [38, 27]] })] },
     'squash-shut': { rate: 1, frames: [draw({ leap: [[39, 14], [39, 20]], sway: 2 })] },
+
+    // Dressed as a samurai: ready, across the screen with her claws out, and still after the cut.
+    samurai: { rate: 1, frames: [draw({ samurai: true, up: { arms: [[8, 25], [35, 25]], feet: [[14, 29], [29, 29]] } })] },
+    'samurai-leap': { rate: 1, frames: [draw({ samurai: true, leap: [[40, 14], [39, 24]] })] },
+    'samurai-still': { rate: 1, frames: [draw({ samurai: true, blink: true, leap: [[30, 29], [39, 28]], hind: [[14, 29], [5, 29]], sway: -2 })] },
 
     // The rayo, the Báculo always in the paw ahead of her: beside her, up high, and aiming with her feet
     // apart. shows/rayo.ts holds it where that paw ends (PAWS).

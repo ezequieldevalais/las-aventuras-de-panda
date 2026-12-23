@@ -56,6 +56,33 @@ export const BURBUJA = Array.from({ length: 22 }, (_, y) =>
   }).join(''),
 );
 
+// Cut in two, the cut wavy and white: each half in its place, to be pulled apart.
+export const BURBUJA_PARTIDA = [1, -1].map((side) =>
+  BURBUJA.map((row, y) =>
+    [...row]
+      .map((c, x) => {
+        const from = (y - x + (Math.floor((x + y) / 4) % 2)) * side - (side < 0 ? 0 : 1);
+        return c === '.' || from < 0 ? '.' : from < 2 ? 'W' : c;
+      })
+      .join(''),
+  ),
+);
+
+// One paw's slash across the screen: the three scratches of a Golpe de gatito, giant.
+export const GARRA = Array.from({ length: 110 }, (_, y) =>
+  Array.from({ length: 110 }, (_, x) => {
+    for (const lane of [-19, 0, 19]) {
+      // Along the scratch, from 0 to 1, and across it. Pointed at both ends.
+      const t = (x + y - 6) / 206;
+      const off = Math.abs(x - y - lane) / 1.41;
+      const half = t > 0 && t < 1 ? 4 * Math.sin(Math.PI * t) ** 0.7 : 0;
+      if (off < half - 1.6) return 'W';
+      if (off < half) return 'B';
+    }
+    return '.';
+  }).join(''),
+);
+
 export const LENTES = [
   'ssssssssssssssss',
   'sKWKKKsKKsKWKKKs',
