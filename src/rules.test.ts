@@ -665,3 +665,37 @@ test('sin Corazones se termina la jugada', () => {
   expect(rules.hit()).toBe('restart');
   expect([rules.hit(), rules.hearts, rules.pantalla]).toEqual(['ignored', 0, 2]);
 });
+
+const limpiar = (rules: Rules) => {
+  while (rules.faltan) rules.defeat();
+  return rules;
+};
+
+test('al limpiar una Pantalla múltiplo de 4 se recupera un Corazón, y solo ahí', () => {
+  for (const [pantalla, hearts] of [[3, 1], [4, 2], [5, 1], [8, 2], [12, 2]]) {
+    const rules = limpiar(jugando(pantalla, 1));
+    expect([rules.hearts, rules.recuperado]).toEqual([hearts, hearts === 2]);
+  }
+});
+
+test('el Corazón recuperado nunca pasa de tres', () => {
+  const rules = limpiar(jugando(4));
+  expect([rules.hearts, rules.recuperado]).toEqual([3, false]);
+});
+
+test('en la Supervivencia el Churro da las Alas, y con las Alas puestas no da un Corazón', () => {
+  const rules = jugando(3, 2);
+  rules.eatChurro();
+  expect([rules.wings, rules.hearts]).toEqual([true, 2]);
+  rules.eatChurro();
+  expect([rules.wings, rules.hearts]).toEqual([true, 2]);
+});
+
+test('con una Pantalla angosta, el vuelo del Tero se recorta para terminar adentro', () => {
+  const izquierda = teroAttack({ x: 300, y: 160 }, { x: 100, y: 460 }, 960)!;
+  expect(izquierda(0.5).x).toBeCloseTo(100);
+  expect(izquierda(1).x).toBe(30);
+  expect(izquierda(1).y).toBeCloseTo(160);
+  const derecha = teroAttack({ x: 700, y: 160 }, { x: 930, y: 460 }, 960)!;
+  expect(derecha(1).x).toBe(930);
+});

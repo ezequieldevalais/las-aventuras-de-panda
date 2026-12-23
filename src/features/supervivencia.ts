@@ -4,7 +4,7 @@ import { animationKey } from '../entities/panda';
 import { HEIGHT, WIDTH } from '../level';
 import { PASO_MS } from '../rules';
 import type { LevelScene } from '../scenes/LevelScene';
-import { boing } from '../sounds';
+import { boing, nam } from '../sounds';
 
 const FESTEJO_MS = 1000;
 
@@ -43,6 +43,13 @@ export default function supervivencia(level: LevelScene) {
     }
     if (limpia) return;
     limpia = true;
+    // The Corazón she got back flies from her to its place among the others, and there she sees it.
+    if (rules.recuperado) {
+      const heart = level.add.image(panda.x, panda.y - 50, 'corazon-0').setScale(2).setScrollFactor(0).setDepth(101);
+      const { x, y } = level.hearts[rules.hearts - 1].getCenter();
+      level.tweens.add({ targets: heart, x, y, scale: 1, duration: FESTEJO_MS, ease: 'Sine.easeInOut', onComplete: () => heart.destroy() });
+      nam(level);
+    }
     level.time.delayedCall(FESTEJO_MS, () =>
       level.tweens.add({
         targets: camera,

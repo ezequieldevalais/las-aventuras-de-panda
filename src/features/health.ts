@@ -10,9 +10,9 @@ export default function health(level: LevelScene) {
   const { rules, panda } = level;
   animate(level, 'corazon', [FULL], PALETTE, 1);
   animate(level, 'corazon-vacio', [EMPTY], PALETTE, 1);
-  const hearts = Array.from({ length: MAX_HEARTS }, (_, i) =>
+  const hearts = (level.hearts = Array.from({ length: MAX_HEARTS }, (_, i) =>
     level.add.image(16 + i * 32, 16, 'corazon-0').setOrigin(0).setScrollFactor(0).setDepth(100),
-  );
+  ));
 
   const draw = () => hearts.forEach((h, i) => h.setTexture(i < rules.hearts ? 'corazon-0' : 'corazon-vacio-0'));
   draw();

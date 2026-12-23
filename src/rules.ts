@@ -58,6 +58,8 @@ export class Rules {
   readonly level: Level;
   // Enemigos of the Pantalla still to defeat.
   faltan = 0;
+  // Clearing this Pantalla gave a Corazón back.
+  recuperado = false;
   private pasoMs = 0;
   private esperaMs = 0;
 
@@ -112,6 +114,10 @@ export class Rules {
   // An Enemigo was defeated.
   defeat() {
     this.faltan--;
+    // Every 4th Pantalla gives a Corazón back. Not to who has none left: that jugada is over.
+    if (this.faltan || !this.jugada || this.jugada.pantalla % 4 || this.over || this.hearts === MAX_HEARTS) return;
+    this.hearts++;
+    this.recuperado = true;
   }
 
   // What to start after a Pantalla.
@@ -240,7 +246,8 @@ export class Rules {
 
   eatChurro() {
     if (this.over) return;
-    if (this.wings) this.hearts = Math.min(MAX_HEARTS, this.hearts + 1);
+    // In the Supervivencia a Churro never gives a Corazón.
+    if (this.wings && !this.jugada) this.hearts = Math.min(MAX_HEARTS, this.hearts + 1);
     this.wings = true;
   }
 
@@ -442,18 +449,21 @@ export function truchaJump(home: { x: number; y: number }, ms: number) {
 // Closer than this it would come down almost vertically.
 const TERO_NEAR = 150;
 const TERO_REACH = 240;
+// Its middle stays this far inside a Pantalla.
+const TERO_MARGEN = 30;
 
 // The attack of a Tero from where it hovers, aimed at where Panda is now: half a turn that bottoms
 // out on her and ends on the other side. Returns where it is from 0 to 1 of the flight, or nothing
-// if she is too close or too far.
-export function teroAttack(from: { x: number; y: number }, panda: { x: number; y: number }) {
+// if she is too close or too far. With a `width`, that of a Pantalla, the flight is cut short not to leave it.
+export function teroAttack(from: { x: number; y: number }, panda: { x: number; y: number }, width?: number) {
   const dx = panda.x - from.x;
   const dy = panda.y - from.y;
   if (Math.abs(dx) < TERO_NEAR || Math.abs(dx) > TERO_REACH) return;
   // Copied: 'from' is the Tero's sprite, which the flight itself moves.
   const { x, y } = from;
+  const [min, max] = width ? [TERO_MARGEN, width - TERO_MARGEN] : [-Infinity, Infinity];
   return (t: number) => ({
-    x: x + dx * (1 - Math.cos(Math.PI * t)),
+    x: Math.max(min, Math.min(max, x + dx * (1 - Math.cos(Math.PI * t)))),
     y: y + dy * Math.sin(Math.PI * t),
   });
 }

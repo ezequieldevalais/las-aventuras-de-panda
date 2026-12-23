@@ -12,7 +12,10 @@ export default function topos(level: LevelScene) {
   // The playtest looks for this texture.
   animate(level, 'topo-tiembla', TIEMBLA, PALETTE, 12);
   let ms = 0;
-  level.onUpdate((_time, delta) => (ms += delta));
+  // Not while the Enemigos of a Pantalla wait.
+  level.onUpdate((_time, delta) => {
+    if (!level.rules.quieto) ms += delta;
+  });
 
   for (const x of level.layout.topos) {
     const y = alturaEn(level.layout, x)!;
