@@ -168,8 +168,9 @@ export class Rules {
 
   // Falling, and her feet were above the bird a step ago. Still invulnerable means she is falling
   // from a knockback, which is not a Rebote.
-  rebote(vy: number, feetWere: number, birdTop: number) {
-    return !this.invulnerable && vy > 0 && feetWere <= birdTop + 8;
+  // A bird that can be beaten takes a Pisotón even then, like any Enemigo.
+  rebote(vy: number, feetWere: number, birdTop: number, beatable = false) {
+    return (beatable || !this.invulnerable) && vy > 0 && feetWere <= birdTop + 8;
   }
 
   // Fell into a Pozo: invulnerability does not save her.
@@ -260,9 +261,14 @@ export class Bandurria {
   mood: 'calm' | 'alert' | 'chasing' | 'panting' = 'calm';
   private ms = 0;
 
+  // Once angry, the next Pisotón or Golpe de gatito beats it.
+  get vulnerable() {
+    return this.mood === 'chasing' || this.mood === 'panting';
+  }
+
   // Returns whether it took alert just now.
   anger() {
-    if (this.mood === 'alert' || this.mood === 'chasing') return false;
+    if (this.mood !== 'calm') return false;
     this.mood = 'alert';
     this.ms = ALERT_MS;
     return true;
