@@ -22,5 +22,5 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 - One spot of a level: `scripts/go.js` teleports Panda there, skipping the Cajas on the way.
 - Jefe changes: `scripts/fight.js` plays the fight with a bot and films it, also for the phone size.
 - Animation changes, or a moved Secreto: `scripts/film.js` puts a Show in one screenshot, as a film strip.
-- Screen changes: also check them at 844×390 with `?touch`.
+- Screen changes: also check them at 844×390 with `?touch`: `celular()` in `scripts/go.js` opens a spot or a Pantalla like that (`pantalla()` for the desktop size).
 - After implementing a spec, recommend deploying (`npm run deploy` publishes `main` to production) and wait.

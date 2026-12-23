@@ -55,3 +55,35 @@ test('go gives up after a few seconds, and does not teleport later', async () =>
   await vi.advanceTimersByTimeAsync(1000);
   expect(scene.panda.body.reset).not.toHaveBeenCalled();
 });
+
+test('pantalla starts that Pantalla with those Corazones and waits for it to get going', async () => {
+  scene.scene.start = vi.fn((_: string, { jugada }: any) => {
+    setTimeout(() => {
+      scene.rules = { quieto: true, pantalla: jugada.pantalla, hearts: jugada.hearts, faltan: 2 };
+      scene.create();
+      setTimeout(() => (scene.rules.quieto = false), 1500);
+    }, 10);
+  });
+  scene.events.once = (_: string, fn: () => void) => (scene.create = fn);
+  let done = false;
+  const result = page.pantalla(4, 2).finally(() => (done = true));
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(done).toBe(false);
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(await result).toEqual({ pantalla: 4, hearts: 2, faltan: 2 });
+});
+
+test('go after pantalla starts the level again', async () => {
+  page.__goLevel = 1;
+  scene.scene.isActive = () => true;
+  scene.scene.start = () => setTimeout(() => scene.create(), 10);
+  scene.events.once = (_: string, fn: () => void) => (scene.create = fn);
+  const supervivencia = page.pantalla(1);
+  await vi.advanceTimersByTimeAsync(1000);
+  await supervivencia;
+  const start = vi.spyOn(scene.scene, 'start');
+  const result = page.go(1, 500);
+  await vi.advanceTimersByTimeAsync(1000);
+  await result;
+  expect(start).toHaveBeenCalled();
+});
