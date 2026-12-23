@@ -34,6 +34,27 @@ const HEAD = [
   '.......KKKK.......',
 ];
 
+// Her head in three quarters, turned to the right: the far eye and ear are narrower.
+const TURNED_HEAD = [
+  '..KK.........KK...',
+  '..KKKK......KKK...',
+  '.KKPPKK....KKPK...',
+  '.KKPPPKKKKKKKPK...',
+  '.KKhhhhKKWWKhhKK..',
+  '.KKhhKKKKWWKKKhK..',
+  'KKKKKKKKKWWWKKKKK.',
+  'KKKKKYYYKWWWKYYKK.',
+  'KKKKYWKKYWWWYWKYK.',
+  'KKKKYKKKYWWWYKKYK.',
+  'KKKWWYYYWWWWWYYWWK',
+  '.KKWWWWWWWWWPPWWWK',
+  '.KKWWWWWWWWWKKWWWK',
+  '..KKWWWWWWWWWWWWK.',
+  '...KKKWWWWWWWWKK..',
+  '......KKKWWWKK....',
+  '.........KKKK.....',
+];
+
 // The Lentes, drawn over rows 7 to 10 of the head.
 const SHADES = [
   'ssssssssssssssssss',
@@ -146,6 +167,16 @@ const BALL = outlined(26, 26, (x, y) => {
   // The tail goes round her.
   if (d > 8.5 && y > 15) return d < 9.5 ? 'h' : 'K';
   return Math.hypot(x - 5, y - 9) < 4 ? 'K' : 'W';
+});
+
+// Her body in the air, from the haunch up to the shoulders, with the heart on it.
+const LEAP_BODY = outlined(24, 18, (x, y) => {
+  const t = Math.max(0, Math.min(1, ((x - 7) * 9 - (y - 10) * 4) / 97));
+  const d = Math.hypot(x - 7 - 9 * t, y - 10 + 4 * t);
+  if (d > 6.4) return '.';
+  const heart = ['.KK.KK.', 'KhKKKKK', 'KKKKKKK', '.KKKKK.', '..KKK..', '...K...'][y - 6]?.[x - 5] ?? '.';
+  if (heart !== '.') return heart;
+  return d > 5 && y > 9 ? 'g' : 'W';
 });
 
 const LEG = ['KWWWK', 'KWWWK', 'KWWWK', 'KWWWK', 'KWWWK', 'KWWWWK', 'KKKKKK'];
@@ -302,13 +333,15 @@ type Pose = {
   shades?: boolean;
   // Standing on her hind legs, facing us: where each paw ends, the left one first.
   up?: { arms: [Point, Point]; feet: [Point, Point] };
+  // In the air, in three quarters: where each front paw ends, the far one first.
+  leap?: [Point, Point];
   // Curled up in a somersault.
   ball?: boolean;
   // Back far, front far, back near, front near: [foot forward, foot up].
   legs?: [number, number][];
 };
 
-function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lying = false, sit, tongue = false, puffed = false, shades = false, up, ball = false, ...pose }: Pose) {
+function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lying = false, sit, tongue = false, puffed = false, shades = false, up, leap, ball = false, ...pose }: Pose) {
   const body = (pose.body ?? 0) + crouch;
   const head = pose.head ?? body;
   const canvas = Array.from({ length: 32 }, () => Array<string>(44).fill('.'));
@@ -344,16 +377,16 @@ function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lyin
     stamp(WHISKERS, x - 2, y + 10 + head);
   };
   // As thick as LEG. Its outline starts a bit away from the body, so that it grows out of it.
-  const limb = ([x0, y0]: Point, [x1, y1]: Point) => {
+  const limb = ([x0, y0]: Point, [x1, y1]: Point, fur = 'W') => {
     const long = Math.hypot(x1 - x0, y1 - y0);
-    for (const [c, r, from] of [['K', 2.3, 3], ['W', 1.5, 0]] as const)
+    for (const [c, r, from] of [['K', 2.3, 3], [fur, 1.5, 0]] as const)
       for (let d = Math.min(from, long); d <= long; d += 0.5) {
         const [cx, cy] = [Math.round(x0 + ((x1 - x0) * d) / long), Math.round(y0 + ((y1 - y0) * d) / long)];
         for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (Math.hypot(x, y) <= r) canvas[cy + y][cx + x] = c;
       }
   };
 
-  if (wing !== 'down' && !sit && !up && !ball) wings();
+  if (wing !== 'down' && !sit && !up && !leap && !ball) wings();
   if (up) {
     if (wing) {
       stamp(WING_REST, 2, 11 + body);
@@ -367,6 +400,18 @@ function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lyin
     limb([16, 19 + body], up.arms[0]);
     limb([27, 19 + body], up.arms[1]);
     for (const [x, y] of up.arms) canvas[y][x] = 'P';
+  } else if (leap) {
+    const [far, near] = leap;
+    if (wing) stamp(WING_REST, 1, 6);
+    stamp(TAIL, 0, 7, (row) => Math.round((sway * (TAIL.length - 1 - row)) / (TAIL.length - 1)));
+    limb([13, 24], [9, 29], 'g');
+    limb([25, 18], far, 'g');
+    stamp(LEAP_BODY, 5, 12);
+    limb([9, 24], [3, 28]);
+    stamp(TURNED_HEAD, 16, 1);
+    stamp(WHISKERS, 14, 11);
+    limb([23, 21], near);
+    for (const [x, y] of leap) stamp(['PP', 'PP'], x, y);
   } else if (ball) {
     if (wing) stamp(WING_FOLD, 4, 6);
     stamp(BALL, 9, 4);
@@ -569,12 +614,10 @@ function showPoses(alas: boolean): Record<string, Anim> {
     wall: { rate: 1, frames: [plain([[35, 12], [36, 20]], [[33, 24], [34, 29]], { sway: 3 })] },
     star: { rate: 1, frames: [plain([[6, 9], [37, 9]], [[10, 28], [33, 28]], { sway: 3 })] },
 
-    // The burbujas: both paws apart and then together on the bubble, in front of her and over her head.
-    // shows/burbujas.ts brings each bubble to where they close.
-    'catch-open': { rate: 1, frames: [plain([[7, 18], [36, 18]], stand, { sway: -2 })] },
-    'catch-shut': { rate: 1, frames: [plain([[19, 22], [24, 22]], stand, { blink: true, sway: 2 })] },
-    'catch-up-open': { rate: 1, frames: [plain([[8, 4], [35, 4]], stand, { sway: -2 })] },
-    'catch-up-shut': { rate: 1, frames: [plain([[18, 2], [25, 2]], stand, { sway: 2 })] },
+    // The burbujas: in the air, both paws apart and then together on the bubble ahead of her.
+    // shows/burbujas.ts takes her to where they close on it (PAWS).
+    'squash-open': { rate: 1, frames: [draw({ leap: [[39, 5], [38, 27]] })] },
+    'squash-shut': { rate: 1, frames: [draw({ leap: [[39, 14], [39, 20]], sway: 2 })] },
 
     // The rayo, the Báculo always in the paw ahead of her: beside her, up high, and aiming with her feet
     // apart. shows/rayo.ts holds it where that paw ends (PAWS).

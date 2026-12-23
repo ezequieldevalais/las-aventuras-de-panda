@@ -6,8 +6,8 @@
 
 **Status:** ready-for-agent
 
-- [ ] Pose nueva en tres cuartos, con los dos ojos a la vista, patas abiertas y cerradas, espejada según hacia dónde salta
-- [ ] Versión con Alas de vampiro
-- [ ] No necesita piso durante los saltos; al final Panda vuelve a donde estaba con la misma velocidad
-- [ ] Sigue durando 10 s; la Pausa lo congela; funciona agarrándolo mirando a cualquier lado
-- [ ] Pruebas en verde; revisado con la tira de film, en Chrome y a 844 × 390 con `?touch`
+- [x] Pose nueva en tres cuartos, con los dos ojos a la vista, patas abiertas y cerradas, espejada según hacia dónde salta
+- [x] Versión con Alas de vampiro
+- [x] No necesita piso durante los saltos; al final Panda vuelve a donde estaba con la misma velocidad
+- [x] Sigue durando 10 s; la Pausa lo congela; funciona agarrándolo mirando a cualquier lado
+- [x] Pruebas en verde; revisado con la tira de film, en Chrome y a 844 × 390 con `?touch`

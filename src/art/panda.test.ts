@@ -32,3 +32,21 @@ test('cada pose de los Shows tiene su versión con las Alas de vampiro', () => {
   expect(poses).not.toHaveLength(0);
   for (const name of poses) expect(PANDA_SHOW[`${name}-alas`].frames.join()).toContain('V');
 });
+
+test('aplastando una burbuja se le ven los dos ojos, corridos hacia donde mira, y sus patas se juntan', () => {
+  for (const alas of ['', '-alas']) {
+    const [open, shut] = ['open', 'shut'].map((paws) => PANDA_SHOW[`panda-squash-${paws}${alas}`].frames[0]);
+    for (const pose of [open, shut]) {
+      // The row across her pupils: the left edge and the right edge of each eye.
+      const eyes = pose.map((row) => [...row].flatMap((c, x) => (c === 'Y' ? [x] : []))).find((xs) => xs.length === 4)!;
+      expect(eyes).toBeDefined();
+      const [near, far] = [eyes[1] - eyes[0], eyes[3] - eyes[2]];
+      expect(far).toBeLessThan(near);
+    }
+    const gap = (pose: string[]) => {
+      const pads = pose.flatMap((row, y) => ([...row].some((c, x) => c === 'P' && x > 34) ? [y] : []));
+      return pads.at(-1)! - pads[0];
+    };
+    expect(gap(open)).toBeGreaterThan(gap(shut) + 8);
+  }
+});
