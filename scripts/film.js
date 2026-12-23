@@ -84,6 +84,8 @@ window.film = async (levelIndex, { fuga, murcielago, times = fuga !== undefined 
   let ended;
   let after;
   for (let shot = 0; shot < times.length || !ended; ) {
+    // A golpe ends the hold in the air, or its knockback would carry her up for good.
+    if (percha && panda.body.velocity.y < 0) panda.body.setAllowGravity(true);
     if (now - start < (times[shot] ?? Infinity)) step();
     else {
       const puppet = boca ?? (percha && { x: x - 75, y }) ?? children.list.find((o) => o !== panda && o.depth === 10 && o.texture?.key.startsWith('panda')) ?? panda;
