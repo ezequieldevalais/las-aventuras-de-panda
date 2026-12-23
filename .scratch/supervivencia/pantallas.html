@@ -19,7 +19,7 @@ text{font:20px system-ui,sans-serif;text-anchor:middle;fill:var(--ink)}
 </head>
 <body>
 <h1>Supervivencia: 12 Pantallas</h1>
-<p>Bocetos a escala (960 × 540). Gris: suelo y apoyos, que Panda atraviesa desde abajo. Rojo: Enemigos en su lugar inicial; la línea punteada es por donde caminan. Borde cortado: Rama floja. Flechas: Plataforma móvil. C: Churro. Es la primera Vuelta; los Enemigos que suman las siguientes están en <code>src/pantallas.ts</code>.</p>
+<p>Bocetos a escala (960 × 540). Gris: suelo y apoyos, que Panda atraviesa desde abajo. Rojo: Enemigos en su lugar inicial; la línea punteada es por donde caminan. Borde cortado: Rama floja. Flechas: Plataforma móvil. C: Churro. El Chimango entra desde el borde y cruza. Es la primera Vuelta; los Enemigos que suman las siguientes están en <code>src/pantallas.ts</code>.</p>
 <main></main>
 <script>
 {
@@ -52,22 +52,24 @@ const PANTALLAS = [
   { nombre: 'El Pozo', idea: 'El primer Pozo: caer cuesta un Corazón. El apoyo del medio es el cruce.', panda: 80,
     suelo: [[0,340],[620,960]],
     apoyos: [[390,350,180],[100,230,240],[620,230,240],[360,110,240]],
-    enemigos: [['Niño',900,470,640,940],['Topo',720,470],['Gatito',310,230,120,320],['Gatito',820,230,640,840],['Tero',480,290],['Murciélago',645,0],['Chaqueta',200,130]] },
+    enemigos: [['Niño',900,470,640,940],['Topo',720,470],['Gatito',310,230,120,320],['Chimango',990,170],['Tero',480,290],['Murciélago',645,0],['Chaqueta',200,130]] },
   { nombre: 'La losa', idea: 'Para llegar arriba hay que viajar en la losa, con las Chaquetas cerca.', panda: 100,
     apoyos: [[0,350,220],[740,350,220],[240,230,140,580],[300,110,360]],
-    enemigos: [['Chaqueta',200,182],['Chaqueta',770,182],['Murciélago',430,134],['Gatito',600,110,320,640],['Niño',900,350,760,940],['Liebre',920,470],['Topo',480,470]] },
+    enemigos: [['Chaqueta',200,182],['Chaqueta',770,182],['Murciélago',430,134],['Bandurria',560,470,560,700],['Niño',900,350,760,940],['Liebre',920,470],['Topo',480,470]] },
   { nombre: 'Las piedritas', idea: 'Once apoyos chicos: casi todo pasa en el aire.', panda: 100, churro: [360,80],
     apoyos: [[60,350,120],[300,350,120],[540,350,120],[780,350,120],[180,230,120],[420,230,120],[660,230,120],[60,110,120],[300,110,120],[540,110,120],[780,110,120]],
-    enemigos: [['Tero',120,190],['Tero',850,190],['Chaqueta',360,302],['Chaqueta',600,180],['Murciélago',645,0],['Topo',400,470],['Topo',740,470],['Liebre',920,470]] },
-  { nombre: 'Todos juntos', idea: 'Los siete Enemigos y un Pozo en cada punta. Recupera un Corazón y empieza la segunda vuelta.', panda: 230, corazon: true,
+    enemigos: [['Tero',120,190],['Tero',850,190],['Chaqueta',360,302],['Chaqueta',600,180],['Murciélago',645,0],['Chimango',990,170],['Topo',740,470],['Liebre',920,470]] },
+  { nombre: 'Todos juntos', idea: 'Casi todos los Enemigos y un Pozo en cada punta. Recupera un Corazón y empieza la segunda vuelta.', panda: 230, corazon: true,
     suelo: [[180,780]],
     apoyos: [[0,350,200],[320,350,320],[760,350,200],[130,230,240],[590,230,240],[330,110,300]],
-    enemigos: [['Gatito',600,350,340,620],['Gatito',350,230,150,350],['Niño',800,230,610,810],['Topo',620,470],['Liebre',740,470],['Tero',860,170],['Chaqueta',480,190],['Murciélago',315,0],['Murciélago',355,134]] },
+    enemigos: [['Bandurria',500,470,500,640],['Gatito',350,230,150,350],['Niño',800,230,610,810],['Topo',620,470],['Liebre',740,470],['Tero',860,170],['Chaqueta',480,190],['Murciélago',315,0],['Murciélago',355,134]] },
 ];
-const TAM = { Gatito:[36,30], Tero:[36,24], Niño:[28,46], Chaqueta:[28,20], Liebre:[30,20], Topo:[24,28], Murciélago:[24,20] };
+const TAM = { Gatito:[36,30], Tero:[36,24], Niño:[28,46], Chaqueta:[28,20], Liebre:[30,20], Topo:[24,28], Murciélago:[24,20], Bandurria:[40,36], Chimango:[36,18] };
 const enemigo = ([tipo, x, y, desde, hasta]) => {
   const [w, h] = TAM[tipo];
-  const cuelga = tipo === 'Murciélago', vuela = tipo === 'Tero' || tipo === 'Chaqueta';
+  // The Chimango comes in from off screen: drawn at the edge.
+  x = Math.min(x, 940);
+  const cuelga = tipo === 'Murciélago', vuela = tipo === 'Tero' || tipo === 'Chaqueta' || tipo === 'Chimango';
   const top = cuelga ? y : vuela ? y - h / 2 : y - h;
   const cx = Math.min(Math.max(x, 52), 908);
   return `${desde === undefined ? '' : `<path d="M${desde} ${y - 4}H${hasta}" stroke="var(--foe)" stroke-width="3" stroke-dasharray="5 7"/>`}

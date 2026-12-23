@@ -7,6 +7,7 @@ export type Pantalla = Level & { inicio: number; velocidad: number; espejada: bo
 // apoyos: [x, y, width]; a floja one is a Rama floja. The losa goes to `hasta` and back. suelo: the stretches of
 // ground, with a Pozo wherever there is none. Walkers: [x, y of its feet, fromX, toX]. Flyers: [x, y of its middle].
 // Liebres: [x, y of its feet]. Murciélagos: [x, y of what they hang from]. Topos: x.
+// Bandurrias: [fromX, toX], on the ground. Chimangos: [x off screen where it comes in, the height it flies at].
 type Point = [number, number];
 type Walker = [number, number, number, number];
 type Diseno = {
@@ -21,11 +22,13 @@ type Diseno = {
   chaquetas?: Point[];
   liebres?: Point[];
   murcielagos?: Point[];
+  bandurrias?: Point[];
+  chimangos?: Point[];
   churro?: Point;
   // Added by hand up to 12, in the order the Vueltas take them.
   mas: Mas[];
 };
-type Tipo = 'gatitos' | 'ninos' | 'topos' | 'teros' | 'chaquetas' | 'liebres' | 'murcielagos';
+type Tipo = 'gatitos' | 'ninos' | 'topos' | 'teros' | 'chaquetas' | 'liebres' | 'murcielagos' | 'bandurrias' | 'chimangos';
 type Mas = { [T in Tipo]: [T, NonNullable<Diseno[T]>[number]] }[Tipo];
 
 const DISENOS: Diseno[] = [
@@ -35,8 +38,8 @@ const DISENOS: Diseno[] = [
     apoyos: [[100, 350, 260], [600, 350, 260], [350, 230, 260]],
     gatitos: [[320, 350, 120, 340], [820, 350, 620, 840], [560, 230, 370, 590]],
     mas: [
-      ['ninos', [700, 470, 500, 940]], ['gatitos', [480, 470, 320, 620]], ['topos', 860], ['chaquetas', [480, 130]], ['teros', [800, 120]],
-      ['ninos', [470, 230, 370, 590]], ['gatitos', [620, 350, 610, 850]], ['topos', 380], ['liebres', [920, 470]],
+      ['ninos', [700, 470, 500, 940]], ['chimangos', [990, 290]], ['topos', 860], ['chaquetas', [480, 130]], ['teros', [800, 120]],
+      ['ninos', [470, 230, 370, 590]], ['bandurrias', [600, 760]], ['topos', 380], ['liebres', [920, 470]],
     ],
   },
   // La escalera.
@@ -46,8 +49,8 @@ const DISENOS: Diseno[] = [
     gatitos: [[800, 470, 500, 900], [320, 350, 80, 340], [590, 230, 350, 610]],
     ninos: [[850, 110, 620, 880]],
     mas: [
-      ['chaquetas', [200, 190]], ['topos', 420], ['gatitos', [640, 110, 620, 880]], ['teros', [150, 120]],
-      ['ninos', [580, 230, 350, 610]], ['liebres', [920, 470]], ['chaquetas', [780, 290]], ['topos', 660],
+      ['chaquetas', [200, 190]], ['topos', 420], ['chimangos', [990, 170]], ['teros', [150, 120]],
+      ['ninos', [580, 230, 350, 610]], ['liebres', [920, 470]], ['chaquetas', [780, 290]], ['bandurrias', [600, 720]],
     ],
   },
   // El puente.
@@ -60,8 +63,8 @@ const DISENOS: Diseno[] = [
     topos: [400, 700],
     churro: [480, 200],
     mas: [
-      ['teros', [480, 110]], ['chaquetas', [820, 180]], ['gatitos', [560, 470, 440, 660]], ['ninos', [900, 470, 760, 940]],
-      ['teros', [150, 120]], ['liebres', [700, 230]], ['gatitos', [400, 230, 260, 700]],
+      ['teros', [480, 110]], ['chaquetas', [820, 180]], ['bandurrias', [500, 620]], ['ninos', [900, 470, 760, 940]],
+      ['teros', [150, 120]], ['liebres', [700, 230]], ['chimangos', [990, 290]],
     ],
   },
   // El nido.
@@ -72,7 +75,7 @@ const DISENOS: Diseno[] = [
     topos: [620],
     teros: [[400, 190], [860, 120]],
     mas: [
-      ['chaquetas', [480, 290]], ['ninos', [800, 470, 660, 940]], ['gatitos', [580, 110, 380, 580]], ['topos', 820],
+      ['chaquetas', [480, 290]], ['ninos', [800, 470, 660, 940]], ['chimangos', [990, 170]], ['bandurrias', [400, 520]],
       ['murcielagos', [200, 254]], ['ninos', [580, 350, 370, 590]], ['chaquetas', [740, 330]],
     ],
   },
@@ -84,7 +87,7 @@ const DISENOS: Diseno[] = [
     ninos: [[170, 110, 80, 260], [790, 110, 700, 880]],
     chaquetas: [[400, 250], [560, 170]],
     mas: [
-      ['topos', 160], ['teros', [480, 90]], ['gatitos', [260, 230, 80, 260]], ['topos', 800], ['gatitos', [860, 230, 700, 880]],
+      ['chimangos', [990, 290]], ['teros', [480, 90]], ['gatitos', [260, 230, 80, 260]], ['topos', 800], ['bandurrias', [720, 840]],
       ['murcielagos', [645, 0]],
     ],
   },
@@ -97,8 +100,8 @@ const DISENOS: Diseno[] = [
     chaquetas: [[850, 130]],
     ninos: [[150, 110, 20, 300]],
     mas: [
-      ['liebres', [720, 350]], ['ninos', [600, 470, 400, 940]], ['topos', 360], ['teros', [850, 290]], ['chaquetas', [350, 180]],
-      ['gatitos', [900, 230, 740, 940]],
+      ['liebres', [720, 350]], ['bandurrias', [600, 760]], ['topos', 360], ['teros', [850, 290]], ['chaquetas', [350, 180]],
+      ['chimangos', [990, 290]],
     ],
   },
   // Los Murciélagos.
@@ -112,8 +115,8 @@ const DISENOS: Diseno[] = [
     ninos: [[800, 350, 700, 840]],
     churro: [335, 200],
     mas: [
-      ['murcielagos', [770, 374]], ['gatitos', [550, 350, 400, 560]], ['chaquetas', [480, 130]], ['murcielagos', [480, 374]],
-      ['gatitos', [690, 230, 545, 705]], ['topos', 640],
+      ['murcielagos', [770, 374]], ['chimangos', [990, 290]], ['chaquetas', [480, 130]], ['murcielagos', [480, 374]],
+      ['bandurrias', [560, 700]], ['topos', 640],
     ],
   },
   // Ramas flojas.
@@ -126,7 +129,7 @@ const DISENOS: Diseno[] = [
     ninos: [[560, 110, 380, 580]],
     topos: [620],
     mas: [
-      ['chaquetas', [790, 250]], ['ninos', [900, 470, 700, 940]], ['murcielagos', [480, 134]], ['gatitos', [420, 470, 340, 600]],
+      ['chimangos', [990, 170]], ['ninos', [900, 470, 700, 940]], ['murcielagos', [480, 134]], ['bandurrias', [340, 460]],
       ['topos', 820],
     ],
   },
@@ -137,13 +140,14 @@ const DISENOS: Diseno[] = [
     apoyos: [[390, 350, 180], [100, 230, 240], [620, 230, 240], [360, 110, 240]],
     ninos: [[900, 470, 640, 940]],
     topos: [720],
-    gatitos: [[310, 230, 120, 320], [820, 230, 640, 840]],
+    gatitos: [[310, 230, 120, 320]],
+    chimangos: [[990, 170]],
     teros: [[480, 290]],
     murcielagos: [[645, 0]],
     chaquetas: [[200, 130]],
     mas: [
       ['gatitos', [580, 110, 380, 580]], ['chaquetas', [780, 130]], ['topos', 300], ['murcielagos', [740, 254]],
-      ['gatitos', [550, 350, 400, 560]],
+      ['bandurrias', [700, 820]],
     ],
   },
   // La losa.
@@ -153,12 +157,13 @@ const DISENOS: Diseno[] = [
     losa: [240, 230, 140, 580],
     chaquetas: [[200, 182], [770, 182]],
     murcielagos: [[430, 134]],
-    gatitos: [[600, 110, 320, 640]],
+    gatitos: [],
+    bandurrias: [[560, 700]],
     ninos: [[900, 350, 760, 940]],
     liebres: [[920, 470]],
     topos: [480],
     mas: [
-      ['gatitos', [780, 350, 760, 940]], ['teros', [850, 90]], ['topos', 700], ['murcielagos', [560, 134]],
+      ['gatitos', [780, 350, 760, 940]], ['teros', [850, 90]], ['chimangos', [990, 290]], ['murcielagos', [560, 134]],
       ['ninos', [400, 110, 320, 640]],
     ],
   },
@@ -173,11 +178,12 @@ const DISENOS: Diseno[] = [
     teros: [[120, 190], [850, 190]],
     chaquetas: [[360, 302], [600, 180]],
     murcielagos: [[645, 0]],
-    topos: [400, 740],
+    topos: [740],
+    chimangos: [[990, 170]],
     liebres: [[920, 470]],
     churro: [360, 80],
     mas: [
-      ['chaquetas', [480, 170]], ['murcielagos', [840, 134]], ['topos', 580], ['murcielagos', [600, 134]],
+      ['chaquetas', [480, 170]], ['murcielagos', [840, 134]], ['bandurrias', [540, 660]], ['murcielagos', [600, 134]],
     ],
   },
   // Todos juntos.
@@ -185,7 +191,8 @@ const DISENOS: Diseno[] = [
     inicio: 230,
     suelo: [[180, 780]],
     apoyos: [[0, 350, 200], [320, 350, 320], [760, 350, 200], [130, 230, 240], [590, 230, 240], [330, 110, 300]],
-    gatitos: [[600, 350, 340, 620], [350, 230, 150, 350]],
+    gatitos: [[350, 230, 150, 350]],
+    bandurrias: [[500, 640]],
     ninos: [[800, 230, 610, 810]],
     topos: [620],
     liebres: [[740, 470]],
@@ -193,7 +200,7 @@ const DISENOS: Diseno[] = [
     chaquetas: [[480, 190]],
     murcielagos: [[315, 0], [355, 134]],
     mas: [
-      ['gatitos', [860, 350, 780, 940]], ['ninos', [580, 110, 340, 620]], ['topos', 470],
+      ['chimangos', [990, 290]], ['ninos', [580, 110, 340, 620]], ['topos', 470],
     ],
   },
 ];
@@ -205,8 +212,8 @@ const points = (list: Point[] = []) => list.map(([x, y]) => ({ x, y }));
 const VELOCIDADES = [1, 1.15, 1.3, 1.45, 1.6];
 const ENEMIGOS = 12;
 
-const delBoceto = ({ gatitos, ninos = [], topos = [], teros = [], chaquetas = [], liebres = [], murcielagos = [] }: Diseno) =>
-  [gatitos, ninos, topos, teros, chaquetas, liebres, murcielagos].reduce((n, l) => n + l.length, 0);
+const delBoceto = ({ gatitos, ninos = [], topos = [], teros = [], chaquetas = [], liebres = [], murcielagos = [], bandurrias = [], chimangos = [] }: Diseno) =>
+  [gatitos, ninos, topos, teros, chaquetas, liebres, murcielagos, bandurrias, chimangos].reduce((n, l) => n + l.length, 0);
 
 // The first `cuantos` Enemigos of a design, and no fewer than those of its sketch.
 function conEnemigos(boceto: Diseno, cuantos: number) {
@@ -253,6 +260,8 @@ function espejar(p: Pantalla): Pantalla {
     teros: p.teros.map(punto),
     chaquetas: p.chaquetas.map(punto),
     murcielagos: p.murcielagos.map(punto),
+    bandurrias: p.bandurrias.map((pareja) => pareja.map(camino)),
+    chimangos: p.chimangos.map(punto),
     liebresDePantalla: p.liebresDePantalla!.map((l) => ({ ...punto(l), hasta: WIDTH - l.hasta })),
     churros: p.churros.map(punto),
   };
@@ -295,18 +304,20 @@ function armar(name: Level['name'], d: Diseno): Omit<Pantalla, 'velocidad'> {
     chaquetas: points(chaquetas),
     murcielagos: points(d.murcielagos),
     liebresDePantalla,
+    bandurrias: (d.bandurrias ?? []).map(([fromX, toX]) => [{ fromX, toX }]),
+    chimangos: points(d.chimangos),
     churros: points(churro && [churro]),
     techo: [], roof: [], pinchos: [], fugas: [], aguas: [], sectoresDeRamas: [], rocas: [],
     cascadas: [], thorns: [], puntosDeControl: [], cajas: [], atunes: [], arbustos: [],
-    bandurrias: [], estorbos: [], cortadoras: [], fogones: [], chimangos: [], liebres: [], truchas: [],
+    estorbos: [], cortadoras: [], fogones: [], liebres: [], truchas: [],
   };
 }
 
 // No Enemigo starts this close to where Panda does.
-const LEJOS = 200;
+export const LEJOS = 200;
 
 export function revisar(p: Pantalla) {
-  const { inicio, ground, platforms, plataformasMoviles, gatitos, ninos, topos, teros, chaquetas, murcielagos, liebresDePantalla = [] } = p;
+  const { inicio, ground, platforms, plataformasMoviles, gatitos, ninos, topos, teros, chaquetas, murcielagos, liebresDePantalla = [], bandurrias, chimangos } = p;
   function check(ok: boolean, what: string) {
     if (!ok) throw new Error(`Pantalla: ${what}`);
   }
@@ -332,6 +343,15 @@ export function revisar(p: Pantalla) {
   for (const { fromX, toX, x = toX, y = GROUND_Y } of [...gatitos, ...ninos, ...quietos]) {
     const stands = supports.some((s) => s.y === y && s.x <= fromX && s.x + s.width >= toX && x >= fromX && x <= toX);
     check(stands, `el Enemigo en ${x} está sin apoyo`);
+    lejos(x, y);
+  }
+  for (const { fromX, toX } of bandurrias.flat()) {
+    // As in the levels: with room for its body, never over a Pozo nor off the screen.
+    check(ground.some((g) => g.fromX <= fromX - 34 && g.toX >= toX + 34), `la Bandurria en ${fromX} está sin apoyo`);
+    lejos(fromX, GROUND_Y);
+  }
+  for (const { x, y } of chimangos) {
+    check(x < 0 || x > WIDTH, `el Chimango en ${x} no entra desde un costado`);
     lejos(x, y);
   }
 }

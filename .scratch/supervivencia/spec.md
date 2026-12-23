@@ -37,7 +37,7 @@ Un modo nuevo, la Supervivencia, parecido al Snow Bros. Panda está en una Panta
 
 ### Enemigos
 
-16. Como jugador, quiero encontrarme de a poco con los siete Enemigos que ya conozco.
+16. Como jugador, quiero encontrarme de a poco con los nueve Enemigos que ya conozco, y con las Bandurrias y los Chimangos, que son difíciles, tarde y pocas veces.
 17. Como jugador, quiero que la Liebre vuelva a entrar si se me escapa, para poder vencerla siempre.
 18. Como jugador, quiero que el Murciélago vuelva a colgarse después de su picada, por lo mismo.
 19. Como jugador, quiero que el Tero nunca termine su vuelo afuera de la Pantalla.
@@ -80,7 +80,7 @@ Un modo nuevo, la Supervivencia, parecido al Snow Bros. Panda está en una Panta
 ### Pantallas
 
 - **Un módulo puro nuevo de Pantallas**, sin Phaser. Recibe el número de Pantalla y devuelve todo lo que hace falta para jugarla: apoyos, suelo, lugar inicial de Panda, Enemigos, Churro, paisaje y velocidad. El mismo número da siempre lo mismo.
-- **Usa la misma forma de datos que un nivel**, para que el dibujo, los apoyos y los Enemigos existentes sirvan sin duplicarlos. Una Pantalla mide 960 × 540 y no tiene Cajas, Camita, Atunes, Secreto, Arbustos, Bandurrias, Obstáculos (salvo el Pozo) ni Jefe. Lo que hoy da por hecho que hay Cajas o Camita se saltea en este modo.
+- **Usa la misma forma de datos que un nivel**, para que el dibujo, los apoyos y los Enemigos existentes sirvan sin duplicarlos. Una Pantalla mide 960 × 540 y no tiene Cajas, Camita, Atunes, Secreto, Arbustos, Obstáculos (salvo el Pozo) ni Jefe. Lo que hoy da por hecho que hay Cajas o Camita se saltea en este modo.
 - **Los 12 diseños salen de los bocetos.** Los datos de `pantallas.html` son el punto de partida; las posiciones se ajustan jugando.
 - **Cada diseño tiene una lista ordenada de 12 Enemigos.** Los primeros son los del boceto y los demás se agregan a mano. Cada Vuelta usa los primeros que le tocan, así que no hay azar.
 - **Las Pantallas se revisan solas al cargar**, como los niveles: se llega a todos los apoyos sin Alas y se vuelve al lugar inicial, cada Enemigo tiene su apoyo o su lugar para colgarse, ninguno empieza a menos de 200 px de Panda y hay 12 en cada lista. Se reusan los cálculos de salto de los niveles, pero no sus reglas de Cajas, Camita y altura de apoyos.
@@ -108,7 +108,10 @@ Una Vuelta son 12 Pantallas.
 - **Liebre:** arranca sola, sin esperar que Panda se acerque. Corre hasta el final de su apoyo o del suelo, desaparece y a los 2 segundos vuelve a asomar las orejas en su lugar.
 - **Murciélago:** después de irse volando, vuelve a colgarse de su lugar a los 2 segundos.
 - **Tero:** el final de su vuelo se recorta para que quede dentro de la Pantalla.
-- Los demás se portan igual que en los niveles. En los niveles, los siete siguen exactamente como hoy.
+- **Bandurria:** camina su tramo de suelo como en los niveles, sin salir de la Pantalla ni meterse en un Pozo.
+- **Chimango:** entra por un costado y cruza la Pantalla; 2 segundos después de salir vuelve a entrar. No entra a menos de 200 px de Panda.
+- **Pájaros:** ninguno en las Pantallas 1 a 8 de la primera Vuelta, uno en cada una de la 9 a la 12 y nunca más de dos por Pantalla. Ocupan el lugar de otro Enemigo: las cantidades de la curva no cambian. La velocidad de la Vuelta acelera sus movimientos, no el aviso de la Bandurria.
+- Los demás se portan igual que en los niveles. En los niveles, todos siguen exactamente como hoy.
 
 ### Reglas
 
@@ -156,7 +159,7 @@ Una buena prueba mira lo que le pasa al jugador, no los estados internos. Tres p
 
 - Envolver Enemigos y hacerlos rodar, como en el Snow Bros.
 - Jefes en la Supervivencia.
-- Enemigos nuevos, y Bandurrias u Obstáculos que no sean el Pozo.
+- Enemigos nuevos, y Obstáculos que no sean el Pozo.
 - Apurar al jugador que se queda esperando.
 - Continuar una jugada o guardarla.
 - Dos jugadores.

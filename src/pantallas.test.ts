@@ -72,9 +72,7 @@ test('las Pantallas 11 y 12: el Churro de la 11 y un Pozo en cada punta de la 12
 
 test('las 12 Pantallas tienen los Enemigos de los bocetos y Churro en la 3, la 7 y la 11', () => {
   const doce = Array.from({ length: 12 }, (_, i) => pantalla(i + 1));
-  const enemigos = doce.map((p) =>
-    [p.gatitos, p.ninos, p.topos, p.teros, p.chaquetas, p.liebresDePantalla!, p.murcielagos].reduce((n, l) => n + l.length, 0),
-  );
+  const enemigos = doce.map((p) => cuantos(p));
   expect(enemigos).toEqual([3, 4, 5, 5, 6, 6, 6, 7, 7, 7, 8, 9]);
   expect(doce.flatMap((p, i) => (p.churros.length ? [i + 1] : []))).toEqual([3, 7, 11]);
 });
@@ -93,8 +91,9 @@ test('los apoyos son Ramas en los bosques y Salientes en la Cueva, salvo la Rama
   expect(pantalla(32).platforms.filter((a) => a.floja).map((a) => [a.kind, a.colgante])).toEqual(Array(3).fill(['rama', false]));
 });
 
+const pajaros = (p: ReturnType<typeof pantalla>) => p.bandurrias.flat().length + p.chimangos.length;
 const cuantos = (p: ReturnType<typeof pantalla>) =>
-  [p.gatitos, p.ninos, p.topos, p.teros, p.chaquetas, p.liebresDePantalla!, p.murcielagos].reduce((n, l) => n + l.length, 0);
+  [p.gatitos, p.ninos, p.topos, p.teros, p.chaquetas, p.liebresDePantalla!, p.murcielagos].reduce((n, l) => n + l.length, pajaros(p));
 
 test.each([
   [1, 3, 1],
@@ -203,4 +202,31 @@ test.each(Array.from({ length: 24 }, (_, i) => 37 + i))('en la Pantalla %i ning�
   // A Murciélago is 24 wide where it hangs; a Chaqueta goes 60 to each side and 30 up and down from its place.
   expect(p.murcielagos.filter(({ x, y }) => tapa(x, 12, y))).toEqual([]);
   expect(p.chaquetas.filter(({ x, y }) => tapa(x, 74, y - 40))).toEqual([]);
+});
+
+const desde = (n: number, cantidad: number) => Array.from({ length: cantidad }, (_, i) => pantalla(n + i));
+
+test('los pájaros son difíciles: ninguno en las Pantallas 1 a 8 y uno en cada una de la 9 a la 12', () => {
+  expect(desde(1, 12).map(pajaros)).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1]);
+});
+
+test('en las Vueltas siguientes hay pájaros, nunca más de dos por Pantalla', () => {
+  for (const p of desde(13, 48)) expect(pajaros(p)).toBeLessThanOrEqual(2);
+  expect(desde(13, 12).every((p) => pajaros(p) >= 1)).toBe(true);
+  expect(desde(37, 12).map(pajaros)).toEqual(Array(12).fill(2));
+});
+
+test('la Bandurria camina por el suelo y el Chimango entra desde un costado, desde el otro si está espejada', () => {
+  expect(pantalla(10).bandurrias).toEqual([[{ fromX: 560, toX: 700 }]]);
+  expect(pantalla(9).chimangos).toEqual([{ x: 990, y: 170 }]);
+  expect(pantalla(21).chimangos[0]).toEqual({ x: -30, y: 170 });
+  expect(pantalla(22).bandurrias[0]).toEqual([{ fromX: 260, toX: 400 }]);
+});
+
+test.each([
+  ['una Bandurria que camina sobre un Pozo', { bandurrias: [[{ fromX: 320, toX: 400 }]] }, 'sin apoyo'],
+  ['una Bandurria pegada a Panda', { bandurrias: [[{ fromX: 200, toX: 270 }]] }, 'demasiado cerca'],
+  ['un Chimango que aparece en la Pantalla', { chimangos: [{ x: 700, y: 170 }] }, 'no entra'],
+])('la revisión rechaza %s', (_, pajaro, error) => {
+  expect(() => revisar({ ...pantalla(9), ...pajaro })).toThrow(error);
 });

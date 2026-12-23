@@ -2,7 +2,7 @@
 import { CONDOR } from './condor';
 import { GROUND_Y, LEVELS, START_X, type Level } from './level';
 import { MOCHILERO } from './mochilero';
-import { pantalla } from './pantallas';
+import { LEJOS, pantalla } from './pantallas';
 import { Pelea } from './pelea';
 import { PERRO } from './perro';
 import { VETERINARIO } from './veterinario';
@@ -85,8 +85,8 @@ export class Rules {
     this.wings = jugada.wings;
     this.inCaja = false;
     this.puntoDeControlX = p.inicio;
-    const { gatitos, ninos, teros, chaquetas, liebresDePantalla = [], topos, murcielagos } = p;
-    this.faltan = [gatitos, ninos, teros, chaquetas, liebresDePantalla, topos, murcielagos].reduce((sum, list) => sum + list.length, 0);
+    const { gatitos, ninos, teros, chaquetas, liebresDePantalla = [], topos, murcielagos, chimangos } = p;
+    this.faltan = [gatitos, ninos, teros, chaquetas, liebresDePantalla, topos, murcielagos, p.bandurrias.flat(), chimangos].reduce((sum, list) => sum + list.length, 0);
     // The first one has no view to wait for.
     this.pasoMs = jugada.pantalla > 1 ? PASO_MS : 0;
     this.esperaMs = ESPERA_MS;
@@ -492,8 +492,13 @@ export function liebreRun(home: { x: number; y: number }, ms: number, velocidad 
   return { x: home.x + (hacia * LIEBRE_SPEED * running) / 1000, y: home.y - HOP_HEIGHT * 4 * t * (1 - t), orejas: ms < OREJAS_MS };
 }
 
-// In the Supervivencia, this long after they are gone the Liebre and the Murciélago are back.
-const VUELVE_MS = 2000;
+// In the Supervivencia, this long after they are gone the Liebre, the Murciélago and the Chimango are back.
+export const VUELVE_MS = 2000;
+
+// There a Chimango comes in from the side, once its wait is over, and never on top of her.
+export function chimangoEntra(espera: number, entrada: { x: number; y: number }, panda: { x: number; y: number }) {
+  return espera <= 0 && Math.hypot(entrada.x - panda.x, entrada.y - panda.y) >= LEJOS;
+}
 
 // The `ms` of a Liebre of the Supervivencia, which after running `run` comes again.
 export function liebreVuelta(ms: number, run: number, velocidad = 1) {

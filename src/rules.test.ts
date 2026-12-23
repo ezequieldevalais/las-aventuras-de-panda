@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { LEVELS, START_X } from './level';
-import { Bandurria, Rules, INICIO, PASO_MS, ESPERA_MS, chaquetaFlight, liebreRun, fogonPhase, fugaPhase, teroAttack, RamaFloja, truchaJump, formatTiempo, topoPhase, liebreVuelta, murcielagoPhase } from './rules';
+import { Bandurria, Rules, INICIO, PASO_MS, ESPERA_MS, chaquetaFlight, liebreRun, fogonPhase, fugaPhase, teroAttack, RamaFloja, truchaJump, formatTiempo, topoPhase, liebreVuelta, murcielagoPhase, chimangoEntra,
+} from './rules';
 
 // A level with Panda already out of the Caja it starts in.
 function outside(...args: ConstructorParameters<typeof Rules>) {
@@ -768,4 +769,16 @@ test('a más velocidad el Murciélago baja antes, con el mismo aviso y la misma 
 
 test('una Chaqueta amarilla espejada arranca hacia la izquierda', () => {
   expect(chaquetaFlight({ x: 500, y: 200 }, 200, -1)).toEqual({ x: 485, y: 230 });
+});
+
+test('en la Supervivencia los pájaros cuentan como Enemigos por vencer', () => {
+  const rules = new Rules(0, 0, undefined, false, 0, { pantalla: 9, hearts: 3, wings: false });
+  expect(rules.faltan).toBe(7);
+});
+
+test('un Chimango de la Supervivencia entra cuando se cumple su espera, y no encima de Panda', () => {
+  const entrada = { x: 990, y: 290 };
+  expect(chimangoEntra(0, entrada, { x: 100, y: 438 })).toBe(true);
+  expect(chimangoEntra(500, entrada, { x: 100, y: 438 })).toBe(false);
+  expect(chimangoEntra(0, entrada, { x: 900, y: 318 })).toBe(false);
 });
