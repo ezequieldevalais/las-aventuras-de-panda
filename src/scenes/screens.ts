@@ -6,6 +6,7 @@ import { HEIGHT, LEVELS, WIDTH } from '../level';
 import { formatTiempo, INICIO, type Rules } from '../rules';
 import { faltan } from '../tabla';
 import { isTouch } from '../touch';
+import type { LevelScene } from './LevelScene';
 import { mostrarTabla, type TablaConocida } from './tablaView';
 
 export const PAUSE_KEYS = ['P', 'ESC'];
@@ -59,14 +60,10 @@ export class PauseScene extends Phaser.Scene {
   }
 
   create() {
+    const { rules } = this.scene.get('level') as LevelScene;
     this.add.rectangle(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT, NIGHT, 0.6);
-    label(this, 72, 'Pausa', 3);
-    label(this, 220, CONTROLS, 2);
-    // Starts that level from scratch, also the current one.
-    LEVELS.forEach((_, levelIndex) => {
-      const x = WIDTH / 2 + (levelIndex - (LEVELS.length - 1) / 2) * 232;
-      button(this, 400, `Nivel ${levelIndex + 1}`, [NUMBER_KEYS[levelIndex]], { levelIndex }, undefined, x);
-    });
+    label(this, 48, 'Pausa', 3);
+    label(this, 140, CONTROLS, 1);
     const resume = (event?: KeyboardEvent) => {
       // A held key repeats and would pause again at once.
       if (event?.repeat) return;
@@ -75,9 +72,20 @@ export class PauseScene extends Phaser.Scene {
       this.scene.resume('level');
       this.scene.stop();
     };
-    for (const key of PAUSE_KEYS) this.input.keyboard!.on(`keydown-${key}`, resume);
-    if (isTouch) button(this, 480, 'Seguir', [], {}, () => resume());
-    else label(this, 480, 'P o Esc para seguir', 2);
+    const options: [string, string[], (event?: unknown) => void][] = [
+      // A tap hands over a Pointer, not a key event.
+      ['Continuar', [...PAUSE_KEYS, 'ENTER'], (event?: unknown) => resume(event instanceof KeyboardEvent ? event : undefined)],
+      ['Volver a empezar', ['R'], () => this.scene.start('level', rules.empezar())],
+      ['Volver al Inicio', ['I'], () => {
+        this.scene.stop('level');
+        this.scene.start('start');
+      }],
+    ];
+    // Only a level has Cajas.
+    if (!rules.pantalla) options.splice(1, 0, ['Volver a la última Caja', ['C'], () => this.scene.start('level', rules.retry())]);
+    const [continuar] = options.map(([text, keys, play], i) => button(this, 255 + i * 70, text, keys, {}, play));
+    continuar.setStrokeStyle(4, 0xffd54a);
+    if (!isTouch) label(this, 520, `P, Esc o Enter: continuar  ${rules.pantalla ? '' : 'C: última Caja  '}R: empezar  I: Inicio`, 1);
   }
 }
 
@@ -105,7 +113,10 @@ export class EndScene extends Phaser.Scene {
     this.add.sprite(x, 290, 'panda-sleep-0').setScale(2).play(animationKey('sleep', wings));
     label(this, 210, 'Zzz', 2).setX(x + 100);
     mostrarTabla(this, WIDTH / 2, 145, 'Tabla de tiempos', rules.levelIndex, conocida);
-    button(this, isLastLevel ? 505 : 475, isLastLevel ? 'Jugar de nuevo' : 'Seguir', ['ENTER'], rules.next(), undefined, x);
+    // Smaller on the last level, or the two do not fit left of the table.
+    const [y, size, first, second] = isLastLevel ? [505, 1.5, 156, 396] : [475, 2, 134, 346];
+    button(this, y, isLastLevel ? 'Jugar de nuevo' : 'Seguir', ['ENTER'], rules.next(), undefined, first, size);
+    button(this, y, 'Inicio', ['ESC'], {}, () => this.scene.start('start'), second, size);
   }
 }
 

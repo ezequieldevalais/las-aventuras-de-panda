@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** claimed
 
 - [ ] Volver a la última Caja da lo mismo que quedarse sin Corazones: Corazones llenos, Atunes de esa Caja, Secreto usado sigue usado y el Tiempo sigue
 - [ ] Antes de la segunda Caja lleva al comienzo, sin reiniciar el Tiempo
