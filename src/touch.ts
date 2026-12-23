@@ -57,11 +57,7 @@ export function touchControls(game: Phaser.Game) {
     // Every step, not only on rotation: the level may start while already portrait.
     if (portrait.matches && game.scene.isActive('level')) {
       const level = game.scene.getScene('level') as LevelScene;
-      if (level.rules.secretos) level.scene.start('secretos');
-      else {
-        level.scene.pause();
-        level.scene.launch('pause');
-      }
+      level.pausar();
     }
     const paused = game.scene.isActive('pause');
     controls.hidden = !paused && !game.scene.isActive('level');

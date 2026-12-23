@@ -15,6 +15,8 @@ import { mostrarTabla, type TablaConocida } from './tablaView';
 export const PAUSE_KEYS = ['P', 'ESC'];
 const NUMBER_KEYS = ['ONE', 'TWO', 'THREE', 'FOUR'];
 const NIGHT = 0x1d2b36;
+// The x of each level's column, in the Inicio and in Secretos.
+const columna = (levelIndex: number) => WIDTH / 2 + (levelIndex - (LEVELS.length - 1) / 2) * 232;
 const SECRETOS: Record<string, [string, string[][]]> = {
   lentes: ['Lentes', [LENTES]],
   mate: ['Mate', [MATE]],
@@ -45,7 +47,7 @@ export class StartScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(NIGHT);
     label(this, 70, 'Las aventuras de Panda', 3);
     LEVELS.forEach((_, levelIndex) => {
-      const x = WIDTH / 2 + (levelIndex - (LEVELS.length - 1) / 2) * 232;
+      const x = columna(levelIndex);
       const play = () => this.scene.start('level', { levelIndex });
       // The frame and the caption are one button with the capture.
       const card = this.add.rectangle(x, 210, 224, 166, 0xb3505f).setInteractive({ useHandCursor: true });
@@ -65,17 +67,17 @@ export class StartScene extends Phaser.Scene {
   private panda() {
     drawTextures(this);
     const panda = this.add.sprite(WIDTH / 2, HEIGHT - 84, 'panda-sit-0').setScale(2);
-    const lavado = () => panda.play('panda-wash-sat');
+    const lavado = (startFrame = 1) => panda.play({ key: 'panda-wash-sat', startFrame });
     const sentada = () => {
       panda.play('panda-sit');
-      this.time.delayedCall(5000, lavado);
+      this.time.delayedCall(5000, () => lavado());
     };
     panda.on('animationcomplete-panda-wash-sat', sentada);
     if (this.pandaEntro) return sentada();
     this.pandaEntro = true;
     // From just off the left edge, at her walking speed.
     panda.setX(-panda.displayWidth / 2).play('panda-walk');
-    this.tweens.add({ targets: panda, x: WIDTH / 2, duration: ((WIDTH + panda.displayWidth) / 2 / SPEED) * 1000, onComplete: lavado });
+    this.tweens.add({ targets: panda, x: WIDTH / 2, duration: ((WIDTH + panda.displayWidth) / 2 / SPEED) * 1000, onComplete: () => lavado(0) });
   }
 }
 
@@ -89,7 +91,7 @@ export class SecretosScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(NIGHT);
     label(this, 70, 'Secretos', 3);
     LEVELS.forEach(({ secreto }, levelIndex) => {
-      const x = WIDTH / 2 + (levelIndex - (LEVELS.length - 1) / 2) * 232;
+      const x = columna(levelIndex);
       const { kind } = secreto!;
       const [nombre, art] = SECRETOS[kind];
       animate(this, kind, art, PALETTE, 6, -1, ALPHA);
@@ -101,7 +103,7 @@ export class SecretosScene extends Phaser.Scene {
         label(this, 385, `Ganá el nivel ${levelIndex + 1}`, 1).setX(x);
         return;
       }
-      const play = () => this.scene.start('level', { levelIndex, secretos: true });
+      const play = () => this.scene.start('level', { levelIndex, modoSecretos: true });
       card.setInteractive({ useHandCursor: true }).on('pointerdown', play).on('pointerdown', fullscreen);
       this.input.keyboard!.on(`keydown-${NUMBER_KEYS[levelIndex]}`, play);
     });
@@ -141,8 +143,6 @@ export class PauseScene extends Phaser.Scene {
     label(this, 70, 'Pausa', 3);
     label(this, 150, CONTROLS, 1);
     const resume = (event?: KeyboardEvent) => {
-      // A held key repeats and would pause again at once.
-      if (event?.repeat) return;
       // Otherwise the just-resumed level reads this same key and pauses again.
       event?.stopPropagation();
       this.scene.resume('level');
@@ -225,7 +225,7 @@ function label(scene: Phaser.Scene, y: number, text: string, scale: number) {
 }
 
 // Starts a fresh level (the day, without `next`): everything LevelScene.create() sets up is built again.
-function button(scene: Phaser.Scene, y: number, text: string, keys: string[], next = {}, play: () => void = () => scene.scene.start('level', next), x = WIDTH / 2, scale = 2) {
+function button(scene: Phaser.Scene, y: number, text: string, keys: string[], next = {}, play: (event?: unknown) => void = () => scene.scene.start('level', next), x = WIDTH / 2, scale = 2) {
   const caption = label(scene, y, text, scale).setX(x);
   const width = caption.displayWidth + 48;
   const height = caption.displayHeight + 24;
@@ -236,6 +236,8 @@ function button(scene: Phaser.Scene, y: number, text: string, keys: string[], ne
     .setInteractive({ useHandCursor: true })
     .on('pointerdown', play);
   caption.setDepth(1);
-  for (const key of keys) scene.input.keyboard!.on(`keydown-${key}`, play);
+  // A held key repeats, and would also press the button of the screen it has just opened.
+  const press = (event: KeyboardEvent) => event.repeat || play(event);
+  for (const key of keys) scene.input.keyboard!.on(`keydown-${key}`, press);
   return hit;
 }

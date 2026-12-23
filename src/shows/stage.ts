@@ -10,9 +10,12 @@ export function floorUnder(level: LevelScene, x: number, feet: number) {
   return Math.max(feet, alturaEn(level.layout, x) ?? feet);
 }
 
+// Half the width of her body.
+const MEDIO_CUERPO = 26;
+
 // What is right under her, apoyos included: for a Show done up there. 20 of slack for when she is still coming up through it.
 export function apoyoBajo(layout: Level, x: number, feet: number) {
-  const tops = layout.platforms.filter((p) => x + 26 > p.x && x - 26 < p.x + p.width).map((p) => p.y);
+  const tops = layout.platforms.filter((p) => x + MEDIO_CUERPO > p.x && x - MEDIO_CUERPO < p.x + p.width).map((p) => p.y);
   const under = [alturaEn(layout, x) ?? Infinity, ...tops].filter((y) => y >= feet - 20);
   return under.length ? Math.min(...under) : feet;
 }
@@ -23,12 +26,12 @@ export function pisoDelShow(layout: Level) {
   const { x, y: alto, kind } = layout.secreto!;
   if (kind === 'burbujero') {
     const y = apoyoBajo(layout, x, alto + 32);
-    const repisa = layout.platforms.find((p) => p.y === y && x + 26 > p.x && x - 26 < p.x + p.width)!;
+    const repisa = layout.platforms.find((p) => p.y === y && x + MEDIO_CUERPO > p.x && x - MEDIO_CUERPO < p.x + p.width)!;
     return { x: repisa.x + repisa.width / 2, y };
   }
   // Clear of them with all her body.
   const huecos = [...layout.pozos, ...layout.aguas];
-  const firme = (cx: number) => !enHueco(layout, cx - 26) && !enHueco(layout, cx + 26) && !huecos.some((h) => cx + 26 > h.x && cx - 26 < h.x + h.width);
+  const firme = (cx: number) => !enHueco(layout, cx - MEDIO_CUERPO) && !enHueco(layout, cx + MEDIO_CUERPO) && !huecos.some((h) => cx + MEDIO_CUERPO > h.x && cx - MEDIO_CUERPO < h.x + h.width);
   for (let d = 0; ; d += 10) {
     const cx = [x - d, x + d].find(firme);
     if (cx !== undefined) return { x: cx, y: alturaEn(layout, cx)! };

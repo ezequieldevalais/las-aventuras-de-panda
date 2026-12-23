@@ -2,7 +2,7 @@ import { PALETTE as FUR, PANDA_SHOW } from '../art/panda';
 import { ALPHA, BACULO, BOLA, BURBUJA, BURBUJA_PARTIDA, BURBUJERO, ESTRELLA, GARRA, GORRO, LENTES, MATE, NOTA, PALETTE } from '../art/secreto';
 import { animate } from '../art/texture';
 import { animationKey } from '../entities/panda';
-import { SPEED, type Level } from '../level';
+import { HEIGHT, SPEED, VISTA_ARRIBA, type Level } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 import { nam } from '../sounds';
 import baile from '../shows/baile';
@@ -30,10 +30,19 @@ export default function secreto(level: LevelScene) {
   level.tweens.add({ targets: glow, scale: 0.6, alpha: 0.15, duration: 600, yoyo: true, repeat: -1 });
   level.tweens.add({ targets: item, y: y + 3, duration: 700, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
 
+  // The modo Secretos: Panda hangs on the Secreto, and the camera stays on the floor where its Show will be, which may
+  // be far below (or, the Burbujero's, far above the start).
+  if (rules.modoSecretos) {
+    const body = panda.body as Phaser.Physics.Arcade.Body;
+    body.setAllowGravity(false);
+    body.reset(x, y);
+    level.cameras.main.centerOn(x, pisoDelShow(layout).y - VISTA_ARRIBA + HEIGHT / 2);
+  }
+
   let end: (() => void) | undefined;
   const zone = addZone(level, x, y, 28, 32, () => {
     // In the modo Secretos the Show starts only once she is in its place.
-    if (!rules.secretos && !rules.startShow()) return;
+    if (!rules.modoSecretos && !rules.startShow()) return;
     const body = panda.body as Phaser.Physics.Arcade.Body;
     const camera = level.cameras.main;
     nam(level);
@@ -55,7 +64,7 @@ export default function secreto(level: LevelScene) {
         camera.setLerp(0.1, 0.1);
       };
     };
-    if (!rules.secretos) return dar();
+    if (!rules.modoSecretos) return dar();
     // First to the middle of the floor, and only there the Show.
     const piso = pisoDelShow(layout);
     const [toX, toY] = [piso.x, piso.y - 32];

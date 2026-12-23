@@ -614,9 +614,10 @@ function animations(alas: boolean, puffed: boolean): Record<string, Anim> {
       ),
     },
     wash: { rate: 6, frames: wash },
-    // For the Inicio, where she stays sat: the rest between two Lavados, and a Lavado without getting up.
+    // For the Inicio, where she stays sat: the rest between two Lavados, and a Lavado without getting up. Its first
+    // frame is her sitting down, which only the first one plays.
     sit: { rate: 1, frames: [sat(0, [], [0, 0])] },
-    'wash-sat': { rate: 6, repeat: 0, frames: wash.slice(1, -1) },
+    'wash-sat': { rate: 6, repeat: 0, frames: wash.slice(0, -1) },
     hurt: {
       rate: 10,
       frames: [-3, 2].map((sway) => draw({ sway, blink: true, crouch: 1, head: 2, legs: DROP })),
