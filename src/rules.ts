@@ -10,7 +10,7 @@ export const MAX_HEARTS = 3;
 const INVULNERABLE_MS = 1500;
 // The end of invulnerability, when Panda flickers out of being Pompuda.
 const WARNING_MS = 400;
-const MAX_FLAPS = 3;
+const MAX_FLAPS = 1;
 const SWIPE_MS = 150;
 // From the start of one Golpe de gatito to the next.
 const SWIPE_EVERY_MS = 400;
