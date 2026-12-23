@@ -203,8 +203,8 @@ const mechones = ([cx, cy]: Point, base: string, brillo: string) => (x: number, 
 function aldi({ ancho, alto, cabeza: [cx, cy], pecho, cadera, brazos, piernas, gesto = 'normal', pelo, despeinado, delante = [] }: Cuerpo) {
   const capa = (at: (x: number, y: number) => string): Parte => [outlined(ancho, alto, at), 0, 0];
   const [px, py] = pecho;
-  const [hx, hy] = pelo ?? [cx, cy + 34];
-  // Very long and straight; its strands follow it.
+  const [hx, hy] = pelo ?? [cx, cy + 18];
+  // Long and straight, down to her waist; its strands follow it.
   const melena = tubo([[cx, cy], [hx, hy]], 10, hy < cy || despeinado ? 4 : 8);
   const across = (x: number, y: number) => Math.round(((x - cx) * (hy - cy) - (y - cy) * (hx - cx)) / Math.hypot(hx - cx, hy - cy));
   // How far below the hip, along her body.
@@ -373,7 +373,7 @@ const conPanda = (grado: number, more: Partial<Cuerpo> = {}) =>
 
 export const ALDI = {
   parada: [aldi(ALDI_PARADA)],
-  beso: [aldi({ ...ALDI_PARADA, cabeza: [32, 17], pecho: [28, 29], brazos: [[[40, 36], [49, 33]], [[16, 37], [14, 47]]], pelo: [25, 50], gesto: 'beso', delante: [[CARTERA[0], 41, 34]] })],
+  beso: [aldi({ ...ALDI_PARADA, cabeza: [32, 17], pecho: [28, 29], brazos: [[[40, 36], [49, 33]], [[16, 37], [14, 47]]], pelo: [28, 35], gesto: 'beso', delante: [[CARTERA[0], 41, 34]] })],
   volando: [
     aldi({
       ancho: 84,
@@ -384,7 +384,7 @@ export const ALDI = {
       brazos: [[[62, 12], [73, 6]], [[57, 38], [70, 39]]],
       piernas: [[[20, 27], [9, 22]], [[20, 36], [8, 40]]],
       gesto: 'asombro',
-      pelo: [22, 8],
+      pelo: [31, 11],
     }),
   ],
   asomada: [
@@ -397,7 +397,7 @@ export const ALDI = {
       brazos: [[[6, 28], [2, 24]], [[27, 43], [35, 41]]],
       piernas: FUERA,
       gesto: 'asombro',
-      pelo: [22, 50],
+      pelo: [24, 40],
       despeinado: true,
     }),
   ],

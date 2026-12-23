@@ -26,7 +26,7 @@ Un quinto Secreto, **Upa**, que se destraba con los cuatro niveles ganados y se 
 
 8. Como Eze, quiero aprobar los dibujos de Aldi, de Eze y de la Panda furiosa antes de que se animen, para que se parezcan.
 9. Como Eze, quiero ver cada dibujo grande y también al tamaño real del juego, para juzgar lo que se va a ver.
-10. Como Eze, quiero que Aldi tenga el pelo castaño oscuro, lacio y muy largo, el buzo verde oliva y el jean entallados, con la cintura marcada, y la cartera blanca y dorada con piedras de colores en el brazo, sin la cartera roja.
+10. Como Eze, quiero que Aldi tenga el pelo castaño oscuro, lacio y largo hasta la cintura, el buzo verde oliva y el jean entallados, con la cintura marcada, y la cartera blanca y dorada con piedras de colores en el brazo, sin la cartera roja.
 11. Como Eze, quiero verme como en la foto: pelo oscuro despeinado, barba, anteojos de sol con reflejo verde, musculosa negra, reloj, tatuaje en el antebrazo y short estampado fucsia, verde y negro; descalzo.
 12. Como Eze, quiero que la Panda furiosa se reconozca como Panda: el blanco pasa a verde, el negro y la mancha de corazón quedan.
 13. Como jugador, quiero que la Panda furiosa sea enorme y musculosa, con cejas de furia, colmillos y un shortcito violeta roto, y mida una vez y media lo que Aldi y Eze.
