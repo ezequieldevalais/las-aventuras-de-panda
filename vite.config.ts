@@ -1,13 +1,19 @@
+import { execSync } from 'node:child_process';
+import { basename, dirname } from 'node:path';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 
-// `npm run dev` serves api/tabla.ts as Vercel would, with the Blob token of .env.local.
+// `npm run dev` serves api/tabla.ts as Vercel would, with the Blob token of the main checkout's .env.local.
 function api(): Plugin {
   return {
     name: 'api',
     apply: 'serve',
     configureServer(server) {
       // Only into this process: the client bundle gets VITE_ variables alone.
-      Object.assign(process.env, loadEnv(server.config.mode, server.config.root, 'BLOB_'));
+      // A worktree has no .env.local of its own.
+      const principal = dirname(execSync('git rev-parse --path-format=absolute --git-common-dir', { cwd: server.config.root, encoding: 'utf8' }).trim());
+      Object.assign(process.env, loadEnv(server.config.mode, principal, 'BLOB_'));
+      // Rows saved while trying things out stay in this checkout's own tables.
+      process.env.VERCEL_ENV = `prueba-${basename(server.config.root)}`;
       server.middlewares.use('/api/tabla', async (req, res, next) => {
         try {
           const { default: fn } = await server.ssrLoadModule('/api/tabla.ts');
