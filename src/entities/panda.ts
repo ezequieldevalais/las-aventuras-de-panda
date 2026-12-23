@@ -106,7 +106,7 @@ export class Panda extends Phaser.Physics.Arcade.Sprite {
   }
 }
 
-function drawTextures(scene: Phaser.Scene) {
+export function drawTextures(scene: Phaser.Scene) {
   for (const [name, { frames, rate, repeat }] of Object.entries(PANDA)) animate(scene, name, frames, PALETTE, rate, repeat);
   animate(scene, 'panda-claws', [CLAWS], PALETTE, 1);
 }

@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
 import { pixelText } from '../art/text';
-import { animationKey } from '../entities/panda';
+import { animationKey, drawTextures } from '../entities/panda';
 import { drawCamita } from '../features/bed';
-import { HEIGHT, LEVELS, WIDTH } from '../level';
+import { HEIGHT, LEVELS, SPEED, WIDTH } from '../level';
 import { formatTiempo, INICIO, type Rules } from '../rules';
 import { faltan } from '../tabla';
 import { isTouch } from '../touch';
@@ -20,6 +20,9 @@ const CONTROLS = isTouch
 
 // The Inicio: what to play is chosen here. The bottom is left free for Panda.
 export class StartScene extends Phaser.Scene {
+  // She walks in only when the game is opened.
+  private pandaEntro = false;
+
   constructor() {
     super('start');
   }
@@ -45,6 +48,24 @@ export class StartScene extends Phaser.Scene {
     });
     button(this, 350, 'Supervivencia', ['S'], { jugada: INICIO }, undefined, WIDTH / 2 - 230).on('pointerdown', fullscreen);
     button(this, 350, 'Tablas de tiempos', ['T'], {}, () => this.scene.start('tablas', { levelIndex: 0 }), WIDTH / 2 + 200);
+    this.panda();
+  }
+
+  // Panda below the buttons: walks to the middle, sits and does the Lavado every so often.
+  private panda() {
+    drawTextures(this);
+    const panda = this.add.sprite(WIDTH / 2, HEIGHT - 84, 'panda-sit-0').setScale(2);
+    const lavado = () => panda.play('panda-wash-sat');
+    const sentada = () => {
+      panda.play('panda-sit');
+      this.time.delayedCall(5000, lavado);
+    };
+    panda.on('animationcomplete-panda-wash-sat', sentada);
+    if (this.pandaEntro) return sentada();
+    this.pandaEntro = true;
+    // From just off the left edge, at her walking speed.
+    panda.setX(-panda.displayWidth / 2).play('panda-walk');
+    this.tweens.add({ targets: panda, x: WIDTH / 2, duration: ((WIDTH + panda.displayWidth) / 2 / SPEED) * 1000, onComplete: lavado });
   }
 }
 
