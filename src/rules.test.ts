@@ -111,11 +111,11 @@ test('un pozo quita las alas y un corazón', () => {
   expect(rules.hearts).toBe(2);
 });
 
-test('con alas, Panda aletea hasta 3 veces antes de tocar el piso', () => {
+test('con alas, Panda aletea una sola vez antes de tocar el piso', () => {
   const rules = outside();
   expect(rules.flap()).toBe(false);
   rules.eatChurro();
-  expect([rules.flap(), rules.flap(), rules.flap(), rules.flap()]).toEqual([true, true, true, false]);
+  expect([rules.flap(), rules.flap()]).toEqual([true, false]);
   rules.land();
   expect(rules.flap()).toBe(true);
 });

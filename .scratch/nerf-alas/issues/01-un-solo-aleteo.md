@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] Con Alas, un aleteo por vez en el aire; tocar el piso lo recarga
 - [ ] El test de reglas espera un solo aleteo
