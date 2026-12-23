@@ -221,3 +221,15 @@ export function chapuzon(scene: Phaser.Scene) {
   muffle.connect(envelope(ctx, seconds, 0.4));
   noise(ctx, seconds).connect(muffle);
 }
+
+// The Veterinario showing up: a thunderclap that rolls away.
+export function trueno(scene: Phaser.Scene) {
+  const ctx = audio(scene);
+  const seconds = 1.6;
+  const muffle = ctx.createBiquadFilter();
+  muffle.type = 'lowpass';
+  muffle.frequency.setValueAtTime(1000, ctx.currentTime);
+  muffle.frequency.exponentialRampToValueAtTime(90, ctx.currentTime + seconds);
+  muffle.connect(envelope(ctx, seconds, 0.7, 0.03));
+  noise(ctx, seconds).connect(muffle);
+}
