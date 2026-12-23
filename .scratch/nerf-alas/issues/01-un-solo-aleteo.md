@@ -6,6 +6,6 @@
 
 **Status:** resolved
 
-- [ ] Con Alas, un aleteo por vez en el aire; tocar el piso lo recarga
-- [ ] El test de reglas espera un solo aleteo
-- [ ] Probado en Chrome: 2 saltos y planeo
+- [x] Con Alas, un aleteo por vez en el aire; tocar el piso lo recarga
+- [x] El test de reglas espera un solo aleteo
+- [x] Probado en Chrome: 2 saltos y planeo
