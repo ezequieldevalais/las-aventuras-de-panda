@@ -1,6 +1,8 @@
 // A film strip of a Show, to see an animation in one screenshot. In the page of `npm run dev`:
-//   await import('/scripts/film.js'); await film(0)   // 0 día, 1 tarde, 2 noche
+//   await import('/scripts/film.js'); await film(0)   // 0 día, 1 tarde, 2 noche, 3 cueva
 // then take a screenshot. `times` are ms into the Show; `zoom: [360, 240]` frames Panda from close.
+// `fuga: 0` films instead one turn of that Fuga de gas, by its place in the level's list, from when it goes out:
+//   await film(3, { fuga: 0, zoom: [480, 270] })
 // Returns how long the Show took, where she was before and after, and what the level was left with.
 // Reload the page to play again: the game's own loop stays asleep.
 //
@@ -9,8 +11,10 @@
 // - After a hot reload, import('/src/level.ts') gives a second copy of the module, not the one the game plays:
 //   read the level from the scene (`scene.layout`, `scene.rules`).
 const TIMES = [200, 500, 900, 1300, 1700, 2300, 2900, 3300, 3700, 4300, 4900, 5300, 5700, 6300, 6900, 7300, 7700, 8300, 9000, 10100];
+// The turn of a Fuga de gas: off, the warning and the fire.
+const TIMES_FUGA = [100, 400, 1000, 1900, 2050, 2200, 2400, 2700, 2950, 3020, 3080, 3150, 3300, 3700, 4400, 4520, 4600, 4700, 4900, 5200];
 
-window.film = async (levelIndex, { times = TIMES, cols = 5, zoom } = {}) => {
+window.film = async (levelIndex, { fuga, times = fuga === undefined ? TIMES : TIMES_FUGA, cols = 5, zoom } = {}) => {
   const game = window.__game;
   const level = game.scene.getScene('level');
   game.loop.sleep();
@@ -22,13 +26,24 @@ window.film = async (levelIndex, { times = TIMES, cols = 5, zoom } = {}) => {
   game.scene.getScenes(true)[0].scene.start('level', { levelIndex });
   for (let i = 0; i < 400 && (i < 5 || level.rules.inCaja); i++) step();
   const { panda, rules, layout, children, cameras } = level;
-  const { x, y } = layout.secreto;
-  panda.body.reset(x, y);
+  const boca = layout.fugas[fuga];
+  const { x, y } = boca ?? layout.secreto;
+  // Beside a Fuga, on the path: to compare sizes with.
+  if (boca) panda.body.reset(x - 200, ((await import('/src/level.ts')).alturaEn(layout, x - 200) ?? y) - 32);
+  else panda.body.reset(x, y);
   // The camera is there before she gets it: a Show reads worldView, which only preRender updates.
   cameras.main.centerOn(x, y).preRender();
   const objects = children.list.length;
-  for (let i = 0; i < 60 && !rules.inShow; i++) step();
-  if (!rules.inShow) throw new Error('the Show did not start');
+  if (boca) {
+    cameras.main.stopFollow();
+    const cano = children.list.filter((o) => /^fuga-\d/.test(o.texture?.key))[fuga];
+    const until = (phase) => { while (!cano.texture.key.endsWith(phase)) step(); };
+    until('fuego');
+    until('apagada');
+  } else {
+    for (let i = 0; i < 60 && !rules.inShow; i++) step();
+    if (!rules.inShow) throw new Error('the Show did not start');
+  }
   const before = [panda.x, panda.y];
 
   const [width, height] = zoom ?? [960, 540];
@@ -48,7 +63,7 @@ window.film = async (levelIndex, { times = TIMES, cols = 5, zoom } = {}) => {
   for (let shot = 0; shot < times.length || !ended; ) {
     if (now - start < (times[shot] ?? Infinity)) step();
     else {
-      const puppet = children.list.find((o) => o !== panda && o.depth === 10 && o.texture?.key.startsWith('panda')) ?? panda;
+      const puppet = boca ?? children.list.find((o) => o !== panda && o.depth === 10 && o.texture?.key.startsWith('panda')) ?? panda;
       const image = await snapshot();
       const view = cameras.main.worldView;
       const clamp = (value, max) => Math.max(0, Math.min(max, value));

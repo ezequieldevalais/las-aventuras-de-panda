@@ -9,6 +9,7 @@ import { isTouch } from '../touch';
 import { mostrarTabla, type TablaConocida } from './tablaView';
 
 export const PAUSE_KEYS = ['P', 'ESC'];
+const NUMBER_KEYS = ['ONE', 'TWO', 'THREE', 'FOUR'];
 const NIGHT = 0x1d2b36;
 const CONTROLS = isTouch
   ? 'Botones ← →: caminar\nBotón ↑: saltar\nBotón del zarpazo: golpe de gatito\nBotón de la nota: música\nBotón de las barras: pausa'
@@ -38,8 +39,8 @@ export class TablasScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(NIGHT);
     label(this, 28, 'Tablas de tiempos', 2);
     LEVELS.forEach((_, i) => {
-      const x = WIDTH / 2 + (i - (LEVELS.length - 1) / 2) * 240;
-      button(this, 85, `Nivel ${i + 1}`, [['ONE', 'TWO', 'THREE', 'FOUR'][i]], {}, () => this.scene.restart({ levelIndex: i }), x);
+      const x = WIDTH / 2 + (i - (LEVELS.length - 1) / 2) * 232;
+      button(this, 85, `Nivel ${i + 1}`, [NUMBER_KEYS[i]], {}, () => this.scene.restart({ levelIndex: i }), x);
     });
     // A little right of centre, so the tenth row clears the button.
     mostrarTabla(this, WIDTH / 4 + 16, `Nivel ${levelIndex + 1}`, levelIndex);
@@ -57,8 +58,9 @@ export class PauseScene extends Phaser.Scene {
     label(this, 72, 'Pausa', 3);
     label(this, 220, CONTROLS, 2);
     // Starts that level from scratch, also the current one.
-    ['ONE', 'TWO', 'THREE'].forEach((key, levelIndex) => {
-      button(this, 400, `Nivel ${levelIndex + 1}`, [key], { levelIndex }, undefined, WIDTH / 2 + (levelIndex - 1) * 240);
+    LEVELS.forEach((_, levelIndex) => {
+      const x = WIDTH / 2 + (levelIndex - (LEVELS.length - 1) / 2) * 232;
+      button(this, 400, `Nivel ${levelIndex + 1}`, [NUMBER_KEYS[levelIndex]], { levelIndex }, undefined, x);
     });
     const resume = (event?: KeyboardEvent) => {
       // A held key repeats and would pause again at once.

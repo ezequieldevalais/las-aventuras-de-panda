@@ -1,8 +1,11 @@
-// What every redesign of the three real levels has to keep. None of it depends on where things are.
+// What every redesign of the real levels has to keep. None of it depends on where things are.
 import { expect, test } from 'vitest';
-import { alturaEn, defineLevel, enHueco, GRAVITY, GROUND_Y, JUMP_SPEED, LEVELS, SPEED, START_X, WIDTH, type Level } from './level';
+import { alturaEn, defineLevel, enHueco, fondoEn, GRAVITY, GROUND_Y, HEIGHT, JUMP_SPEED, LEVELS, SPEED, START_X, WIDTH, type Level } from './level';
+import { fugaPhase } from './rules';
 
-const [dia, tarde, noche] = LEVELS;
+const [dia, tarde, noche, cueva] = LEVELS;
+// The ones in the forest: the Cueva has its own rules.
+const BOSQUE = [dia, tarde, noche];
 
 test.each(LEVELS)('$name pasa el control', (level) => {
   expect(() => defineLevel(level.name, level)).not.toThrow();
@@ -14,16 +17,18 @@ test('cada nivel tiene claramente más amenazas que el anterior', () => {
     ...[...l.pozos, ...l.arbustos.filter((a) => a.walk), ...l.teros, ...l.chimangos].map(({ x }) => x),
     ...[...l.gatitos, ...l.bandurrias.flat(), ...l.ninos, ...l.cortadoras].map(({ fromX }) => fromX),
     ...l.thorns,
+    ...l.fugas.map(({ x }) => x),
     ...l.fogones,
     ...l.liebres,
     ...l.truchas.map(({ x }) => x),
   ];
-  const [deDia, deTarde, deNoche] = LEVELS.map((l) => amenazas(l).length);
+  // The Cueva joins once it has all of its own (ticket 09).
+  const [deDia, deTarde, deNoche] = BOSQUE.map((l) => amenazas(l).length);
   expect(deTarde).toBeGreaterThanOrEqual(deDia + 10);
   expect(deNoche).toBeGreaterThanOrEqual(deTarde + 10);
 });
 
-test.each(LEVELS)('las Cajas de $name están en los Puntos de control más cercanos a un tercio y a dos tercios', (level) => {
+test.each(BOSQUE)('las Cajas de $name están en los Puntos de control más cercanos a un tercio y a dos tercios', (level) => {
   // Only those on the path: a Caja cannot go in a Sector de Ramas or on the Agua.
   const onPath = level.puntosDeControl.filter((x) => !enHueco(level, x));
   // The way without the Arena, which was added at the end.
@@ -36,7 +41,7 @@ test.each(LEVELS)('las Cajas de $name están en los Puntos de control más cerca
 });
 
 test('el día tiene 4 Churros, la tarde 3 y la noche 5', () => {
-  expect(LEVELS.map((l) => l.churros.length)).toEqual([4, 3, 5]);
+  expect(BOSQUE.map((l) => l.churros.length)).toEqual([4, 3, 5]);
 });
 
 test.each(LEVELS)('en $name, cada Churro sobre un hueco tiene su Chaqueta amarilla al lado', (level) => {
@@ -67,18 +72,18 @@ test.each([tarde, noche])('el Derrumbe de $name necesita cada uno de sus apoyos'
   }
 });
 
-test('cada nivel esconde su propio Secreto en lo alto', () => {
-  expect(LEVELS.map(({ secreto }) => secreto?.kind)).toEqual(['lentes', 'mate', 'baculo']);
-  for (const { secreto } of LEVELS) expect(secreto!.y).toBeLessThan(150);
+test('cada nivel del bosque esconde su propio Secreto en lo alto', () => {
+  expect(BOSQUE.map(({ secreto }) => secreto?.kind)).toEqual(['lentes', 'mate', 'baculo']);
+  for (const { secreto } of BOSQUE) expect(secreto!.y).toBeLessThan(150);
 });
 
-test.each(LEVELS)('el Secreto de $name no se alcanza de un salto desde el camino', (level) => {
+test.each(BOSQUE)('el Secreto de $name no se alcanza de un salto desde el camino', (level) => {
   const { x, y } = level.secreto!;
   // A jump rises 137 and Panda's body is 52 tall; the object reaches 16 below its middle.
   expect(alturaEn(level, x)! - 52 - 137).toBeGreaterThan(y + 16);
 });
 
-test.each(LEVELS)('en $name, caer de un camino alto al suelo no lleva a unas espinas', (level) => {
+test.each(BOSQUE)('en $name, caer de un camino alto al suelo no lleva a unas espinas', (level) => {
   const ramas = level.platforms.filter((p) => p.kind === 'rama' && !enHueco(level, p.x));
   expect(ramas.length).toBeGreaterThan(0);
   for (const { x, width, floja } of ramas) {
@@ -131,4 +136,83 @@ test.each(LEVELS)('en $name, bajar un Escalón caminando no cae en unas espinas'
     const lands = edge + 26 + SPEED * Math.sqrt((2 * drop) / GRAVITY);
     expect(pinchan(level, edge, lands)).toEqual([]);
   }
+});
+
+test('en la Cueva no hay ningún pájaro', () => {
+  expect([cueva.teros, cueva.chimangos, cueva.bandurrias, cueva.arena?.jefe === 'condor']).toEqual([[], [], [], false]);
+});
+
+test('la Cueva estrena los Pinchos, en el techo y en la pared, y trae Niños y Liebres', () => {
+  for (const level of BOSQUE) expect([level.techo, level.pinchos]).toEqual([[], []]);
+  expect(new Set(cueva.pinchos.map((p) => p.punta === 'abajo'))).toEqual(new Set([true, false]));
+  expect([cueva.ninos.length > 0, cueva.liebres.length > 0]).toEqual([true, true]);
+});
+
+test('los primeros Pinchos de la Cueva están lejos de cualquier Pozo o Escalón', () => {
+  const [first] = [...cueva.pinchos].sort((a, b) => a.x - b.x);
+  expect(cueva.ground.some((g) => first.x >= g.fromX + 150 && first.x + first.width <= g.toX - 150)).toBe(true);
+});
+
+test('en los niveles del bosque la cámara no sube y la caída se mide como siempre', () => {
+  for (const level of BOSQUE) {
+    expect(level.top).toBe(0);
+    for (const { x, width } of level.pozos) expect(fondoEn(level, x + width / 2)).toBe(HEIGHT + 40);
+  }
+});
+
+type Apoyo = Level['platforms'][number] | Level['plataformasMoviles'][number];
+// Those of `apoyos` without which the path of the Cueva is cut.
+const hacenFalta = (apoyos: Apoyo[]) =>
+  apoyos.filter((apoyo) => {
+    const [platforms, plataformasMoviles] = [cueva.platforms.filter((p) => p !== apoyo), cueva.plataformasMoviles.filter((p) => p !== apoyo)];
+    try {
+      defineLevel('cueva', { ...cueva, platforms, plataformasMoviles });
+    } catch (error) {
+      return /the path is cut/.test(String(error));
+    }
+    return false;
+  });
+const entre = <T extends { x: number }>(apoyos: T[], from: number, to: number) => apoyos.filter((p) => p.x >= from && p.x < to);
+
+test('el Sector 2 tiene tres trepadas y cada apoyo es necesario, salvo la repisa del Burbujero', () => {
+  const colgantes = cueva.platforms.filter((p) => p.colgante);
+  const [garganta, chimenea, negro] = [entre(colgantes, 11000, 11860), entre(colgantes, 12760, 13760), entre(colgantes, 15000, 15800)];
+  expect([garganta, chimenea, negro].map((t) => hacenFalta(t).length)).toEqual([3, 12, 4]);
+  const [repisa, ...resto] = chimenea.filter((p) => !hacenFalta(chimenea).includes(p));
+  expect([repisa.x, repisa.y, resto]).toEqual([12760, -1017, []]);
+});
+
+test('la caldera se trepa por 5 apoyos fijos y 5 que se mueven, todos necesarios', () => {
+  const fijos = entre(cueva.platforms, 23500, 24300);
+  expect([fijos.length, cueva.plataformasMoviles.length]).toEqual([5, 5]);
+  expect(entre(cueva.plataformasMoviles, 23500, 24300)).toHaveLength(5);
+  expect(hacenFalta([...fijos, ...cueva.plataformasMoviles])).toHaveLength(10);
+});
+
+test('la primera Fuga de gas está sola: ni Pozos, ni Escalones, ni nada más cerca', () => {
+  const [primera] = [...cueva.fugas].sort((a, b) => a.x - b.x);
+  const [from, to] = [primera.x - 450, primera.x + 200];
+  expect(primera.punta).toBe('arriba');
+  expect(cueva.ground.some((g) => g.fromX <= from && g.toX >= to)).toBe(true);
+  const cerca = [...cueva.pinchos, ...cueva.fugas.filter((f) => f !== primera), ...cueva.liebres.map((x) => ({ x })), ...cueva.ninos.map((n) => ({ x: n.toX }))];
+  expect(entre(cerca, from, to)).toEqual([]);
+});
+
+test('hay Fugas de gas en el piso, en las paredes y en el techo, y solo en la Cueva', () => {
+  for (const level of BOSQUE) expect(level.fugas).toEqual([]);
+  expect(new Set(cueva.fugas.map((f) => f.punta))).toEqual(new Set(['arriba', 'abajo', 'izquierda', 'derecha']));
+});
+
+test('las tres Fugas de la caldera nunca largan fuego a la vez', () => {
+  const tres = entre(cueva.fugas, 23500, 24301);
+  expect(tres).toHaveLength(3);
+  for (let ms = 0; ms < 4500; ms += 50) expect(tres.filter((f) => fugaPhase(ms, f.desfase) === 'fuego').length).toBeLessThanOrEqual(1);
+});
+
+test('las Cajas de la Cueva están al final de cada Sector', () => {
+  const trepada = Math.min(...cueva.platforms.filter((p) => p.colgante).map((p) => p.x));
+  expect(cueva.cajas[0]).toBe(Math.max(...cueva.puntosDeControl.filter((x) => x < trepada)));
+  // The Sector 3 starts with the first Fuga.
+  const fuga = Math.min(...cueva.fugas.map((f) => f.x));
+  expect(cueva.cajas[1]).toBe(Math.max(...cueva.puntosDeControl.filter((x) => x < fuga)));
 });

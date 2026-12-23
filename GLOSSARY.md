@@ -157,11 +157,14 @@ _Avoid_: plataforma, base
 Rama seca que se cae poco después de que Panda la pisa, y vuelve a aparecer.
 
 **Saliente**:
-Apoyo de roca que llega hasta el suelo: Panda lo atraviesa desde abajo y se para encima.
+Apoyo de roca que llega hasta el suelo o, en las trepadas de la Cueva, sale de la roca del fondo: Panda lo atraviesa desde abajo y se para encima.
 _Avoid_: plataforma, base
 
 **Tramo**:
 Apoyos encadenados por los que se trepa, como los que llevan a pasar un Derrumbe.
+
+**Trepada**:
+Una parte de la Cueva en la que se sube de apoyo en apoyo hasta un suelo mucho más alto, con la cámara siguiendo a Panda.
 
 **Agua**:
 El lago o el río; caer en ella es como caer en un Pozo.

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { PAISAJES, type Paisaje } from '../art/paisaje';
+import { BOSQUES, PAISAJES, type Paisaje } from '../art/paisaje';
 import { alturaEn, enHueco, GROUND_Y, HEIGHT, WIDTH } from '../level';
 import { breakPeak, brokenPeaks, PEAKS, SCROLL_FACTOR } from '../mountain';
 import type { LevelScene } from '../scenes/LevelScene';
@@ -7,45 +7,53 @@ import type { LevelScene } from '../scenes/LevelScene';
 type Rnd = Phaser.Math.RandomDataGenerator;
 type Point = [number, number];
 
-// The Bariloche forest in pixel art. Far layers are pale and bluish so that whatever moves in front stands out.
+export type Bosque = keyof typeof BOSQUES;
+
+// The landscape in pixel art: the ground, the same in every level, and what is behind it.
 export default function forest(level: LevelScene) {
   const { name } = level.layout;
-  const c = PAISAJES[name];
+  // The Cueva has its own background, in cueva.ts.
+  if (name !== 'cueva') bosque(level, name);
+  const { terrain } = PAISAJES[name];
+  path(level, terrain);
+  pozos(level, terrain);
+  escalones(level, terrain);
+}
+
+// The Bariloche forest. Far layers are pale and bluish so that whatever moves in front stands out.
+function bosque(level: LevelScene, name: Bosque) {
+  const c = BOSQUES[name];
   if (c.sky.length) sky(level, c.sky);
   if (name === 'tarde') sunset(level);
   if (name === 'noche') night(level);
   const reach = WIDTH + (level.layout.width - WIDTH) * SCROLL_FACTOR;
-  for (let tile = 0; tile * WIDTH < reach; tile++) mountainTile(level, tile);
+  for (let tile = 0; tile * WIDTH < reach; tile++) mountainTile(level, name, tile);
   layer(level, 'bosque-abetos-lejos', -30, 0.25, (p, rnd) => firs(p, rnd, 24, 418, 60, 115, c.farFirs, c.trunk));
   layer(level, 'bosque-abetos-cerca', -20, 0.5, (p, rnd) => firs(p, rnd, 11, 440, 130, 230, c.nearFirs, c.trunk));
   layer(level, 'bosque-matas', -10, 0.75, (p, rnd) => bushes(p, rnd, c));
-  path(level, c.terrain);
-  pozos(level, c.terrain);
-  escalones(level, c.terrain);
   // Darkness under the Ramas. A rectangle: a texture that wide would be too big for a phone.
   for (const { x, width } of level.layout.sectoresDeRamas)
     level.add.rectangle(x, GROUND_Y, width, HEIGHT - GROUND_Y, 0x1c1822).setOrigin(0).setDepth(-7);
 }
 
 // One repetition of the mountains. A broken one has a texture of its own, so the rest stay whole.
-function mountainTile(level: LevelScene, tile: number) {
-  const { name } = level.layout;
+function mountainTile(level: LevelScene, name: Bosque, tile: number) {
   const broken = brokenPeaks(tile);
   const key = `bosque-montanas-${name}${broken.length ? `-rota${broken.join('')}` : ''}`;
-  sprite(level, key, tile * WIDTH, 0, WIDTH, HEIGHT, (p) => mountains(p, PAISAJES[name], broken))
+  sprite(level, key, tile * WIDTH, 0, WIDTH, HEIGHT, (p) => mountains(p, BOSQUES[name], broken))
     .setScrollFactor(SCROLL_FACTOR, 0)
     .setDepth(-40)
     .setName(`montanas-${tile}`);
 }
 
-export function breakMountain(level: LevelScene, tile: number, peak: number) {
+export function breakMountain(level: LevelScene, name: Bosque, tile: number, peak: number) {
   breakPeak(tile, peak);
   level.children.getByName(`montanas-${tile}`)?.destroy();
-  mountainTile(level, tile);
+  mountainTile(level, name, tile);
 }
 
 // Fixed to the screen, behind everything.
-function sky(level: LevelScene, bands: number[]) {
+export function sky(level: LevelScene, bands: number[]) {
   const band = Math.ceil(360 / bands.length);
   sprite(level, `cielo-${level.layout.name}`, 0, 0, WIDTH, HEIGHT, (p) => {
     bands.forEach((color, i) => p.rect(0, i * band, WIDTH, i === bands.length - 1 ? HEIGHT - i * band : band, color));
@@ -174,14 +182,16 @@ export function sprite(level: LevelScene, key: string, x: number, y: number, wid
   return level.add.image(x, y, key).setOrigin(0).setScale(2);
 }
 
-// Draws one screen-wide tile and repeats it as far as the camera can see at this scroll factor.
+// Draws one screen-wide tile and repeats it as far as the camera can see at this scroll factor, to the right and up.
 // `seed` shapes it, the same in every level; the level's name keys its colours.
-function layer(level: LevelScene, seed: string, depth: number, factor: number, draw: (p: Pixels, rnd: Rnd) => void) {
+export function layer(level: LevelScene, seed: string, depth: number, factor: number, draw: (p: Pixels, rnd: Rnd) => void) {
   const reach = WIDTH + (level.layout.width - WIDTH) * factor;
-  for (let x = 0; x < reach; x += WIDTH) {
-    sprite(level, `${seed}-${level.layout.name}`, x, 0, WIDTH, HEIGHT, (p) => draw(p, new Phaser.Math.RandomDataGenerator([seed])))
-      .setScrollFactor(factor, 0)
-      .setDepth(depth);
+  for (let y = 0; y > level.layout.top * factor - HEIGHT; y -= HEIGHT) {
+    for (let x = 0; x < reach; x += WIDTH) {
+      sprite(level, `${seed}-${level.layout.name}`, x, y, WIDTH, HEIGHT, (p) => draw(p, new Phaser.Math.RandomDataGenerator([seed])))
+        .setScrollFactor(factor)
+        .setDepth(depth);
+    }
   }
 }
 
@@ -290,7 +300,7 @@ function path(level: LevelScene, tint: number) {
   const height = HEIGHT - GROUND_Y;
   level.layout.ground.forEach(({ fromX, toX, y: top }) => {
     const width = toX - fromX;
-    if (top < GROUND_Y) tierra(level, fromX, top + height, width, tint);
+    if (top < GROUND_Y) tierra(level, fromX, top + height, width, HEIGHT - top - height, tint);
     sprite(level, `camino-${width}`, fromX, top - TUFT, width, height + TUFT, (p) => {
       const rnd = new Phaser.Math.RandomDataGenerator([`camino-${width}`]);
       p.rect(0, TUFT, width, height, 0x8a5a36);
@@ -334,14 +344,14 @@ function path(level: LevelScene, tint: number) {
   });
 }
 
-// The plain earth under the path of a raised stretch. Tiled: a texture that big would be too much for a phone.
-function tierra(level: LevelScene, x: number, y: number, width: number, tint: number) {
+// Plain earth: under the path of a raised stretch, and the techo. Tiled: a texture that big would be too much for a phone.
+export function tierra(level: LevelScene, x: number, y: number, width: number, height: number, tint: number) {
   sprite(level, 'tierra', 0, 0, 256, 128, (p) => {
     const rnd = new Phaser.Math.RandomDataGenerator(['tierra']);
     p.rect(0, 0, 256, 128, 0x8a5a36);
     for (let i = 0; i < 12; i++) p.rect(rnd.between(0, 124) * 2, rnd.between(2, 60) * 2, rnd.pick([4, 6, 10]), 4, rnd.pick([0x74482a, 0xa06d45]));
   }).destroy();
-  level.add.tileSprite(x, y, width / 2, (HEIGHT - y) / 2, 'tierra').setOrigin(0).setScale(2).setDepth(1).setTint(tint);
+  level.add.tileSprite(x, y, width / 2, height / 2, 'tierra').setOrigin(0).setScale(2).setDepth(1).setTint(tint);
 }
 
 // A broken bank of earth with hanging roots and grass, `height` tall from `top` down. On the left edge of a texture

@@ -2,10 +2,10 @@ import { BACK, FRONT, PALETTE } from '../art/caja';
 import { animate } from '../art/texture';
 import { swipeArea } from '../enemy';
 import { animationKey } from '../entities/panda';
-import { alturaEn, GROUND_Y, START_X } from '../level';
+import { alturaEn, START_X } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 import { bufido } from '../sounds';
-import { addZone } from '../zone';
+import { addGate } from '../zone';
 
 // How far past the Caja she lands.
 const OUT = 70;
@@ -74,10 +74,9 @@ export default function cajas(level: LevelScene) {
     const ground = alturaEn(level.layout, x)!;
     level.add.image(x, ground, 'caja-0').setOrigin(0.5, 1).setDepth(2);
     const front = level.add.image(x, ground, 'caja-frente-0').setOrigin(0.5, 1).setDepth(3);
-    // As tall as the level, so no jump or flap goes over it.
     // She never gets back into the one at the start.
     if (x !== START_X)
-      addZone(level, x, GROUND_Y / 2, 40, GROUND_Y, () => {
+      addGate(level, x, 40, () => {
         if (rules.reachCaja(x)) hopThrough(x, front, false);
       });
     if (rules.inCaja && x === rules.puntoDeControlX) {

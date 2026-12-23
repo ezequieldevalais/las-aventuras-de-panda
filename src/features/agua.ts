@@ -1,5 +1,5 @@
 import { fall } from '../damage';
-import { GROUND_Y, HEIGHT, SINK, type PlataformaMovil } from '../level';
+import { GROUND_Y, HEIGHT, plataformaEn, SINK, techoEn, type PlataformaMovil } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 import { chapuzon } from '../sounds';
 import { sprite } from './forest';
@@ -7,7 +7,7 @@ import { sprite } from './forest';
 const SURFACE = GROUND_Y + 8;
 type Support = Omit<PlataformaMovil, 'kind'> & { kind: PlataformaMovil['kind'] | 'roca' };
 
-// The Agua, its Plataformas móviles, rocas and cascadas. Falling in is like falling into a Pozo, with a chapuzón.
+// The Agua, its rocas and cascadas, and every Plataforma móvil, also the losas of the Cueva. Falling in is like falling into a Pozo, with a chapuzón.
 export default function agua(level: LevelScene) {
   const { aguas, plataformasMoviles, rocas, cascadas } = level.layout;
   const { panda } = level;
@@ -38,16 +38,18 @@ export default function agua(level: LevelScene) {
 
   const supports: Support[] = [...plataformasMoviles, ...rocas.map((r) => ({ ...r, kind: 'roca' as const, seconds: 1 }))];
   const boats = supports.map((p) => {
+    const start = plataformaEn(p, 0);
     const image = drawPlataforma(level, p).setDepth(2);
+    const chains = p.kind === 'losa' ? [16, p.width - 28].map((at) => ({ at, image: drawCadena(level, p) })) : [];
     // The deck: an invisible body the image follows. Only solid from above.
-    const deck = level.add.zone(p.x + p.width / 2, p.y + 8, p.width, 16);
+    const deck = level.add.zone(start.x + p.width / 2, start.y + 8, p.width, 16);
     level.physics.add.existing(deck);
     const body = deck.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false).setImmovable(true);
     body.checkCollision.down = body.checkCollision.left = body.checkCollision.right = false;
     // Phaser carries whoever stands on it.
     level.physics.add.collider(panda, deck);
-    return { ...p, body, image, sink: 0 };
+    return { ...p, body, image, chains, sink: 0 };
   });
 
   let seconds = 0;
@@ -56,16 +58,17 @@ export default function agua(level: LevelScene) {
     for (const wave of waves) wave.tilePositionX = Math.floor(seconds * 12);
     for (const fall of falls) fall.tilePositionY = -Math.floor(seconds * 60);
     for (const boat of boats) {
-      const { kind, x, y, width, dx = 0, dy = 0, seconds: period, body, image } = boat;
+      const { kind, width, body, image, chains } = boat;
       if (kind === 'tronco') {
         // By position, not body.touching, which flickers while the tronco goes down.
         const on = Math.abs(panda.body!.bottom - body.y) < 6 && panda.body!.right > body.x && panda.body!.left < body.x + width;
         boat.sink += ((on ? SINK : 0) - boat.sink) * Math.min(1, delta / 120);
       }
-      // 0 to 1 and back, slowing at both ends. Steering by velocity is what lets Phaser carry Panda.
-      const t = (1 - Math.cos((2 * Math.PI * seconds) / period)) / 2;
-      body.setVelocity((x + dx * t - body.x) * 10, (y + dy * t + boat.sink - body.y) * 10);
+      const { x, y } = plataformaEn(boat, seconds);
+      // Steering by velocity is what lets Phaser carry Panda.
+      body.setVelocity((x - body.x) * 10, (y + boat.sink - body.y) * 10);
       image.setPosition(body.x, body.y);
+      for (const chain of chains) chain.image.setPosition(body.x + chain.at, body.y + 4);
     }
 
     const feet = panda.body!.bottom;
@@ -95,6 +98,14 @@ function drawPlataforma(level: LevelScene, { kind, x, y, width }: Support) {
       // The cut end.
       p.rect(width - 14, 0, 14, 22, 0xe4c596);
       p.rect(width - 9, 7, 4, 8, 0x9c7648);
+    } else if (kind === 'losa') {
+      p.polygon([[0, 0], [width, 0], [width - 8, 24], [8, 24]], 0x1c1c22);
+      p.polygon([[2, 6], [width - 2, 6], [width - 10, 22], [10, 22]], 0x6f7cae);
+      p.rect(0, 0, width, 6, 0xd9e4ff);
+      p.rect(8, 10, width - 16, 4, 0x97a5d6);
+      // The rings of its chains.
+      for (const dx of [14, width - 30]) p.rect(dx, 4, 16, 10, 0x1c1c22);
+      for (const dx of [18, width - 26]) p.rect(dx, 6, 8, 4, 0xaeb4c8);
     } else if (kind === 'kayak') {
       p.polygon([[0, 0], [width, 0], [width - 22, 26], [22, 26]], 0xd9573b);
       p.rect(0, 0, width, 4, 0xf0cf7a);
@@ -106,6 +117,18 @@ function drawPlataforma(level: LevelScene, { kind, x, y, width }: Support) {
       for (const dx of [8, width - 16]) p.rect(dx, 14, 8, 14, 0x5e3c24);
     }
   });
+}
+
+// What a losa hangs from: as long as at its lowest, since the rock overhead covers what is left over.
+function drawCadena(level: LevelScene, { x, y, dy = 0 }: Support) {
+  sprite(level, 'cadena', 0, 0, 12, 24, (p) => {
+    p.rect(2, 0, 8, 14, 0x1c1c22);
+    p.rect(4, 2, 4, 10, 0x8d93a8);
+    p.rect(4, 14, 4, 10, 0x5c6178);
+  }).destroy();
+  const height = y + dy - techoEn(level.layout, x);
+  // Behind the apoyos, or it would cross them.
+  return level.add.tileSprite(x, y, 6, height / 2, 'cadena').setOrigin(0, 1).setScale(2).setDepth(-6).setAlpha(0.7);
 }
 
 // A few drops that jump up and fade.

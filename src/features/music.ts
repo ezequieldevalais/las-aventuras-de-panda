@@ -21,6 +21,11 @@ const MELODIES: Record<Level['name'], Melody> = {
     stepMs: 480,
     notes: [69, 0, 76, 0, 72, 0, 0, 0, 67, 0, 74, 0, 71, 0, 0, 0, 65, 0, 72, 0, 69, 0, 67, 0, 64, 0, 71, 0, 69, 0, 0, 0],
   },
+  cueva: {
+    type: 'triangle',
+    stepMs: 420,
+    notes: [50, 0, 0, 57, 0, 53, 0, 0, 51, 0, 0, 58, 0, 55, 0, 0, 50, 0, 62, 0, 60, 0, 57, 0, 55, 0, 53, 0, 51, 0, 0, 0],
+  },
 };
 // The same for every Jefe: a low, restless line.
 const JEFE: Melody = {

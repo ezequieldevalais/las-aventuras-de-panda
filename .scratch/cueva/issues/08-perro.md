@@ -14,3 +14,7 @@
 - [ ] Cada ataque tiene aviso y se vence sin Alas
 - [ ] Sin Corazones, la pelea vuelve desde la Fase 1
 - [ ] Las dos Fases se prueban en las reglas; la pelea se prueba a mano en Chrome y en 844 × 390 con `?touch`
+
+## Comments
+
+Del ticket 04: el Sector 3 termina en suelo llano y despejado, de 28.000 a la Camita. Falta la Caja 3 con su Punto de control en 28.500 y la Arena en 28.550. Al ponerla, borrar el cambio de techo de 28.550, que solo está para cortar el llano.

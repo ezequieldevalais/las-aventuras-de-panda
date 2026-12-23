@@ -1,4 +1,4 @@
-import { PAISAJES } from '../art/paisaje';
+import { BOSQUES, PAISAJES, type Paisaje } from '../art/paisaje';
 import { alturaEn, APOYO_HEIGHT, enRamas, HEIGHT, type Level } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 import { sprite, type Pixels } from './forest';
@@ -8,10 +8,11 @@ import { sprite, type Pixels } from './forest';
 export default function apoyos(level: LevelScene) {
   const { name, platforms } = level.layout;
   for (const apoyo of platforms) {
-    if (apoyo.kind === 'saliente') saliente(level, apoyo, PAISAJES[name]);
+    if (apoyo.colgante) colgante(level, apoyo, PAISAJES[name]);
+    else if (apoyo.kind === 'saliente') saliente(level, apoyo, PAISAJES[name]);
     else {
       // Ramas with the same x come out of one trunk: only the highest brings the tree.
-      if (!platforms.some((o) => o.kind === 'rama' && o.x === apoyo.x && o.y < apoyo.y)) arbol(level, apoyo, PAISAJES[name]);
+      if (name !== 'cueva' && !platforms.some((o) => o.kind === 'rama' && o.x === apoyo.x && o.y < apoyo.y)) arbol(level, apoyo, BOSQUES[name]);
       // A floja one is drawn by its feature, which shakes it and lets it fall.
       if (!apoyo.floja) rama(level, apoyo, PAISAJES[name]);
     }
@@ -22,7 +23,7 @@ type Apoyo = Level['platforms'][number];
 type Colours = (typeof PAISAJES)[Level['name']];
 
 // A whole tree, its trunk under the start of the branch.
-function arbol(level: LevelScene, { x, y }: Apoyo, { bush: [edge, fill, light], terrain }: Colours) {
+function arbol(level: LevelScene, { x, y }: Apoyo, { bush: [edge, fill, light], terrain }: Paisaje) {
   const top = y - 130;
   // In a Sector de Ramas there is no ground: the trunk comes from below the screen.
   const height = (enRamas(level.layout, x) ? HEIGHT : alturaEn(level.layout, x)!) - top;
@@ -61,6 +62,24 @@ function saliente(level: LevelScene, { x, y, width }: Apoyo, { terrain }: Colour
     for (let dy = 40; dy < height - 8; dy += 24) p.rect(48 + (dy % 5) * 8, dy, 26, 4, 0x3f4250);
     p.polygon([[0, 0], [width, 0], [width - 10, 24], [width * 0.6, 20], [width * 0.35, 26], [8, 22]], 0x4b5060);
     p.rect(4, 8, width - 8, 10, 0x9aa1ae);
+    grass(p, width);
+  })
+    .setDepth(-5)
+    .setTint(terrain);
+}
+
+// A ledge that comes out of the rock behind, with nothing under it.
+function colgante(level: LevelScene, { x, y, width }: Apoyo, { terrain }: Colours) {
+  sprite(level, `colgante-${width}`, x, y, width, 44, (p) => {
+    p.polygon([[0, 0], [width, 0], [width - 12, 24], [12, 24]], 0x4b5060);
+    // Its broken underside, a tooth every so often.
+    const teeth = Math.round(width / 60);
+    for (let i = 0; i < teeth; i++) {
+      const [from, to] = [12 + (i * (width - 24)) / teeth, 12 + ((i + 1) * (width - 24)) / teeth];
+      p.polygon([[from, 22], [to, 22], [from + (to - from) * (i % 2 ? 0.3 : 0.6), i % 2 ? 34 : 43]], 0x4b5060);
+    }
+    p.rect(4, 8, width - 8, 10, 0x9aa1ae);
+    for (let dx = 30; dx < width - 20; dx += 58) p.rect(dx, 18, 22, 4, 0x3f4250);
     grass(p, width);
   })
     .setDepth(-5)

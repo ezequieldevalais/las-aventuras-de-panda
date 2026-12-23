@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { START_X } from './level';
-import { Bandurria, Rules, chaquetaFlight, liebreRun, fogonPhase, teroAttack, RamaFloja, truchaJump, formatTiempo } from './rules';
+import { LEVELS, START_X } from './level';
+import { Bandurria, Rules, chaquetaFlight, liebreRun, fogonPhase, fugaPhase, teroAttack, RamaFloja, truchaJump, formatTiempo } from './rules';
 
 // A level with Panda already out of the Caja it starts in.
 function outside(...args: ConstructorParameters<typeof Rules>) {
@@ -10,7 +10,7 @@ function outside(...args: ConstructorParameters<typeof Rules>) {
 }
 
 test('cada nivel empieza dentro de una Caja, y nada daña a Panda hasta que sale', () => {
-  for (const levelIndex of [0, 1, 2]) {
+  for (const levelIndex of LEVELS.keys()) {
     const rules = new Rules(levelIndex);
     expect([rules.inCaja, rules.puntoDeControlX]).toEqual([true, START_X]);
     expect([rules.hit(), rules.fall(), rules.swipe(), rules.hearts]).toEqual(['ignored', 'ignored', false, 3]);
@@ -251,13 +251,14 @@ function finish(rules: Rules, atunes: number) {
   return outside(levelIndex, previousAtunes);
 }
 
-test('tras el día viene la tarde, luego la noche y de nuevo el día', () => {
+test('tras el día viene la tarde, luego la noche, la Cueva y de nuevo el día', () => {
   const day = outside();
   const afternoon = finish(day, 0);
   const night = finish(afternoon, 0);
-  const again = finish(night, 0);
-  expect([day, afternoon, night, again].map((rules) => rules.level.name)).toEqual(['día', 'tarde', 'noche', 'día']);
-  expect([day, afternoon, night].map((rules) => rules.isLastLevel)).toEqual([false, false, true]);
+  const cave = finish(night, 0);
+  const again = finish(cave, 0);
+  expect([day, afternoon, night, cave, again].map((rules) => rules.level.name)).toEqual(['día', 'tarde', 'noche', 'cueva', 'día']);
+  expect([day, afternoon, night, cave].map((rules) => rules.isLastLevel)).toEqual([false, false, false, true]);
 });
 
 test('cada nivel empieza con tres Corazones, sin Alas y sin Atunes', () => {
@@ -269,12 +270,12 @@ test('cada nivel empieza con tres Corazones, sin Alas y sin Atunes', () => {
   expect([afternoon.hearts, afternoon.wings, afternoon.atunes, afternoon.won]).toEqual([3, false, 0, false]);
 });
 
-test('el total suma los Atunes de los tres niveles y vuelve a cero al jugar de nuevo', () => {
-  const night = finish(finish(outside(), 4), 5);
-  night.eatAtun(103);
-  expect(night.atunes).toBe(1);
-  expect(night.totalAtunes).toBe(10);
-  expect(finish(night, 0).totalAtunes).toBe(0);
+test('el total suma los Atunes de los cuatro niveles y vuelve a cero al jugar de nuevo', () => {
+  const cave = finish(finish(finish(outside(), 4), 5), 6);
+  cave.eatAtun(103);
+  expect(cave.atunes).toBe(1);
+  expect(cave.totalAtunes).toBe(16);
+  expect(finish(cave, 0).totalAtunes).toBe(0);
 });
 
 test('sin Corazones se reinicia solo el nivel actual, sin perder los Atunes de los anteriores', () => {
@@ -289,6 +290,19 @@ test('sin Corazones se reinicia solo el nivel actual, sin perder los Atunes de l
 test('el Fogón alterna brasa baja, aviso y llamarada, y vuelve a empezar', () => {
   const phases = [0, 1999, 2000, 2999, 3000, 4999, 5000, 8000].map(fogonPhase);
   expect(phases).toEqual(['brasa', 'brasa', 'aviso', 'aviso', 'llamarada', 'llamarada', 'brasa', 'llamarada']);
+});
+
+test('la Fuga de gas está 2 s apagada, silba 1 s, larga fuego 1,5 s y vuelve a empezar', () => {
+  const phases = [0, 1999, 2000, 2999, 3000, 4499, 4500, 7500].map((ms) => fugaPhase(ms));
+  expect(phases).toEqual(['apagada', 'apagada', 'aviso', 'aviso', 'fuego', 'fuego', 'apagada', 'fuego']);
+});
+
+test('tres Fugas de gas corridas un tercio de vuelta nunca largan fuego a la vez', () => {
+  for (let ms = 0; ms < 9000; ms += 50) {
+    const fuegos = [0, 1 / 3, 2 / 3].filter((desfase) => fugaPhase(ms, desfase) === 'fuego');
+    expect(fuegos.length).toBeLessThanOrEqual(1);
+  }
+  expect([0, 1 / 3, 2 / 3].map((desfase) => fugaPhase(0, desfase))).toEqual(['apagada', 'apagada', 'fuego']);
 });
 
 // Loses every Corazón and builds what the level restarts as.

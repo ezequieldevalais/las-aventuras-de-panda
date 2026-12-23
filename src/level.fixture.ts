@@ -6,6 +6,9 @@ import { defineLevel, GROUND_Y, type Level } from './level';
 export const VACIO: Parameters<typeof defineLevel>[1] = {
   width: 31600,
   suelo: [[0, GROUND_Y]],
+  techo: [],
+  pinchos: [],
+  fugas: [],
   aguas: [],
   plataformasMoviles: [],
   sectoresDeRamas: [],

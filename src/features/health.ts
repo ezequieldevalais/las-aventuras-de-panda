@@ -1,7 +1,7 @@
 import { EMPTY, FULL, PALETTE } from '../art/corazon';
 import { animate } from '../art/texture';
 import { fall } from '../damage';
-import { alturaEn, enHueco, HEIGHT } from '../level';
+import { alturaEn, enHueco, fondoEn } from '../level';
 import { MAX_HEARTS } from '../rules';
 import type { LevelScene } from '../scenes/LevelScene';
 
@@ -28,7 +28,7 @@ export default function health(level: LevelScene) {
         rules.passPuntoDeControl(x);
     }
 
-    if (panda.y > HEIGHT + 40) fall(level);
+    if (panda.y > fondoEn(level.layout, panda.x)) fall(level);
 
     panda.pompuda = rules.pompuda;
     panda.lavado = rules.lavado;
