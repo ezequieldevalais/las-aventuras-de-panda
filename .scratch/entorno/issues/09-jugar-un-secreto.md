@@ -2,7 +2,7 @@
 
 **Blocked by:** 05
 
-**Status:** claimed
+**Status:** resolved
 
 Spec: `../spec.md`
 
