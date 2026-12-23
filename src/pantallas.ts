@@ -214,12 +214,16 @@ function conEnemigos(boceto: Diseno, cuantos: number) {
   return d;
 }
 
+// The landscape, and its music, move on every 4 Pantallas.
+const PAISAJES: Level['name'][] = ['día', 'tarde', 'noche', 'cueva'];
+
 export function pantalla(numero: number): Pantalla {
+  const name = PAISAJES[Math.floor((numero - 1) / 4) % PAISAJES.length];
   const vuelta = Math.ceil(numero / DISENOS.length);
   // At least 8 in the second Vuelta, 10 in the third, 12 from the fourth on.
   const cuantos = [0, 8, 10][vuelta - 1] ?? ENEMIGOS;
   const velocidad = VELOCIDADES[Math.min(vuelta, VELOCIDADES.length) - 1];
-  const p = { ...armar(conEnemigos(DISENOS[(numero - 1) % DISENOS.length], cuantos)), velocidad };
+  const p = { ...armar(name, conEnemigos(DISENOS[(numero - 1) % DISENOS.length], cuantos)), velocidad };
   return vuelta % 2 ? p : espejar(p);
 }
 
@@ -253,7 +257,7 @@ function espejar(p: Pantalla): Pantalla {
   };
 }
 
-function armar(d: Diseno): Omit<Pantalla, 'velocidad'> {
+function armar(name: Level['name'], d: Diseno): Omit<Pantalla, 'velocidad'> {
   const { inicio, apoyos, losa, suelo = [[0, WIDTH]], gatitos, ninos, topos = [], teros, chaquetas, churro } = d;
   const ground = suelo.map(([fromX, toX]) => ({ fromX, toX, y: GROUND_Y }));
   // From the start of each Pozo to where the ground comes back.
@@ -268,7 +272,7 @@ function armar(d: Diseno): Omit<Pantalla, 'velocidad'> {
   });
   return {
     espejada: false,
-    name: 'día',
+    name,
     inicio,
     width: WIDTH,
     top: 0,
@@ -277,7 +281,11 @@ function armar(d: Diseno): Omit<Pantalla, 'velocidad'> {
     suelo: [[0, GROUND_Y]],
     ground,
     pozos,
-    platforms: apoyos.map(([x, y, width, floja]) => ({ kind: 'rama', x, y, width, floja: !!floja })),
+    platforms: apoyos.map(([x, y, width, floja]) => {
+      // A floja one falls, so it stays a Rama in the Cueva too.
+      const roca = name === 'cueva' && !floja;
+      return { kind: roca ? 'saliente' : 'rama', x, y, width, floja: !!floja, colgante: roca };
+    }),
     plataformasMoviles: losa ? [{ kind: 'losa', x: losa[0], y: losa[1], width: losa[2], dx: losa[3] - losa[0], seconds: 5 }] : [],
     gatitos: walkers(gatitos),
     ninos: walkers(ninos),

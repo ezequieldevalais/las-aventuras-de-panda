@@ -79,6 +79,20 @@ test('las 12 Pantallas tienen los Enemigos de los bocetos y Churro en la 3, la 7
   expect(doce.flatMap((p, i) => (p.churros.length ? [i + 1] : []))).toEqual([3, 7, 11]);
 });
 
+test.each([
+  [1, 'día'], [4, 'día'], [5, 'tarde'], [9, 'noche'], [13, 'cueva'], [16, 'cueva'], [17, 'día'],
+])('en la Pantalla %i el paisaje es el de %s', (n, paisaje) => {
+  expect(pantalla(n).name).toBe(paisaje);
+});
+
+test('los apoyos son Ramas en los bosques y Salientes en la Cueva, salvo la Rama floja', () => {
+  expect(pantalla(1).platforms.map((a) => a.kind)).toEqual(['rama', 'rama', 'rama']);
+  // colgante: with no crag under them, which in a Pantalla would cover the apoyos below.
+  expect(pantalla(13).platforms.every((a) => a.kind === 'saliente' && a.colgante)).toBe(true);
+  // The 32 is Ramas flojas in the Cueva: those keep falling as they do.
+  expect(pantalla(32).platforms.filter((a) => a.floja).map((a) => [a.kind, a.colgante])).toEqual(Array(3).fill(['rama', false]));
+});
+
 const cuantos = (p: ReturnType<typeof pantalla>) =>
   [p.gatitos, p.ninos, p.topos, p.teros, p.chaquetas, p.liebresDePantalla!, p.murcielagos].reduce((n, l) => n + l.length, 0);
 
