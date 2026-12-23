@@ -34,6 +34,7 @@ export const VACIO: Parameters<typeof defineLevel>[1] = {
   liebres: [],
   topos: [],
   truchas: [],
+  murcielagos: [],
 };
 
 export const control = (changes: Partial<Level> = {}) => () => defineLevel('noche', { ...VACIO, ...changes }, Infinity);
