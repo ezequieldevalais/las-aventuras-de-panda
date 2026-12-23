@@ -1,6 +1,7 @@
 // A film strip of a Show, to see an animation in one screenshot. In the page of `npm run dev`:
 //   await import('/scripts/film.js'); await film(0)   // 0 día, 1 tarde, 2 noche, 3 cueva
 // then take a screenshot. `times` are ms into the Show; `zoom: [360, 240]` frames Panda from close.
+// `alas: true` gives her the Alas de vampiro first. To play a Secreto instead of filming it: `scripts/show.js`.
 // `fuga: 0` films instead one turn of that Fuga de gas, by its place in the level's list, from when it goes out:
 //   await film(3, { fuga: 0, zoom: [480, 270] })
 // `murcielago: 0` films the picada of that Murciélago, by its place in the level's list, from when it opens its eyes,
@@ -19,7 +20,7 @@ const TIMES_MURCIELAGO = [0, 200, 400, 550, 700, 850, 1000, 1150, 1300, 1450, 15
 // The turn of a Fuga de gas: off, the warning and the fire.
 const TIMES_FUGA = [100, 400, 1000, 1900, 2050, 2200, 2400, 2700, 2950, 3020, 3080, 3150, 3300, 3700, 4400, 4520, 4600, 4700, 4900, 5200];
 
-window.film = async (levelIndex, { fuga, murcielago, times = fuga !== undefined ? TIMES_FUGA : murcielago !== undefined ? TIMES_MURCIELAGO : TIMES, cols = 5, zoom } = {}) => {
+window.film = async (levelIndex, { alas, fuga, murcielago, times = fuga !== undefined ? TIMES_FUGA : murcielago !== undefined ? TIMES_MURCIELAGO : TIMES, cols = 5, zoom } = {}) => {
   const game = window.__game;
   const level = game.scene.getScene('level');
   game.loop.sleep();
@@ -31,6 +32,7 @@ window.film = async (levelIndex, { fuga, murcielago, times = fuga !== undefined 
   game.scene.getScenes(true)[0].scene.start('level', { levelIndex });
   for (let i = 0; i < 400 && (i < 5 || level.rules.inCaja); i++) step();
   const { panda, rules, layout, children, cameras } = level;
+  if (alas) rules.eatChurro();
   const boca = layout.fugas[fuga];
   const percha = layout.murcielagos[murcielago];
   const { x, y } = boca ?? (percha ? { x: percha.x, y: percha.y + 150 } : layout.secreto);
