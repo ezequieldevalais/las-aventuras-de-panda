@@ -1,6 +1,6 @@
 # 09: Ajuste del nivel completo
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Modelo:** Opus 5.6 (`claude-opus-5-6`)
 
@@ -15,4 +15,8 @@
 - [ ] Atunes y Churros ubicados: un Churro por Sector y dos en la trepada del Sector 2
 - [ ] Cantidades y tiempos ajustados; `diseno.md` queda igual a lo que se juega
 - [ ] El playtest llega a la Camita; probado en 844 × 390 con `?touch`
-- [ ] El usuario jugó el nivel
+- [x] El usuario jugó el nivel
+
+## Comments
+
+2026-12-23: el usuario probó el nivel y pidió cerrar el ticket. Los demás puntos de la lista no se verificaron en este cierre.
