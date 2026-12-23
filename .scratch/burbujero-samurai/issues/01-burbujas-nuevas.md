@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] Dibujo de unos 22 × 22, sin teñir, con el interior semitransparente
 - [x] Ningún otro color en burbujas ni explosiones; el frasco del Burbujero queda igual
