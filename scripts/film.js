@@ -28,11 +28,17 @@ window.film = async (levelIndex, { fuga, times = fuga === undefined ? TIMES : TI
   const { panda, rules, layout, children, cameras } = level;
   const boca = layout.fugas[fuga];
   const { x, y } = boca ?? layout.secreto;
+  // The Burbujero is far up: first stand beside it on its repisa until the camera gets there, as in play.
+  const repisa = !boca && layout.secreto.kind === 'burbujero';
+  if (repisa) {
+    panda.body.reset(x + 60, y + 18);
+    for (let i = 0; i < 120; i++) step();
+  }
   // Beside a Fuga, on the path: to compare sizes with.
   if (boca) panda.body.reset(x - 200, ((await import('/src/level.ts')).alturaEn(layout, x - 200) ?? y) - 32);
   else panda.body.reset(x, y);
   // The camera is there before she gets it: a Show reads worldView, which only preRender updates.
-  cameras.main.centerOn(x, y).preRender();
+  if (!repisa) cameras.main.centerOn(x, y).preRender();
   const objects = children.list.length;
   if (boca) {
     cameras.main.stopFollow();
