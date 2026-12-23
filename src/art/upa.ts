@@ -1,6 +1,6 @@
 // Aldi, Eze and the Panda furiosa, for Upa. All face right, feet on the bottom row. No Phaser here.
 import { outlined } from './outline';
-import { HEAD, TAIL, WHISKERS, PALETTE as PANDA } from './panda';
+import { HEAD, mirrored, TAIL, WHISKERS, PALETTE as PANDA } from './panda';
 import { stamp } from './stamp';
 
 export const PALETTE: Record<string, number> = {
@@ -52,7 +52,6 @@ const tubo = (points: Point[], r0: number, r1 = r0): Forma => (x, y) =>
 // Lit from the upper left: `sombra` on the lower right edge, `brillo` on the other one.
 const pintar = (forma: Forma, base: string, sombra: string, brillo = base) => (x: number, y: number) =>
   !forma(x, y) ? '.' : !forma(x + 2, y + 1) ? sombra : !forma(x - 2, y - 2) ? brillo : base;
-const espejo = (row: string) => row + [...row].reverse().join('');
 const contorno = (grid: string[]) => outlined(grid[0].length + 2, grid.length + 2, (x, y) => grid[y - 1]?.[x - 1] ?? '.');
 
 // --- Aldi and Eze ---
@@ -101,7 +100,7 @@ const EZE_CARA = [
   '....BBBBBdBBBBB...',
   '......BBBBBBB.....',
 ];
-type Gesto = 'normal' | 'beso' | 'susto';
+type Gesto = 'normal' | 'beso' | 'asombro';
 // The rows of the face each gesto changes.
 const GESTOS: Record<'aldi' | 'eze', Record<Gesto, Record<number, string>>> = {
   aldi: {
@@ -114,7 +113,7 @@ const GESTOS: Record<'aldi' | 'eze', Record<Gesto, Record<number, string>>> = {
       16: '.HHHqSSSSSSLLsLSH.',
       17: '.HHHHqSSSSSSLLHHH.',
     },
-    susto: {
+    asombro: {
       8: 'HHHHSHHHSSSSHHHSHH',
       9: 'HHHHSKKKSSSSKKKSHH',
       10: 'HHHHKWWWKSSKWWWKSH',
@@ -133,7 +132,7 @@ const GESTOS: Record<'aldi' | 'eze', Record<Gesto, Record<number, string>>> = {
       16: '..BBdBBBBBBBLLsL..',
       17: '...BBBdBBBBBBLL...',
     },
-    susto: {
+    asombro: {
       // The lentes jump off his nose.
       8: '.BBKKKKKKKKKKKKKK.',
       9: '.SSSSKFffFKSKFffK.',
@@ -206,7 +205,7 @@ function aldi({ ancho, alto, cabeza: [cx, cy], pecho, cadera, brazos, piernas, g
   const [px, py] = pecho;
   const [hx, hy] = pelo ?? [cx, cy + 34];
   // Very long and straight; its strands follow it.
-  const melena = tubo([[cx, cy], [hx, hy]], 10, hy > cy ? 8.5 : 4);
+  const melena = tubo([[cx, cy], [hx, hy]], 10, hy < cy || despeinado ? 4 : 8.5);
   const across = (x: number, y: number) => Math.round(((x - cx) * (hy - cy) - (y - cy) * (hx - cx)) / Math.hypot(hx - cx, hy - cy));
   const manga = (brazo: Point[]) => {
     const mano = punta(brazo);
@@ -259,7 +258,7 @@ function eze({ ancho, alto, cabeza: [cx, cy], pecho, cadera, brazos, piernas, ge
       const along = ((x - codo[0]) * (mano[0] - codo[0]) + (y - codo[1]) * (mano[1] - codo[1])) / largo;
       // The watch on one wrist, the tattoo on the other forearm.
       if (side < 0 && along > largo - 7 && along <= largo - 3) return Math.hypot(x - codo[0] - ((mano[0] - codo[0]) * (largo - 5)) / largo, y - codo[1] - ((mano[1] - codo[1]) * (largo - 5)) / largo) < 1.6 ? 'G' : 'K';
-      if (side > 0 && Math.abs(along - largo * 0.45) < 3.5 && (x * x + y * 3) % 5 < 2) return 't';
+      if (side > 0 && tubo([codo, mano], 3)(x, y) && Math.abs(along - largo * 0.45) < 3.5 && (x * x + y * 3) % 5 < 2) return 't';
       return pintar(piel, 'S', 'q')(x, y);
     });
   };
@@ -338,6 +337,9 @@ export const PANDA_UPA = ENOJO.map((cara, grado) => {
 
 // --- Their poses ---
 
+// Legs out of the drawing: they lean in from the edge of the screen.
+const FUERA: Cuerpo['piernas'] = [[[-20, 60], [-20, 70]], [[-20, 60], [-20, 70]]];
+
 const ALDI_PARADA: Cuerpo = {
   ancho: 60,
   alto: 68,
@@ -373,7 +375,7 @@ export const ALDI = {
       cadera: [31, 31],
       brazos: [[[62, 12], [73, 6]], [[57, 38], [70, 39]]],
       piernas: [[[20, 27], [9, 22]], [[20, 36], [8, 40]]],
-      gesto: 'susto',
+      gesto: 'asombro',
       pelo: [22, 8],
     }),
   ],
@@ -385,8 +387,9 @@ export const ALDI = {
       pecho: [18, 32],
       cadera: [2, 46],
       brazos: [[[6, 28], [2, 24]], [[27, 43], [35, 41]]],
-      piernas: [[[-20, 60], [-20, 70]], [[-20, 60], [-20, 70]]],
-      gesto: 'susto',
+      piernas: FUERA,
+      gesto: 'asombro',
+      pelo: [22, 50],
       despeinado: true,
     }),
   ],
@@ -406,7 +409,7 @@ export const EZE = {
       cadera: [30, 31],
       brazos: [[[62, 12], [73, 6]], [[57, 38], [70, 39]]],
       piernas: [[[21, 27], [7, 22]], [[21, 36], [7, 42]]],
-      gesto: 'susto',
+      gesto: 'asombro',
     }),
   ],
   asomado: [
@@ -417,8 +420,8 @@ export const EZE = {
       pecho: [18, 31],
       cadera: [2, 46],
       brazos: [[[6, 28], [2, 24]], [[28, 43], [36, 41]]],
-      piernas: [[[-20, 60], [-20, 70]], [[-20, 60], [-20, 70]]],
-      gesto: 'susto',
+      piernas: FUERA,
+      gesto: 'asombro',
       despeinado: true,
     }),
   ],
@@ -539,7 +542,7 @@ const furiosa = ({ brazos, piernas = [[[47, 109], [45, 119]], [[81, 109], [83, 1
     if (Math.abs(x - 76 - (row - 93) / 2) < 1.5 && row > 90 && row < 97) return 'C';
     return row < 90 || x > 78 || (x * 2 + row) % 13 === 0 ? 'x' : 'X';
   };
-  const cabeza = [...FURIA, ...(ruge ? RUGE : GRUNE)].map(espejo);
+  const cabeza = [...FURIA, ...(ruge ? RUGE : GRUNE)].map(mirrored);
   const cola = TAIL.flatMap((row) => [row, row]).map((row) => [...row].flatMap((c) => [c, c]).join(''));
   return stamp(w, h, [
     [cola, 29, 72 + b],
@@ -582,12 +585,12 @@ export const PEDAZO = [
   }),
 ];
 
+// Where her hands are in `levanta`: the scene puts Aldi and Eze there, behind her.
+export const MANOS: [Point, Point] = [[22, 36], [106, 36]];
 export const FURIOSA = {
   parada: [furiosa({ brazos: [[[26, 78], [30, 95]], [[102, 78], [98, 95]]] })],
   ruge: [furiosa({ brazos: [[[22, 74], [16, 56]], [[106, 74], [112, 56]]], abiertas: true, ruge: true })],
-  // Aldi in one hand and Eze in the other: the scene puts them behind her, at MANOS.
-  levanta: [furiosa({ brazos: [[[21, 58], [22, 36]], [[107, 58], [106, 36]]], ruge: true })],
+  levanta: [furiosa({ brazos: [[[21, 58], MANOS[0]], [[107, 58], MANOS[1]]], ruge: true })],
   salta: [furiosa({ brazos: [[[22, 62], [18, 42]], [[106, 62], [110, 42]]], piernas: [[[42, 96], [48, 107]], [[86, 96], [80, 107]]], baja: -10, ruge: true })],
   pedazo: [furiosa({ brazos: [[[28, 46], [40, 24]], [[100, 46], [88, 24]]], ruge: true, delante: [[PEDAZO[0], 32, 0]] })],
 };
-export const MANOS: [Point, Point] = [[22, 36], [106, 36]];

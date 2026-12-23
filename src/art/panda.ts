@@ -18,7 +18,7 @@ export const PALETTE: Record<string, number> = {
 };
 
 // Both halves of a drawing, from its left one.
-const mirrored = (row: string) => row + [...row].reverse().join('');
+export const mirrored = (row: string) => row + [...row].reverse().join('');
 
 export const HEAD = [
   '..KK..........KK..',

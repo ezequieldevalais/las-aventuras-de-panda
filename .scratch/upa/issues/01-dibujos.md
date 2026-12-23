@@ -10,12 +10,12 @@
 - [ ] Eze: pelo oscuro despeinado, barba, anteojos de sol con reflejo verde, musculosa negra, reloj, tatuaje en el antebrazo, short estampado fucsia, verde y negro; descalzo
 - [ ] Panda furiosa: verde donde era blanca, con el negro y la mancha de corazón; musculosa, cejas de furia, colmillos, shortcito violeta roto; una vez y media lo que Aldi y Eze
 - [x] Están todas las poses, incluida Panda a upa en tres grados de enojo
-- [ ] Test de los dibujos: grillas rectangulares y colores de la paleta
-- [ ] Las fotos no están en el repo, y en el código no aparece "Hulk"
+- [x] Test de los dibujos: grillas rectangulares y colores de la paleta
+- [x] Las fotos no están en el repo, y en el código no aparece "Hulk"
 - [ ] El usuario aprobó a Aldi
 - [ ] El usuario aprobó a Eze
 - [ ] El usuario aprobó a la Panda furiosa
-- [ ] Probado en Chrome: se leen bien al tamaño real, también a 844×390 con `?touch`
+- [x] Probado en Chrome: se leen bien al tamaño real, también a 844×390 con `?touch`
 
 ## Comments
 
