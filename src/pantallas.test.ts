@@ -193,3 +193,14 @@ test.each([
 ])('la revisión rechaza %s a menos de 200 px de Panda', (_, enemigos) => {
   expect(() => revisar({ ...pantalla(1), ...enemigos })).toThrow('demasiado cerca');
 });
+
+// The Corazones and the Tiempo, and the number of the Pantalla, at their widest.
+const DATOS = [[16, 300], [336, 624]];
+const tapa = (x: number, medio: number, arriba: number) => arriba < 56 && DATOS.some(([desde, hasta]) => x + medio > desde && x - medio < hasta);
+
+test.each(Array.from({ length: 24 }, (_, i) => 37 + i))('en la Pantalla %i ningún Murciélago ni Chaqueta tapa los datos de arriba', (n) => {
+  const p = pantalla(n);
+  // A Murciélago is 24 wide where it hangs; a Chaqueta goes 60 to each side and 30 up and down from its place.
+  expect(p.murcielagos.filter(({ x, y }) => tapa(x, 12, y))).toEqual([]);
+  expect(p.chaquetas.filter(({ x, y }) => tapa(x, 74, y - 40))).toEqual([]);
+});

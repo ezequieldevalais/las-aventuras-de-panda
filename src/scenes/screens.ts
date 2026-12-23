@@ -49,7 +49,7 @@ export class TablasScene extends Phaser.Scene {
     if (levelIndex === 'supervivencia') mostrarTabla(this, SUPERVIVENCIA_X, 145, 'Tabla de Supervivencia', levelIndex);
     // A little right of centre, so the tenth row clears the button.
     else mostrarTabla(this, WIDTH / 4 + 16, 145, `Nivel ${levelIndex + 1}`, levelIndex);
-    button(this, 495, 'Volver', ['ESC'], {}, () => this.scene.start('start'), 110);
+    button(this, 495, 'Volver', ['ESC'], {}, () => this.scene.start('start'), 98);
   }
 }
 

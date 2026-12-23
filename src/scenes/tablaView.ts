@@ -24,11 +24,11 @@ export function mostrarTabla(scene: Phaser.Scene, left: number, top: number, tit
   const note = (text: string, scale: number) => pixelText(scene, center, 270, text, scale);
   pixelText(scene, center, top, titulo, 2);
   // Where the Tiempo ends, and how the rows go down.
-  const [derecha, primera, paso] = supervivencia ? [624, top + 45, 31] : [WIDTH / 2 - 16, top + 35, 34];
+  const [derecha, primera, paso] = supervivencia ? [624, top + 57, 31] : [WIDTH / 2 - 16, top + 35, 34];
   const draw = (filas: Fila[]) => {
     if (!filas.length) note(supervivencia ? 'Todavía no hay\nninguna jugada' : 'Todavía no hay\nningún Tiempo', 2);
     else if (supervivencia) {
-      const columna = (x: number, text: string) => pixelText(scene, left + x, top + 22, text, 1).setOrigin(1, 0.5);
+      const columna = (x: number, text: string) => pixelText(scene, left + x, top + 30, text, 1).setOrigin(1, 0.5);
       columna(424, 'Pantalla');
       columna(derecha, 'Tiempo');
     }

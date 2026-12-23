@@ -85,7 +85,7 @@ const DISENOS: Diseno[] = [
     chaquetas: [[400, 250], [560, 170]],
     mas: [
       ['topos', 160], ['teros', [480, 90]], ['gatitos', [260, 230, 80, 260]], ['topos', 800], ['gatitos', [860, 230, 700, 880]],
-      ['murcielagos', [480, 0]],
+      ['murcielagos', [645, 0]],
     ],
   },
   // La pista.
@@ -106,12 +106,13 @@ const DISENOS: Diseno[] = [
     inicio: 100,
     apoyos: [[100, 350, 180], [390, 350, 180], [680, 350, 180], [245, 230, 180], [535, 230, 180]],
     gatitos: [],
-    murcielagos: [[335, 254], [625, 0], [160, 0]],
+    // Those on the ceiling hang between what is written up there, mirrored or not.
+    murcielagos: [[335, 254], [645, 0], [315, 0]],
     topos: [480, 800],
     ninos: [[800, 350, 700, 840]],
     churro: [335, 200],
     mas: [
-      ['murcielagos', [800, 0]], ['gatitos', [550, 350, 400, 560]], ['chaquetas', [480, 130]], ['murcielagos', [480, 374]],
+      ['murcielagos', [770, 374]], ['gatitos', [550, 350, 400, 560]], ['chaquetas', [480, 130]], ['murcielagos', [480, 374]],
       ['gatitos', [690, 230, 545, 705]], ['topos', 640],
     ],
   },
@@ -138,7 +139,7 @@ const DISENOS: Diseno[] = [
     topos: [720],
     gatitos: [[310, 230, 120, 320], [820, 230, 640, 840]],
     teros: [[480, 290]],
-    murcielagos: [[480, 0]],
+    murcielagos: [[645, 0]],
     chaquetas: [[200, 130]],
     mas: [
       ['gatitos', [580, 110, 380, 580]], ['chaquetas', [780, 130]], ['topos', 300], ['murcielagos', [740, 254]],
@@ -171,12 +172,12 @@ const DISENOS: Diseno[] = [
     gatitos: [],
     teros: [[120, 190], [850, 190]],
     chaquetas: [[360, 302], [600, 180]],
-    murcielagos: [[480, 0]],
+    murcielagos: [[645, 0]],
     topos: [400, 740],
     liebres: [[920, 470]],
     churro: [360, 80],
     mas: [
-      ['chaquetas', [480, 90]], ['murcielagos', [840, 134]], ['topos', 580], ['murcielagos', [600, 134]],
+      ['chaquetas', [480, 170]], ['murcielagos', [840, 134]], ['topos', 580], ['murcielagos', [600, 134]],
     ],
   },
   // Todos juntos.
@@ -190,7 +191,7 @@ const DISENOS: Diseno[] = [
     liebres: [[740, 470]],
     teros: [[860, 170]],
     chaquetas: [[480, 190]],
-    murcielagos: [[240, 0], [355, 134]],
+    murcielagos: [[315, 0], [355, 134]],
     mas: [
       ['gatitos', [860, 350, 780, 940]], ['ninos', [580, 110, 340, 620]], ['topos', 470],
     ],
