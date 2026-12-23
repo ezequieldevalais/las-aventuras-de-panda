@@ -2,7 +2,7 @@
 
 **Blocked by:** 05
 
-**Status:** ready-for-agent
+**Status:** claimed
 
 Spec: `../spec.md`
 
