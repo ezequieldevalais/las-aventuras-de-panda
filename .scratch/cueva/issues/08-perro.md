@@ -23,7 +23,7 @@ Caja 3 en 28.500, Arena en 28.550, sin el cambio de techo. Pelea en `src/perro.t
 
 **Probado en Chrome:** las dos Fases jugadas con teclas por un script, sin Alas y sin perder Corazones; sin Corazones en la Fase 2 vuelve desde la Fase 1; 844 × 390 con `?touch` (en un marco de ese tamaño). Ahí el Perro, en la punta derecha, queda en parte debajo del botón del golpe.
 
-**Arreglo para los cuatro Jefes:** rematar con Golpe de gatito dejaba al Jefe parado y el marcador en 1 (`features/jefe.ts`).
+Al mergear `jefes-ajustes`, el Perro quedó sobre el esqueleto nuevo (presentación de 2 s y cierre de 2,2 s, los de antes); su presentación y su cierre propios siguen por definir.
 
 Falta jugarla a mano: los tiempos son de partida.
 
