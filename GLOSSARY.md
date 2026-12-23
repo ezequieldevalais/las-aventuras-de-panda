@@ -28,11 +28,11 @@ _Avoid_: invulnerable, inflada
 El gesto de Panda cuando la dejan quieta: se sienta, se lame una pata y se la pasa por la cara. No cambia nada del juego.
 
 **Secreto**:
-El objeto escondido de cada nivel (unos lentes, un mate, un báculo de mago o un burbujero) que, al agarrarlo, hace que Panda dé su show: un baile, un parkour, un rayo láser o un juego con burbujas.
+Lo que hace que Panda dé su Show. Cada nivel esconde uno, un objeto que se agarra: los Lentes, el Mate, el Báculo o el Burbujero. El quinto, Upa, no está en ningún nivel.
 _Avoid_: easter egg, huevo de pascua
 
 **Show**:
-Los 10 segundos en los que Panda, tras agarrar un Secreto, baila, hace parkour, tira el rayo láser o juega con burbujas; no tiene control ni puede ser dañada.
+La escena de un Secreto, en la que Panda no tiene control ni puede ser dañada: baila, hace parkour, tira el rayo láser, juega con burbujas o se pone furiosa. Dura 10 segundos; el de Upa, más.
 _Avoid_: animación, cinemática
 
 **Lentes**:
@@ -48,6 +48,17 @@ _Avoid_: varita, bastón
 
 **Burbujero**:
 El Secreto de la Cueva: Panda lo sopla, las burbujas llenan la pantalla y las aplasta con las dos patas.
+
+**Upa**:
+El quinto Secreto: Eze levanta a Panda como a un bebé, él y Aldi la llenan de besos y ella se convierte en la Panda furiosa. Solo se mira desde el modo Secretos, y se destraba con los cuatro niveles ganados.
+
+**Aldi y Eze**:
+Las dos personas de Panda; solo aparecen en Upa. No son Enemigos ni Jefes.
+_Avoid_: dueños
+
+**Panda furiosa**:
+Panda transformada en Upa: verde, enorme y musculosa, hasta que se le pasa y vuelve a ser la de siempre. No es un poder ni se puede controlar.
+_Avoid_: Hulk, Pompuda
 
 **Montaña rota**:
 La montaña del fondo que el rayo láser rompe; queda así en todos los niveles hasta recargar la página.
@@ -68,7 +79,7 @@ El modo de juego en el que Panda pasa de Pantalla en Pantalla, cada vez más dif
 _Avoid_: survival, modo infinito
 
 **Secretos** (modo):
-El modo de juego en el que se mira el Show del Secreto de un Nivel ganado, en su lugar del nivel; no es una Partida.
+El modo de juego en el que se mira el Show del Secreto de un Nivel ganado, en su lugar del nivel, y el de Upa cuando están ganados los cuatro; no es una Partida.
 _Avoid_: galería, práctica
 
 **Pantalla**:
