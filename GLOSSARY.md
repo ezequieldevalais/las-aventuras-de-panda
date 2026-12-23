@@ -236,8 +236,16 @@ El Jefe del tercer nivel, que también le da miedo a Panda; ataca con una red y 
 El Jefe de la Cueva: un perro callejero.
 _Avoid_: lobo
 
+**Presentación**:
+La aparición del Jefe al empezar la pelea, antes de su primer ataque; cada uno tiene la suya, con su duración.
+_Avoid_: entrada, intro
+
+**Cierre**:
+Lo que hace el Jefe desde el último Golpe hasta quedar vencido, distinto en cada uno; ya no daña, y al terminar se abre la Arena.
+_Avoid_: salida, muerte
+
 **Susto**:
-Los primeros 2 segundos de la pelea, cuando aparece el Jefe: Panda se pone Pompuda, sin perder ningún Corazón, y no tiene control ni puede ser dañada.
+El comienzo de la pelea, mientras dura la Presentación del Jefe: Panda se pone Pompuda, sin perder ningún Corazón, y no tiene control ni puede ser dañada.
 
 **Golpe** (a un Jefe):
 Cada acierto de Panda contra un Jefe; con 3 se termina la Fase. Cuenta uno por ocasión y solo cuando el Jefe es vulnerable: con un Pisotón, un Golpe de gatito o una vacuna devuelta, según la Fase.

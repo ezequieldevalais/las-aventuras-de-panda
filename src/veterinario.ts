@@ -1,6 +1,6 @@
 // The Veterinario's own part of the fight. No Phaser.
 import { WIDTH } from './level';
-import { sentido, type Fase } from './pelea';
+import { sentido, type Fase, type Jefe } from './pelea';
 
 // Fase 1: he raises the net, charges across the Arena and, if Panda jumped it, the net gets stuck.
 export const EMBESTIDA: Fase = {
@@ -18,6 +18,8 @@ export const VACUNAS: Fase = {
   retirada: 'guarda',
   hiere: true,
 };
+
+export const VETERINARIO: Jefe = { fases: [EMBESTIDA, VACUNAS], presentacionMs: 2000, cierreMs: 2200 };
 
 // His middle at each end of the Arena: close enough that Panda does not fit behind him.
 const EXTREMO = 70;

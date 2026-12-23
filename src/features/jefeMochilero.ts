@@ -46,7 +46,7 @@ export default function mochilero(level: LevelScene, pelea: Pelea) {
   level.physics.add.overlap(panda, senor, () => {
     if (!pelea.fase) tocar(senor);
     // In the Fase 2 he himself only hurts.
-    else if (pelea.paso !== 'cambio' && pelea.paso !== 'vencido') hurt(level);
+    else if (!pelea.tregua) hurt(level);
   });
   level.physics.add.overlap(panda, mochila, () => {
     if (mochila.visible) tocar(mochila);
@@ -57,14 +57,19 @@ export default function mochilero(level: LevelScene, pelea: Pelea) {
     });
 
   let antes = '';
+  // Where he leaves from in the cierre.
+  let salida: number | undefined;
   return () => {
     const { paso, t } = pelea;
-    if (paso === 'vencido') {
-      for (const cosa of [mochila, sombra, ...cosas]) cosa.destroy();
-      // Off he goes, without dying.
-      senor.body.enable = false;
-      senor.clearTint().setAlpha(1).setFlipX(false).play('mochilero-anda');
-      level.tweens.add({ targets: senor, x: senor.x + WIDTH + 200, duration: 3000, onComplete: () => senor.destroy() });
+    if (paso === 'vencido') return senor.destroy();
+    if (paso === 'cierre') {
+      if (salida === undefined) {
+        salida = senor.x;
+        for (const cosa of [mochila, sombra, ...cosas]) cosa.destroy();
+        // Off he goes, without dying.
+        senor.clearTint().setAlpha(1).setFlipX(false).play('mochilero-anda');
+      }
+      senor.setX(salida + (WIDTH + 200) * t);
       return;
     }
     if (paso !== antes && paso === 'revoleo') bufido(level);

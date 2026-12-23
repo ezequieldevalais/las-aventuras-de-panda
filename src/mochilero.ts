@@ -1,5 +1,5 @@
 // The Mochilero's own part of the fight. No Phaser.
-import type { Fase, Pelea } from './pelea';
+import type { Fase, Jefe, Pelea } from './pelea';
 
 const PASO = 90;
 export const VUELTA_MS = 1000;
@@ -30,6 +30,8 @@ export const REVOLEO: Fase = {
   con: ['pisoton', 'zarpazo'],
   retirada: 'recoge',
 };
+
+export const MOCHILERO: Jefe = { fases: [CAMINATA, REVOLEO], presentacionMs: 2000, cierreMs: 3000 };
 
 // The closest to him that the mochila comes down.
 const LEJOS = 170;

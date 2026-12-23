@@ -141,9 +141,11 @@
     });
     // The bot does not fight: in the Arena the Jefe is taken as beaten.
     if (rules.pelea?.golpes) {
-      rules.pelea.golpes = 0;
+      rules.pelea.vencer();
       bot.log.push('Jefe taken as beaten');
     }
+    // Against the wall of the Arena until the end of the cierre: not stuck.
+    if (rules.pelea && rules.pelea.paso !== 'vencido') markAt = now;
     // Out of Corazones: a teleport before she is out of the Caja would be undone by the hop.
     if (rules.inCaja) return;
     const swipe = () => {

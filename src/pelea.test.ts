@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
-import { ALTO_Y, condorEn, VUELO_Y } from './condor';
+import { ALTO_Y, condorEn, PICADA, VUELO, VUELO_Y } from './condor';
 import { LEVELS, WIDTH } from './level';
+import { Pelea } from './pelea';
 import { Rules } from './rules';
 
 const { x: ARENA } = LEVELS[0].arena!;
@@ -139,14 +140,14 @@ test('después de acertarle a Panda, la pasada sigue', () => {
   expect([pelea.paso, pelea.t]).toEqual(['pasada', 0]);
 });
 
-test('con otros tres golpes el Jefe está vencido', () => {
+test('con otros tres golpes empieza el cierre, y al terminar el Jefe está vencido', () => {
   const { pelea } = fase2();
   for (let i = 0; i < 3; i++) {
     hasta(pelea, 'pasada');
     expect(pelea.contacto(true)).toBe('golpe');
     if (i < 2) hasta(pelea, 'acecho');
   }
-  expect([pelea.golpes, pelea.paso]).toEqual([0, 'vencido']);
+  expect([pelea.golpes, pelea.paso, pelea.t]).toEqual([0, 'cierre', 0]);
   pelea.tick(20000, ARENA + 200);
   expect([pelea.paso, pelea.contacto(false)]).toEqual(['vencido', 'nada']);
 });
@@ -213,4 +214,31 @@ test('el susto: unos 2 segundos Pompuda, sin control y sin daño, antes de que e
   pelea.tick(200, ARENA + 200);
   expect([rules.controllable, rules.pompuda, rules.swipe(), rules.hit()]).toEqual([true, false, true, 'hurt']);
   expect(pelea.paso).toBe('aviso');
+});
+
+// A Jefe with its own times.
+const lento = () => new Pelea({ fases: [PICADA, VUELO], presentacionMs: 5000, cierreMs: 3000 }, ARENA);
+
+test('cada Jefe define cuánto dura su presentación: el susto dura lo mismo y recién después ataca', () => {
+  const { rules } = pelear();
+  const pelea = (rules.pelea = lento());
+  pelea.tick(2500, ARENA + 200);
+  expect([pelea.paso, pelea.t]).toEqual(['entrada', 0.5]);
+  pelea.tick(2400, ARENA + 200);
+  expect([pelea.paso, rules.controllable, rules.hit(), pelea.contacto(false)]).toEqual(['entrada', false, 'ignored', 'nada']);
+  pelea.tick(100, ARENA + 200);
+  expect([pelea.paso, rules.controllable]).toEqual(['aviso', true]);
+});
+
+test('en el cierre Panda tiene control, y nada daña ni cuenta hasta que el Jefe está vencido', () => {
+  const { rules } = pelear();
+  const pelea = (rules.pelea = lento());
+  pelea.vencer();
+  pelea.tick(1500, ARENA + 200);
+  expect([pelea.paso, pelea.t, rules.controllable]).toEqual(['cierre', 0.5, true]);
+  expect([pelea.contacto(true), pelea.contacto(false), pelea.golpear('pisoton'), pelea.golpes]).toEqual(['nada', 'nada', false, 0]);
+  pelea.tick(1400, ARENA + 200);
+  expect(pelea.paso).toBe('cierre');
+  pelea.tick(100, ARENA + 200);
+  expect(pelea.paso).toBe('vencido');
 });
