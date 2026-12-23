@@ -18,9 +18,9 @@ export const PALETTE: Record<string, number> = {
 };
 
 // Both halves of a drawing, from its left one.
-const mirrored = (row: string) => row + [...row].reverse().join('');
+export const mirrored = (row: string) => row + [...row].reverse().join('');
 
-const HEAD = [
+export const HEAD = [
   '..KK..........KK..',
   '..KKK........KKK..',
   '..KPKK......KKPK..',
@@ -109,7 +109,7 @@ const SHADES = [
 ];
 
 // Drawn over rows 10 to 14 of the head, sticking out 2 pixels on each side.
-const WHISKERS = [
+export const WHISKERS = [
   'ww..................ww',
   '..wwww..........wwww..',
   '......................',
@@ -145,7 +145,7 @@ const BODY = [
   '....KKKKKKKKKKKKKKKKKKK...',
 ];
 
-const TAIL = [
+export const TAIL = [
   '..KKK....',
   '.KhKKK...',
   '.KhKKK...',
