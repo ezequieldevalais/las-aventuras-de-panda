@@ -6,7 +6,8 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 function api(): Plugin {
   return {
     name: 'api',
-    apply: 'serve',
+    // Vitest makes a server too: not there.
+    apply: (_config, { command }) => command === 'serve' && !process.env.VITEST,
     configureServer(server) {
       // Only into this process: the client bundle gets VITE_ variables alone.
       // A worktree has no .env.local of its own.

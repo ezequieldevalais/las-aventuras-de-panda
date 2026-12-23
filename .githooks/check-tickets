@@ -13,7 +13,7 @@ done
 # Only what this commit adds or changes: some old tickets break this rule.
 for t in $(git diff --cached --name-only --no-renames --diff-filter=d -- "$tickets"); do
   git grep --cached -qE "$resolved" -- "$t" &&
-    git grep --cached -q '^- \[ \] Probado en Chrome' -- "$t" &&
+    git grep --cached -q '^- \[ \] .*[Pp]robado en Chrome' -- "$t" &&
     fail "$t is resolved with \"Probado en Chrome\" unchecked"
 done
 

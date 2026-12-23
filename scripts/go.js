@@ -9,6 +9,11 @@
 // level the game's loop is dead: reload the page.
 export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// Until she is out of the starting Caja: a teleport before that would be undone by the hop.
+export const fueraDeLaCaja = async (scene, gaveUp) => {
+  while (scene.rules.inCaja && !gaveUp()) await wait(50);
+};
+
 // Runs `work` on the level. It gets `start(data)`, which starts the level over with that data; `ready()`, to call
 // once the level is running; and `gaveUp()`.
 export const onLevel = async (work) => {
@@ -44,8 +49,7 @@ window.go = (levelIndex, x, y) =>
       await start({ levelIndex });
       window.__goLevel = levelIndex;
     }
-    // A teleport before she is out of the starting Caja would be undone by the hop.
-    while (scene.rules.inCaja && !gaveUp()) await wait(50);
+    await fueraDeLaCaja(scene, gaveUp);
     if (gaveUp()) return;
     ready();
     // From the scene, not from level.ts: see the hot reload trap in film.js.
