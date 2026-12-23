@@ -1,4 +1,4 @@
-# 07: Jugar un Secreto y su Show con un comando
+# 09: Jugar un Secreto y su Show con un comando
 
 **Blocked by:** 05
 
