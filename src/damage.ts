@@ -15,7 +15,8 @@ export function hurt(level: LevelScene) {
   if (outcome === 'hurt' || outcome === 'wingsLost') level.panda.setVelocityY(-350);
 }
 
-// Birds that admit the Rebote: falling on one bounces Panda, any other touch hurts.
+// Birds: falling on one bounces Panda, any other touch hurts.
+// `beatable` says whether that fall, or a swipe, would defeat it now.
 export function rebotes(level: LevelScene) {
   const { panda } = level;
   const birds: Phaser.Physics.Arcade.Sprite[] = [];
@@ -24,15 +25,15 @@ export function rebotes(level: LevelScene) {
   level.onUpdate(() => {
     if (bouncing) bouncing = birds.some((bird) => level.physics.overlap(panda, bird));
   });
-  return (bird: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody, onRebote?: () => void) => {
+  return (bird: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody, beatable: () => boolean, onPisoton: () => void) => {
     birds.push(bird);
     level.physics.add.overlap(panda, bird, () => {
       const body = panda.body as Phaser.Physics.Arcade.Body;
-      if (level.rules.rebote(body.velocity.y, body.prev.y + body.height, bird.body.top)) {
+      if (level.rules.rebote(body.velocity.y, body.prev.y + body.height, bird.body.top, beatable())) {
         bouncing = true;
         panda.setVelocityY(-420);
         boing(level);
-        onRebote?.();
+        onPisoton();
       } else if (!bouncing) hurt(level);
     });
   };

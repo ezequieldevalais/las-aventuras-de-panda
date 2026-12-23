@@ -187,13 +187,27 @@ test('molestar a una Bandurria que ya persigue no alarga la persecución', () =>
   expect(bird.mood).toBe('panting');
 });
 
-test('molestar a una Bandurria que jadea la enoja de nuevo', () => {
+test('una Bandurria se puede vencer mientras persigue o jadea, no tranquila ni en alerta', () => {
   const bird = new Bandurria();
+  expect(bird.vulnerable).toBe(false);
   bird.anger();
+  expect(bird.vulnerable).toBe(false);
   bird.tick(1000);
+  expect(bird.vulnerable).toBe(true);
   bird.tick(4000);
-  expect(bird.anger()).toBe(true);
-  expect(bird.mood).toBe('alert');
+  expect(bird.anger()).toBe(false);
+  expect(bird.mood).toBe('panting');
+  expect(bird.vulnerable).toBe(true);
+  bird.tick(2000);
+  expect(bird.vulnerable).toBe(false);
+});
+
+test('a lo que se puede vencer se le cae encima también estando Pompuda', () => {
+  const rules = outside();
+  rules.hit();
+  expect(rules.rebote(100, 50, 50)).toBe(false);
+  expect(rules.rebote(100, 50, 50, true)).toBe(true);
+  expect(rules.rebote(-100, 50, 50, true)).toBe(false);
 });
 
 test('al reaparecer Panda, una Bandurria enojada o jadeando vuelve a estar tranquila', () => {
