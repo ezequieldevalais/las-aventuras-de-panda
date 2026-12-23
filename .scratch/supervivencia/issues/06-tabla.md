@@ -1,6 +1,6 @@
 # 06: Tabla de Supervivencia
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Blocked by:** 01.
 

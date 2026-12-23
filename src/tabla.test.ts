@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { califica, entra, faltan, limpiarNombre, nombreValido, registrar, tiempoRazonable } from './tabla';
+import { califica, entra, faltan, limpiarNombre, nombreValido, registrar, supervivenciaValida, tiempoRazonable } from './tabla';
 
 const fila = (nombre: string, tiempoMs: number) => ({ nombre, tiempoMs });
 const diez = Array.from({ length: 10 }, (_, i) => fila(`J${i}`, 20_000 + i * 1000));
@@ -52,10 +52,44 @@ describe('Tabla de tiempos', () => {
   });
 
   it('cuts at 10', () => {
-    expect(entra(diez.slice(1), 999_999)).toBe(true);
-    expect(entra(diez, 28_999)).toBe(true);
-    expect(entra(diez, 29_000)).toBe(false);
+    expect(entra(diez.slice(1), { tiempoMs: 999_999 })).toBe(true);
+    expect(entra(diez, { tiempoMs: 28_999 })).toBe(true);
+    expect(entra(diez, { tiempoMs: 29_000 })).toBe(false);
     expect(registrar(diez, fila('Eva', 15_000)).tabla).toEqual([fila('Eva', 15_000), ...diez.slice(0, 9)]);
     expect(registrar(diez, fila('Tarde', 29_000))).toEqual({ tabla: diez, puesto: -1 });
+  });
+});
+
+describe('Tabla de Supervivencia', () => {
+  const marca = (nombre: string, pantalla: number, tiempoMs: number) => ({ nombre, pantalla, tiempoMs });
+  const diez = Array.from({ length: 10 }, (_, i) => marca(`J${i}`, 12 - i, 60_000));
+
+  it('puts the highest Pantalla first, then the shortest Tiempo, and on a full tie the one that was there', () => {
+    const tabla = [marca('Ana', 8, 90_000), marca('Beto', 5, 30_000)];
+    expect(registrar(tabla, marca('Cata', 9, 999_000)).puesto).toBe(0);
+    expect(registrar(tabla, marca('Cata', 6, 999_000)).puesto).toBe(1);
+    expect(registrar(tabla, marca('Cata', 8, 80_000)).puesto).toBe(0);
+    expect(registrar(tabla, marca('Cata', 8, 90_000)).puesto).toBe(1);
+    // The same name and Tiempo in another Pantalla is another jugada.
+    expect(registrar(tabla, marca('Beto', 6, 30_000)).tabla).toHaveLength(3);
+    expect(registrar(tabla, marca('Beto', 5, 30_000))).toEqual({ tabla, puesto: 1 });
+  });
+
+  it('cuts at 10', () => {
+    expect(entra(diez, { pantalla: 3, tiempoMs: 59_999 })).toBe(true);
+    expect(entra(diez, { pantalla: 3, tiempoMs: 60_000 })).toBe(false);
+    expect(entra(diez, { pantalla: 2, tiempoMs: 4000 })).toBe(false);
+    expect(registrar(diez, marca('Eva', 20, 60_000)).tabla).toEqual([marca('Eva', 20, 60_000), ...diez.slice(0, 9)]);
+  });
+
+  it('takes a whole Pantalla from 2 to 999', () => {
+    expect([1, 2, 999, 1000].map((p) => supervivenciaValida(p, 3_000_000))).toEqual([false, true, true, false]);
+    expect([2.5, NaN, '3', undefined].map((p) => supervivenciaValida(p, 3_000_000))).toEqual([false, false, false, false]);
+  });
+
+  it('takes a Tiempo of at least 2 seconds per Pantalla passed and at most 6 hours', () => {
+    expect([1999, 2000, 21_600_000, 21_600_001].map((ms) => supervivenciaValida(2, ms))).toEqual([false, true, true, false]);
+    expect([17_999, 18_000].map((ms) => supervivenciaValida(10, ms))).toEqual([false, true]);
+    expect([NaN, '20000', undefined].map((ms) => supervivenciaValida(2, ms))).toEqual([false, false, false]);
   });
 });

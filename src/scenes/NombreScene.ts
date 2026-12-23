@@ -1,4 +1,4 @@
-// Before the end screen, when the Atunes and the Tiempo can make the Tabla de tiempos: asks for the name and saves it.
+// Before the end screen, when the jugada can make its table (of tiempos or of Supervivencia): asks for the name and saves it.
 import Phaser from 'phaser';
 import { pixelText } from '../art/text';
 import { WIDTH } from '../level';
@@ -19,6 +19,9 @@ export class NombreScene extends Phaser.Scene {
 
   create({ rules }: { rules: Rules }) {
     this.cameras.main.setBackgroundColor(0x1d2b36);
+    const { pantalla, tiempoMs } = rules;
+    const nivel = pantalla ? 'supervivencia' : rules.levelIndex;
+    const final = pantalla ? 'final' : 'end';
     const status = pixelText(this, WIDTH / 2, 270, 'Buscando la tabla...', 2);
     let closed = false;
     let form: HTMLFormElement | undefined;
@@ -38,7 +41,7 @@ export class NombreScene extends Phaser.Scene {
     const end = (data: object = {}) => {
       if (closed) return;
       close();
-      this.scene.start('end', { rules, ...data });
+      this.scene.start(final, { rules, ...data });
     };
     this.saltear = () => end();
 
@@ -46,7 +49,7 @@ export class NombreScene extends Phaser.Scene {
       status.destroy();
       form = document.createElement('form');
       form.className = 'nombre';
-      form.innerHTML = `<label for="nombre">¡Entraste en la tabla con ${formatTiempo(rules.tiempoMs)}! Tu nombre:</label>
+      form.innerHTML = `<label for="nombre">¡Entraste en la tabla con ${pantalla ? `la Pantalla ${pantalla} en ` : ''}${formatTiempo(tiempoMs)}! Tu nombre:</label>
         <input id="nombre" maxlength="${NOMBRE_MAX}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
         <div><button>Guardar</button><button type="button">Saltear</button></div>
         <p role="alert"></p>`;
@@ -76,7 +79,7 @@ export class NombreScene extends Phaser.Scene {
         try {
           const { tabla, puesto } = await api('', {
             method: 'POST',
-            body: JSON.stringify({ nivel: rules.levelIndex, nombre, tiempoMs: rules.tiempoMs, atunes: rules.atunes }),
+            body: JSON.stringify({ nivel, nombre, tiempoMs, pantalla, atunes: rules.atunes }),
           });
           end({ tabla, puesto });
         } catch {
@@ -93,10 +96,10 @@ export class NombreScene extends Phaser.Scene {
       input.focus();
     };
 
-    api(`?nivel=${rules.levelIndex}`).then(
+    api(`?nivel=${nivel}`).then(
       ({ tabla }) => {
         if (closed) return;
-        if (entra(tabla, rules.tiempoMs)) ask();
+        if (entra(tabla, { tiempoMs, pantalla })) ask();
         else end({ tabla });
       },
       () => end({ aviso: SIN_TABLA }),
