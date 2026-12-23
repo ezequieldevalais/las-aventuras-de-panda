@@ -105,7 +105,8 @@ test('con tres vacunas devueltas está vencido', () => {
     pelea.golpear('vacuna');
     if (i < 2) hasta(pelea, 'apunta');
   }
-  expect(pelea.paso).toBe('vencido');
+  expect(pelea.paso).toBe('cierre');
+  hasta(pelea, 'vencido');
 });
 
 test('recién tirada no se puede devolver: primero tiene que volar lejos de él', () => {

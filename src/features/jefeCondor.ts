@@ -41,13 +41,19 @@ export default function condor(level: LevelScene, pelea: Pelea) {
     }
   });
 
+  // Where it leaves from in the cierre.
+  let salida: { x: number; y: number } | undefined;
   return () => {
     const { paso, t } = pelea;
-    if (paso === 'vencido') {
-      for (const aviso of [sombra, franja, flecha]) aviso.destroy();
-      sprite.body.enable = false;
-      sprite.setAlpha(1).play('condor-vuela');
-      level.tweens.add({ targets: sprite, x: arena.x + WIDTH + 200, y: -100, duration: 2200, ease: 'Sine.easeIn', onComplete: () => sprite.destroy() });
+    if (paso === 'vencido') return sprite.destroy();
+    if (paso === 'cierre') {
+      if (!salida) {
+        salida = { x: sprite.x, y: sprite.y };
+        for (const aviso of [sombra, franja, flecha]) aviso.destroy();
+        sprite.setAlpha(1).play('condor-vuela');
+      }
+      const e = Phaser.Math.Easing.Sine.In(t);
+      sprite.setPosition(Phaser.Math.Linear(salida.x, arena.x + WIDTH + 200, e), Phaser.Math.Linear(salida.y, -100, e));
       return;
     }
     const at = condorEn(paso, t, pelea, suelo, cielo);

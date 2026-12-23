@@ -1,6 +1,6 @@
 // The Cóndor's own part of the fight. No Phaser.
 import { WIDTH } from './level';
-import { sentido, type Fase } from './pelea';
+import { sentido, type Fase, type Jefe } from './pelea';
 
 // Fase 1: it warns where, dives, stays stuck in the ground and climbs back.
 export const PICADA: Fase = {
@@ -18,6 +18,8 @@ export const VUELO: Fase = {
   con: ['pisoton'],
   hiere: true,
 };
+
+export const CONDOR: Jefe = { fases: [PICADA, VUELO], presentacionMs: 2000, cierreMs: 2200 };
 
 // The middle of the Cóndor flying across: over Panda on the path, under her on the high Rama.
 export const VUELO_Y = 322;

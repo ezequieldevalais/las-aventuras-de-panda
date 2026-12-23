@@ -109,7 +109,7 @@ test('en la Fase 2 solo cuenta mientras la mochila está en el suelo, uno por re
   hasta(pelea, 'aviso');
   hasta(pelea, 'suelo');
   expect(pelea.golpear('zarpazo')).toBe(true);
-  expect([pelea.golpes, pelea.paso]).toEqual([0, 'vencido']);
+  expect([pelea.golpes, pelea.paso]).toEqual([0, 'cierre']);
 });
 
 test.each([100, 480, 860])('la mochila cae en la Arena y lejos de él, con Panda en %i', (dx) => {

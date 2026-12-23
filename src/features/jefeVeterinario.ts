@@ -36,6 +36,8 @@ export default function veterinario(level: LevelScene, pelea: Pelea) {
   let vacuna: { regla: Vacuna; image: Phaser.GameObjects.Image } | undefined;
   // The turno whose vacuna was already thrown.
   let tirada = -1;
+  // Where he leaves from in the cierre.
+  let salida: number | undefined;
 
   const tirar = () => {
     vacuna?.image.destroy();
@@ -76,12 +78,15 @@ export default function veterinario(level: LevelScene, pelea: Pelea) {
 
   return (ms: number) => {
     const { paso, turno } = pelea;
-    if (paso === 'vencido') {
-      tirar();
-      flecha.destroy();
-      sprite.body.enable = false;
-      sprite.setAlpha(1).setFlipX(true).play('vet-camina');
-      level.tweens.add({ targets: sprite, x: arena.x + WIDTH + 150, duration: 2200, onComplete: () => sprite.destroy() });
+    if (paso === 'vencido') return sprite.destroy();
+    if (paso === 'cierre') {
+      if (salida === undefined) {
+        salida = sprite.x;
+        tirar();
+        flecha.destroy();
+        sprite.setAlpha(1).setFlipX(true).play('vet-camina');
+      }
+      sprite.setX(Phaser.Math.Linear(salida, arena.x + WIDTH + 150, pelea.t));
       return;
     }
     const x = veterinarioEn(paso, pelea.t, turno, arena.x);
