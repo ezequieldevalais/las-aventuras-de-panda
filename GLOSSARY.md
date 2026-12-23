@@ -52,12 +52,24 @@ El Secreto de la Cueva: Panda lo sopla, las burbujas llenan la pantalla y las ap
 **Montaña rota**:
 La montaña del fondo que el rayo láser rompe; queda así en todos los niveles hasta recargar la página.
 
+**Inicio**:
+Lo primero que se ve al abrir el juego, y adonde se vuelve desde una jugada: ahí se elige qué jugar, con todos los niveles desbloqueados.
+_Avoid_: presentación, menú principal, pantalla de inicio
+
+**Nivel ganado**:
+Un nivel en el que Panda llegó a la Camita al menos una vez.
+_Avoid_: nivel desbloqueado, nivel completado
+
 **Partida**:
 Una jugada de un nivel desde su comienzo, incluidas las vueltas desde una Caja; cada Secreto se activa una sola vez en ella.
 
 **Supervivencia**:
 El modo de juego en el que Panda pasa de Pantalla en Pantalla, cada vez más difíciles, hasta quedarse sin Corazones; no tiene final, ni Cajas, ni Camita.
 _Avoid_: survival, modo infinito
+
+**Secretos** (modo):
+El modo de juego en el que se mira el Show del Secreto de un Nivel ganado, en su lugar del nivel; no es una Partida.
+_Avoid_: galería, práctica
 
 **Pantalla**:
 Cada escenario cerrado de la Supervivencia, con sus propios apoyos, que se pasa al vencer a todos sus Enemigos.
