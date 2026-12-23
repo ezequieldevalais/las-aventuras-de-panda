@@ -79,6 +79,8 @@ export default function jefe(level: LevelScene) {
     update = (ms) => {
       if (fin) return;
       pelea.tick(ms, panda.x);
+      // Taken before drawing: a golpe landed while drawing ends the fight on the next frame, once it was drawn beaten.
+      const vencido = pelea.paso === 'vencido';
       marca();
       dibujar(ms);
       // The susto: she stops short, without control.
@@ -86,7 +88,7 @@ export default function jefe(level: LevelScene) {
         panda.setVelocityX(0);
         panda.play(animationKey(panda.body!.blocked.down ? 'idle' : 'fall', panda.wings, true), true);
       }
-      if (pelea.paso !== 'vencido') return;
+      if (!vencido) return;
       fin = true;
       level.setWalls(0, width);
       // Following jumps to Panda: put the camera back so that it glides.
