@@ -5,7 +5,7 @@ import { califica, nombreValido, registrar, supervivenciaValida, tiempoRazonable
 
 declare const process: { env: Record<string, string | undefined> };
 
-// production, preview or, outside Vercel, desarrollo: each keeps its own tables across deploys.
+// production, preview, prueba-<checkout> (npm run dev) or desarrollo: each keeps its own tables across deploys.
 const ENTORNO = process.env.VERCEL_ENV ?? 'desarrollo';
 // Bump a level's number (index 0 is Nivel 1) when a change to it makes its old Tiempos incomparable: its table starts empty.
 const VERSIONES: Record<number, number> = {};
