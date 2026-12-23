@@ -4,9 +4,9 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Dibujo de unos 22 × 22, sin teñir, con el interior semitransparente
-- [ ] Ningún otro color en burbujas ni explosiones; el frasco del Burbujero queda igual
-- [ ] Las burbujas cubren la pantalla también con la cámara arriba
-- [ ] Pruebas de dibujos en verde; revisado con la tira de film, en Chrome y a 844 × 390 con `?touch`
+- [x] Dibujo de unos 22 × 22, sin teñir, con el interior semitransparente
+- [x] Ningún otro color en burbujas ni explosiones; el frasco del Burbujero queda igual
+- [x] Las burbujas cubren la pantalla también con la cámara arriba
+- [x] Pruebas de dibujos en verde; revisado con la tira de film, en Chrome y a 844 × 390 con `?touch`

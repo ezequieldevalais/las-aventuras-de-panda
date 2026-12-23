@@ -1,5 +1,5 @@
 import { PALETTE as FUR, PANDA_SHOW } from '../art/panda';
-import { BACULO, BOLA, BURBUJA, BURBUJERO, ESTRELLA, GORRO, LENTES, MATE, NOTA, PALETTE } from '../art/secreto';
+import { ALPHA, BACULO, BOLA, BURBUJA, BURBUJA_PARTIDA, BURBUJERO, ESTRELLA, GARRA, GORRO, LENTES, MATE, NOTA, PALETTE } from '../art/secreto';
 import { animate } from '../art/texture';
 import { animationKey } from '../entities/panda';
 import type { Level } from '../level';
@@ -14,14 +14,14 @@ import { addZone } from '../zone';
 import { hush } from './music';
 
 const SHOWS: Record<NonNullable<Level['secreto']>['kind'], Show> = { lentes: baile, mate: parkour, baculo: rayo, burbujero: burbujas };
-const ART = { lentes: [LENTES], mate: [MATE], baculo: [BACULO], gorro: [GORRO], estrella: [ESTRELLA], nota: [NOTA], bola: BOLA, burbujero: [BURBUJERO], burbuja: [BURBUJA] };
+const ART = { lentes: [LENTES], mate: [MATE], baculo: [BACULO], gorro: [GORRO], estrella: [ESTRELLA], nota: [NOTA], bola: BOLA, burbujero: [BURBUJERO], burbuja: [BURBUJA], 'burbuja-partida': BURBUJA_PARTIDA, garra: [GARRA] };
 
 // The level's Secreto and the Show it gives. The rules say when it ends; this only animates.
 export default function secreto(level: LevelScene) {
   const { rules, panda, layout } = level;
   if (!layout.secreto || rules.secretoUsed) return;
   const { x, y, kind } = layout.secreto;
-  for (const [name, frames] of Object.entries(ART)) animate(level, name, frames, PALETTE, 6);
+  for (const [name, frames] of Object.entries(ART)) animate(level, name, frames, PALETTE, 6, -1, ALPHA);
   for (const [name, { frames, rate }] of Object.entries(PANDA_SHOW)) animate(level, name, frames, FUR, rate);
   // A pulsing glow, to be seen when passing near.
   const glow = level.add.circle(x, y, 22, 0xffe46b, 0.35).setDepth(2);

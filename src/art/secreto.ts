@@ -16,7 +16,12 @@ export const PALETTE: Record<string, number> = {
   r: 0xff3b6b,
   B: 0x9fe8ff, // soap bubble, and the Burbujero's bottle
   b: 0x3f9fd0,
+  c: 0xbfeaff, // inside of a soap bubble
+  C: 0x9fe8ff, // and close to its edge
 };
+
+// The see-through colours: how much each one covers.
+export const ALPHA: Record<string, number> = { c: 0.16, C: 0.4 };
 
 // The Burbujero: a bottle of soap with its wand standing in it.
 export const BURBUJERO = [
@@ -37,11 +42,44 @@ export const BURBUJERO = [
   '..KKKKKK..',
 ];
 
-// One soap bubble, see-through, white to be tinted.
-export const BURBUJA = Array.from({ length: 14 }, (_, y) =>
-  Array.from({ length: 14 }, (_, x) => {
-    const d = Math.hypot(x - 6.5, y - 6.5);
-    return (d <= 6.5 && d > 5.3) || Math.hypot(x - 4.5, y - 4.5) < 1.3 ? 'W' : '.';
+// One soap bubble, lit from the upper left: a thin edge, a crescent and a small glint.
+export const BURBUJA = Array.from({ length: 22 }, (_, y) =>
+  Array.from({ length: 22 }, (_, x) => {
+    const [dx, dy] = [x - 10.5, y - 10.5];
+    const d = Math.hypot(dx, dy);
+    if (d > 10.8) return '.';
+    if (d > 9.8) return dx + dy < -7 ? 'W' : 'B';
+    // The crescent: inside one circle and out of another one moved away from the light.
+    if (d < 8.4 && Math.hypot(dx - 1.8, dy - 1.8) > 8.2) return 'W';
+    if (Math.abs(x - 15) + Math.abs(y - 15) < 2) return 'W';
+    return d > 8.4 || Math.hypot(dx + 2, dy + 2) > 9.4 ? 'C' : 'c';
+  }).join(''),
+);
+
+// Cut in two, the cut wavy and white: each half in its place, to be pulled apart.
+export const BURBUJA_PARTIDA = [1, -1].map((side) =>
+  BURBUJA.map((row, y) =>
+    [...row]
+      .map((c, x) => {
+        const from = (y - x + (Math.floor((x + y) / 4) % 2)) * side - (side < 0 ? 0 : 1);
+        return c === '.' || from < 0 ? '.' : from < 2 ? 'W' : c;
+      })
+      .join(''),
+  ),
+);
+
+// One paw's slash across the screen: the three scratches of a Golpe de gatito, giant.
+export const GARRA = Array.from({ length: 110 }, (_, y) =>
+  Array.from({ length: 110 }, (_, x) => {
+    for (const lane of [-19, 0, 19]) {
+      // Along the scratch, from 0 to 1, and across it. Pointed at both ends.
+      const t = (x + y - 6) / 206;
+      const off = Math.abs(x - y - lane) / 1.41;
+      const half = t > 0 && t < 1 ? 4 * Math.sin(Math.PI * t) ** 0.7 : 0;
+      if (off < half - 1.6) return 'W';
+      if (off < half) return 'B';
+    }
+    return '.';
   }).join(''),
 );
 
