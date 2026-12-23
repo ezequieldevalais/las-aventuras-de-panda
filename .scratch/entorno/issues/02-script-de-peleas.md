@@ -11,3 +11,7 @@ Spec: `../spec.md`
 - [ ] Juega cada Jefe hasta la Camita y reporta golpes, Fases y Corazones; se consulta sin una llamada de más de 40 s
 - [ ] `go()` falla en pocos segundos, con el error, si el nivel tira una excepción
 - [ ] CLAUDE.md nombra el script
+
+## Comments
+
+2026-12-23: `scripts/fight.js` ya juega las peleas y `CLAUDE.md` lo nombra (commit 9df85fa). Queda que `go()` falle con el error, y comprobar el primer criterio contra lo que hace hoy `fight.js`.
