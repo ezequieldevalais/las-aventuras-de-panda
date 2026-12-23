@@ -4,7 +4,7 @@
 
 **Blocked by:** 01.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] Pose nueva en tres cuartos, con los dos ojos a la vista, patas abiertas y cerradas, espejada según hacia dónde salta
 - [x] Versión con Alas de vampiro
