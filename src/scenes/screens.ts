@@ -17,18 +17,33 @@ const CONTROLS = isTouch
   ? 'Botones ← →: caminar\nBotón ↑: saltar\nBotón del zarpazo: golpe de gatito\nBotón de la nota: música\nBotón de las barras: pausa'
   : '← → o A / D: caminar\nEspacio o ↑: saltar\nX: golpe de gatito\nM: música\nP o Esc: pausa';
 
+// The Inicio: what to play is chosen here. The bottom is left free for Panda.
 export class StartScene extends Phaser.Scene {
   constructor() {
     super('start');
   }
 
+  // A capture of each level, taken from the game without the HUD, at the size it is shown.
+  preload() {
+    LEVELS.forEach((_, i) => this.load.image(`captura-${i}`, `capturas/${i + 1}.png`));
+  }
+
   create() {
     this.cameras.main.setBackgroundColor(NIGHT);
-    label(this, 110, 'Las aventuras de Panda', 3);
-    label(this, 260, CONTROLS, 2);
-    button(this, 430, 'Jugar', ['ENTER', 'SPACE'], {}, undefined, WIDTH / 2 - 150).on('pointerdown', fullscreen);
-    button(this, 430, 'Supervivencia', ['S'], { jugada: INICIO }, undefined, WIDTH / 2 + 130).on('pointerdown', fullscreen);
-    button(this, 500, 'Tablas de tiempos', ['T'], {}, () => this.scene.start('tablas', { levelIndex: 0 }));
+    label(this, 70, 'Las aventuras de Panda', 3);
+    LEVELS.forEach((_, levelIndex) => {
+      const x = WIDTH / 2 + (levelIndex - (LEVELS.length - 1) / 2) * 232;
+      const play = () => this.scene.start('level', { levelIndex });
+      // The frame and the caption are one button with the capture.
+      const card = this.add.rectangle(x, 210, 224, 166, 0xb3505f).setInteractive({ useHandCursor: true });
+      card.on('pointerdown', play).on('pointerdown', fullscreen);
+      this.add.image(x, 192, `captura-${levelIndex}`);
+      label(this, 274, `Nivel ${levelIndex + 1}`, 2).setX(x);
+      const keys = levelIndex ? [NUMBER_KEYS[levelIndex]] : [NUMBER_KEYS[levelIndex], 'ENTER'];
+      for (const key of keys) this.input.keyboard!.on(`keydown-${key}`, play);
+    });
+    button(this, 350, 'Supervivencia', ['S'], { jugada: INICIO }, undefined, WIDTH / 2 - 230).on('pointerdown', fullscreen);
+    button(this, 350, 'Tablas de tiempos', ['T'], {}, () => this.scene.start('tablas', { levelIndex: 0 }), WIDTH / 2 + 200);
   }
 }
 

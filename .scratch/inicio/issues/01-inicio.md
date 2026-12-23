@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** claimed
 
 - [ ] El juego abre en el Inicio; desde ahí se entra a cada uno de los cuatro niveles y a la Supervivencia
 - [ ] Cada nivel muestra una captura reconocible de ese nivel
