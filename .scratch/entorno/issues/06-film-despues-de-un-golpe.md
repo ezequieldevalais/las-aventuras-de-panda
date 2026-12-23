@@ -12,7 +12,7 @@ Visto el 2026-12-23. Con `times: [2400]`, sin capturas intermedias, Panda está 
 
 - [x] La tira del Murciélago muestra a Panda de vuelta en el piso
 
-## Answer
+## Comments
 
 Causa: film.js ponía `setAllowGravity(false)` antes de toda picada, también con Panda parada en el piso, así que el golpe (`setVelocityY(-350)`) la subía para siempre. Arreglo: cuando un golpe le da velocidad hacia arriba, la tira le devuelve la gravedad. No hay test de vitest: `film.js` necesita el juego en el navegador.
 
