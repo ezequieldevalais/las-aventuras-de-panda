@@ -63,6 +63,13 @@ export function boing(scene: Phaser.Scene) {
   tone(ctx, 'triangle', [160, 620, 320, 520, 400], 0.3).connect(envelope(ctx, 0.3, 0.3));
 }
 
+// Panda landing on a bastón of the Mochilero: "clac", light metal.
+export function clac(scene: Phaser.Scene) {
+  const ctx = audio(scene);
+  tone(ctx, 'square', [1500, 1350], 0.05).connect(envelope(ctx, 0.05, 0.12, 0.002));
+  tone(ctx, 'triangle', [2700, 2600], 0.2).connect(envelope(ctx, 0.2, 0.2, 0.002));
+}
+
 // A defeated Gatito bebé: a tiny "miu".
 export function mewito(scene: Phaser.Scene) {
   const ctx = audio(scene);

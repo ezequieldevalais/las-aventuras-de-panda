@@ -1,4 +1,5 @@
 // The Mochilero's own part of the fight. No Phaser.
+import { WIDTH } from './level';
 import type { Fase, Jefe, Pelea } from './pelea';
 
 const PASO = 90;
@@ -18,7 +19,7 @@ function camina(pelea: Pelea, ms: number, pandaX: number) {
 export const CAMINATA: Fase = {
   ataque: [['camina', Infinity]],
   abierto: 'camina',
-  con: ['pisoton', 'zarpazo'],
+  con: ['zarpazo'],
   espalda: true,
   anda: camina,
 };
@@ -31,7 +32,28 @@ export const REVOLEO: Fase = {
   retirada: 'recoge',
 };
 
-export const MOCHILERO: Jefe = { fases: [CAMINATA, REVOLEO], presentacionMs: 2000, cierreMs: 3000 };
+export const MOCHILERO: Jefe = { fases: [CAMINATA, REVOLEO], presentacionMs: 4500, cierreMs: 5000 };
+
+// Panda is touching him, not his mochila on the ground. From above there is always a bastón, on the side of his back too.
+export function tocarSenor(pelea: Pelea, pisando: boolean, pandaX: number) {
+  if (pelea.tregua) return 'nada';
+  if (pisando) return 'rebote';
+  return pelea.fase ? 'dano' : pelea.contacto(false, pandaX);
+}
+
+// Whether what Panda says is on screen: once the camera has settled, and gone just before he attacks.
+export const dialogo = ({ paso, t }: Pelea) => paso === 'entrada' && t > 0.14 && t < 0.95;
+
+// The cierre: the mochila swells until it blows up, and then he walks off by the nearest side.
+export const EXPLOTA_MS = 900;
+const SE_VA_MS = 2000;
+
+export function cierreEn(t: number, x: number, arenaX: number) {
+  const ms = t * MOCHILERO.cierreMs;
+  const afuera = x < arenaX + WIDTH / 2 ? arenaX - 60 : arenaX + WIDTH + 60;
+  const anda = Math.max(0, (ms - SE_VA_MS) / (MOCHILERO.cierreMs - SE_VA_MS));
+  return { explosionMs: ms - EXPLOTA_MS, seVa: anda > 0, x: x + (afuera - x) * anda };
+}
 
 // The closest to him that the mochila comes down.
 const LEJOS = 170;
@@ -74,4 +96,25 @@ export function cosasEn(t: number, pelea: Pelea, suelo: number) {
   const cae = caeMochila(pelea);
   const lado = cae < pelea.x ? -1 : 1;
   return COSAS.map(({ kind, dx, alto }) => ({ kind, ...arco(pelea.x, suelo - HOMBRO, cae + lado * dx, suelo - 14, t, alto) }));
+}
+
+// The bits of the mochila, by how fast each leaves it, in pixels per second.
+const TROZOS = [
+  { kind: 'termo', vx: -210, vy: -620 },
+  { kind: 'zapatilla', vx: 260, vy: -480 },
+  { kind: 'zapatilla', vx: -330, vy: -360 },
+  { kind: 'trozo', vx: 90, vy: -700 },
+  { kind: 'trozo', vx: -120, vy: -420 },
+  { kind: 'trozo', vx: 350, vy: -300 },
+  { kind: 'colchoneta', vx: 160, vy: -580 },
+] as const;
+const CAIDA = 1400;
+
+// Where they are `ms` after the explosion: they fall, and stay where they land.
+export function trozosEn(ms: number, desde: { x: number; y: number }, suelo: number) {
+  return TROZOS.map(({ kind, vx, vy }) => {
+    const aterriza = (-vy + Math.sqrt(vy ** 2 + 2 * CAIDA * (suelo - 6 - desde.y))) / CAIDA;
+    const s = Math.min(ms / 1000, aterriza);
+    return { kind, x: desde.x + vx * s, y: desde.y + vy * s + (CAIDA * s ** 2) / 2, giro: vx * s * 2 };
+  });
 }

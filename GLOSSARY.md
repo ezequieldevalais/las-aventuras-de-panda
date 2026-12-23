@@ -79,7 +79,7 @@ _Avoid_: piña, ataque
 Vencer a un enemigo cayéndole encima.
 
 **Rebote**:
-Saltar sobre una Bandurria o un Chimango cayéndole encima, sin recibir daño y sin vencerlo.
+Saltar sobre una Bandurria, un Chimango o el Bastón del Mochilero cayéndole encima, sin recibir daño y sin vencerlo.
 _Avoid_: pisotón
 
 ### Mundo
@@ -228,6 +228,9 @@ El Jefe del primer nivel: el pájaro grande que planea entre las montañas y baj
 
 **Mochilero**:
 El Jefe del segundo nivel: un señor con una mochila, que a Panda le da miedo.
+
+**Bastón**:
+El bastón de trekking con el que el Mochilero se tapa la cabeza; en la Fase 2 tiene dos. No es el Báculo.
 
 **Veterinario**:
 El Jefe del tercer nivel, que también le da miedo a Panda; ataca con una red y tirando vacunas.
