@@ -154,6 +154,13 @@ export class Rules {
     return { levelIndex, previousAtunes, caja, secretoUsed, tiempoMs };
   }
 
+  // What to start over from zero: this level, or the Supervivencia from its first Pantalla.
+  empezar() {
+    if (this.jugada) return { jugada: INICIO };
+    const { levelIndex, previousAtunes } = this;
+    return { levelIndex, previousAtunes };
+  }
+
   get inShow() {
     return this.showMs > TRAS_SHOW_MS;
   }

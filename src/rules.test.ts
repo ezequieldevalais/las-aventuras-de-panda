@@ -348,6 +348,28 @@ test('sin Corazones Panda sale de la última Caja, con tres Corazones, sin Alas 
   expect(back.inCaja).toBe(true);
 });
 
+test('volver a la Caja antes de la segunda lleva al comienzo, y el Tiempo sigue', () => {
+  const rules = outside();
+  rules.tick(5000);
+  const { levelIndex, previousAtunes, caja, secretoUsed, tiempoMs } = rules.retry();
+  const back = new Rules(levelIndex, previousAtunes, caja, secretoUsed, tiempoMs);
+  expect([back.puntoDeControlX, back.tiempoMs]).toEqual([START_X, 5000]);
+});
+
+test('volver a empezar deja el nivel desde cero, con los Atunes de los niveles anteriores', () => {
+  const rules = new Rules(1, 4);
+  rules.reachCaja(9000);
+  rules.leaveCaja();
+  rules.startShow();
+  rules.tick(5000);
+  expect(rules.empezar()).toEqual({ levelIndex: 1, previousAtunes: 4 });
+});
+
+test('volver a empezar en la Supervivencia vuelve a la Pantalla 1', () => {
+  const rules = new Rules(0, 0, undefined, false, 5000, { pantalla: 7, hearts: 1, wings: true });
+  expect(rules.empezar()).toEqual({ jugada: INICIO });
+});
+
 test('se puede volver desde la Caja todas las veces, y la animación es solo la primera', () => {
   const rules = outside();
   rules.reachCaja(9000);
