@@ -2,7 +2,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 Spec: `../spec.md`
 
@@ -10,6 +10,10 @@ Spec: `../spec.md`
 
 Un spec sin tickets no se controla. Las otras casillas sin marcar tampoco: hay tickets `resolved` que las tienen.
 
-- [ ] Acepta `Status:` y `**Status:**` y los tickets y specs actuales pasan
-- [ ] Probado con un ticket mal cerrado, de cada uno de los dos tipos, y con un spec abierto de más
-- [ ] `CLAUDE.md` dice quién pasa el ticket a `resolved`
+- [x] Acepta `Status:` y `**Status:**` y los tickets y specs actuales pasan
+- [x] Probado con un ticket mal cerrado, de cada uno de los dos tipos, y con un spec abierto de más
+- [x] `CLAUDE.md` dice quién pasa el ticket a `resolved`
+
+## Comments
+
+El chequeo está en `.githooks/check-tickets` y lo llama el pre-commit; `sh .githooks/check-tickets.test.sh` lo prueba en un repo descartable. `core.hooksPath` apunta a una ruta absoluta del checkout principal, así que rige en los worktrees recién cuando ese checkout tiene estos archivos.
