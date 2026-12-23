@@ -1,7 +1,10 @@
 import Phaser from 'phaser';
+import { ALPHA, BACULO, BURBUJERO, LENTES, MATE, PALETTE } from '../art/secreto';
 import { pixelText } from '../art/text';
+import { animate } from '../art/texture';
 import { animationKey } from '../entities/panda';
 import { drawCamita } from '../features/bed';
+import { ganados } from '../ganados';
 import { HEIGHT, LEVELS, WIDTH } from '../level';
 import { formatTiempo, INICIO, type Rules } from '../rules';
 import { faltan } from '../tabla';
@@ -12,6 +15,12 @@ import { mostrarTabla, type TablaConocida } from './tablaView';
 export const PAUSE_KEYS = ['P', 'ESC'];
 const NUMBER_KEYS = ['ONE', 'TWO', 'THREE', 'FOUR'];
 const NIGHT = 0x1d2b36;
+const SECRETOS: Record<string, [string, string[][]]> = {
+  lentes: ['Lentes', [LENTES]],
+  mate: ['Mate', [MATE]],
+  baculo: ['Báculo', [BACULO]],
+  burbujero: ['Burbujero', [BURBUJERO]],
+};
 // Where the Tabla de Supervivencia starts: its rows clear the Volver button.
 const SUPERVIVENCIA_X = 220;
 const CONTROLS = isTouch
@@ -43,8 +52,39 @@ export class StartScene extends Phaser.Scene {
       const keys = levelIndex ? [NUMBER_KEYS[levelIndex]] : [NUMBER_KEYS[levelIndex], 'ENTER'];
       for (const key of keys) this.input.keyboard!.on(`keydown-${key}`, play);
     });
-    button(this, 350, 'Supervivencia', ['S'], { jugada: INICIO }, undefined, WIDTH / 2 - 230).on('pointerdown', fullscreen);
-    button(this, 350, 'Tablas de tiempos', ['T'], {}, () => this.scene.start('tablas', { levelIndex: 0 }), WIDTH / 2 + 200);
+    button(this, 350, 'Supervivencia', ['S'], { jugada: INICIO }, undefined, WIDTH / 2 - 283, 1.5).on('pointerdown', fullscreen);
+    button(this, 350, 'Secretos', ['E'], {}, () => this.scene.start('secretos'), WIDTH / 2 - 30, 1.5).on('pointerdown', fullscreen);
+    button(this, 350, 'Tablas de tiempos', ['T'], {}, () => this.scene.start('tablas', { levelIndex: 0 }), WIDTH / 2 + 252, 1.5);
+  }
+}
+
+// The modo Secretos: the Secreto of every level, those of a Nivel ganado to watch.
+export class SecretosScene extends Phaser.Scene {
+  constructor() {
+    super('secretos');
+  }
+
+  create() {
+    this.cameras.main.setBackgroundColor(NIGHT);
+    label(this, 70, 'Secretos', 3);
+    LEVELS.forEach(({ secreto }, levelIndex) => {
+      const x = WIDTH / 2 + (levelIndex - (LEVELS.length - 1) / 2) * 232;
+      const { kind } = secreto!;
+      const [nombre, art] = SECRETOS[kind];
+      animate(this, kind, art, PALETTE, 6, -1, ALPHA);
+      const open = ganados.tiene(levelIndex);
+      const card = this.add.rectangle(x, 250, 224, 220, 0xb3505f);
+      const parts = [this.add.image(x, 215, `${kind}-0`).setScale(2), label(this, 300, nombre, 2).setX(x), label(this, 335, `Nivel ${levelIndex + 1}`, 1).setX(x)];
+      if (!open) {
+        for (const part of [card, ...parts]) part.setAlpha(0.3);
+        label(this, 385, `Ganá el nivel ${levelIndex + 1}`, 1).setX(x);
+        return;
+      }
+      const play = () => this.scene.start('level', { levelIndex, secretos: true });
+      card.setInteractive({ useHandCursor: true }).on('pointerdown', play).on('pointerdown', fullscreen);
+      this.input.keyboard!.on(`keydown-${NUMBER_KEYS[levelIndex]}`, play);
+    });
+    button(this, 460, 'Volver', ['ESC'], {}, () => this.scene.start('start'));
   }
 }
 

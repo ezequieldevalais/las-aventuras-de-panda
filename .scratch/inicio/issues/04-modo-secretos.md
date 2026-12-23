@@ -4,7 +4,7 @@
 
 **Blocked by:** 01.
 
-**Status:** ready-for-agent
+**Status:** claimed
 
 - [ ] Llegar a la Camita deja el nivel ganado, también si se sale antes de la pantalla final, y sigue así al recargar
 - [ ] Si el navegador rechaza el almacenamiento, se recuerda mientras la página esté abierta

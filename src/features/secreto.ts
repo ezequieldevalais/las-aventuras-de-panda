@@ -2,7 +2,7 @@ import { PALETTE as FUR, PANDA_SHOW } from '../art/panda';
 import { ALPHA, BACULO, BOLA, BURBUJA, BURBUJA_PARTIDA, BURBUJERO, ESTRELLA, GARRA, GORRO, LENTES, MATE, NOTA, PALETTE } from '../art/secreto';
 import { animate } from '../art/texture';
 import { animationKey } from '../entities/panda';
-import type { Level } from '../level';
+import { SPEED, type Level } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 import { nam } from '../sounds';
 import baile from '../shows/baile';
@@ -11,6 +11,7 @@ import parkour from '../shows/parkour';
 import rayo from '../shows/rayo';
 import type { Show } from '../shows/show';
 import { addZone } from '../zone';
+import { pisoDelShow } from '../shows/stage';
 import { hush } from './music';
 
 const SHOWS: Record<NonNullable<Level['secreto']>['kind'], Show> = { lentes: baile, mate: parkour, baculo: rayo, burbujero: burbujas };
@@ -31,7 +32,8 @@ export default function secreto(level: LevelScene) {
 
   let end: (() => void) | undefined;
   const zone = addZone(level, x, y, 28, 32, () => {
-    if (!rules.startShow()) return;
+    // In the modo Secretos the Show starts only once she is in its place.
+    if (!rules.secretos && !rules.startShow()) return;
     const body = panda.body as Phaser.Physics.Arcade.Body;
     const camera = level.cameras.main;
     nam(level);
@@ -42,18 +44,38 @@ export default function secreto(level: LevelScene) {
     panda.setVisible(false);
     camera.setLerp(0, 0);
     const puppet = level.add.sprite(panda.x, panda.y, animationKey('idle', rules.wings) + '-0').setDepth(10);
-    const stop = SHOWS[kind](level, puppet);
-    end = () => {
-      stop();
-      level.tweens.killTweensOf(puppet);
-      puppet.destroy();
-      body.enable = true;
-      panda.setVisible(true);
-      camera.setLerp(0.1, 0.1);
+    const dar = () => {
+      const stop = SHOWS[kind](level, puppet);
+      end = () => {
+        stop();
+        level.tweens.killTweensOf(puppet);
+        puppet.destroy();
+        body.enable = true;
+        panda.setVisible(true);
+        camera.setLerp(0.1, 0.1);
+      };
     };
+    if (!rules.secretos) return dar();
+    // First to the middle of the floor, and only there the Show.
+    const piso = pisoDelShow(layout);
+    const [toX, toY] = [piso.x, piso.y - 32];
+    puppet.setFlipX(toX < puppet.x).play(animationKey(toY > puppet.y ? 'fall' : 'walk', false));
+    level.tweens.add({
+      targets: puppet,
+      x: toX,
+      y: toY,
+      delay: 300,
+      // At a walk, and no less than a moment to see her get there.
+      duration: Math.max(400, (Math.hypot(toX - puppet.x, toY - puppet.y) / SPEED) * 1000),
+      onComplete: () => {
+        rules.startShow();
+        dar();
+      },
+    });
   });
 
   level.onUpdate(() => {
+    if (rules.mirado) return void level.scene.start('secretos');
     if (!end || rules.inShow) return;
     end();
     end = undefined;

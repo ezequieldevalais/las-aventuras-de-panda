@@ -804,3 +804,23 @@ test('un Chimango de la Supervivencia entra cuando se cumple su espera, y no enc
   expect(chimangoEntra(500, entrada, { x: 100, y: 438 })).toBe(false);
   expect(chimangoEntra(0, entrada, { x: 900, y: 318 })).toBe(false);
 });
+
+const mirar = (levelIndex = 0) => new Rules(levelIndex, 0, undefined, false, 0, undefined, true);
+
+test('en el modo Secretos se empieza fuera de la Caja, sin control, y el Show avisa cuando terminó', () => {
+  const rules = mirar(3);
+  expect([rules.inCaja, rules.controllable, rules.mirado]).toEqual([false, false, false]);
+  expect([rules.startShow(), rules.inShow, rules.mirado]).toEqual([true, true, false]);
+  rules.tick(9999);
+  expect(rules.mirado).toBe(false);
+  rules.tick(1);
+  expect(rules.mirado).toBe(true);
+});
+
+test('mirar un Secreto no cuenta Tiempo ni Atunes, no gasta Corazones y no entra en una Caja', () => {
+  const rules = mirar();
+  rules.tick(3000);
+  rules.eatAtun(0);
+  expect([rules.hit(), rules.fall(), rules.swipe(), rules.reachCaja(9999)]).toEqual(['ignored', 'ignored', false, false]);
+  expect([rules.tiempoMs, rules.atunes, rules.hearts]).toEqual([0, 0, 3]);
+});

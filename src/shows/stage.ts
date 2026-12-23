@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { alturaEn, type Level } from '../level';
+import { alturaEn, enHueco, type Level } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 
 type Puppet = Phaser.GameObjects.Sprite;
@@ -15,6 +15,24 @@ export function apoyoBajo(layout: Level, x: number, feet: number) {
   const tops = layout.platforms.filter((p) => x + 26 > p.x && x - 26 < p.x + p.width).map((p) => p.y);
   const under = [alturaEn(layout, x) ?? Infinity, ...tops].filter((y) => y >= feet - 20);
   return under.length ? Math.min(...under) : feet;
+}
+
+// Where the modo Secretos does the Show: on the floor under the Secreto, or the nearest one off a Pozo or the Agua.
+// The Burbujero's, in the middle of its repisa. y is where her feet go.
+export function pisoDelShow(layout: Level) {
+  const { x, y: alto, kind } = layout.secreto!;
+  if (kind === 'burbujero') {
+    const y = apoyoBajo(layout, x, alto + 32);
+    const repisa = layout.platforms.find((p) => p.y === y && x + 26 > p.x && x - 26 < p.x + p.width)!;
+    return { x: repisa.x + repisa.width / 2, y };
+  }
+  // Clear of them with all her body.
+  const huecos = [...layout.pozos, ...layout.aguas];
+  const firme = (cx: number) => !enHueco(layout, cx - 26) && !enHueco(layout, cx + 26) && !huecos.some((h) => cx + 26 > h.x && cx - 26 < h.x + h.width);
+  for (let d = 0; ; d += 10) {
+    const cx = [x - d, x + d].find(firme);
+    if (cx !== undefined) return { x: cx, y: alturaEn(layout, cx)! };
+  }
 }
 
 type Spark = {

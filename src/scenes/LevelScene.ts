@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { Panda } from '../entities/panda';
 import { alturaEn, APOYO_HEIGHT, HEIGHT, miraEn, VISTA_ARRIBA, type Level } from '../level';
 import { Rules, type Jugada } from '../rules';
+import { pisoDelShow } from '../shows/stage';
 
 // Every file in src/features is loaded automatically: add a file, don't edit this scene.
 // Draw order is set with setDepth (background < 0, terrain 0, Panda 10).
@@ -48,8 +49,8 @@ export class LevelScene extends Phaser.Scene {
     for (const fn of this.respawners) fn();
   }
 
-  create({ levelIndex, previousAtunes, caja, secretoUsed, tiempoMs, jugada }: Partial<ReturnType<Rules['retry']>> & { jugada?: Jugada }) {
-    this.rules = new Rules(levelIndex, previousAtunes, caja, secretoUsed, tiempoMs, jugada);
+  create({ levelIndex, previousAtunes, caja, secretoUsed, tiempoMs, jugada, secretos }: Partial<ReturnType<Rules['retry']>> & { jugada?: Jugada; secretos?: boolean }) {
+    this.rules = new Rules(levelIndex, previousAtunes, caja, secretoUsed, tiempoMs, jugada, secretos);
     this.layout = this.rules.level;
     this.updaters = [];
     this.respawners = [];
@@ -73,7 +74,8 @@ export class LevelScene extends Phaser.Scene {
     this.physics.add.collider(this.panda, this.solids);
     this.apoyo = alturaEn(this.layout, startX)!;
     // A Pantalla is seen whole: the camera stays put.
-    if (!this.rules.pantalla) this.followPanda();
+    if (this.rules.secretos) this.asomar();
+    else if (!this.rules.pantalla) this.followPanda();
 
     for (const feature of features) feature(this);
   }
@@ -82,6 +84,16 @@ export class LevelScene extends Phaser.Scene {
     this.panda.control(this.rules.controllable);
     for (const fn of this.updaters) fn(time, delta);
     this.mirar();
+  }
+
+  // The modo Secretos: Panda hangs on the Secreto, and the camera stays on the floor where its Show will be, which may
+  // be far below (or, the Burbujero's, far above the start).
+  private asomar() {
+    const { x, y } = this.layout.secreto!;
+    const body = this.panda.body as Phaser.Physics.Arcade.Body;
+    body.setAllowGravity(false);
+    body.reset(x, y);
+    this.cameras.main.centerOn(x, pisoDelShow(this.layout).y - VISTA_ARRIBA + HEIGHT / 2);
   }
 
   // Panda does not get past these two sides, nor over `top`, the top of the level unless given.

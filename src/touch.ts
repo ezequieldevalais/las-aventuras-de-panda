@@ -1,6 +1,7 @@
 // On-screen buttons for touch devices. They press the same keys the game already reads.
 import type Phaser from 'phaser';
 import { CLAWS, PALETTE } from './art/panda';
+import type { LevelScene } from './scenes/LevelScene';
 import './touch.css';
 
 export const isTouch = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('touch');
@@ -55,9 +56,12 @@ export function touchControls(game: Phaser.Game) {
   game.events.on('step', () => {
     // Every step, not only on rotation: the level may start while already portrait.
     if (portrait.matches && game.scene.isActive('level')) {
-      const level = game.scene.getScene('level');
-      level.scene.pause();
-      level.scene.launch('pause');
+      const level = game.scene.getScene('level') as LevelScene;
+      if (level.rules.secretos) level.scene.start('secretos');
+      else {
+        level.scene.pause();
+        level.scene.launch('pause');
+      }
     }
     const paused = game.scene.isActive('pause');
     controls.hidden = !paused && !game.scene.isActive('level');
