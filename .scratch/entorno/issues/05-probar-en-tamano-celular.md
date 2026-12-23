@@ -12,7 +12,7 @@ Spec: `../spec.md`
 - [x] `pantalla(n, corazones)` deja esa Pantalla lista para la captura, también en el tamaño celular
 - [x] CLAUDE.md lo nombra junto a la regla de 844×390
 
-## Answer
+## Comments
 
 En `scripts/go.js`:
 - `await celular('go', 1, 12950)` o `await celular('pantalla', 4, 2)`: iframe de 844×390 con `?touch` arriba a la izquierda, con el juego cargado de nuevo en cada llamada. Se quita con `document.getElementById('celular').remove()`.
