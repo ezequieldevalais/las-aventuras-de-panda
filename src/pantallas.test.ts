@@ -33,11 +33,56 @@ test('la Pantalla 5 es Las dos torres, con las primeras Chaquetas amarillas', ()
   expect([p.gatitos.length, p.ninos.length, p.chaquetas.length]).toEqual([2, 2, 2]);
 });
 
-test('después de la última Pantalla hecha se repite la 1', () => {
-  expect(pantalla(6)).toEqual(pantalla(1));
+test('la Pantalla 6 es La pista: las Liebres corren hasta el final de su apoyo o del suelo', () => {
+  const p = pantalla(6);
+  expect([p.gatitos.length, p.ninos.length, p.chaquetas.length]).toEqual([2, 1, 1]);
+  expect(p.liebresDePantalla).toEqual([{ x: 900, y: 470, hasta: 0 }, { x: 920, y: 230, hasta: 220 }]);
 });
 
-test.each([1, 2, 3, 4, 5])('la Pantalla %i pasa la revisión', (n) => {
+test('la Pantalla 7 es Los Murciélagos, con un Churro', () => {
+  const p = pantalla(7);
+  expect([p.murcielagos.length, p.topos.length, p.ninos.length, p.churros.length]).toEqual([3, 2, 1, 1]);
+});
+
+test('la Pantalla 8 tiene Ramas flojas', () => {
+  const p = pantalla(8);
+  expect(p.platforms.filter((a) => a.floja).map((a) => [a.x, a.y])).toEqual([[360, 350], [210, 230], [510, 230]]);
+  expect([p.teros.length, p.chaquetas.length, p.gatitos.length, p.ninos.length, p.topos.length]).toEqual([2, 1, 2, 1, 1]);
+});
+
+test('la Pantalla 9 tiene el primer Pozo', () => {
+  const p = pantalla(9);
+  expect(p.pozos).toEqual([{ x: 340, width: 280 }]);
+  expect(p.ground).toEqual([{ fromX: 0, toX: 340, y: 470 }, { fromX: 620, toX: 960, y: 470 }]);
+});
+
+test('la Pantalla 10 tiene la losa, y sin ella no se llega arriba', () => {
+  const p = pantalla(10);
+  expect(p.plataformasMoviles).toMatchObject([{ kind: 'losa', x: 240, y: 230, width: 140, dx: 340 }]);
+  expect(() => revisar({ ...p, plataformasMoviles: [] })).toThrow('el apoyo en 300');
+});
+
+test('las Pantallas 11 y 12: el Churro de la 11 y un Pozo en cada punta de la 12', () => {
+  expect(pantalla(11).platforms).toHaveLength(11);
+  expect(pantalla(11).churros).toHaveLength(1);
+  expect(pantalla(12).pozos).toEqual([{ x: 0, width: 180 }, { x: 780, width: 180 }]);
+  expect(pantalla(12).liebresDePantalla).toEqual([{ x: 740, y: 470, hasta: 180 }]);
+});
+
+test('las 12 Pantallas tienen los Enemigos de los bocetos y Churro en la 3, la 7 y la 11', () => {
+  const doce = Array.from({ length: 12 }, (_, i) => pantalla(i + 1));
+  const enemigos = doce.map((p) =>
+    [p.gatitos, p.ninos, p.topos, p.teros, p.chaquetas, p.liebresDePantalla!, p.murcielagos].reduce((n, l) => n + l.length, 0),
+  );
+  expect(enemigos).toEqual([3, 4, 5, 5, 6, 6, 6, 7, 7, 7, 8, 9]);
+  expect(doce.flatMap((p, i) => (p.churros.length ? [i + 1] : []))).toEqual([3, 7, 11]);
+});
+
+test('después de la 12 se repite la 1', () => {
+  expect(pantalla(13)).toEqual(pantalla(1));
+});
+
+test.each([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])('la Pantalla %i pasa la revisión', (n) => {
   expect(() => revisar(pantalla(n))).not.toThrow();
 });
 
@@ -55,6 +100,19 @@ test('la revisión rechaza un Enemigo sin apoyo', () => {
 test('la revisión rechaza un Enemigo a menos de 200 px de Panda', () => {
   const p = pantalla(1);
   expect(() => revisar({ ...p, gatitos: [{ fromX: 200, toX: 280 }] })).toThrow('demasiado cerca');
+});
+
+test.each([
+  ['un Murciélago que no cuelga de nada', { murcielagos: [{ x: 500, y: 100 }] }, 'no cuelga'],
+  ['una Liebre sin apoyo', { liebresDePantalla: [{ x: 500, y: 350, hasta: 0 }] }, 'sin apoyo'],
+  ['una Liebre pegada a Panda', { liebresDePantalla: [{ x: 200, y: 470, hasta: 0 }] }, 'demasiado cerca'],
+  ['un Murciélago pegado a Panda', { murcielagos: [{ x: 150, y: 374 }] }, 'demasiado cerca'],
+])('la revisión rechaza %s', (_, enemigos, error) => {
+  expect(() => revisar({ ...pantalla(1), ...enemigos })).toThrow(error);
+});
+
+test('la revisión rechaza un Topo en un Pozo', () => {
+  expect(() => revisar({ ...pantalla(9), topos: [480] })).toThrow('sin apoyo');
 });
 
 test.each([

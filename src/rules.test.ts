@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { LEVELS, START_X } from './level';
-import { Bandurria, Rules, INICIO, PASO_MS, ESPERA_MS, chaquetaFlight, liebreRun, fogonPhase, fugaPhase, teroAttack, RamaFloja, truchaJump, formatTiempo, topoPhase } from './rules';
+import { Bandurria, Rules, INICIO, PASO_MS, ESPERA_MS, chaquetaFlight, liebreRun, fogonPhase, fugaPhase, teroAttack, RamaFloja, truchaJump, formatTiempo, topoPhase, liebreVuelta, murcielagoPhase } from './rules';
 
 // A level with Panda already out of the Caja it starts in.
 function outside(...args: ConstructorParameters<typeof Rules>) {
@@ -698,4 +698,32 @@ test('con una Pantalla angosta, el vuelo del Tero se recorta para terminar adent
   expect(izquierda(1).y).toBeCloseTo(160);
   const derecha = teroAttack({ x: 700, y: 160 }, { x: 930, y: 460 }, 960)!;
   expect(derecha(1).x).toBe(930);
+});
+
+test('en la Supervivencia la Liebre vuelve a asomar las orejas a los 2 segundos de irse', () => {
+  const casa = { x: 900, y: 470 };
+  // 800 of ears and 2 s running 480 px at 240: gone at 2800, back at 4800.
+  const at = (ms: number) => liebreRun(casa, liebreVuelta(ms, 480));
+  expect(at(2799)).toMatchObject({ orejas: false });
+  expect(at(2799).x).toBeCloseTo(420, 0);
+  expect(900 - at(4799).x).toBeGreaterThanOrEqual(480);
+  expect(at(4800)).toEqual({ x: 900, y: 470, orejas: true });
+});
+
+test('el Murciélago abre los ojos, baja, se va y a los 2 segundos está para volver a colgarse', () => {
+  expect([0, 599, 600, 2580, 2581, 4579, 4580].map(murcielagoPhase)).toEqual(
+    ['aviso', 'aviso', 'picada', 'picada', 'ido', 'ido', 'vuelve'],
+  );
+});
+
+test('las Liebres y los Murciélagos también cuentan para pasar la Pantalla', () => {
+  const en = (pantalla: number) => new Rules(0, 0, undefined, false, 0, { ...INICIO, pantalla }).faltan;
+  expect([en(6), en(7)]).toEqual([6, 6]);
+});
+
+test('en un Pozo de la Supervivencia se pierden un Corazón y las Alas, y los vencidos siguen vencidos', () => {
+  const rules = new Rules(0, 0, undefined, false, 0, { pantalla: 9, hearts: 3, wings: true });
+  rules.defeat();
+  expect(rules.fall()).toBe('respawn');
+  expect([rules.hearts, rules.wings, rules.pompuda, rules.faltan, rules.puntoDeControlX]).toEqual([2, false, true, 6, 80]);
 });

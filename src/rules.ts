@@ -85,8 +85,8 @@ export class Rules {
     this.wings = jugada.wings;
     this.inCaja = false;
     this.puntoDeControlX = p.inicio;
-    const { gatitos, ninos, teros, chaquetas, liebres, topos, murcielagos } = p;
-    this.faltan = [gatitos, ninos, teros, chaquetas, liebres, topos, murcielagos].reduce((sum, list) => sum + list.length, 0);
+    const { gatitos, ninos, teros, chaquetas, liebresDePantalla = [], topos, murcielagos } = p;
+    this.faltan = [gatitos, ninos, teros, chaquetas, liebresDePantalla, topos, murcielagos].reduce((sum, list) => sum + list.length, 0);
     // The first one has no view to wait for.
     this.pasoMs = jugada.pantalla > 1 ? PASO_MS : 0;
     this.esperaMs = ESPERA_MS;
@@ -481,7 +481,26 @@ export function liebreRun(home: { x: number; y: number }, ms: number) {
   return { x: home.x - (LIEBRE_SPEED * running) / 1000, y: home.y - HOP_HEIGHT * 4 * t * (1 - t), orejas: ms < OREJAS_MS };
 }
 
+// In the Supervivencia, this long after they are gone the Liebre and the Murciélago are back.
+const VUELVE_MS = 2000;
+
+// The `ms` of a Liebre of the Supervivencia, which after running `run` comes again.
+export function liebreVuelta(ms: number, run: number) {
+  return ms % (OREJAS_MS + (run / LIEBRE_SPEED) * 1000 + VUELVE_MS);
+}
+
 export const MURCIELAGO_PICADA_MS = 900;
+// It opens its eyes this long before it lets go.
+export const MURCIELAGO_AVISO_MS = 600;
+// By then it is far above the screen.
+const IDO_MS = MURCIELAGO_AVISO_MS + 2.2 * MURCIELAGO_PICADA_MS;
+
+// What a Murciélago does `ms` after it wakes. Only in the Supervivencia does it come back.
+export function murcielagoPhase(ms: number) {
+  if (ms < MURCIELAGO_AVISO_MS) return 'aviso';
+  if (ms <= IDO_MS) return 'picada';
+  return ms < IDO_MS + VUELVE_MS ? 'ido' : 'vuelve';
+}
 // The least it covers sideways while leaving, and how high it has climbed one picada's time after the bottom.
 const HUIDA_DRIFT = 150;
 const HUIDA_RISE = 600;

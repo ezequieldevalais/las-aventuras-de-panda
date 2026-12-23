@@ -122,6 +122,8 @@ type LevelData = {
   secreto?: { x: number; y: number; kind: 'lentes' | 'mate' | 'baculo' | 'burbujero' };
   // Where each Liebre hides, on the path; it runs to the left.
   liebres: number[];
+  // Those of a Pantalla instead: x, y is where it hides, on any support, and hasta the end of it, where its run ends.
+  liebresDePantalla?: { x: number; y: number; hasta: number }[];
   // Where each Topo comes out of the ground, on the path.
   topos: number[];
   // In the Agua: x is where each Trucha jumps, y how high its arc gets.
@@ -415,15 +417,17 @@ function reach(start: Step[], steps: Step[], leads: (s: Step, t: Step) => boolea
 
 // The first of `apoyos` that Panda, with no Alas de vampiro, does not get to from x on the ground, or cannot come back
 // from to it.
-export function sinIdaYVuelta(ground: Level['ground'], apoyos: Level['platforms'], x: number) {
+export function sinIdaYVuelta(ground: Level['ground'], apoyos: Level['platforms'], x: number, losas: PlataformaMovil[] = []) {
   const floor: Step[] = ground.map(({ fromX, toX, y }) => ({ from: fromX, to: toX, y, firm: true }));
   const altos: Step[] = apoyos.map((p) => ({ from: p.x, to: p.x + p.width, y: p.y, firm: true }));
-  const steps = [...floor, ...altos].flatMap((s) => uncovered(s, floor));
+  const moviles: Step[] = losas.map((p) => ({ from: p.x, to: p.x + p.width + (p.dx ?? 0), y: p.y, firm: false, movil: p }));
+  const steps = [...[...floor, ...altos].flatMap((s) => uncovered(s, floor)), ...moviles];
   const start = steps.filter((s) => x >= s.from && x <= s.to && floor.some((f) => f.y === s.y));
   const leads = (s: Step, t: Step) => connects(s, t, floor);
   const reached = reach(start, steps, leads);
   const leaves = reach(start, steps, (s, t) => leads(t, s));
-  return apoyos.find((p, i) => !reached.includes(altos[i]) || !leaves.includes(altos[i]));
+  const todos = [...altos, ...moviles];
+  return [...apoyos, ...losas].find((_, i) => !reached.includes(todos[i]) || !leaves.includes(todos[i]));
 }
 
 // The most between two Puntos de control in a Sector de Ramas: 4 or 5 jumps.
