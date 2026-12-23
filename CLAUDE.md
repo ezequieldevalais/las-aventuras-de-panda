@@ -17,7 +17,9 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 - Every feature is developed in a git worktree. The one exception: changes to the markdown files that describe specs may be committed directly to `main`.
 - A task is done only when it is merged into `main` and has been tested in Chrome. With parallel tickets, the coordinator tests on the integration branch after each batch of merges.
 - Merge branches yourself; spawn a merger subagent only when there are conflicts.
+- Other sessions merge into `main` while you work: merge `main` into your branch before testing in Chrome, and again before merging into `main`.
 - Playtesting in Chrome: `scripts/playtest.js` reads game state and plays the level.
+- One spot of a level: `scripts/go.js` teleports Panda there, skipping the Cajas on the way.
 - Jefe changes: `scripts/fight.js` plays the fight with a bot and films it, also for the phone size.
 - Animation changes, or a moved Secreto: `scripts/film.js` puts a Show in one screenshot, as a film strip.
 - Screen changes: also check them at 844×390 with `?touch`.
