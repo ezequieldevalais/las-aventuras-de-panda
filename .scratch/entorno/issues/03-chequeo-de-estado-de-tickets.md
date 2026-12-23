@@ -1,4 +1,4 @@
-# 03: El pre-commit controla el estado de los tickets y los specs
+# 03: El estado de los tickets es el verdadero y los specs
 
 **Blocked by:** None (can start immediately)
 
@@ -6,9 +6,10 @@
 
 Spec: `../spec.md`
 
-**What to build:** el pre-commit rechaza un ticket que tiene `## Answer` y no está `resolved`, y un spec que no está `resolved` cuando todos sus tickets están `resolved` o `wontfix`. `docs/agents/issue-tracker.md` muestra el formato exacto de la línea de estado y dice que el spec se cierra junto con su último ticket.
+**What to build:** el pre-commit rechaza un ticket que tiene `## Answer` y no está `resolved`, y un spec que no está `resolved` cuando todos sus tickets están `resolved` o `wontfix`. Rechaza también un ticket `resolved` con "Probado en Chrome" sin marcar: en Supervivencia los agentes los cerraban antes de que el coordinador probara. `CLAUDE.md` dice que, con tickets en paralelo, quien implementa deja el ticket en `claimed` y el coordinador lo pasa a `resolved` después de probar en Chrome. `docs/agents/issue-tracker.md` muestra el formato exacto de la línea de estado y dice que el spec se cierra junto con su último ticket.
 
 Un spec sin tickets no se controla. Las casillas sin marcar tampoco: hay tickets `resolved` que las tienen.
 
 - [ ] Acepta `Status:` y `**Status:**` y los tickets y specs actuales pasan
-- [ ] Probado con un ticket mal cerrado y con un spec abierto de más
+- [ ] Probado con un ticket mal cerrado, de cada uno de los dos tipos
+- [ ] `CLAUDE.md` dice quién pasa el ticket a `resolved` y con un spec abierto de más
