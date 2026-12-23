@@ -7,7 +7,7 @@ import { hurt } from '../damage';
 import { animationKey } from '../entities/panda';
 import { alturaEn, WIDTH } from '../level';
 import { aSalvo, caeMochila, cierreEn, cosasEn, dialogo, EXPLOTA_MS, MOCHILA_ALTO, mochilaEn, tocarSenor, trozosEn } from '../mochilero';
-import type { Pelea } from '../pelea';
+import type { Paso, Pelea } from '../pelea';
 import type { LevelScene } from '../scenes/LevelScene';
 import { bufido, clac, fogonazo, pum } from '../sounds';
 import { alcanza, golpeado, pisando, rebotar } from './jefeComun';
@@ -88,7 +88,7 @@ export default function mochilero(level: LevelScene, pelea: Pelea) {
       if (cosa.visible) danar();
     });
 
-  let antes = '';
+  let antes: Paso | undefined;
   // The cierre: where he and the mochila were, the explosion and its bits.
   let final: ReturnType<typeof empezarCierre> | undefined;
   const empezarCierre = () => {

@@ -1,6 +1,6 @@
 // The Mochilero's own part of the fight. No Phaser.
 import { WIDTH } from './level';
-import type { Fase, Jefe, Pelea } from './pelea';
+import type { Fase, Jefe, Paso, Pelea } from './pelea';
 
 const PASO = 90;
 export const VUELTA_MS = 1000;
@@ -43,7 +43,7 @@ export function tocarSenor(pelea: Pelea, pisando: boolean, pandaX: number) {
 
 // Whether nothing of his hurts Panda, frame by frame: from a rebote, or from being inside him in the cambio, until
 // she is on the ground and out of him.
-export const aSalvo = (antes: boolean, paso: string, dentro: boolean, enElSuelo: boolean) =>
+export const aSalvo = (antes: boolean, paso: Paso, dentro: boolean, enElSuelo: boolean) =>
   (paso === 'cambio' && dentro) || (antes && (dentro || !enElSuelo));
 
 // Whether what Panda says is on screen: once the camera has settled, and gone just before he attacks.
@@ -82,7 +82,7 @@ const arco = (x0: number, y0: number, x1: number, y1: number, t: number, alto: n
 });
 
 // Where the middle of the mochila is, `t` (0 to 1) through `paso`, once it has left his back.
-export function mochilaEn(paso: string, t: number, pelea: Pelea, suelo: number) {
+export function mochilaEn(paso: Paso, t: number, pelea: Pelea, suelo: number) {
   const espalda = { x: pelea.x, y: suelo - HOMBRO };
   const abajo = { x: caeMochila(pelea), y: suelo - MOCHILA_ALTO };
   if (paso === 'revoleo') return arco(espalda.x, espalda.y, abajo.x, abajo.y, t, 160);

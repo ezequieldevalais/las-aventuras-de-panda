@@ -4,14 +4,14 @@ import { AGACHADO, CORRE, JADEA, LADRA, MAREADO, ONDA, PALETTE, TOMA } from '../
 import { animate } from '../art/texture';
 import { hurt } from '../damage';
 import { alturaEn } from '../level';
-import { sentido, type Pelea } from '../pelea';
+import { sentido, type Paso, type Pelea } from '../pelea';
 import { Onda, perroEn } from '../perro';
 import type { LevelScene } from '../scenes/LevelScene';
 import { grunido, ladrido, pum } from '../sounds';
 import { alcanza, flechaRoja, golpeado, pisando, rebotar } from './jefeComun';
 
 // The animation of each paso; running in the rest.
-const POSES: Record<string, string> = {
+const POSES: Partial<Record<Paso, string>> = {
   aviso: 'agachado', mareado: 'mareado', toma: 'toma', ladrido: 'ladra', jadea: 'jadea', repone: 'toma',
 };
 // How fast he gets to where he has to be when an attack was cut short.
@@ -35,7 +35,7 @@ export default function perro(level: LevelScene, pelea: Pelea) {
   // Which way the embestida or the onda is coming.
   const flecha = flechaRoja(level, suelo - 100);
   let ondas: { regla: Onda; image: Phaser.GameObjects.Sprite }[] = [];
-  let antes = '';
+  let antes: Paso | undefined;
 
   level.physics.add.overlap(panda, sprite, () => {
     const resultado = pelea.contacto(pisando(level, sprite));

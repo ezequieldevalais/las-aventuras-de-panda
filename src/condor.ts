@@ -1,6 +1,6 @@
 // The Cóndor's own part of the fight. No Phaser.
 import { WIDTH } from './level';
-import { sentido, type Fase, type Jefe } from './pelea';
+import { sentido, type Fase, type Jefe, type Paso } from './pelea';
 
 // Fase 1: it warns where, dives, stays stuck in the ground and climbs back.
 export const PICADA: Fase = {
@@ -66,7 +66,7 @@ function irse(de: Point, arenaX: number, t: number) {
 // Where the middle of the Cóndor is, `t` (0 to 1) through `paso`. `cielo`: where it was when the presentación or the
 // cierre started.
 export function condorEn(
-  paso: string,
+  paso: Paso,
   t: number,
   { desde, blanco, arenaX, turno }: { desde: number; blanco: number; arenaX: number; turno: number },
   suelo: number,

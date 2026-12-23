@@ -4,14 +4,14 @@ import { AL_CIELO, ARRIBA, CAMINA, CARGA, JERINGA, PALETTE, TRABADO, VACUNA, VEN
 import { animate } from '../art/texture';
 import { hurt } from '../damage';
 import { alturaEn, HEIGHT, WIDTH } from '../level';
-import { sentido, type Pelea } from '../pelea';
+import { sentido, type Paso, type Pelea } from '../pelea';
 import type { LevelScene } from '../scenes/LevelScene';
 import { boing, pum, trueno } from '../sounds';
 import { alCielo, aparecio, caidaEn, lluvia, relampago, truenos, Vacuna, veterinarioEn } from '../veterinario';
 import { alcanza, flechaRoja, golpeado, pisando, rebotar, toca } from './jefeComun';
 
 // The animation of each paso; walking in the rest.
-const POSES: Record<string, string> = {
+const POSES: Partial<Record<Paso, string>> = {
   presentacion: 'quieto', aviso: 'arriba', embestida: 'carga', trabado: 'trabado', apunta: 'jeringa', tirada: 'camina', guarda: 'camina',
 };
 // How fast he gets to where he has to be when an attack was cut short.

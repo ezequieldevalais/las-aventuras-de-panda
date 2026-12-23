@@ -1,6 +1,6 @@
 // The Veterinario's own part of the fight. No Phaser.
 import { WIDTH } from './level';
-import { sentido, type Fase, type Jefe } from './pelea';
+import { sentido, type Fase, type Jefe, type Paso } from './pelea';
 
 // Fase 1: he raises the net, charges across the Arena and, if Panda jumped it, the net gets stuck.
 export const EMBESTIDA: Fase = {
@@ -46,7 +46,7 @@ export const aparecio = (t: number) => t * VETERINARIO.presentacionMs >= DESTELL
 const EXTREMO = 70;
 
 // Where the middle of the Veterinario is, `t` (0 to 1) through `paso`.
-export function veterinarioEn(paso: string, t: number, turno: number, arenaX: number) {
+export function veterinarioEn(paso: Paso, t: number, turno: number, arenaX: number) {
   const extremo = (s: number) => arenaX + (s < 0 ? EXTREMO : WIDTH - EXTREMO);
   if (paso === 'aviso') return extremo(-sentido(turno));
   if (paso === 'embestida') return extremo(-sentido(turno)) + (extremo(sentido(turno)) - extremo(-sentido(turno))) * t;
