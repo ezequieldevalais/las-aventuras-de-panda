@@ -20,3 +20,5 @@
 Jugado en Chrome con un bot que usa teclas reales y repone los Corazones: llega y limpia, pero no mide la dificultad que siente una persona.
 
 Los botones táctiles tapan a Panda al empezar en 844×390 (historia 40). No se tocaron: la decisión es del usuario. Opciones: achicar o correr los botones a los márgenes; achicar el juego y dejarles una franja; mover el inicio de Panda hacia el centro; dejarlo así.
+
+Después se sumaron las Bandurrias y los Chimangos (pedido del usuario). No se probaron en Chrome: solo pruebas unitarias.
