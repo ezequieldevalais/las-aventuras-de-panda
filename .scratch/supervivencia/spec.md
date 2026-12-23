@@ -37,7 +37,7 @@ Un modo nuevo, la Supervivencia, parecido al Snow Bros. Panda está en una Panta
 
 ### Enemigos
 
-16. Como jugador, quiero encontrarme de a poco con los nueve Enemigos que ya conozco, y con las Bandurrias y los Chimangos, que son difíciles, tarde y pocas veces.
+16. Como jugador, quiero encontrarme de a poco con los nueve Enemigos que ya conozco, con las Bandurrias y los Chimangos, que son difíciles, tarde y pocas veces.
 17. Como jugador, quiero que la Liebre vuelva a entrar si se me escapa, para poder vencerla siempre.
 18. Como jugador, quiero que el Murciélago vuelva a colgarse después de su picada, por lo mismo.
 19. Como jugador, quiero que el Tero nunca termine su vuelo afuera de la Pantalla.
@@ -110,7 +110,7 @@ Una Vuelta son 12 Pantallas.
 - **Tero:** el final de su vuelo se recorta para que quede dentro de la Pantalla.
 - **Bandurria:** camina su tramo de suelo como en los niveles, sin salir de la Pantalla ni meterse en un Pozo.
 - **Chimango:** entra por un costado y cruza la Pantalla; 2 segundos después de salir vuelve a entrar. No entra a menos de 200 px de Panda.
-- **Pájaros:** ninguno en las Pantallas 1 a 8 de la primera Vuelta, uno en cada una de la 9 a la 12 y nunca más de dos por Pantalla. Ocupan el lugar de otro Enemigo: las cantidades de la curva no cambian. La velocidad de la Vuelta acelera sus movimientos, no el aviso de la Bandurria.
+- **Pájaros:** ninguno en las Pantallas 1 a 8 de la primera Vuelta, uno en cada una de la 9 a la 12 y nunca más de dos por Pantalla. Ocupan el lugar de otro Enemigo: las cantidades de la curva no cambian. La velocidad de la Vuelta acelera sus movimientos, no el aviso de la Bandurria; su persecución tiene un tope de 240, para que Panda (260) siempre pueda escapar.
 - Los demás se portan igual que en los niveles. En los niveles, todos siguen exactamente como hoy.
 
 ### Reglas

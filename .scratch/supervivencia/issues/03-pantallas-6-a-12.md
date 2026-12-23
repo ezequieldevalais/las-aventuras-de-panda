@@ -15,4 +15,4 @@
 - [x] La losa lleva a Panda y permite llegar arriba en la Pantalla 10
 - [x] En los niveles, la Liebre y el Murciélago siguen exactamente como hoy
 - [x] Probado en las reglas y en el módulo de Pantallas
-- [ ] Probado en Chrome, también a 844×390 con `?touch`
+- [x] Probado en Chrome, también a 844×390 con `?touch`

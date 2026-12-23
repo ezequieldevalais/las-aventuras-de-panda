@@ -11,6 +11,8 @@ import { graznido, pum } from '../sounds';
 const SPEED = 30;
 // Slower than Panda, so she can get away.
 const CHASE_SPEED = 200;
+// The Vueltas speed her up too, never past Panda (260).
+const MAX_CHASE_SPEED = 240;
 // What a Bandurria does, over and over.
 const ROUTINE = [
   { anim: 'bandurria-walk', ms: 1200, speed: SPEED },
@@ -108,7 +110,7 @@ export default function bandurrias(level: LevelScene) {
           if ((dir < 0 && bird.x <= path.fromX + 34) || (dir > 0 && bird.x >= path.toX - 34)) speed = 0;
         }
         warning.setX(bird.x).setVisible(mood.mood === 'alert');
-        bird.setVelocityX(dir * speed * velocidad).setFlipX(dir < 0).play(anim, true);
+        bird.setVelocityX(dir * Math.min(speed * velocidad, MAX_CHASE_SPEED)).setFlipX(dir < 0).play(anim, true);
       });
     });
   }

@@ -14,4 +14,4 @@
 - [x] Las Alas se conservan entre Pantallas; el Churro sin comer se pierde
 - [x] En los niveles, el Churro y el Tero siguen exactamente como hoy
 - [x] Probado en las reglas
-- [ ] Probado en Chrome, también a 844×390 con `?touch`
+- [x] Probado en Chrome, también a 844×390 con `?touch`

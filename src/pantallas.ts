@@ -238,7 +238,7 @@ export function pantalla(numero: number): Pantalla {
 // Left for right: everything, and which way it all goes.
 function espejar(p: Pantalla): Pantalla {
   const punto = <T extends { x: number }>(e: T) => ({ ...e, x: WIDTH - e.x });
-  const tramo = <T extends { x: number; width: number }>(e: T) => ({ ...e, x: WIDTH - e.x - e.width });
+  const reflejar = <T extends { x: number; width: number }>(e: T) => ({ ...e, x: WIDTH - e.x - e.width });
   const camino = <T extends { fromX: number; toX: number; x?: number }>(e: T) => ({
     ...e,
     fromX: WIDTH - e.toX,
@@ -250,10 +250,10 @@ function espejar(p: Pantalla): Pantalla {
     espejada: true,
     inicio: WIDTH - p.inicio,
     ground: p.ground.map(camino).reverse(),
-    pozos: p.pozos.map(tramo).reverse(),
-    platforms: p.platforms.map(tramo),
+    pozos: p.pozos.map(reflejar).reverse(),
+    platforms: p.platforms.map(reflejar),
     // It covers the mirrored stretch, starting from the other end of it.
-    plataformasMoviles: p.plataformasMoviles.map((m) => ({ ...tramo({ ...m, x: m.x + m.dx! }), desfase: 0.5 })),
+    plataformasMoviles: p.plataformasMoviles.map((m) => ({ ...reflejar({ ...m, x: m.x + m.dx! }), desfase: 0.5 })),
     gatitos: p.gatitos.map(camino),
     ninos: p.ninos.map(camino),
     topos: p.topos.map((x) => WIDTH - x),

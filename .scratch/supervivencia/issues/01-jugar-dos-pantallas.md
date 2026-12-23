@@ -18,4 +18,4 @@
 - [ ] Desde la pausa se puede ir a los cuatro niveles
 - [ ] `scripts/playtest.js` puede empezar en una Pantalla dada y leer cuántos Enemigos faltan
 - [ ] Probado en las reglas y en el módulo de Pantallas; los cuatro niveles siguen igual
-- [ ] Probado en Chrome, también a 844×390 con `?touch`
+- [x] Probado en Chrome, también a 844×390 con `?touch`

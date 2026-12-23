@@ -12,4 +12,4 @@
 - [ ] Ramas en los tres bosques y Salientes en la Cueva; la losa colgante se ve bien en todos
 - [ ] Los árboles no tapan ni confunden, sobre todo en "Las piedritas"
 - [ ] Panda, los Enemigos y los datos de arriba se distinguen en los cuatro paisajes
-- [ ] Probado en Chrome, también a 844×390 con `?touch`
+- [x] Probado en Chrome, también a 844×390 con `?touch`
