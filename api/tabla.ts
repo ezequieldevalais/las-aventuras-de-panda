@@ -5,11 +5,13 @@ import { califica, nombreValido, registrar, tiempoRazonable, type Fila } from '.
 
 declare const process: { env: Record<string, string | undefined> };
 
-// In the path: every deploy starts with empty tables.
-const DEPLOY = process.env.VERCEL_DEPLOYMENT_ID ?? 'desarrollo';
+// production, preview or, outside Vercel, desarrollo: each keeps its own tables across deploys.
+const ENTORNO = process.env.VERCEL_ENV ?? 'desarrollo';
+// Bump a level's number (index 0 is Nivel 1) when a change to it makes its old Tiempos incomparable: its table starts empty.
+const VERSIONES: Record<number, number> = {};
 const INTENTOS = 5;
 
-const ruta = (nivel: number) => `tablas/${DEPLOY}/nivel-${nivel + 1}.json`;
+const ruta = (nivel: number) => `tablas/${ENTORNO}/nivel-${nivel + 1}-v${VERSIONES[nivel] ?? 1}.json`;
 const esNivel = (nivel: unknown): nivel is number => Number.isInteger(nivel) && LEVELS[nivel as number] !== undefined;
 const rechazo = (status: number, error: string) => Response.json({ error }, { status });
 

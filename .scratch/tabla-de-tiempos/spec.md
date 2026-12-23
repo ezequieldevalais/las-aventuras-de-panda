@@ -8,7 +8,7 @@ Al terminar un nivel solo veo cuántos Atunes junté. No sé cuánto tardé ni p
 
 ## Solution
 
-Cada Partida tiene un Tiempo, a la vista mientras juego. Si llego a la Camita con más del 95% de los Atunes del nivel, puedo poner mi nombre y entrar en la Tabla de tiempos de ese nivel: los 10 mejores Tiempos, compartidos entre todos los jugadores. Cada deploy la empieza vacía.
+Cada Partida tiene un Tiempo, a la vista mientras juego. Si llego a la Camita con más del 95% de los Atunes del nivel, puedo poner mi nombre y entrar en la Tabla de tiempos de ese nivel: los 10 mejores Tiempos, compartidos entre todos los jugadores. Se conserva entre deploys y se vacía solo cuando cambia el nivel.
 
 ## User Stories
 
@@ -58,7 +58,7 @@ Cada Partida tiene un Tiempo, a la vista mientras juego. Si llego a la Camita co
 - **Nombre válido:** de 1 a 10 caracteres después de recortar espacios, todos dentro de los que dibuja la letra pixelada (sin las flechas).
 - **Tiempo razonable:** entre 10 segundos y 1 hora.
 - **Servidor:** una sola función de Vercel. Leer devuelve la tabla de un nivel; escribir recibe nivel, nombre, Tiempo y Atunes, valida con la lógica pura y devuelve la tabla actualizada. Rechaza lo inválido sin guardar.
-- **Guardado:** un archivo JSON privado en Vercel Blob por nivel, con el identificador del deploy en su ruta; así cada deploy empieza vacío sin borrar nada. Fuera de Vercel, el identificador es uno fijo de desarrollo. Se lee sin caché y se escribe de forma condicional a la versión leída, con reintento, para que no se pisen dos escrituras.
+- **Guardado:** un archivo JSON privado en Vercel Blob por nivel, con el entorno (producción, preview o desarrollo) y la versión de la tabla de ese nivel en su ruta. Los deploys la conservan; se sube la versión a mano cuando un cambio en el nivel hace que los Tiempos viejos no se puedan comparar. Se lee sin caché y se escribe de forma condicional a la versión leída, con reintento, para que no se pisen dos escrituras.
 - **Dependencia nueva:** solo el SDK de Vercel Blob.
 - **Ingreso del nombre:** un campo de texto real del navegador sobre el juego, para que funcione el teclado del celular. Mientras está abierto, el juego no escucha sus teclas.
 - **Nombre recordado:** en el almacenamiento local del navegador; es lo único que se guarda ahí.
@@ -79,12 +79,12 @@ Dos puntos de prueba. Una buena prueba mira lo que le pasa al jugador, no los es
 - Filtro de malas palabras.
 - Cuentas, identidad del jugador o una fila por persona.
 - Tiempo total de los tres niveles.
-- Conservar las tablas entre deploys o borrar las viejas.
+- Borrar las tablas de versiones viejas o sacar filas sueltas.
 - Ordenar o desempatar por Atunes.
 
 ## Further Notes
 
 - El glosario ya tiene Tiempo y Tabla de tiempos.
 - Antes del primer deploy hay que crear el almacén de Blob en el proyecto de Vercel y conectarlo. No se revisaron los límites del plan gratuito.
-- Volver a un deploy anterior muestra la tabla que tenía ese deploy.
+- Volver a un deploy anterior muestra la tabla de las versiones de ese deploy.
 - Cuando se implementen los Jefes finales, la pelea cuenta dentro del Tiempo. Las dos specs no se bloquean.

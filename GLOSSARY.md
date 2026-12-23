@@ -66,7 +66,7 @@ Lo que tarda Panda en una Partida desde el comienzo del nivel hasta la Camita, s
 _Avoid_: puntaje, récord
 
 **Tabla de tiempos**:
-Los 10 mejores Tiempos de un nivel, con el nombre de quien los hizo, compartidos entre todos los jugadores; solo entra quien junta más del 95% de los Atunes del nivel, y cada deploy la empieza vacía.
+Los 10 mejores Tiempos de un nivel, con el nombre de quien los hizo, compartidos entre todos los jugadores; solo entra quien junta más del 95% de los Atunes del nivel, y empieza vacía solo cuando cambia el nivel.
 _Avoid_: leaderboard, ranking
 
 ### Ataques
