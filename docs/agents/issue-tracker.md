@@ -7,7 +7,9 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 - One feature per directory: `.scratch/<feature-slug>/`
 - The spec is `.scratch/<feature-slug>/spec.md`
 - Implementation issues are one file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined tickets file
-- Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
+- Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings). The exact line, at the start of a line: `**Status:** resolved` (`Status: resolved` also works)
+- A spec is closed (`Status: resolved`) in the same commit as its last ticket
+- The pre-commit (`.githooks/check-tickets`) rejects a ticket with `## Answer` that is not `resolved`, a spec that is not `resolved` when all its tickets are `resolved` or `wontfix`, and a `resolved` ticket with "Probado en Chrome" unchecked
 - When a spec supersedes another feature's ticket, update that ticket's `Blocked by` and `Status` in the same commit, naming the spec
 - Comments and conversation history append to the bottom of the file under a `## Comments` heading
 

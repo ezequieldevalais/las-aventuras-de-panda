@@ -11,7 +11,7 @@ Spec: `../spec.md`
 - [x] En un worktree recién creado, la tabla carga y guarda sin pasos a mano
 - [x] Lo que se guarda al probar no aparece en la tabla de `desarrollo` ni en la de producción
 
-## Answer
+## Comments
 
 `vite.config.ts`: `npm run dev` lee `.env.local` del checkout principal (vía `git rev-parse --git-common-dir`) y guarda en `tablas/prueba-<carpeta del checkout>/`, también en el principal; ya nada del dev server escribe en `desarrollo`. Cada checkout de prueba empieza con las tablas vacías.
 

@@ -11,6 +11,6 @@ Spec: `../spec.md`
 - [x] En `src/features/` solo hay features; el glob de `LevelScene` no tiene exclusiones
 - [ ] `npm test` y `npm run build` pasan, y las peleas abren en Chrome
 
-## Answer
+## Comments
 
 `jefeComun`, `jefeCondor`, `jefeMochilero`, `jefePerro` y `jefeVeterinario` pasaron a `src/jefes/`; `jefe.ts` se queda en `src/features/` porque es la feature que arranca las peleas. El glob de `LevelScene` ya no excluye nada. Sin test nuevo: es solo una mudanza. `npm test` (598) y `npm run build` pasan; falta abrir las peleas en Chrome.
