@@ -33,6 +33,19 @@ test('un Murciélago cuelga del techo o de abajo de un Saliente de una trepada',
   expect(control({ techo, murcielagos: [{ x: 5000, y: 260 }] })).toThrow('hangs from nothing');
 });
 
+test('un Murciélago tiene que poder despertarse: de una trepada, desde uno de sus apoyos', () => {
+  // The path above, at 50, sees up to -280; the last apoyo, at 155, up to -175.
+  const platforms = [[2650, 365, 180], [2370, 260, 200], [2680, 155, 200]].map(([x, y, width]) => ({ kind: 'saliente' as const, x, y, width, colgante: true }));
+  const con = (y: number, x = 2780) => control({ suelo: [[0, 470], [3000, 50]], techo: [[0, 100], [2200, y], [3000, -400]], platforms, murcielagos: [{ x, y }] });
+  expect(con(-190)).not.toThrow();
+  expect(con(-192)).toThrow('the Murciélago at 2780 never wakes');
+  // Near no apoyo that sees it.
+  expect(con(-190, 2250)).toThrow('the Murciélago at 2250 never wakes');
+  // Out of a trepada, from the path: the floor sees up to 0.
+  expect(control({ techo: [[0, -10]], murcielagos: [{ x: 5000, y: -10 }] })).not.toThrow();
+  expect(control({ techo: [[0, -20]], murcielagos: [{ x: 5000, y: -20 }] })).toThrow('the Murciélago at 5000 never wakes');
+});
+
 test('solo la Cueva tiene Murciélagos, desde el Sector 1', () => {
   const [dia, tarde, noche, cueva] = LEVELS;
   for (const level of [dia, tarde, noche]) expect(level.murcielagos).toEqual([]);

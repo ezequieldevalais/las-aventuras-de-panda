@@ -19,6 +19,8 @@ export const LIEBRE_SIGHT = 450;
 export const LIEBRE_RUN = 900;
 // A Murciélago on screen wakes when Panda is below it and this close to either side.
 export const MURCIELAGO_SIGHT = 380;
+// From the rock down to its middle.
+export const MURCIELAGO_CUELGA = 16;
 
 // How tall the solid of an apoyo is.
 export const APOYO_HEIGHT = 24;
@@ -342,6 +344,8 @@ export function fondoEn(data: Pick<LevelData, 'suelo' | 'pozos'>, x: number) {
   return Math.min(HEIGHT + 40, borde + 400);
 }
 
+// How much shows above the height the camera looks at.
+export const VISTA_ARRIBA = 330;
 // The height the camera looks at: the last support Panda stood on, so that it does not bounce with each jump, unless her
 // feet are below it or more than a jump above.
 export const miraEn = (apoyo: number, feet: number) => Math.max(feet, Math.min(apoyo, feet + jumpHeight));
@@ -588,6 +592,14 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = data.t
   for (const { x, y } of data.murcielagos) {
     const saliente = platforms.some((p) => p.colgante && x >= p.x && x <= p.x + p.width && y === p.y + APOYO_HEIGHT);
     check(saliente || y === techoEn(data, x), `the Murciélago at ${x} hangs from nothing`);
+    // It wakes when Panda, standing, has it near, above her and on screen.
+    const middle = y + MURCIELAGO_CUELGA;
+    const below = (s: Step) => s.from <= x + MURCIELAGO_SIGHT && s.to >= x - MURCIELAGO_SIGHT && s.y - 32 > middle + 20;
+    // In a trepada, from one of its apoyos: from the path above, she is already out.
+    const tramo = (at: number) => suelo.filter(([from]) => from <= at).length;
+    const trepada = [...platforms.filter((p) => p.colgante).map(asStep), ...losas].filter((s) => below(s) && tramo(s.from) === tramo(x));
+    const wakes = (trepada.length ? trepada : reached.filter(below)).some((s) => middle >= Math.min(0, s.y - VISTA_ARRIBA));
+    check(wakes, `the Murciélago at ${x} never wakes`);
   }
   // The spec asks for 2 to 3 minutes: the walk alone covers the minimum, with the zigzag of the trepadas.
   check(recorrido() / SPEED >= 120, 'the walk takes under 2 minutes');
@@ -1127,8 +1139,8 @@ const NOCHE: LevelData = {
   // The first crosses the climb to the Derrumbe.
   chimangos: [{ x: 5346, y: 170 }, { x: 31000, y: 340 }],
   liebres: [],
-  // Each between two supports, to meet Panda in mid jump.
   topos: [],
+  // Each between two supports, to meet Panda in mid jump.
   truchas: [
     { x: 22177, y: 230 }, { x: 22359, y: 330 }, { x: 23185, y: 230 }, { x: 23619, y: 230 }, { x: 25159, y: 230 }, { x: 25620, y: 160 },
     { x: 26703, y: 400 }, { x: 26958, y: 400 }, { x: 27503, y: 390 }, { x: 27758, y: 400 }, { x: 28013, y: 400 },
@@ -1163,15 +1175,17 @@ const CUEVA: LevelData = {
   ],
   techo: [
     [0, 150], [1700, 300], [2100, 120], [2640, 230], [2900, 60], [4150, 120], [4230, 30], [5300, -60], [6400, -200], [7300, 120],
-    [9300, 300], [9700, 150], [11000, -300],
+    [9300, 300], [9700, 150],
+    // Each trepada has it low enough for its last apoyo to see the Murciélago that hangs there.
+    [11000, -160],
     // Up over la chimenea and la cornisa, then over el pozo negro and la cima.
-    [11860, -280], [12760, -1530], [14350, -1380], [14650, -1530], [15000, -1960],
+    [11860, -280], [12760, -1430], [13760, -1530], [14350, -1380], [14650, -1530], [15000, -1860], [15800, -1960],
     // La bajada. Its end is past the edge she walks off, or it would stop her there.
     [16700, -1840], [17120, -1390], [17280, -1640], [17600, -1250],
     // Low for the Pinchos and the caño of tres caños, high over the void.
     [18980, -1110], [19220, -1250], [19480, -1110], [19960, -1300], [20800, -1280], [22600, -1200],
     // The wall of la caldera, with the way in under it: with the Alas nobody gets round the trepada.
-    [23420, -282], [23500, -1660],
+    [23420, -282], [23500, -1550], [24300, -1660],
     [25000, -1500], [25300, -1660], [27100, -1300], [27400, -940], [27700, -580], [28000, -220],
   ],
   pinchos: [
@@ -1339,8 +1353,8 @@ const CUEVA: LevelData = {
   murcielagos: [
     { x: 7650, y: 120 }, { x: 8180, y: 120 },
     // La garganta, la chimenea and el pozo negro.
-    { x: 11620, y: -300 }, { x: 13450, y: -411 }, { x: 13100, y: -896 }, { x: 12960, y: -1530 }, { x: 15460, y: -1960 },
-    { x: 17320, y: -1640 }, { x: 21540, y: -1280 }, { x: 23700, y: -1660 }, { x: 24700, y: -1660 }, { x: 26275, y: -1660 },
+    { x: 11620, y: -160 }, { x: 13450, y: -411 }, { x: 13100, y: -896 }, { x: 13400, y: -1430 }, { x: 15460, y: -1860 },
+    { x: 17320, y: -1640 }, { x: 21540, y: -1280 }, { x: 23700, y: -1550 }, { x: 24700, y: -1660 }, { x: 26275, y: -1660 },
   ],
 };
 

@@ -14,9 +14,9 @@
 // - After a hot reload, import('/src/level.ts') gives a second copy of the module, not the one the game plays:
 //   read the level from the scene (`scene.layout`, `scene.rules`).
 const TIMES = [200, 500, 900, 1300, 1700, 2300, 2900, 3300, 3700, 4300, 4900, 5300, 5700, 6300, 6900, 7300, 7700, 8300, 9000, 10100];
-// The turn of a Fuga de gas: off, the warning and the fire.
 // The picada of a Murciélago: the warning, the way down and the way out.
 const TIMES_MURCIELAGO = [0, 200, 400, 550, 700, 850, 1000, 1150, 1300, 1450, 1550, 1700, 1850, 2100, 2400];
+// The turn of a Fuga de gas: off, the warning and the fire.
 const TIMES_FUGA = [100, 400, 1000, 1900, 2050, 2200, 2400, 2700, 2950, 3020, 3080, 3150, 3300, 3700, 4400, 4520, 4600, 4700, 4900, 5200];
 
 window.film = async (levelIndex, { fuga, murcielago, times = fuga !== undefined ? TIMES_FUGA : murcielago !== undefined ? TIMES_MURCIELAGO : TIMES, cols = 5, zoom } = {}) => {
