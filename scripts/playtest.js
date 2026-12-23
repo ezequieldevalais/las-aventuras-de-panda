@@ -265,8 +265,10 @@
     // Before a Fuga de gas: wait until there is time to get past the fire.
     const gas = panda.body.blocked.down && enElCamino.some((f) => panda.x > f.x - 150 && panda.x < f.x - 30 && left(f, now) < (f.x + f.width + 40 - panda.x) / L.SPEED + 0.1);
     if (gas) markAt = now;
-    key(wait || gas ? 'keyup' : 'keydown', 39);
-    const hazard = !gas && (panda.body.blocked.right || wall || chimango || (bird && !low) || (fire && !wait && panda.x > fire - 125) || edges.some((x) => panda.x > x - 45 && panda.x < x + 10) || drops.some((x) => panda.x > x - 20 && panda.x < x + 10) || layout.thorns.some((x) => panda.x > x - 110 && panda.x < x - 75));
+    // Before a Topo about to come out: stop short, so that it comes out ahead and the swipe above meets it.
+    const topo = panda.body.blocked.down && level.children.list.some((o) => o.texture?.key.startsWith('topo-tiembla') && o.x - panda.x > 45 && o.x - panda.x < 75);
+    key(wait || gas || topo ? 'keyup' : 'keydown', 39);
+    const hazard = !gas && !topo && (panda.body.blocked.right || wall || chimango || (bird && !low) || (fire && !wait && panda.x > fire - 125) || edges.some((x) => panda.x > x - 45 && panda.x < x + 10) || drops.some((x) => panda.x > x - 20 && panda.x < x + 10) || layout.thorns.some((x) => panda.x > x - 110 && panda.x < x - 75));
     if (hazard && panda.body.blocked.down && now - lastJump > 300) { tap(32); lastJump = now; }
   };
   // Inside Phaser's loop a throw would repeat every frame without a word in the log.

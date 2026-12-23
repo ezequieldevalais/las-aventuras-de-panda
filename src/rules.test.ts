@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { LEVELS, START_X } from './level';
-import { Bandurria, Rules, chaquetaFlight, liebreRun, fogonPhase, fugaPhase, teroAttack, RamaFloja, truchaJump, formatTiempo } from './rules';
+import { Bandurria, Rules, chaquetaFlight, liebreRun, fogonPhase, fugaPhase, teroAttack, RamaFloja, truchaJump, formatTiempo, topoPhase } from './rules';
 
 // A level with Panda already out of the Caja it starts in.
 function outside(...args: ConstructorParameters<typeof Rules>) {
@@ -303,6 +303,11 @@ test('tres Fugas de gas corridas un tercio de vuelta nunca largan fuego a la vez
     expect(fuegos.length).toBeLessThanOrEqual(1);
   }
   expect([0, 1 / 3, 2 / 3].map((desfase) => fugaPhase(0, desfase))).toEqual(['apagada', 'apagada', 'fuego']);
+});
+
+test('el Topo está 1,5 s bajo tierra, el montículo avisa 0,6 s, asoma 1,5 s y vuelve a empezar', () => {
+  const phases = [0, 1499, 1500, 2099, 2100, 3599, 3600, 5700].map(topoPhase);
+  expect(phases).toEqual(['bajo', 'bajo', 'aviso', 'aviso', 'afuera', 'afuera', 'bajo', 'afuera']);
 });
 
 // Loses every Corazón and builds what the level restarts as.
