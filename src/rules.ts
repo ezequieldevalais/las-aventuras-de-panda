@@ -3,6 +3,7 @@ import { PICADA, VUELO } from './condor';
 import { GROUND_Y, LEVELS, START_X } from './level';
 import { CAMINATA, REVOLEO } from './mochilero';
 import { Pelea } from './pelea';
+import { CARRERA, LADRIDOS } from './perro';
 import { EMBESTIDA, VACUNAS } from './veterinario';
 
 export const MAX_HEARTS = 3;
@@ -21,7 +22,7 @@ export const SHOW_MS = 10000;
 const TRAS_SHOW_MS = 1500;
 
 // The Fases of each Jefe.
-const JEFES = { condor: [PICADA, VUELO], mochilero: [CAMINATA, REVOLEO], veterinario: [EMBESTIDA, VACUNAS] };
+const JEFES = { condor: [PICADA, VUELO], mochilero: [CAMINATA, REVOLEO], veterinario: [EMBESTIDA, VACUNAS], perro: [CARRERA, LADRIDOS] };
 // This far into the Arena, the fight starts: all of Panda is inside.
 const ENTRAR = 60;
 

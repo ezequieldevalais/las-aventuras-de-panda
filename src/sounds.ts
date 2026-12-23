@@ -220,3 +220,22 @@ export function chapuzon(scene: Phaser.Scene) {
   muffle.connect(envelope(ctx, seconds, 0.4));
   noise(ctx, seconds).connect(muffle);
 }
+
+// The Perro about to charge: a low growl that trembles.
+export function grunido(scene: Phaser.Scene) {
+  const ctx = audio(scene);
+  tone(ctx, 'sawtooth', [90, 130, 85, 140, 80, 150, 110], 0.7).connect(envelope(ctx, 0.7, 0.25));
+}
+
+// One bark: "¡guau!".
+export function ladrido(scene: Phaser.Scene) {
+  const ctx = audio(scene);
+  const mouth = ctx.createBiquadFilter();
+  mouth.type = 'bandpass';
+  mouth.Q.value = 2;
+  mouth.frequency.setValueAtTime(500, ctx.currentTime);
+  mouth.frequency.linearRampToValueAtTime(1100, ctx.currentTime + 0.08);
+  mouth.frequency.linearRampToValueAtTime(400, ctx.currentTime + 0.22);
+  mouth.connect(envelope(ctx, 0.22, 0.7));
+  tone(ctx, 'sawtooth', [220, 420, 160], 0.22).connect(mouth);
+}

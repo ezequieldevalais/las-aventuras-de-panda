@@ -8,6 +8,7 @@ import { bufido } from '../sounds';
 import { isTouch } from '../touch';
 import condor from './jefeCondor';
 import mochilero from './jefeMochilero';
+import perro from './jefePerro';
 import veterinario from './jefeVeterinario';
 
 // Each Jefe: its name on the marker, and what builds it on screen.
@@ -15,6 +16,7 @@ const JEFES = {
   condor: { nombre: 'Cóndor', crear: condor },
   mochilero: { nombre: 'Mochilero', crear: mochilero },
   veterinario: { nombre: 'Veterinario', crear: veterinario },
+  perro: { nombre: 'Perro', crear: perro },
 };
 
 // The fight with the Jefe, what all of them share: the Arena and the marker.
@@ -67,7 +69,8 @@ export default function jefe(level: LevelScene) {
     // The screen stays put, at the bottom of the level even if she comes flying, and there is no way back or through.
     camera.stopFollow();
     level.tweens.add({ targets: camera, scrollX: arena.x, scrollY: 0, duration: 600, ease: 'Sine.easeInOut' });
-    level.setWalls(arena.x, WIDTH);
+    // Nor over the top of the screen: a level may go higher up than it.
+    level.setWalls(arena.x, WIDTH, 0);
     bufido(level);
     const { nombre, crear } = JEFES[arena.jefe];
     const marca = marker(nombre, pelea);

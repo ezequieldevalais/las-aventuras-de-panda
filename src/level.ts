@@ -95,7 +95,7 @@ type LevelData = {
   // with an Arena, then the one just before it.
   cajas: number[];
   // Where the Jefe is fought: a screen of flat, clear path from x on, before the Camita.
-  arena?: { x: number; jefe: 'condor' | 'mochilero' | 'veterinario' };
+  arena?: { x: number; jefe: 'condor' | 'mochilero' | 'veterinario' | 'perro' };
   churros: { x: number; y: number }[];
   atunes: { x: number; y: number }[];
   gatitos: { fromX: number; toX: number }[];
@@ -1160,8 +1160,6 @@ const CUEVA: LevelData = {
     // The wall of la caldera, with the way in under it: with the Alas nobody gets round the trepada.
     [23420, -282], [23500, -1660],
     [25000, -1500], [25300, -1660], [27100, -1300], [27400, -940], [27700, -580], [28000, -220],
-    // Out of sight. shortcut: it only breaks the llano to the Camita, until the Arena is there (ticket 08).
-    [28550, -200],
   ],
   pinchos: [
     { x: 1720, y: 300, width: 360, height: 20, punta: 'abajo' },
@@ -1257,8 +1255,9 @@ const CUEVA: LevelData = {
   thorns: [],
   // On its repisa, in la chimenea.
   secreto: { x: 12815, y: -1067, kind: 'burbujero' },
-  puntosDeControl: [3050, 3590, 4660, 5400, 6250, 7150, 8370, 10700, 12050, 13900, 14850, 15980, 18000, 20650, 21720, 22300, 23400, 24480, 25850],
-  cajas: [10700, 18000],
+  puntosDeControl: [3050, 3590, 4660, 5400, 6250, 7150, 8370, 10700, 12050, 13900, 14850, 15980, 18000, 20650, 21720, 22300, 23400, 24480, 25850, 28500],
+  cajas: [10700, 18000, 28500],
+  arena: { x: 28550, jefe: 'perro' },
   // In el jardín, over the first rest of la chimenea, over el pozo negro and over la laguna.
   churros: [{ x: 6810, y: -20 }, { x: 12960, y: -570 }, { x: 15360, y: -1600 }, { x: 22830, y: -965 }],
   atunes: [
