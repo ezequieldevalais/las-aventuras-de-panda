@@ -10,14 +10,22 @@ const MARGEN = 90;
 
 export type Golpe = 'pisoton' | 'zarpazo' | 'vacuna';
 
+// Each step of a fight: the ones all of them go through, and those of each Jefe's attacks. Listed so that a typo does not compile.
+export type Paso =
+  | 'presentacion' | 'cambio' | 'cierre' | 'vencido'
+  | 'aviso' | 'picada' | 'clavado' | 'subida' | 'acecho' | 'pasada'
+  | 'camina' | 'revoleo' | 'suelo' | 'recoge'
+  | 'embestida' | 'trabado' | 'sale' | 'apunta' | 'tirada' | 'guarda'
+  | 'mareado' | 'toma' | 'ladrido' | 'jadea' | 'repone';
+
 export type Fase = {
   // One attack, step by step with its ms; it repeats.
-  ataque: readonly (readonly [paso: string, ms: number])[];
+  ataque: readonly (readonly [paso: Paso, ms: number])[];
   // The step in which a golpe counts, and with what.
-  abierto: string;
+  abierto: Paso;
   con: readonly Golpe[];
   // Where the attack goes on after a golpe, or after hurting Panda. Without it, it just goes on.
-  retirada?: string;
+  retirada?: Paso;
   // Touching it in the open step hurts, unless it is a Pisotón.
   hiere?: boolean;
   // A golpe only counts from behind, and touching it from the front hurts.
@@ -159,7 +167,7 @@ export class Pelea {
     return this.jefe.fases[this.fase];
   }
 
-  private donde() {
+  private donde(): { paso: Paso; t: number } {
     const { presentacionMs, cierreMs } = this.jefe;
     if (!this.golpes) return this.ms < 0 ? { paso: 'cierre', t: 1 + this.ms / cierreMs } : { paso: 'vencido', t: 0 };
     if (this.ms < 0)

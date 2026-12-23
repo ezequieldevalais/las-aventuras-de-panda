@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { LEVELS, WIDTH } from './level';
 import { aSalvo, caeMochila, cierreEn, cosasEn, dialogo, mochilaEn, tocarSenor, trozosEn, VUELTA_MS } from './mochilero';
+import type { Paso } from './pelea';
 import { Rules } from './rules';
 
 const { x: ARENA } = LEVELS[1].arena!;
@@ -18,7 +19,7 @@ function pelear() {
 type Pelea = NonNullable<Rules['pelea']>;
 
 // Time goes by, a frame at a time, until the Jefe gets to that paso. Panda stays at `pandaX`.
-function hasta(pelea: Pelea, paso: string, pandaX = ARENA + 200) {
+function hasta(pelea: Pelea, paso: Paso, pandaX = ARENA + 200) {
   for (let i = 0; i < 1000 && pelea.paso !== paso; i++) pelea.tick(16, pandaX);
   expect(pelea.paso).toBe(paso);
 }
@@ -101,7 +102,7 @@ test('en la Fase 2 no camina: avisa, revolea la mochila, queda en el suelo y la 
 
 test('en la Fase 2 solo cuenta mientras la mochila está en el suelo, uno por revoleo', () => {
   const { pelea } = fase2();
-  for (const paso of ['aviso', 'revoleo']) {
+  for (const paso of ['aviso', 'revoleo'] as const) {
     hasta(pelea, paso);
     expect([pelea.golpear('zarpazo'), pelea.contacto(true)]).toEqual([false, 'dano']);
   }
@@ -122,7 +123,7 @@ test('en la Fase 2 caerle encima también rebota, y de costado daña siempre', (
   const { pelea } = fase2();
   // Already while he changes, when touching him does nothing.
   expect([pelea.paso, tocarSenor(pelea, true, pelea.x), tocarSenor(pelea, false, pelea.x)]).toEqual(['cambio', 'rebote', 'nada']);
-  for (const paso of ['aviso', 'revoleo', 'suelo', 'recoge']) {
+  for (const paso of ['aviso', 'revoleo', 'suelo', 'recoge'] as const) {
     hasta(pelea, paso);
     expect([tocarSenor(pelea, true, pelea.x), tocarSenor(pelea, false, pelea.x + 20)]).toEqual(['rebote', 'dano']);
   }
@@ -149,7 +150,7 @@ test('desde el rebote nada suyo la daña, hasta que está en el suelo y fuera de
 
 test('si el cambio la agarra adentro de él, no la daña hasta que sale', () => {
   let salvo = aSalvo(false, 'cambio', true, true);
-  for (const paso of ['cambio', 'aviso', 'revoleo']) expect((salvo = aSalvo(salvo, paso, true, true))).toBe(true);
+  for (const paso of ['cambio', 'aviso', 'revoleo'] as const) expect((salvo = aSalvo(salvo, paso, true, true))).toBe(true);
   salvo = aSalvo(salvo, 'revoleo', false, true);
   expect(aSalvo(salvo, 'revoleo', true, true)).toBe(false);
   // Out before it ends: as always.
@@ -198,7 +199,7 @@ test.each([100, 480, 860])('la mochila cae en la Arena y lejos de él, con Panda
 test('la mochila va de su espalda al suelo y vuelve', () => {
   const { pelea } = fase2();
   hasta(pelea, 'aviso', ARENA + 200);
-  const en = (paso: string, t: number) => mochilaEn(paso, t, pelea, 470);
+  const en = (paso: Paso, t: number) => mochilaEn(paso, t, pelea, 470);
   expect(en('revoleo', 0).x).toBe(pelea.x);
   expect(en('revoleo', 1)).toEqual(en('suelo', 0.5));
   expect(en('suelo', 0).x).toBe(caeMochila(pelea));

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { ALTO_Y, CONDOR, condorEn, PICADA, VUELO, VUELO_Y } from './condor';
 import { GRAVITY, HEIGHT, JUMP_SPEED, LEVELS, SPEED, WIDTH } from './level';
-import { Pelea } from './pelea';
+import { Pelea, type Paso } from './pelea';
 import { Rules } from './rules';
 
 const { x: ARENA } = LEVELS[0].arena!;
@@ -15,7 +15,7 @@ function pelear() {
 }
 
 // Time goes by, a frame at a time, until the Jefe gets to that paso. Panda stays at `pandaX`.
-function hasta(pelea: ReturnType<typeof pelear>['pelea'], paso: string, pandaX = ARENA + 200) {
+function hasta(pelea: ReturnType<typeof pelear>['pelea'], paso: Paso, pandaX = ARENA + 200) {
   for (let i = 0; i < 1000 && pelea.paso !== paso; i++) pelea.tick(16, pandaX);
   expect(pelea.paso).toBe(paso);
 }
@@ -68,7 +68,7 @@ test.each(['pisoton', 'zarpazo'] as const)('clavado, un golpe (%s) cuenta, uno p
 test('fuera de ese momento no se le puede pegar, y tocarlo daña', () => {
   const { pelea } = pelear();
   expect(pelea.contacto(true)).toBe('nada');
-  for (const paso of ['aviso', 'picada', 'subida']) {
+  for (const paso of ['aviso', 'picada', 'subida'] as const) {
     hasta(pelea, paso);
     expect([pelea.golpear('zarpazo'), pelea.contacto(true)]).toEqual([false, 'dano']);
   }
@@ -179,7 +179,7 @@ test('sin Corazones, desde la Caja del Jefe la pelea empieza de nuevo', () => {
 
 test('la picada va desde lo alto hasta el suelo, y desde ahí vuelve a subir', () => {
   const de = { desde: 100, blanco: 500, arenaX: 0, turno: 0 };
-  const en = (paso: string, t: number) => condorEn(paso, t, de, 470, { x: 900, y: 180 });
+  const en = (paso: Paso, t: number) => condorEn(paso, t, de, 470, { x: 900, y: 180 });
   expect(en('aviso', 0.5)).toEqual({ x: 100, y: ALTO_Y });
   expect(en('picada', 0)).toEqual({ x: 100, y: ALTO_Y });
   expect(en('picada', 1)).toEqual(en('clavado', 0));
@@ -190,7 +190,7 @@ test('la picada va desde lo alto hasta el suelo, y desde ahí vuelve a subir', (
 
 test('en la Fase 2 sube del suelo y cruza la Arena de lado a lado, por encima de Panda', () => {
   const de = { desde: 0, blanco: 500, arenaX: 0, turno: 0 };
-  const en = (paso: string, t: number, turno = 0) => condorEn(paso, t, { ...de, turno }, 470, { x: 0, y: 0 });
+  const en = (paso: Paso, t: number, turno = 0) => condorEn(paso, t, { ...de, turno }, 470, { x: 0, y: 0 });
   expect(en('cambio', 0)).toEqual(en('clavado', 0));
   expect(en('cambio', 1)).toEqual(en('acecho', 0));
   // Off the screen while it warns.
@@ -210,7 +210,7 @@ const entero = ({ x, y }: { x: number; y: number }, escala = 1) =>
 
 test.each([50, 300, 480, 528, 910])('la presentación: desde el cielo (x %i) da dos vueltas a la vista, sin saltos, hasta donde ataca', (x) => {
   const cielo = { x, y: 196 };
-  const en = (paso: string, t: number) => condorEn(paso, t, { desde: 700, blanco: 700, arenaX: 0, turno: 0 }, 470, cielo);
+  const en = (paso: Paso, t: number) => condorEn(paso, t, { desde: 700, blanco: 700, arenaX: 0, turno: 0 }, 470, cielo);
   expect(en('presentacion', 0).x).toBeCloseTo(cielo.x);
   expect(en('presentacion', 0).y).toBeCloseTo(cielo.y);
   expect(en('presentacion', 1).x).toBeCloseTo(en('aviso', 0).x);

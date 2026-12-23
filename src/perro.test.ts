@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { LEVELS, WIDTH } from './level';
 import { Onda, perroEn } from './perro';
+import type { Paso } from './pelea';
 import { Rules } from './rules';
 
 const [, , , cueva] = LEVELS;
@@ -14,7 +15,7 @@ function pelear(rules = new Rules(3)) {
 }
 
 // Time goes by, a frame at a time, until the Jefe gets to that paso.
-function hasta(pelea: ReturnType<typeof pelear>, paso: string) {
+function hasta(pelea: ReturnType<typeof pelear>, paso: Paso) {
   for (let i = 0; i < 1000 && pelea.paso !== paso; i++) pelea.tick(16, ARENA + 200);
   expect(pelea.paso).toBe(paso);
 }
@@ -36,7 +37,7 @@ test('la Cueva termina en una Arena con su tercera Caja', () => {
 
 test('Fase 1: avisa, embiste, y mareado contra la pared se le puede pegar una vez', () => {
   const pelea = pelear();
-  for (const paso of ['aviso', 'embestida']) {
+  for (const paso of ['aviso', 'embestida'] as const) {
     hasta(pelea, paso);
     expect([pelea.golpear('zarpazo'), pelea.contacto(true)]).toEqual([false, 'dano']);
   }
@@ -47,7 +48,7 @@ test('Fase 1: avisa, embiste, y mareado contra la pared se le puede pegar una ve
 });
 
 test('cada embestida cruza la Arena hasta la pared del otro lado', () => {
-  const en = (paso: string, t: number, turno = 0) => perroEn(paso, t, turno, 0);
+  const en = (paso: Paso, t: number, turno = 0) => perroEn(paso, t, turno, 0);
   expect(en('presentacion', 0)).toBeGreaterThan(WIDTH);
   expect(en('presentacion', 1)).toBe(en('aviso', 0));
   expect(en('embestida', 0)).toBe(en('aviso', 0));
