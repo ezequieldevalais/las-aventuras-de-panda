@@ -113,9 +113,11 @@ type LevelData = {
   // Where each takes off, flying left in a straight line at height y.
   chimangos: { x: number; y: number }[];
   // The middle of the hidden object that starts a Show.
-  secreto?: { x: number; y: number; kind: 'lentes' | 'mate' | 'baculo' };
+  secreto?: { x: number; y: number; kind: 'lentes' | 'mate' | 'baculo' | 'burbujero' };
   // Where each Liebre hides, on the path; it runs to the left.
   liebres: number[];
+  // Where each Topo comes out of the ground, on the path.
+  topos: number[];
   // In the Agua: x is where each Trucha jumps, y how high its arc gets.
   truchas: { x: number; y: number }[];
   // Where each Murciélago hangs: x, and y the underside of the rock it holds on to.
@@ -301,6 +303,7 @@ const DIA: LevelData = {
   // High on the mirador: only a jump from its Rama gets there.
   secreto: { x: 9700, y: 50, kind: 'lentes' },
   liebres: [],
+  topos: [],
   truchas: [],
   murcielagos: [],
 };
@@ -413,7 +416,7 @@ const LLANO_CON_TECHO = 1700;
 // Self-check, run on import (so by `npm test` too): a broken layout fails loudly.
 // `llano` is only for the invented levels of the tests, which are flat.
 export function defineLevel(name: Level['name'], data: LevelData, llano = data.techo.length ? LLANO_CON_TECHO : LLANO): Level {
-  const { width, suelo, techo, pinchos, fugas, aguas, sectoresDeRamas, plataformasMoviles, rocas, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, chaquetas, estorbos, ninos, chimangos, liebres, truchas, cajas, arena } = data;
+  const { width, suelo, techo, pinchos, fugas, aguas, sectoresDeRamas, plataformasMoviles, rocas, pozos, platforms, thorns, puntosDeControl, churros, atunes, gatitos, arbustos, bandurrias, teros, chaquetas, estorbos, ninos, chimangos, liebres, topos, truchas, cajas, arena } = data;
   const bedX = width - 180;
   const end = { x: width, width: 0 };
   const gaps = [...pozos, ...aguas, ...sectoresDeRamas].sort((a, b) => a.x - b.x);
@@ -682,6 +685,8 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = data.t
       `the Trucha at ${x} has no open Agua to jump from`,
     );
   for (const { x } of teros) check(onPath(x), `something at ${x} is over a Pozo`);
+  // Its mound, 48 wide.
+  for (const x of topos) check(onPath(x - 24, x + 24), `the Topo at ${x} is over a Pozo`);
   for (const { x, y } of atunes) {
     // Over a gap there is only the Agua or the void, always at the bottom.
     const floorY = enHueco(data, x) ? GROUND_Y : sueloEn(data, x);
@@ -711,6 +716,7 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = data.t
       teros.every(({ x }) => Math.abs(x - c) >= 300) &&
       chaquetas.every(({ x }) => Math.abs(x - c) >= 150) &&
       liebres.every((x) => c >= x + 150 || x - c >= LIEBRE_SIGHT) &&
+      topos.every((x) => Math.abs(x - c) >= 150) &&
       bandurrias.flat().every(({ fromX, toX }) => c <= fromX - 150 || c >= toX + 150);
     check(safe, `respawn at ${c} is not safe`);
     check(chimangos.every(({ x }) => x <= c || x - c >= CHIMANGO_SIGHT), `a Chimango takes off on the respawn at ${c}`);
@@ -741,6 +747,7 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = data.t
       ...data.fogones.map((x) => [x - 30, x + 30]),
       ...solids.map((s) => [s.from, s.to]),
       ...liebres.map((x) => [x - LIEBRE_RUN, x]),
+      ...topos.map((x) => [x - 24, x + 24]),
       ...data.murcielagos.map(({ x }) => [x - MURCIELAGO_SIGHT, x + MURCIELAGO_SIGHT]),
       // It flies left from its x on.
       ...chimangos.map(({ x }) => [-Infinity, x]).filter(([, x]) => x > from),
@@ -813,6 +820,7 @@ export function defineLevel(name: Level['name'], data: LevelData, llano = data.t
       thorns.every((t) => Math.abs(t - x) >= 200) &&
       platforms.every((p) => p.x >= x + 150 || p.x + p.width <= x - 150) &&
       arbustos.every((a) => Math.abs(a.x - x) >= 150) &&
+      topos.every((t) => Math.abs(t - x) >= 150) &&
       [...WALKS, ...bandurrias.flat()].every(({ fromX, toX }) => x <= fromX - 150 || x >= toX + 150) &&
       [START_X, ...puntosDeControl].every((c) => Math.abs(c - x) >= 150) &&
       solids.every(({ from, to }) => to <= x - 150 || from >= x + 150);
@@ -971,6 +979,7 @@ const TARDE: LevelData = {
   chimangos: [{ x: 2696, y: 445 }, { x: 5900, y: 250 }, { x: 26000, y: 270 }],
   // The first one, on la playa.
   liebres: [17460, 26130],
+  topos: [],
   truchas: [],
   murcielagos: [],
 };
@@ -1119,6 +1128,7 @@ const NOCHE: LevelData = {
   chimangos: [{ x: 5346, y: 170 }, { x: 31000, y: 340 }],
   liebres: [],
   // Each between two supports, to meet Panda in mid jump.
+  topos: [],
   truchas: [
     { x: 22177, y: 230 }, { x: 22359, y: 330 }, { x: 23185, y: 230 }, { x: 23619, y: 230 }, { x: 25159, y: 230 }, { x: 25620, y: 160 },
     { x: 26703, y: 400 }, { x: 26958, y: 400 }, { x: 27503, y: 390 }, { x: 27758, y: 400 }, { x: 28013, y: 400 },
@@ -1258,6 +1268,8 @@ const CUEVA: LevelData = {
     ]),
   ],
   thorns: [],
+  // On its repisa, in la chimenea.
+  secreto: { x: 12815, y: -1067, kind: 'burbujero' },
   puntosDeControl: [3050, 3590, 4660, 5400, 6250, 7150, 8370, 10700, 12050, 13900, 14850, 15980, 18000, 20650, 21720, 22300, 23400, 24480, 25850],
   cajas: [10700, 18000],
   // In el jardín, over the first rest of la chimenea, over el pozo negro and over la laguna.
@@ -1323,6 +1335,7 @@ const CUEVA: LevelData = {
   chimangos: [],
   // The first two, under the Pinchos: no jumping them.
   liebres: [10050, 14680, 25700],
+  topos: [800, 1900, 2380, 4180, 6050, 8120, 8950, 9820, 16950, 17200, 19100, 21880, 24850, 25460],
   truchas: [],
   murcielagos: [
     { x: 7650, y: 120 }, { x: 8180, y: 120 },

@@ -34,6 +34,12 @@ window.film = async (levelIndex, { fuga, murcielago, times = fuga !== undefined 
   const boca = layout.fugas[fuga];
   const percha = layout.murcielagos[murcielago];
   const { x, y } = boca ?? (percha ? { x: percha.x, y: percha.y + 150 } : layout.secreto);
+  // The Burbujero is far up: first stand beside it on its repisa until the camera gets there, as in play.
+  const repisa = !boca && !percha && layout.secreto.kind === 'burbujero';
+  if (repisa) {
+    panda.body.reset(x + 60, y + 18);
+    for (let i = 0; i < 120; i++) step();
+  }
   if (percha) {
     // Held in the air under it where there is no path close below.
     const path = (await import('/src/level.ts')).alturaEn(layout, x - 150);
@@ -44,7 +50,7 @@ window.film = async (levelIndex, { fuga, murcielago, times = fuga !== undefined 
   else if (boca) panda.body.reset(x - 200, ((await import('/src/level.ts')).alturaEn(layout, x - 200) ?? y) - 32);
   else panda.body.reset(x, y);
   // The camera is there before she gets it: a Show reads worldView, which only preRender updates.
-  cameras.main.centerOn(x, y).preRender();
+  if (!repisa) cameras.main.centerOn(x, y).preRender();
   const objects = children.list.length;
   if (boca) {
     cameras.main.stopFollow();

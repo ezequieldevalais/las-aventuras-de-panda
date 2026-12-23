@@ -32,6 +32,7 @@ export const VACIO: Parameters<typeof defineLevel>[1] = {
   ninos: [],
   chimangos: [],
   liebres: [],
+  topos: [],
   truchas: [],
   murcielagos: [],
 };
