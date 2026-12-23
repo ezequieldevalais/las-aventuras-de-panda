@@ -150,7 +150,11 @@ const DISENOS: Diseno[] = [
 const walkers = (list: Walker[] = []) => list.map(([x, y, fromX, toX]) => ({ x, y, fromX, toX }));
 const points = (list: Point[] = []) => list.map(([x, y]) => ({ x, y }));
 
+// The landscape, and its music, move on every 4 Pantallas.
+const PAISAJES: Level['name'][] = ['día', 'tarde', 'noche', 'cueva'];
+
 export function pantalla(numero: number): Pantalla {
+  const name = PAISAJES[Math.floor((numero - 1) / 4) % PAISAJES.length];
   const d = DISENOS[(numero - 1) % DISENOS.length];
   const { inicio, apoyos, losa, suelo = [[0, WIDTH]], gatitos, ninos, topos = [], teros, chaquetas, churro } = d;
   const ground = suelo.map(([fromX, toX]) => ({ fromX, toX, y: GROUND_Y }));
@@ -165,7 +169,7 @@ export function pantalla(numero: number): Pantalla {
     return { x, y, hasta: desde };
   });
   return {
-    name: 'día',
+    name,
     inicio,
     width: WIDTH,
     top: 0,
@@ -174,7 +178,11 @@ export function pantalla(numero: number): Pantalla {
     suelo: [[0, GROUND_Y]],
     ground,
     pozos,
-    platforms: apoyos.map(([x, y, width, floja]) => ({ kind: 'rama', x, y, width, floja: !!floja })),
+    platforms: apoyos.map(([x, y, width, floja]) => {
+      // A floja one falls, so it stays a Rama in the Cueva too.
+      const roca = name === 'cueva' && !floja;
+      return { kind: roca ? 'saliente' : 'rama', x, y, width, floja: !!floja, colgante: roca };
+    }),
     plataformasMoviles: losa ? [{ kind: 'losa', x: losa[0], y: losa[1], width: losa[2], dx: losa[3] - losa[0], seconds: 5 }] : [],
     gatitos: walkers(gatitos),
     ninos: walkers(ninos),

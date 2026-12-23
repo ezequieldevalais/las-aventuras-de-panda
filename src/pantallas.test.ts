@@ -79,7 +79,21 @@ test('las 12 Pantallas tienen los Enemigos de los bocetos y Churro en la 3, la 7
 });
 
 test('después de la 12 se repite la 1', () => {
-  expect(pantalla(13)).toEqual(pantalla(1));
+  expect(pantalla(13).gatitos).toEqual(pantalla(1).gatitos);
+});
+
+test.each([
+  [1, 'día'], [4, 'día'], [5, 'tarde'], [9, 'noche'], [13, 'cueva'], [16, 'cueva'], [17, 'día'],
+])('en la Pantalla %i el paisaje es el de %s', (n, paisaje) => {
+  expect(pantalla(n).name).toBe(paisaje);
+});
+
+test('los apoyos son Ramas en los bosques y Salientes en la Cueva, salvo la Rama floja', () => {
+  expect(pantalla(1).platforms.map((a) => a.kind)).toEqual(['rama', 'rama', 'rama']);
+  // colgante: with no crag under them, which in a Pantalla would cover the apoyos below.
+  expect(pantalla(13).platforms.every((a) => a.kind === 'saliente' && a.colgante)).toBe(true);
+  // The 32 is Ramas flojas in the Cueva: those keep falling as they do.
+  expect(pantalla(32).platforms.filter((a) => a.floja).map((a) => [a.kind, a.colgante])).toEqual(Array(3).fill(['rama', false]));
 });
 
 test.each([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])('la Pantalla %i pasa la revisión', (n) => {
