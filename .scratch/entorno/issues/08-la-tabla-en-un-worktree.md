@@ -8,5 +8,11 @@ Spec: `../spec.md`
 
 **What to build:** en un worktree no hay `.env.local` y `/api/tabla` responde 503; en Supervivencia se enlazó a mano. `npm run dev` lo toma del checkout principal, y las filas de prueba no van a la tabla de `desarrollo` que comparten todos.
 
-- [ ] En un worktree recién creado, la tabla carga y guarda sin pasos a mano
-- [ ] Lo que se guarda al probar no aparece en la tabla de `desarrollo` ni en la de producción
+- [x] En un worktree recién creado, la tabla carga y guarda sin pasos a mano
+- [x] Lo que se guarda al probar no aparece en la tabla de `desarrollo` ni en la de producción
+
+## Answer
+
+`vite.config.ts`: `npm run dev` lee `.env.local` del checkout principal (vía `git rev-parse --git-common-dir`) y guarda en `tablas/prueba-<carpeta del checkout>/`, también en el principal; ya nada del dev server escribe en `desarrollo`. Cada checkout de prueba empieza con las tablas vacías.
+
+Comprobado con curl en un worktree sin `.env.local`: antes 503; ahora carga y guarda, y la fila quedó solo en `tablas/prueba-agent-a915423aa34a41dab/` (quedó en Blob). Falta verlo en Chrome.

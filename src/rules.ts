@@ -2,7 +2,7 @@
 import { CONDOR } from './condor';
 import { GROUND_Y, LEVELS, START_X, type Level } from './level';
 import { MOCHILERO } from './mochilero';
-import { LEJOS, pantalla } from './pantallas';
+import { cuantosEnemigos, LEJOS, pantalla } from './pantallas';
 import { Pelea } from './pelea';
 import { PERRO } from './perro';
 import { VETERINARIO } from './veterinario';
@@ -85,8 +85,7 @@ export class Rules {
     this.wings = jugada.wings;
     this.inCaja = false;
     this.puntoDeControlX = p.inicio;
-    const { gatitos, ninos, teros, chaquetas, liebresDePantalla = [], topos, murcielagos, chimangos } = p;
-    this.faltan = [gatitos, ninos, teros, chaquetas, liebresDePantalla, topos, murcielagos, p.bandurrias.flat(), chimangos].reduce((sum, list) => sum + list.length, 0);
+    this.faltan = cuantosEnemigos(p);
     // The first one has no view to wait for.
     this.pasoMs = jugada.pantalla > 1 ? PASO_MS : 0;
     this.esperaMs = ESPERA_MS;
