@@ -16,7 +16,12 @@ export const PALETTE: Record<string, number> = {
   r: 0xff3b6b,
   B: 0x9fe8ff, // soap bubble, and the Burbujero's bottle
   b: 0x3f9fd0,
+  c: 0xbfeaff, // inside of a soap bubble
+  C: 0x9fe8ff, // and close to its edge
 };
+
+// The see-through colours: how much each one covers.
+export const ALPHA: Record<string, number> = { c: 0.16, C: 0.4 };
 
 // The Burbujero: a bottle of soap with its wand standing in it.
 export const BURBUJERO = [
@@ -37,11 +42,17 @@ export const BURBUJERO = [
   '..KKKKKK..',
 ];
 
-// One soap bubble, see-through, white to be tinted.
-export const BURBUJA = Array.from({ length: 14 }, (_, y) =>
-  Array.from({ length: 14 }, (_, x) => {
-    const d = Math.hypot(x - 6.5, y - 6.5);
-    return (d <= 6.5 && d > 5.3) || Math.hypot(x - 4.5, y - 4.5) < 1.3 ? 'W' : '.';
+// One soap bubble, lit from the upper left: a thin edge, a crescent and a small glint.
+export const BURBUJA = Array.from({ length: 22 }, (_, y) =>
+  Array.from({ length: 22 }, (_, x) => {
+    const [dx, dy] = [x - 10.5, y - 10.5];
+    const d = Math.hypot(dx, dy);
+    if (d > 10.8) return '.';
+    if (d > 9.8) return dx + dy < -7 ? 'W' : 'B';
+    // The crescent: inside one circle and out of another one moved away from the light.
+    if (d < 8.4 && Math.hypot(dx - 1.8, dy - 1.8) > 8.2) return 'W';
+    if (Math.abs(x - 15) + Math.abs(y - 15) < 2) return 'W';
+    return d > 8.4 || Math.hypot(dx + 2, dy + 2) > 9.4 ? 'C' : 'c';
   }).join(''),
 );
 

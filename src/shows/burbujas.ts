@@ -11,7 +11,8 @@ const MELODY: Melody = {
   notes: [65, 69, 72, 77, 0, 72, 70, 74, 77, 82, 0, 77, 69, 72, 76, 81, 0, 76, 67, 70, 74, 79, 77, 0],
 };
 
-const TINTS = [0xffffff, 0xbfe9ff, 0xffc9ec, 0xd8ffc4, 0xfff2b0, 0xdcc8ff];
+// What a bubble leaves when it pops.
+const DROPS = [0xffffff, 0xbfeaff, 0x9fe8ff];
 // The bubbles come to rest one in each cell of this grid over the view, so that they cover it all.
 const COLS = 9;
 const ROWS = 5;
@@ -44,11 +45,11 @@ const burbujas: Show = (level, puppet) => {
       x: view.x + ((cell % COLS) + 0.5 + jitter(7) * 0.7) * (view.width / COLS),
       y: view.y + (Math.floor(cell / COLS) + 0.5 + jitter(11) * 0.7) * (view.height / ROWS),
     };
-    const size = 1 + (jitter(5) + 0.5) * 1.4;
-    const bubble = keep(level.add.image(wand.x, wand.y - 10, 'burbuja-0').setTint(TINTS[cell % TINTS.length]).setDepth(12).setVisible(false));
+    const size = 0.6 + (jitter(5) + 0.5) * 0.9;
+    const bubble = keep(level.add.image(wand.x, wand.y - 10, 'burbuja-0').setDepth(12).setVisible(false));
     const delay = 500 + ((cell * 16) % (COLS * ROWS)) * 45;
     at(delay, () => {
-      bubble.setVisible(true).setScale(0.2);
+      bubble.setVisible(true).setScale(0.13);
       if (cell % 4 === 0) plop(level, 0.05);
       tween({ targets: bubble, ...to, scale: size, duration: 1100, ease: 'Sine.easeOut' });
       // Those she catches stay put until then: two tweens would fight over them.
@@ -69,7 +70,7 @@ const burbujas: Show = (level, puppet) => {
     at(FIRST_MS + i * EVERY_MS, () => {
       pose(`${name}-open`);
       puppet.setFlipX(bubble.x < x);
-      tween({ targets: bubble, x, y: floor + PAWS[name], scale: 1.3, duration: 450, ease: 'Quad.easeIn' });
+      tween({ targets: bubble, x, y: floor + PAWS[name], scale: 0.83, duration: 450, ease: 'Quad.easeIn' });
       // A little hop to meet it.
       tween({ targets: puppet, y: floor - 22, delay: 200, duration: 200, ease: 'Quad.easeOut', yoyo: true });
     });
@@ -77,7 +78,7 @@ const burbujas: Show = (level, puppet) => {
       pose(`${name}-shut`);
       bubble.setVisible(false);
       plop(level);
-      burst(x, floor + PAWS[name], 8, 46, TINTS, { ms: 400 });
+      burst(x, floor + PAWS[name], 8, 46, DROPS, { ms: 400 });
     });
   });
 
@@ -90,7 +91,7 @@ const burbujas: Show = (level, puppet) => {
       if (CATCHES.includes(cell)) return;
       at((cell % COLS) * 60, () => {
         bubble.setVisible(false);
-        ring(bubble.x, bubble.y, 14 * bubble.scale, bubble.tintTopLeft, 300);
+        ring(bubble.x, bubble.y, 22 * bubble.scale, DROPS[cell % DROPS.length], 300);
         if (cell % 5 === 0) plop(level, 0.1);
       });
     });
