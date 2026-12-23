@@ -1,6 +1,6 @@
 # Las Alas de vampiro: un solo aleteo
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 

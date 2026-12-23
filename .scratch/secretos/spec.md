@@ -1,6 +1,6 @@
 # Las aventuras de Panda: Secretos, fondo del Día y selector de niveles
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 

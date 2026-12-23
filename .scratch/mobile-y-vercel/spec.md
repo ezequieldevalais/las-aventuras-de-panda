@@ -1,6 +1,6 @@
 # Las aventuras de Panda: jugar en el celular y en Vercel
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 

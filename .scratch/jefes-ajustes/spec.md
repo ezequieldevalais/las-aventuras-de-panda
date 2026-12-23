@@ -1,6 +1,6 @@
 # Ajustes a las peleas de Jefe
 
-Status: ready-for-agent
+Status: resolved
 
 Cambia lo que dice `../jefes-finales/spec.md` después de jugar las peleas.
 

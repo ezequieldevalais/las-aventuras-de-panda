@@ -1,6 +1,6 @@
 # Las aventuras de Panda: pixel art, atunes, arbustos y bandurrias
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 

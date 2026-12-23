@@ -1,6 +1,6 @@
 # Las aventuras de Panda: Terreno
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 

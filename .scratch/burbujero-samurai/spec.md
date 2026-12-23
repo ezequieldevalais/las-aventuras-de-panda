@@ -1,6 +1,6 @@
 # Spec: el Show del Burbujero, con saltos y corte de samurái
 
-Status: ready-for-agent
+Status: resolved
 
 Reemplaza la coreografía del Show del Burbujero descrita en `.scratch/cueva/spec.md` (historias 36 y 37).
 

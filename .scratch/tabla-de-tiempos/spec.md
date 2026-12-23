@@ -1,6 +1,6 @@
 # Las aventuras de Panda: Tabla de tiempos
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 

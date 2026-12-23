@@ -1,6 +1,6 @@
 # Las aventuras de Panda: el ambiente y la escalada
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 

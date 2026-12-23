@@ -1,6 +1,6 @@
 # Las aventuras de Panda: la tarde y la noche
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 

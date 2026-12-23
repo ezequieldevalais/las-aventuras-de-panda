@@ -1,6 +1,6 @@
 # Las aventuras de Panda: sustos y rebotes
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 
