@@ -55,7 +55,7 @@ function vueltas(de: Point, a: Point, arenaX: number, t: number) {
 }
 
 // The cierre: up to the nearest side of the screen, and from there across all of it and out.
-function salida(de: Point, arenaX: number, t: number) {
+function irse(de: Point, arenaX: number, t: number) {
   const izquierda = de.x < arenaX + WIDTH / 2;
   const punta = { x: arenaX + (izquierda ? 130 : WIDTH - 130), y: 150 };
   const fuera = { x: arenaX + (izquierda ? WIDTH + FUERA : -FUERA), y: 70 };
@@ -63,7 +63,7 @@ function salida(de: Point, arenaX: number, t: number) {
   return mix(punta, fuera, ((t - 0.3) / 0.7) ** 1.5);
 }
 
-// Where the middle of the Cóndor is, `t` (0 to 1) through `paso`. `cielo`: where it was when the entrada or the
+// Where the middle of the Cóndor is, `t` (0 to 1) through `paso`. `cielo`: where it was when the presentación or the
 // cierre started.
 export function condorEn(
   paso: string,
@@ -81,8 +81,8 @@ export function condorEn(
   if (paso === 'cambio') return mix(clavado, de, Math.max(0, t - 0.4) / 0.6);
   if (paso === 'acecho') return de;
   if (paso === 'pasada') return mix(de, lado(sentido(turno)), t);
-  if (paso === 'entrada') return vueltas(cielo, vuelta, arenaX, t);
-  if (paso === 'cierre') return salida(cielo, arenaX, t);
+  if (paso === 'presentacion') return vueltas(cielo, vuelta, arenaX, t);
+  if (paso === 'cierre') return irse(cielo, arenaX, t);
   if (paso === 'aviso') return arriba;
   // Faster as it falls.
   if (paso === 'picada') return { x: mix(arriba, clavado, t).x, y: mix(arriba, clavado, t * t).y };

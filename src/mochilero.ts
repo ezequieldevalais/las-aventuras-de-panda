@@ -36,13 +36,18 @@ export const MOCHILERO: Jefe = { fases: [CAMINATA, REVOLEO], presentacionMs: 450
 
 // Panda is touching him, not his mochila on the ground. From above there is always a bastón, on the side of his back too.
 export function tocarSenor(pelea: Pelea, pisando: boolean, pandaX: number) {
+  if (pisando && (!pelea.tregua || pelea.paso === 'cambio')) return 'rebote';
   if (pelea.tregua) return 'nada';
-  if (pisando) return 'rebote';
   return pelea.fase ? 'dano' : pelea.contacto(false, pandaX);
 }
 
+// Whether nothing of his hurts Panda, frame by frame: from a rebote, or from being inside him in the cambio, until
+// she is on the ground and out of him.
+export const aSalvo = (antes: boolean, paso: string, dentro: boolean, enElSuelo: boolean) =>
+  (paso === 'cambio' && dentro) || (antes && (dentro || !enElSuelo));
+
 // Whether what Panda says is on screen: once the camera has settled, and gone just before he attacks.
-export const dialogo = ({ paso, t }: Pelea) => paso === 'entrada' && t > 0.14 && t < 0.95;
+export const dialogo = ({ paso, t }: Pelea) => paso === 'presentacion' && t > 0.14 && t < 0.95;
 
 // The cierre: the mochila swells until it blows up, and then he walks off by the nearest side.
 export const EXPLOTA_MS = 900;

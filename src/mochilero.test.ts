@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { LEVELS, WIDTH } from './level';
-import { caeMochila, cierreEn, cosasEn, dialogo, mochilaEn, tocarSenor, trozosEn, VUELTA_MS } from './mochilero';
+import { aSalvo, caeMochila, cierreEn, cosasEn, dialogo, mochilaEn, tocarSenor, trozosEn, VUELTA_MS } from './mochilero';
 import { Rules } from './rules';
 
 const { x: ARENA } = LEVELS[1].arena!;
@@ -120,12 +120,40 @@ test('en la Fase 2 solo cuenta mientras la mochila está en el suelo, uno por re
 
 test('en la Fase 2 caerle encima también rebota, y de costado daña siempre', () => {
   const { pelea } = fase2();
-  expect([tocarSenor(pelea, true, pelea.x), tocarSenor(pelea, false, pelea.x)]).toEqual(['nada', 'nada']);
+  // Already while he changes, when touching him does nothing.
+  expect([pelea.paso, tocarSenor(pelea, true, pelea.x), tocarSenor(pelea, false, pelea.x)]).toEqual(['cambio', 'rebote', 'nada']);
   for (const paso of ['aviso', 'revoleo', 'suelo', 'recoge']) {
     hasta(pelea, paso);
     expect([tocarSenor(pelea, true, pelea.x), tocarSenor(pelea, false, pelea.x + 20)]).toEqual(['rebote', 'dano']);
   }
   expect(pelea.golpes).toBe(3);
+});
+
+test('en la presentación y en el cierre no hay bastón que valga', () => {
+  const rules = new Rules(1);
+  rules.leaveCaja();
+  rules.enterArena(ARENA + 100);
+  const pelea = rules.pelea!;
+  expect([pelea.paso, tocarSenor(pelea, true, pelea.x)]).toEqual(['presentacion', 'nada']);
+  pelea.vencer();
+  expect([pelea.paso, tocarSenor(pelea, true, pelea.x)]).toEqual(['cierre', 'nada']);
+});
+
+test('desde el rebote nada suyo la daña, hasta que está en el suelo y fuera de él', () => {
+  // On the way up, out of him in the air, back inside him, standing inside him.
+  for (const [dentro, enElSuelo] of [[true, false], [false, false], [true, true]]) expect(aSalvo(true, 'revoleo', dentro, enElSuelo)).toBe(true);
+  expect(aSalvo(true, 'revoleo', false, true)).toBe(false);
+  // Without a rebote, being in the air or inside him is no excuse.
+  for (const dentro of [true, false]) expect(aSalvo(false, 'revoleo', dentro, false)).toBe(false);
+});
+
+test('si el cambio la agarra adentro de él, no la daña hasta que sale', () => {
+  let salvo = aSalvo(false, 'cambio', true, true);
+  for (const paso of ['cambio', 'aviso', 'revoleo']) expect((salvo = aSalvo(salvo, paso, true, true))).toBe(true);
+  salvo = aSalvo(salvo, 'revoleo', false, true);
+  expect(aSalvo(salvo, 'revoleo', true, true)).toBe(false);
+  // Out before it ends: as always.
+  expect(aSalvo(aSalvo(true, 'cambio', false, true), 'aviso', true, true)).toBe(false);
 });
 
 test('el diálogo de la presentación dura para leerlo, y ya no está cuando ataca', () => {
@@ -134,7 +162,7 @@ test('el diálogo de la presentación dura para leerlo, y ya no está cuando ata
   rules.enterArena(ARENA + 100);
   const pelea = rules.pelea!;
   let ms = 0;
-  for (; pelea.paso === 'entrada'; pelea.tick(16, ARENA + 100)) if (dialogo(pelea)) ms += 16;
+  for (; pelea.paso === 'presentacion'; pelea.tick(16, ARENA + 100)) if (dialogo(pelea)) ms += 16;
   expect(ms).toBeGreaterThan(3000);
   expect(dialogo(pelea)).toBe(false);
 });

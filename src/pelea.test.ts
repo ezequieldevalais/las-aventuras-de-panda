@@ -27,7 +27,7 @@ test('la pelea empieza al entrar Panda a la Arena, una sola vez', () => {
   expect(rules.enterArena(ARENA - 100)).toBe(false);
   expect(rules.enterArena(ARENA + 100)).toBe(true);
   expect(rules.enterArena(ARENA + 100)).toBe(false);
-  expect([rules.pelea!.golpes, rules.pelea!.paso]).toEqual([3, 'entrada']);
+  expect([rules.pelea!.golpes, rules.pelea!.paso]).toEqual([3, 'presentacion']);
 });
 
 test('cada picada se avisa, apunta adonde estaba Panda y queda clavado', () => {
@@ -211,15 +211,15 @@ const entero = ({ x, y }: { x: number; y: number }, escala = 1) =>
 test.each([50, 300, 480, 528, 910])('la presentación: desde el cielo (x %i) da dos vueltas a la vista, sin saltos, hasta donde ataca', (x) => {
   const cielo = { x, y: 196 };
   const en = (paso: string, t: number) => condorEn(paso, t, { desde: 700, blanco: 700, arenaX: 0, turno: 0 }, 470, cielo);
-  expect(en('entrada', 0).x).toBeCloseTo(cielo.x);
-  expect(en('entrada', 0).y).toBeCloseTo(cielo.y);
-  expect(en('entrada', 1).x).toBeCloseTo(en('aviso', 0).x);
-  expect(en('entrada', 1).y).toBeCloseTo(en('aviso', 0).y);
+  expect(en('presentacion', 0).x).toBeCloseTo(cielo.x);
+  expect(en('presentacion', 0).y).toBeCloseTo(cielo.y);
+  expect(en('presentacion', 1).x).toBeCloseTo(en('aviso', 0).x);
+  expect(en('presentacion', 1).y).toBeCloseTo(en('aviso', 0).y);
   const cuadros = CONDOR.presentacionMs / 16;
   let vueltas = 0;
   let tapado = 0;
   for (let i = 1; i <= cuadros; i++) {
-    const [a, b] = [en('entrada', (i - 1) / cuadros), en('entrada', i / cuadros)];
+    const [a, b] = [en('presentacion', (i - 1) / cuadros), en('presentacion', i / cuadros)];
     expect(entero(b, 0.6)).toBe(true);
     if (i > cuadros * 0.2) expect(entero(b)).toBe(true);
     // No faster than 900 px a second.
@@ -234,9 +234,9 @@ test.each([50, 300, 480, 528, 910])('la presentación: desde el cielo (x %i) da 
 });
 
 test.each([-40, 100, 480, 700, 1000])('el cierre: vencido en x %i, cruza la pantalla entera y sale', (x) => {
-  const salida = { x, y: VUELO_Y };
-  const en = (t: number) => condorEn('cierre', t, { desde: 0, blanco: 500, arenaX: 0, turno: 0 }, 470, salida);
-  expect(en(0)).toEqual(salida);
+  const vencido = { x, y: VUELO_Y };
+  const en = (t: number) => condorEn('cierre', t, { desde: 0, blanco: 500, arenaX: 0, turno: 0 }, 470, vencido);
+  expect(en(0)).toEqual(vencido);
   const camino = Array.from({ length: 101 }, (_, i) => en(i / 100));
   const aLaVista = camino.filter((p) => entero(p));
   expect(aLaVista.length).toBeGreaterThan(75);
@@ -295,7 +295,7 @@ test('el susto: toda la presentación Pompuda, sin control y sin daño, antes de
   const { rules, pelea } = pelear();
   pelea.tick(CONDOR.presentacionMs - 100, ARENA + 200);
   expect([rules.controllable, rules.pompuda, rules.swipe(), rules.hit(), rules.hearts]).toEqual([false, true, false, 'ignored', 3]);
-  expect(pelea.paso).toBe('entrada');
+  expect(pelea.paso).toBe('presentacion');
   pelea.tick(200, ARENA + 200);
   expect([rules.controllable, rules.pompuda, rules.swipe(), rules.hit()]).toEqual([true, false, true, 'hurt']);
   expect(pelea.paso).toBe('aviso');
@@ -308,9 +308,9 @@ test('cada Jefe define cuánto dura su presentación: el susto dura lo mismo y r
   const { rules } = pelear();
   const pelea = (rules.pelea = lento());
   pelea.tick(2500, ARENA + 200);
-  expect([pelea.paso, pelea.t]).toEqual(['entrada', 0.5]);
+  expect([pelea.paso, pelea.t]).toEqual(['presentacion', 0.5]);
   pelea.tick(2400, ARENA + 200);
-  expect([pelea.paso, rules.controllable, rules.hit(), pelea.contacto(false)]).toEqual(['entrada', false, 'ignored', 'nada']);
+  expect([pelea.paso, rules.controllable, rules.hit(), pelea.contacto(false)]).toEqual(['presentacion', false, 'ignored', 'nada']);
   pelea.tick(100, ARENA + 200);
   expect([pelea.paso, rules.controllable]).toEqual(['aviso', true]);
 });

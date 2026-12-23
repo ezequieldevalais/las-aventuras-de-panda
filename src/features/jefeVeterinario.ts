@@ -7,16 +7,15 @@ import { alturaEn, HEIGHT, WIDTH } from '../level';
 import { sentido, type Pelea } from '../pelea';
 import type { LevelScene } from '../scenes/LevelScene';
 import { boing, pum, trueno } from '../sounds';
-import { alCielo, aparecio, caidaEn, lluvia, relampago, truenos, Vacuna, VACUNAS, veterinarioEn } from '../veterinario';
-import { alcanza, flechaRoja, golpeado, pisando, rebotar } from './jefeComun';
+import { alCielo, aparecio, caidaEn, lluvia, relampago, truenos, Vacuna, veterinarioEn } from '../veterinario';
+import { alcanza, flechaRoja, golpeado, pisando, rebotar, toca } from './jefeComun';
 
 // The animation of each paso; walking in the rest.
 const POSES: Record<string, string> = {
-  entrada: 'quieto', aviso: 'arriba', embestida: 'carga', trabado: 'trabado', apunta: 'jeringa', tirada: 'camina', guarda: 'camina',
+  presentacion: 'quieto', aviso: 'arriba', embestida: 'carga', trabado: 'trabado', apunta: 'jeringa', tirada: 'camina', guarda: 'camina',
 };
 // How fast he gets to where he has to be when an attack was cut short.
 const APURO = 900;
-const TIRADA_MS = VACUNAS.ataque.find(([paso]) => paso === 'tirada')![1];
 // In the cierre, from 0 to 1: he staggers until the first, and is on the ground at the second.
 const [TAMBALEA, CAIDO] = [0.3, 0.5];
 
@@ -34,7 +33,7 @@ export default function veterinario(level: LevelScene, pelea: Pelea) {
   const { rules, panda } = level;
   const arena = level.layout.arena!;
   const suelo = alturaEn(level.layout, arena.x)!;
-  const sprite = level.physics.add.sprite(veterinarioEn('entrada', 0, 0, arena.x), suelo - 60, 'vet-camina-0').setDepth(6).setVisible(false);
+  const sprite = level.physics.add.sprite(veterinarioEn('presentacion', 0, 0, arena.x), suelo - 60, 'vet-camina-0').setDepth(6).setVisible(false);
   // The man and the red, from 92 over the path down: what Panda jumps over.
   sprite.body.setAllowGravity(false).setSize(80, 92).setOffset(12, 28);
   const relampagueo = level.add.rectangle(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT, 0xdfe8ff).setScrollFactor(0).setDepth(101).setAlpha(0);
@@ -68,10 +67,7 @@ export default function veterinario(level: LevelScene, pelea: Pelea) {
   });
 
   // Whether it reaches Panda, and it hurts.
-  const pincha = (caja: Phaser.Geom.Rectangle) => {
-    const { x, y, width, height } = panda.body as Phaser.Physics.Arcade.Body;
-    return !rules.invulnerable && Phaser.Geom.Intersects.RectangleToRectangle(new Phaser.Geom.Rectangle(x, y, width, height), caja);
-  };
+  const pincha = (caja: Phaser.Geom.Rectangle) => !rules.invulnerable && toca(caja, panda.body!);
 
   const volar = (ms: number) => {
     const { regla, image } = vacuna!;
@@ -103,13 +99,13 @@ export default function veterinario(level: LevelScene, pelea: Pelea) {
     }));
   };
 
-  // `ms`: since he threw them.
-  const llover = (ms: number) => {
+  // `tiro`: from 0 to 1 through the tirada.
+  const llover = (tiro: number) => {
     gotas.forEach(({ image, aviso }, i) => {
-      const { paso, t } = caidaEn(i, ms);
+      const { paso, t } = caidaEn(i, tiro);
       const [punto, franja] = aviso;
       punto.setVisible(paso === 'aviso' || paso === 'cae').setScale(paso === 'aviso' ? 0.4 + 0.6 * t : 1);
-      franja.setVisible(punto.visible && Math.floor(ms / 120) % 2 === 0);
+      franja.setVisible(punto.visible && Math.floor(level.time.now / 120) % 2 === 0);
       if (paso === 'sube') image.setAngle(90).setPosition(sprite.x - 32 + (i - 1) * 18, Phaser.Math.Linear(suelo - 130, -40, t));
       else image.setAngle(-90).setPosition(punto.x, paso === 'aviso' ? -40 : paso === 'cae' ? Phaser.Math.Linear(-40, suelo - 12, t) : suelo - 12);
       // Stuck in the ground it fades, and no longer hurts.
@@ -118,7 +114,7 @@ export default function veterinario(level: LevelScene, pelea: Pelea) {
       image.setVisible(false);
       hurt(level);
     });
-    if (gotas.every((_, i) => caidaEn(i, ms).paso === 'fin')) pelea.retirar();
+    if (gotas.every((_, i) => caidaEn(i, tiro).paso === 'fin')) pelea.retirar();
   };
 
   // He staggers, falls on his back and stays there.
@@ -145,20 +141,20 @@ export default function veterinario(level: LevelScene, pelea: Pelea) {
   return (ms: number) => {
     const { paso, turno } = pelea;
     if (paso === 'cierre' || paso === 'vencido') return caer(paso === 'cierre' ? pelea.t : 1);
-    if (paso === 'entrada') {
+    if (paso === 'presentacion') {
       if (truenos(pelea.t) > sonados) {
         sonados++;
         trueno(level);
       }
       sprite.setVisible(aparecio(pelea.t));
     } else sprite.setVisible(true);
-    relampagueo.setAlpha(paso === 'entrada' ? relampago(pelea.t) : 0);
+    relampagueo.setAlpha(paso === 'presentacion' ? relampago(pelea.t) : 0);
     const x = veterinarioEn(paso, pelea.t, turno, arena.x);
     const avance = (APURO * ms) / 1000;
     sprite.x += Phaser.Math.Clamp(x - sprite.x, -avance, avance);
     const cielo = pelea.fase === 1 && alCielo(turno);
     // He faces the way he charges; with the vacunas, to the left.
-    const hacia = pelea.fase || paso === 'entrada' ? -1 : sentido(turno);
+    const hacia = pelea.fase || paso === 'presentacion' ? -1 : sentido(turno);
     sprite
       .setFlipX(hacia > 0)
       .setAlpha(pelea.tocado && Math.floor(level.time.now / 60) % 2 ? 0.4 : 1)
@@ -183,7 +179,7 @@ export default function veterinario(level: LevelScene, pelea: Pelea) {
       tirar();
     }
     if (vacuna) volar(ms);
-    if (gotas.length) llover(pelea.t * TIRADA_MS);
+    if (gotas.length) llover(pelea.t);
     if (alcanza(level, sprite.body) && pelea.golpear('zarpazo')) golpeado(level, sprite);
   };
 }

@@ -11,7 +11,7 @@ import mochilero from './jefeMochilero';
 import veterinario from './jefeVeterinario';
 
 // Each Jefe: its name on the marker, and what builds it on screen. That returns how to draw it, called each frame
-// from the entrance to the end of the cierre, and once more already 'vencido': what it does not destroy then, stays.
+// from the presentación to the end of the cierre, and once more already 'vencido': what it does not destroy then, stays.
 const JEFES = {
   condor: { nombre: 'Cóndor', crear: condor },
   mochilero: { nombre: 'Mochilero', crear: mochilero },
