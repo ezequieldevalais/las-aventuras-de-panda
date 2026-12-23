@@ -15,6 +15,8 @@ export class LevelScene extends Phaser.Scene {
   // The layout of the level being played.
   layout!: Level;
   panda!: Panda;
+  // The Corazones on screen, set by health.
+  hearts!: Phaser.GameObjects.Image[];
   solids!: Phaser.Physics.Arcade.StaticGroup;
   // The height of the last support she stood on, and where the camera looks because of it.
   private apoyo = 0;

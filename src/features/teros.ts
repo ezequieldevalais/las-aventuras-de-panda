@@ -43,7 +43,8 @@ export default function teros(level: LevelScene) {
       tero.setFlipX(panda.x < tero.x);
       restMs -= delta;
       if (restMs > 0) return;
-      const at = teroAttack(tero, { x: panda.x, y: Math.min(panda.y, GROUND_Y - 24) });
+      const target = { x: panda.x, y: Math.min(panda.y, GROUND_Y - 24) };
+      const at = teroAttack(tero, target, level.rules.pantalla ? level.layout.width : undefined);
       if (!at) return;
       restMs = REST_MS;
       tero.play('tero-picada');

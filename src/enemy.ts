@@ -33,7 +33,8 @@ export function addEnemy(level: LevelScene, enemy: Phaser.Physics.Arcade.Sprite,
   level.onUpdate(() => {
     if (!waiting || level.rules.quieto) return;
     waiting = false;
-    body.enable = true;
+    // Not one that is away, like a Topo underground: its body comes back with it.
+    body.enable = enemy.active;
     enemy.anims.resume();
   });
 

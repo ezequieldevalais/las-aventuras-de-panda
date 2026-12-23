@@ -16,11 +16,28 @@ test('la Pantalla 2 es La escalera, con el primer Niño', () => {
   expect(p.platforms.map((a) => a.y)).toEqual([350, 230, 110]);
 });
 
-test('después de la última Pantalla hecha se repite la 1', () => {
-  expect(pantalla(3)).toEqual(pantalla(1));
+test('la Pantalla 3 es El puente: los primeros Topos y el Churro', () => {
+  const p = pantalla(3);
+  expect([p.gatitos.length, p.ninos.length, p.topos.length]).toEqual([2, 1, 2]);
+  expect(p.churros).toHaveLength(1);
 });
 
-test.each([1, 2])('la Pantalla %i pasa la revisión', (n) => {
+test('la Pantalla 4 es El nido, con los primeros Teros', () => {
+  const p = pantalla(4);
+  expect([p.gatitos.length, p.topos.length, p.teros.length]).toEqual([2, 1, 2]);
+  expect(p.churros).toEqual([]);
+});
+
+test('la Pantalla 5 es Las dos torres, con las primeras Chaquetas amarillas', () => {
+  const p = pantalla(5);
+  expect([p.gatitos.length, p.ninos.length, p.chaquetas.length]).toEqual([2, 2, 2]);
+});
+
+test('después de la última Pantalla hecha se repite la 1', () => {
+  expect(pantalla(6)).toEqual(pantalla(1));
+});
+
+test.each([1, 2, 3, 4, 5])('la Pantalla %i pasa la revisión', (n) => {
   expect(() => revisar(pantalla(n))).not.toThrow();
 });
 
@@ -38,4 +55,12 @@ test('la revisión rechaza un Enemigo sin apoyo', () => {
 test('la revisión rechaza un Enemigo a menos de 200 px de Panda', () => {
   const p = pantalla(1);
   expect(() => revisar({ ...p, gatitos: [{ fromX: 200, toX: 280 }] })).toThrow('demasiado cerca');
+});
+
+test.each([
+  ['un Tero', { teros: [{ x: 150, y: 400 }] }],
+  ['una Chaqueta', { chaquetas: [{ x: 150, y: 400 }] }],
+  ['un Topo', { topos: [250] }],
+])('la revisión rechaza %s a menos de 200 px de Panda', (_, enemigos) => {
+  expect(() => revisar({ ...pantalla(1), ...enemigos })).toThrow('demasiado cerca');
 });
