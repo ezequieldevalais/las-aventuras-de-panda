@@ -39,6 +39,8 @@ expect pass "spec without tickets"
 
 reset; put $t '**Status:** resolved\n- [ ] Probado en Chrome\n'
 expect fail "resolved without Chrome"
+put $t '**Status:** resolved\n- [ ] Pasa el test y probado en Chrome.\n'
+expect fail "resolved without Chrome, at the end of the line"
 put $t '**Status:** resolved\n- [x] Probado en Chrome\n- [ ] Otra cosa\n'
 expect pass "other unchecked boxes"
 put $t '**Status:** claimed\n- [ ] Probado en Chrome\n'

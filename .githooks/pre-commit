@@ -5,6 +5,7 @@ if git grep --cached -niI checkpoint -- src; then
   exit 1
 fi
 "$(dirname "$0")/check-tickets" || exit 1
+sh "$(dirname "$0")/check-tickets.test.sh" || exit 1
 [ -d node_modules ] || npm ci --ignore-scripts || exit 1
 # Quiet unless something fails.
 out=$(npm test 2>&1 && npm run build 2>&1) || { printf '%s\n' "$out" >&2; exit 1; }

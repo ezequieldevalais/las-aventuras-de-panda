@@ -8,7 +8,7 @@
 // the end and returns the rest.
 // At phone size: `await celular('show', 0, { pausa: 4000 })`, then the same `await seguir()`.
 // To film a Show without playing it: `scripts/film.js`.
-import { onLevel, wait } from './go.js';
+import { fueraDeLaCaja, onLevel, wait } from './go.js';
 
 const key = (type, keyCode) => window.dispatchEvent(new KeyboardEvent(type, { keyCode, bubbles: true }));
 const tap = (code) => (key('keydown', code), setTimeout(() => key('keyup', code), 60));
@@ -27,7 +27,7 @@ window.show = (levelIndex, { desde = 'izquierda', alas = false, pausa } = {}) =>
     // Always anew: each Secreto only once in a Partida.
     window.__goLevel = undefined;
     await start({ levelIndex });
-    while (scene.rules.inCaja && !gaveUp()) await wait(50);
+    await fueraDeLaCaja(scene, gaveUp);
     if (gaveUp()) return;
     ready();
     const { rules, panda, layout, children } = scene;
@@ -38,6 +38,7 @@ window.show = (levelIndex, { desde = 'izquierda', alas = false, pausa } = {}) =>
     const tops = [...layout.ground.map((g) => ({ ...g, x: g.fromX, width: g.toX - g.fromX })), ...layout.platforms]
       .filter((p) => x + lado * 60 >= p.x && x + lado * 60 <= p.x + p.width && p.y > y)
       .map((p) => p.y);
+    if (!tops.length) throw new Error(`nothing under the Secreto on that side (desde: '${desde}'): try the other one`);
     const apoyo = Math.min(...tops);
     panda.body.reset(x + lado * 60, apoyo - 32);
     await wait(1500);
