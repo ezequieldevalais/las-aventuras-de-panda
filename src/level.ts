@@ -111,7 +111,7 @@ type LevelData = {
   // Where each takes off, flying left in a straight line at height y.
   chimangos: { x: number; y: number }[];
   // The middle of the hidden object that starts a Show.
-  secreto?: { x: number; y: number; kind: 'lentes' | 'mate' | 'baculo' };
+  secreto?: { x: number; y: number; kind: 'lentes' | 'mate' | 'baculo' | 'burbujero' };
   // Where each Liebre hides, on the path; it runs to the left.
   liebres: number[];
   // Where each Topo comes out of the ground, on the path.
@@ -1255,6 +1255,8 @@ const CUEVA: LevelData = {
     ]),
   ],
   thorns: [],
+  // On its repisa, in la chimenea.
+  secreto: { x: 12815, y: -1067, kind: 'burbujero' },
   puntosDeControl: [3050, 3590, 4660, 5400, 6250, 7150, 8370, 10700, 12050, 13900, 14850, 15980, 18000, 20650, 21720, 22300, 23400, 24480, 25850],
   cajas: [10700, 18000],
   // In el jardín, over the first rest of la chimenea, over el pozo negro and over la laguna.

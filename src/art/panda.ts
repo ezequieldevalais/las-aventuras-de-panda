@@ -569,6 +569,13 @@ function showPoses(alas: boolean): Record<string, Anim> {
     wall: { rate: 1, frames: [plain([[35, 12], [36, 20]], [[33, 24], [34, 29]], { sway: 3 })] },
     star: { rate: 1, frames: [plain([[6, 9], [37, 9]], [[10, 28], [33, 28]], { sway: 3 })] },
 
+    // The burbujas: both paws apart and then together on the bubble, in front of her and over her head.
+    // shows/burbujas.ts brings each bubble to where they close.
+    'catch-open': { rate: 1, frames: [plain([[7, 18], [36, 18]], stand, { sway: -2 })] },
+    'catch-shut': { rate: 1, frames: [plain([[19, 22], [24, 22]], stand, { blink: true, sway: 2 })] },
+    'catch-up-open': { rate: 1, frames: [plain([[8, 4], [35, 4]], stand, { sway: -2 })] },
+    'catch-up-shut': { rate: 1, frames: [plain([[18, 2], [25, 2]], stand, { sway: 2 })] },
+
     // The rayo, the Báculo always in the paw ahead of her: beside her, up high, and aiming with her feet
     // apart. shows/rayo.ts holds it where that paw ends (PAWS).
     mage: { rate: 3, frames: [0, 1, 0, -1].map((sway, i) => plain([[10, 24], [34, 20]], stand, { sway, blink: i === 3 })) },

@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { alturaEn } from '../level';
+import { alturaEn, type Level } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 
 type Puppet = Phaser.GameObjects.Sprite;
@@ -8,6 +8,13 @@ type Prop = Phaser.GameObjects.GameObject;
 // The level's ground under her, past any Rama, so she does not perform up there. Over no ground, where she is.
 export function floorUnder(level: LevelScene, x: number, feet: number) {
   return Math.max(feet, alturaEn(level.layout, x) ?? feet);
+}
+
+// What is right under her, apoyos included: for a Show done up there. 20 of slack for when she is still coming up through it.
+export function apoyoBajo(layout: Level, x: number, feet: number) {
+  const tops = layout.platforms.filter((p) => x + 26 > p.x && x - 26 < p.x + p.width).map((p) => p.y);
+  const under = [alturaEn(layout, x) ?? Infinity, ...tops].filter((y) => y >= feet - 20);
+  return under.length ? Math.min(...under) : feet;
 }
 
 type Spark = {
