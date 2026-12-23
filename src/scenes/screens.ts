@@ -77,8 +77,8 @@ export class PauseScene extends Phaser.Scene {
   create() {
     const { rules } = this.scene.get('level') as LevelScene;
     this.add.rectangle(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT, NIGHT, 0.6);
-    label(this, 48, 'Pausa', 3);
-    label(this, 140, CONTROLS, 1);
+    label(this, 70, 'Pausa', 3);
+    label(this, 150, CONTROLS, 1);
     const resume = (event?: KeyboardEvent) => {
       // A held key repeats and would pause again at once.
       if (event?.repeat) return;
