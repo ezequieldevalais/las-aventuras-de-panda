@@ -379,10 +379,12 @@ const TOPO_AVISO_MS = 600;
 const TOPO_AFUERA_MS = 1500;
 
 // The cycle of a Topo, `ms` after the level starts. It only hurts, and can only be defeated, while 'afuera'.
-export function topoPhase(ms: number) {
-  const at = ms % (TOPO_BAJO_MS + TOPO_AVISO_MS + TOPO_AFUERA_MS);
-  if (at < TOPO_BAJO_MS) return 'bajo';
-  return at < TOPO_BAJO_MS + TOPO_AVISO_MS ? 'aviso' : 'afuera';
+// `velocidad`, that of a Pantalla, only shortens its time underground.
+export function topoPhase(ms: number, velocidad = 1) {
+  const bajo = TOPO_BAJO_MS / velocidad;
+  const at = ms % (bajo + TOPO_AVISO_MS + TOPO_AFUERA_MS);
+  if (at < bajo) return 'bajo';
+  return at < bajo + TOPO_AVISO_MS ? 'aviso' : 'afuera';
 }
 
 // From the step on a Rama floja: it shakes, then it is gone, then it is back.
@@ -418,8 +420,9 @@ export class RamaFloja {
 const zigzag = (t: number) => 1 - 4 * Math.abs(((t + 0.25) % 1) - 0.5);
 
 // Where a Chaqueta amarilla is `ms` after it starts at `home`: to and fro, zigzagging up and down.
-export function chaquetaFlight(home: { x: number; y: number }, ms: number) {
-  return { x: home.x + 60 * zigzag(ms / 3200), y: home.y + 30 * zigzag(ms / 800) };
+// `hacia` -1 starts it to the left.
+export function chaquetaFlight(home: { x: number; y: number }, ms: number, hacia = 1) {
+  return { x: home.x + hacia * 60 * zigzag(ms / 3200), y: home.y + 30 * zigzag(ms / 800) };
 }
 
 // A Trucha waits under the Agua, warns there and jumps.
@@ -474,32 +477,35 @@ const LIEBRE_SPEED = 240;
 const HOP_MS = 400;
 const HOP_HEIGHT = 40;
 
-// Where a Liebre is `ms` after its ears show at `home`: then it hops to the left and never turns back.
-export function liebreRun(home: { x: number; y: number }, ms: number) {
-  const running = Math.max(0, ms - OREJAS_MS);
+// Where a Liebre is `ms` after its ears show at `home`: then it hops to the left, or to the right with `hacia` 1,
+// and never turns back.
+export function liebreRun(home: { x: number; y: number }, ms: number, velocidad = 1, hacia = -1) {
+  // What it has run, in ms at its usual speed.
+  const running = Math.max(0, ms - OREJAS_MS) * velocidad;
   const t = (running % HOP_MS) / HOP_MS;
-  return { x: home.x - (LIEBRE_SPEED * running) / 1000, y: home.y - HOP_HEIGHT * 4 * t * (1 - t), orejas: ms < OREJAS_MS };
+  return { x: home.x + (hacia * LIEBRE_SPEED * running) / 1000, y: home.y - HOP_HEIGHT * 4 * t * (1 - t), orejas: ms < OREJAS_MS };
 }
 
 // In the Supervivencia, this long after they are gone the Liebre and the Murciélago are back.
 const VUELVE_MS = 2000;
 
 // The `ms` of a Liebre of the Supervivencia, which after running `run` comes again.
-export function liebreVuelta(ms: number, run: number) {
-  return ms % (OREJAS_MS + (run / LIEBRE_SPEED) * 1000 + VUELVE_MS);
+export function liebreVuelta(ms: number, run: number, velocidad = 1) {
+  return ms % (OREJAS_MS + (run / (LIEBRE_SPEED * velocidad)) * 1000 + VUELVE_MS);
 }
 
 export const MURCIELAGO_PICADA_MS = 900;
 // It opens its eyes this long before it lets go.
 export const MURCIELAGO_AVISO_MS = 600;
 // By then it is far above the screen.
-const IDO_MS = MURCIELAGO_AVISO_MS + 2.2 * MURCIELAGO_PICADA_MS;
+const HUIDO_MS = 2.2 * MURCIELAGO_PICADA_MS;
 
 // What a Murciélago does `ms` after it wakes. Only in the Supervivencia does it come back.
-export function murcielagoPhase(ms: number) {
+export function murcielagoPhase(ms: number, velocidad = 1) {
   if (ms < MURCIELAGO_AVISO_MS) return 'aviso';
-  if (ms <= IDO_MS) return 'picada';
-  return ms < IDO_MS + VUELVE_MS ? 'ido' : 'vuelve';
+  const ido = MURCIELAGO_AVISO_MS + HUIDO_MS / velocidad;
+  if (ms <= ido) return 'picada';
+  return ms < ido + VUELVE_MS ? 'ido' : 'vuelve';
 }
 // The least it covers sideways while leaving, and how high it has climbed one picada's time after the bottom.
 const HUIDA_DRIFT = 150;

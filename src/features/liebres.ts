@@ -13,12 +13,16 @@ export default function liebres(level: LevelScene) {
   const { panda } = level;
 
   const { pantalla } = level.rules;
+  const { velocidad = 1 } = level.layout;
   const lugares = [
-    ...level.layout.liebres.map((x) => ({ x, y: alturaEn(level.layout, x)!, run: LIEBRE_RUN })),
-    ...(level.layout.liebresDePantalla ?? []).map(({ x, y, hasta }) => ({ x, y, run: x - hasta })),
+    ...level.layout.liebres.map((x) => ({ x, y: alturaEn(level.layout, x)!, hasta: x - LIEBRE_RUN })),
+    ...(level.layout.liebresDePantalla ?? []),
   ];
 
-  for (const { x, y, run } of lugares) {
+  for (const { x, y, hasta } of lugares) {
+    const run = Math.abs(hasta - x);
+    // To the left, but for those of a mirrored Pantalla.
+    const hacia = Math.sign(hasta - x);
     // The grid is 32 tall: this far up, its bottom is on what it runs on.
     const home = { x, y: y - 16 };
     const liebre = level.physics.add.sprite(x, home.y, 'liebre-orejas-0').setDepth(5);
@@ -47,13 +51,13 @@ export default function liebres(level: LevelScene) {
         ms = 0;
       }
       ms += delta;
-      const at = liebreRun(home, pantalla ? liebreVuelta(ms, run) : ms);
+      const at = liebreRun(home, pantalla ? liebreVuelta(ms, run, velocidad) : ms, velocidad, hacia);
       if (at.orejas) {
-        if (!liebre.visible) liebre.setPosition(x, home.y).setFlipX(true).setVisible(true).play('liebre-orejas');
+        if (!liebre.visible) liebre.setPosition(x, home.y).setFlipX(hacia < 0).setVisible(true).play('liebre-orejas');
         return;
       }
       // Gone past.
-      if (x - at.x >= run) liebre.disableBody(true, true);
+      if (hacia * (at.x - x) >= run) liebre.disableBody(true, true);
       else if (liebre.body.enable) liebre.setPosition(at.x, at.y);
       else if (liebre.anims.getName() === 'liebre-orejas') liebre.enableBody(true, at.x, at.y, true, true).play('liebre-corre');
     });

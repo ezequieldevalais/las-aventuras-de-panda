@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { LEVELS, NINO_RUN, SPEED } from './level';
 import { pantalla, revisar } from './pantallas';
 
 test('la Pantalla 1 es El claro: cerrada, de una pantalla, con tres Gatitos y sin nada de los niveles', () => {
@@ -78,12 +79,68 @@ test('las 12 Pantallas tienen los Enemigos de los bocetos y Churro en la 3, la 7
   expect(doce.flatMap((p, i) => (p.churros.length ? [i + 1] : []))).toEqual([3, 7, 11]);
 });
 
-test('después de la 12 se repite la 1', () => {
-  expect(pantalla(13)).toEqual(pantalla(1));
+const cuantos = (p: ReturnType<typeof pantalla>) =>
+  [p.gatitos, p.ninos, p.topos, p.teros, p.chaquetas, p.liebresDePantalla!, p.murcielagos].reduce((n, l) => n + l.length, 0);
+
+test.each([
+  [1, 3, 1],
+  [12, 9, 1],
+  [13, 8, 1.15],
+  [24, 9, 1.15],
+  [25, 10, 1.3],
+  [37, 12, 1.45],
+  [49, 12, 1.6],
+  [100, 12, 1.6],
+])('la curva: la Pantalla %i tiene %i Enemigos a velocidad %f', (n, enemigos, velocidad) => {
+  expect([cuantos(pantalla(n)), pantalla(n).velocidad]).toEqual([enemigos, velocidad]);
 });
 
-test.each([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])('la Pantalla %i pasa la revisión', (n) => {
-  expect(() => revisar(pantalla(n))).not.toThrow();
+test('la segunda Vuelta suma a los del boceto los primeros agregados de cada diseño', () => {
+  const [primera, segunda] = [pantalla(1), pantalla(25)];
+  expect(segunda.gatitos.slice(0, primera.gatitos.length)).toEqual(primera.gatitos);
+  expect(cuantos(segunda)).toBe(10);
+});
+
+test('las Vueltas impares no van espejadas', () => {
+  expect(pantalla(1).espejada).toBe(false);
+  expect(pantalla(25).platforms).toEqual(pantalla(1).platforms);
+  expect(pantalla(49).inicio).toBe(100);
+});
+
+test('las Vueltas pares van espejadas: apoyos, inicio y recorridos', () => {
+  const p = pantalla(13);
+  expect([p.espejada, p.inicio]).toEqual([true, 860]);
+  expect(p.platforms.map(({ x, width }) => [x, width])).toEqual([[600, 260], [100, 260], [350, 260]]);
+  expect(p.gatitos[0]).toEqual({ x: 640, y: 350, fromX: 620, toX: 840 });
+});
+
+test('el espejado da vuelta los Pozos, el Churro y hacia dónde corre la Liebre', () => {
+  expect(pantalla(21).pozos).toEqual([{ x: 340, width: 280 }]);
+  expect(pantalla(21).ground).toEqual([{ fromX: 0, toX: 340, y: 470 }, { fromX: 620, toX: 960, y: 470 }]);
+  expect(pantalla(21).inicio).toBe(880);
+  expect(pantalla(15).churros).toEqual([{ x: 480, y: 200 }]);
+  expect(pantalla(19).churros).toEqual([{ x: 625, y: 200 }]);
+  expect(pantalla(18).liebresDePantalla!.slice(0, 2)).toEqual([{ x: 60, y: 470, hasta: 960 }, { x: 40, y: 230, hasta: 740 }]);
+});
+
+test('la losa espejada arranca en la otra punta', () => {
+  expect(pantalla(22).plataformasMoviles).toMatchObject([{ x: 240, width: 140, dx: 340, desfase: 0.5 }]);
+});
+
+test.each(Array.from({ length: 12 }, (_, i) => i + 1))('el diseño %i pasa la revisión con 12 Enemigos, normal y espejado', (n) => {
+  for (const p of [pantalla(36 + n), pantalla(48 + n)]) {
+    expect(cuantos(p)).toBe(12);
+    expect(() => revisar(p)).not.toThrow();
+  }
+});
+
+test('con +60% Panda todavía le escapa corriendo al Niño', () => {
+  expect(NINO_RUN * pantalla(49).velocidad!).toBeCloseTo(224);
+  expect(NINO_RUN * pantalla(49).velocidad!).toBeLessThan(SPEED);
+});
+
+test('los niveles usan la velocidad normal', () => {
+  expect(LEVELS.map((l) => l.velocidad)).toEqual([undefined, undefined, undefined, undefined]);
 });
 
 test('la revisión rechaza un apoyo inalcanzable', () => {

@@ -17,6 +17,8 @@ export const CHIMANGO_SIGHT = 600;
 // A Liebre shows its ears when Panda is this close behind its x (on screen), and runs this far.
 export const LIEBRE_SIGHT = 450;
 export const LIEBRE_RUN = 900;
+// Slower than Panda, so she can get away.
+export const NINO_RUN = 140;
 // A Murciélago on screen wakes when Panda is below it and this close to either side.
 export const MURCIELAGO_SIGHT = 380;
 // From the rock down to its middle.
@@ -124,6 +126,9 @@ type LevelData = {
   liebres: number[];
   // Those of a Pantalla instead: x, y is where it hides, on any support, and hasta the end of it, where its run ends.
   liebresDePantalla?: { x: number; y: number; hasta: number }[];
+  // Only in a Pantalla: how much faster than usual the Enemigos move, and whether it is mirrored.
+  velocidad?: number;
+  espejada?: boolean;
   // Where each Topo comes out of the ground, on the path.
   topos: number[];
   // In the Agua: x is where each Trucha jumps, y how high its arc gets.

@@ -1,6 +1,6 @@
 # 04: Segunda Vuelta en adelante
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Blocked by:** 03.
 

@@ -69,6 +69,8 @@ export class LevelScene extends Phaser.Scene {
 
     const startX = this.rules.puntoDeControlX;
     this.panda = new Panda(this, startX, alturaEn(this.layout, startX)! - 40);
+    // In a mirrored Pantalla she looks the other way.
+    this.panda.setFlipX(!!this.layout.espejada);
     this.physics.add.collider(this.panda, this.solids);
     this.apoyo = alturaEn(this.layout, startX)!;
     // A Pantalla is seen whole: the camera stays put.

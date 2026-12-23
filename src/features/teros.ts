@@ -15,6 +15,7 @@ export default function teros(level: LevelScene) {
   animate(level, 'tero-picada', DIVE, PALETTE, 1);
   animate(level, 'tero-huye', FLEE, PALETTE, 16);
   const { panda } = level;
+  const { velocidad = 1 } = level.layout;
 
   for (const { x, y } of level.layout.teros) {
     const tero = level.physics.add.sprite(x, y, 'tero-vuela-0').setDepth(5).play('tero-vuela');
@@ -52,7 +53,7 @@ export default function teros(level: LevelScene) {
       dive = level.tweens.addCounter({
         from: 0,
         to: 1,
-        duration: DIVE_MS,
+        duration: DIVE_MS / velocidad,
         onUpdate: (tween) => {
           const t = tween.getValue()!;
           const { x, y } = at(t);

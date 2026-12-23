@@ -306,7 +306,7 @@ test('tres Fugas de gas corridas un tercio de vuelta nunca largan fuego a la vez
 });
 
 test('el Topo está 1,5 s bajo tierra, el montículo avisa 0,6 s, asoma 1,5 s y vuelve a empezar', () => {
-  const phases = [0, 1499, 1500, 2099, 2100, 3599, 3600, 5700].map(topoPhase);
+  const phases = [0, 1499, 1500, 2099, 2100, 3599, 3600, 5700].map((ms) => topoPhase(ms));
   expect(phases).toEqual(['bajo', 'bajo', 'aviso', 'aviso', 'afuera', 'afuera', 'bajo', 'afuera']);
 });
 
@@ -711,7 +711,7 @@ test('en la Supervivencia la Liebre vuelve a asomar las orejas a los 2 segundos 
 });
 
 test('el Murciélago abre los ojos, baja, se va y a los 2 segundos está para volver a colgarse', () => {
-  expect([0, 599, 600, 2580, 2581, 4579, 4580].map(murcielagoPhase)).toEqual(
+  expect([0, 599, 600, 2580, 2581, 4579, 4580].map((ms) => murcielagoPhase(ms))).toEqual(
     ['aviso', 'aviso', 'picada', 'picada', 'ido', 'ido', 'vuelve'],
   );
 });
@@ -726,4 +726,32 @@ test('en un Pozo de la Supervivencia se pierden un Corazón y las Alas, y los ve
   rules.defeat();
   expect(rules.fall()).toBe('respawn');
   expect([rules.hearts, rules.wings, rules.pompuda, rules.faltan, rules.puntoDeControlX]).toEqual([2, false, true, 6, 80]);
+});
+
+test('a más velocidad el Topo pasa menos rato bajo tierra, con el mismo aviso y el mismo rato afuera', () => {
+  // With +50% it is 1000 ms under, not 1500.
+  expect([999, 1000, 1599, 1600, 3099, 3100].map((ms) => topoPhase(ms, 1.5))).toEqual(['bajo', 'aviso', 'aviso', 'afuera', 'afuera', 'bajo']);
+});
+
+test('a más velocidad la Liebre corre y salta más rápido, sin acortar las orejas ni la espera', () => {
+  const casa = { x: 1000, y: 470 };
+  expect(liebreRun(casa, 799, 1.5).orejas).toBe(true);
+  expect(liebreRun(casa, 1800, 1.5)).toMatchObject({ x: 640, orejas: false });
+  expect(liebreRun(casa, 800 + 200, 2).y).toBe(470);
+  // 480 px at 360 px/s: gone at 800 + 1333, back 2000 later.
+  expect(liebreVuelta(4133, 480, 1.5)).toBeCloseTo(4133);
+  expect(liebreVuelta(4134, 480, 1.5)).toBeCloseTo(0.67, 1);
+});
+
+test('una Liebre espejada corre hacia la derecha', () => {
+  expect(liebreRun({ x: 100, y: 470 }, 1800, 1, 1).x).toBe(340);
+});
+
+test('a más velocidad el Murciélago baja antes, con el mismo aviso y la misma espera', () => {
+  // Gone 990 ms after the aviso instead of 1980, and back 2000 later.
+  expect([599, 600, 1590, 1591, 3589, 3590].map((ms) => murcielagoPhase(ms, 2))).toEqual(['aviso', 'picada', 'picada', 'ido', 'ido', 'vuelve']);
+});
+
+test('una Chaqueta amarilla espejada arranca hacia la izquierda', () => {
+  expect(chaquetaFlight({ x: 500, y: 200 }, 200, -1)).toEqual({ x: 485, y: 230 });
 });

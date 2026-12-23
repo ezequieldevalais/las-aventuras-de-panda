@@ -12,6 +12,7 @@ export default function murcielagos(level: LevelScene) {
   animate(level, 'murcielago-despierta', DESPIERTO, PALETTE, 1);
   animate(level, 'murcielago-vuela', VUELA, PALETTE, 12);
   const { panda } = level;
+  const { velocidad = 1 } = level.layout;
 
   for (const { x, y } of level.layout.murcielagos) {
     // The grid is 32 tall: this far down, its feet are on the rock.
@@ -46,7 +47,7 @@ export default function murcielagos(level: LevelScene) {
         bat.play('murcielago-despierta');
       }
       ms += delta;
-      const phase = murcielagoPhase(ms);
+      const phase = murcielagoPhase(ms, velocidad);
       if (phase === 'aviso') return;
       if (phase === 'vuelve' && level.rules.pantalla) return hang();
       if (phase !== 'picada') {
@@ -57,7 +58,7 @@ export default function murcielagos(level: LevelScene) {
         target = { x: panda.x, y: panda.y };
         bat.play('murcielago-vuela');
       }
-      const at = murcielagoPicada(home, target, ms - MURCIELAGO_AVISO_MS);
+      const at = murcielagoPicada(home, target, (ms - MURCIELAGO_AVISO_MS) * velocidad);
       bat.setPosition(at.x, at.y);
     });
   }
