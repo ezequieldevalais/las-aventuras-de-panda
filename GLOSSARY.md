@@ -213,7 +213,7 @@ _Avoid_: checkpoint, mitad
 ### Jefes
 
 **Jefe**:
-El rival que cierra cada nivel, antes de la Camita, y que se ve más grande que cualquier Enemigo; se le gana en dos Fases y, vencido, se va.
+El rival que cierra cada nivel, antes de la Camita, y que se ve más grande que cualquier Enemigo; se le gana en dos Fases y, vencido, se va; salvo el Veterinario, que queda tirado.
 _Avoid_: boss, enemigo final
 
 **Fase**:
@@ -230,7 +230,7 @@ El Jefe del primer nivel: el pájaro grande que planea entre las montañas y baj
 El Jefe del segundo nivel: un señor con una mochila, que a Panda le da miedo.
 
 **Veterinario**:
-El Jefe del tercer nivel, que también le da miedo a Panda; ataca con una red y tirando vacunas.
+El Jefe del tercer nivel, que también le da miedo a Panda; tiene dos cuernitos y ataca con una red y tirando vacunas, derecho o al cielo.
 
 **Perro**:
 El Jefe de la Cueva: un perro callejero.
