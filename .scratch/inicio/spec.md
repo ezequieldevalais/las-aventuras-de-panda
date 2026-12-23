@@ -1,6 +1,6 @@
 # Las aventuras de Panda: Inicio, modo Secretos y menú de Pausa
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 

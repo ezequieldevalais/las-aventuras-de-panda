@@ -1,34 +1,113 @@
 import Phaser from 'phaser';
+import { ALPHA, BACULO, BURBUJERO, LENTES, MATE, PALETTE } from '../art/secreto';
 import { pixelText } from '../art/text';
-import { animationKey } from '../entities/panda';
+import { animate } from '../art/texture';
+import { animationKey, drawTextures } from '../entities/panda';
 import { drawCamita } from '../features/bed';
-import { HEIGHT, LEVELS, WIDTH } from '../level';
+import { ganados } from '../ganados';
+import { HEIGHT, LEVELS, SPEED, WIDTH } from '../level';
 import { formatTiempo, INICIO, type Rules } from '../rules';
 import { faltan } from '../tabla';
 import { isTouch } from '../touch';
+import type { LevelScene } from './LevelScene';
 import { mostrarTabla, type TablaConocida } from './tablaView';
 
 export const PAUSE_KEYS = ['P', 'ESC'];
 const NUMBER_KEYS = ['ONE', 'TWO', 'THREE', 'FOUR'];
 const NIGHT = 0x1d2b36;
+// The x of each level's column, in the Inicio and in Secretos.
+const columna = (levelIndex: number) => WIDTH / 2 + (levelIndex - (LEVELS.length - 1) / 2) * 232;
+const SECRETOS: Record<string, [string, string[][]]> = {
+  lentes: ['Lentes', [LENTES]],
+  mate: ['Mate', [MATE]],
+  baculo: ['Báculo', [BACULO]],
+  burbujero: ['Burbujero', [BURBUJERO]],
+};
 // Where the Tabla de Supervivencia starts: its rows clear the Volver button.
 const SUPERVIVENCIA_X = 220;
 const CONTROLS = isTouch
   ? 'Botones ← →: caminar\nBotón ↑: saltar\nBotón del zarpazo: golpe de gatito\nBotón de la nota: música\nBotón de las barras: pausa'
   : '← → o A / D: caminar\nEspacio o ↑: saltar\nX: golpe de gatito\nM: música\nP o Esc: pausa';
 
+// The Inicio: what to play is chosen here. The bottom is left free for Panda.
 export class StartScene extends Phaser.Scene {
+  // She walks in only when the game is opened.
+  private pandaEntro = false;
+
   constructor() {
     super('start');
   }
 
+  // A capture of each level, taken from the game without the HUD, at the size it is shown.
+  preload() {
+    LEVELS.forEach((_, i) => this.load.image(`captura-${i}`, `capturas/${i + 1}.png`));
+  }
+
   create() {
     this.cameras.main.setBackgroundColor(NIGHT);
-    label(this, 110, 'Las aventuras de Panda', 3);
-    label(this, 260, CONTROLS, 2);
-    button(this, 430, 'Jugar', ['ENTER', 'SPACE'], {}, undefined, WIDTH / 2 - 150).on('pointerdown', fullscreen);
-    button(this, 430, 'Supervivencia', ['S'], { jugada: INICIO }, undefined, WIDTH / 2 + 130).on('pointerdown', fullscreen);
-    button(this, 500, 'Tablas de tiempos', ['T'], {}, () => this.scene.start('tablas', { levelIndex: 0 }));
+    label(this, 70, 'Las aventuras de Panda', 3);
+    LEVELS.forEach((_, levelIndex) => {
+      const x = columna(levelIndex);
+      const play = () => this.scene.start('level', { levelIndex });
+      // The frame and the caption are one button with the capture.
+      const card = this.add.rectangle(x, 210, 224, 166, 0xb3505f).setInteractive({ useHandCursor: true });
+      card.on('pointerdown', play).on('pointerdown', fullscreen);
+      this.add.image(x, 192, `captura-${levelIndex}`);
+      label(this, 274, `Nivel ${levelIndex + 1}`, 2).setX(x);
+      const keys = levelIndex ? [NUMBER_KEYS[levelIndex]] : [NUMBER_KEYS[levelIndex], 'ENTER'];
+      for (const key of keys) this.input.keyboard!.on(`keydown-${key}`, play);
+    });
+    button(this, 350, 'Supervivencia', ['S'], { jugada: INICIO }, undefined, WIDTH / 2 - 283, 1.5).on('pointerdown', fullscreen);
+    button(this, 350, 'Secretos', ['E'], {}, () => this.scene.start('secretos'), WIDTH / 2 - 30, 1.5).on('pointerdown', fullscreen);
+    button(this, 350, 'Tablas de tiempos', ['T'], {}, () => this.scene.start('tablas', { levelIndex: 0 }), WIDTH / 2 + 252, 1.5);
+    this.panda();
+  }
+
+  // Panda below the buttons: walks to the middle, sits and does the Lavado every so often.
+  private panda() {
+    drawTextures(this);
+    const panda = this.add.sprite(WIDTH / 2, HEIGHT - 84, 'panda-sit-0').setScale(2);
+    const lavado = (startFrame = 1) => panda.play({ key: 'panda-wash-sat', startFrame });
+    const sentada = () => {
+      panda.play('panda-sit');
+      this.time.delayedCall(5000, () => lavado());
+    };
+    panda.on('animationcomplete-panda-wash-sat', sentada);
+    if (this.pandaEntro) return sentada();
+    this.pandaEntro = true;
+    // From just off the left edge, at her walking speed.
+    panda.setX(-panda.displayWidth / 2).play('panda-walk');
+    this.tweens.add({ targets: panda, x: WIDTH / 2, duration: ((WIDTH + panda.displayWidth) / 2 / SPEED) * 1000, onComplete: () => lavado(0) });
+  }
+}
+
+// The modo Secretos: the Secreto of every level, those of a Nivel ganado to watch.
+export class SecretosScene extends Phaser.Scene {
+  constructor() {
+    super('secretos');
+  }
+
+  create() {
+    this.cameras.main.setBackgroundColor(NIGHT);
+    label(this, 70, 'Secretos', 3);
+    LEVELS.forEach(({ secreto }, levelIndex) => {
+      const x = columna(levelIndex);
+      const { kind } = secreto!;
+      const [nombre, art] = SECRETOS[kind];
+      animate(this, kind, art, PALETTE, 6, -1, ALPHA);
+      const open = ganados.tiene(levelIndex);
+      const card = this.add.rectangle(x, 250, 224, 220, 0xb3505f);
+      const parts = [this.add.image(x, 215, `${kind}-0`).setScale(2), label(this, 300, nombre, 2).setX(x), label(this, 335, `Nivel ${levelIndex + 1}`, 1).setX(x)];
+      if (!open) {
+        for (const part of [card, ...parts]) part.setAlpha(0.3);
+        label(this, 385, `Ganá el nivel ${levelIndex + 1}`, 1).setX(x);
+        return;
+      }
+      const play = () => this.scene.start('level', { levelIndex, modoSecretos: true });
+      card.setInteractive({ useHandCursor: true }).on('pointerdown', play).on('pointerdown', fullscreen);
+      this.input.keyboard!.on(`keydown-${NUMBER_KEYS[levelIndex]}`, play);
+    });
+    button(this, 460, 'Volver', ['ESC'], {}, () => this.scene.start('start'));
   }
 }
 
@@ -59,25 +138,30 @@ export class PauseScene extends Phaser.Scene {
   }
 
   create() {
+    const { rules } = this.scene.get('level') as LevelScene;
     this.add.rectangle(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT, NIGHT, 0.6);
-    label(this, 72, 'Pausa', 3);
-    label(this, 220, CONTROLS, 2);
-    // Starts that level from scratch, also the current one.
-    LEVELS.forEach((_, levelIndex) => {
-      const x = WIDTH / 2 + (levelIndex - (LEVELS.length - 1) / 2) * 232;
-      button(this, 400, `Nivel ${levelIndex + 1}`, [NUMBER_KEYS[levelIndex]], { levelIndex }, undefined, x);
-    });
+    label(this, 70, 'Pausa', 3);
+    label(this, 150, CONTROLS, 1);
     const resume = (event?: KeyboardEvent) => {
-      // A held key repeats and would pause again at once.
-      if (event?.repeat) return;
       // Otherwise the just-resumed level reads this same key and pauses again.
       event?.stopPropagation();
       this.scene.resume('level');
       this.scene.stop();
     };
-    for (const key of PAUSE_KEYS) this.input.keyboard!.on(`keydown-${key}`, resume);
-    if (isTouch) button(this, 480, 'Seguir', [], {}, () => resume());
-    else label(this, 480, 'P o Esc para seguir', 2);
+    const options: [string, string[], (event?: unknown) => void][] = [
+      // A tap hands over a Pointer, not a key event.
+      ['Continuar', [...PAUSE_KEYS, 'ENTER'], (event?: unknown) => resume(event instanceof KeyboardEvent ? event : undefined)],
+      ['Volver a empezar', ['R'], () => this.scene.start('level', rules.empezar())],
+      ['Volver al Inicio', ['I'], () => {
+        this.scene.stop('level');
+        this.scene.start('start');
+      }],
+    ];
+    // Only a level has Cajas.
+    if (!rules.pantalla) options.splice(1, 0, ['Volver a la última Caja', ['C'], () => this.scene.start('level', rules.retry())]);
+    const [continuar] = options.map(([text, keys, play], i) => button(this, 255 + i * 70, text, keys, {}, play));
+    continuar.setStrokeStyle(4, 0xffd54a);
+    if (!isTouch) label(this, 520, `P, Esc o Enter: continuar  ${rules.pantalla ? '' : 'C: última Caja  '}R: empezar  I: Inicio`, 1);
   }
 }
 
@@ -105,7 +189,10 @@ export class EndScene extends Phaser.Scene {
     this.add.sprite(x, 290, 'panda-sleep-0').setScale(2).play(animationKey('sleep', wings));
     label(this, 210, 'Zzz', 2).setX(x + 100);
     mostrarTabla(this, WIDTH / 2, 145, 'Tabla de tiempos', rules.levelIndex, conocida);
-    button(this, isLastLevel ? 505 : 475, isLastLevel ? 'Jugar de nuevo' : 'Seguir', ['ENTER'], rules.next(), undefined, x);
+    // Smaller on the last level, or the two do not fit left of the table.
+    const [y, size, first, second] = isLastLevel ? [505, 1.5, 156, 396] : [475, 2, 134, 346];
+    button(this, y, isLastLevel ? 'Jugar de nuevo' : 'Seguir', ['ENTER'], rules.next(), undefined, first, size);
+    button(this, y, 'Inicio', ['ESC'], {}, () => this.scene.start('start'), second, size);
   }
 }
 
@@ -138,7 +225,7 @@ function label(scene: Phaser.Scene, y: number, text: string, scale: number) {
 }
 
 // Starts a fresh level (the day, without `next`): everything LevelScene.create() sets up is built again.
-function button(scene: Phaser.Scene, y: number, text: string, keys: string[], next = {}, play: () => void = () => scene.scene.start('level', next), x = WIDTH / 2, scale = 2) {
+function button(scene: Phaser.Scene, y: number, text: string, keys: string[], next = {}, play: (event?: unknown) => void = () => scene.scene.start('level', next), x = WIDTH / 2, scale = 2) {
   const caption = label(scene, y, text, scale).setX(x);
   const width = caption.displayWidth + 48;
   const height = caption.displayHeight + 24;
@@ -149,6 +236,8 @@ function button(scene: Phaser.Scene, y: number, text: string, keys: string[], ne
     .setInteractive({ useHandCursor: true })
     .on('pointerdown', play);
   caption.setDepth(1);
-  for (const key of keys) scene.input.keyboard!.on(`keydown-${key}`, play);
+  // A held key repeats, and would also press the button of the screen it has just opened.
+  const press = (event: KeyboardEvent) => event.repeat || play(event);
+  for (const key of keys) scene.input.keyboard!.on(`keydown-${key}`, press);
   return hit;
 }

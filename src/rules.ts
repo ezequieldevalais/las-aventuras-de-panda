@@ -74,10 +74,13 @@ export class Rules {
     public tiempoMs = 0,
     // Only in the Supervivencia, where the level does not count.
     private jugada?: Jugada,
+    // The modo Secretos: only to watch this level's Show. Not a Partida, so nothing counts.
+    readonly modoSecretos = false,
   ) {
     this.puntoDeControlX = caja?.x ?? START_X;
     this.eaten = [...(caja?.eaten ?? [])];
     this.level = LEVELS[levelIndex];
+    if (modoSecretos) this.inCaja = false;
     if (!jugada) return;
     const p = pantalla(jugada.pantalla);
     this.level = p;
@@ -154,6 +157,13 @@ export class Rules {
     return { levelIndex, previousAtunes, caja, secretoUsed, tiempoMs };
   }
 
+  // What to start over from zero: this level, or the Supervivencia from its first Pantalla.
+  empezar() {
+    if (this.jugada) return { jugada: INICIO };
+    const { levelIndex, previousAtunes } = this;
+    return { levelIndex, previousAtunes };
+  }
+
   get inShow() {
     return this.showMs > TRAS_SHOW_MS;
   }
@@ -165,7 +175,12 @@ export class Rules {
 
   // Whether the player moves her.
   get controllable() {
-    return !this.won && !this.inCaja && !this.inShow && !this.susto && !this.paso && !this.limpia;
+    return !this.modoSecretos && !this.won && !this.inCaja && !this.inShow && !this.susto && !this.paso && !this.limpia;
+  }
+
+  // In the modo Secretos, the Show is over: back to the list.
+  get mirado() {
+    return this.modoSecretos && this.secretoUsed && !this.inShow;
   }
 
   // Picked up the Secreto. Returns whether the Show started.
@@ -191,7 +206,7 @@ export class Rules {
   // Game time, so a paused scene does not use up invulnerability.
   // still: on a support, with no movement or jump pressed.
   tick(ms: number, still = false) {
-    if (!this.won && !this.inShow && !this.paso && !this.limpia) this.tiempoMs += ms;
+    if (!this.modoSecretos && !this.won && !this.inShow && !this.paso && !this.limpia) this.tiempoMs += ms;
     if (this.paso) this.pasoMs -= ms;
     else this.esperaMs -= ms;
     this.invulnerableMs -= ms;
@@ -211,7 +226,7 @@ export class Rules {
 
   // Returns whether a new Golpe de gatito came out.
   swipe() {
-    if (this.swipeWaitMs > 0 || this.over || this.inCaja || this.inShow || this.susto) return false;
+    if (this.modoSecretos || this.swipeWaitMs > 0 || this.over || this.inCaja || this.inShow || this.susto) return false;
     this.swipeWaitMs = SWIPE_EVERY_MS;
     this.stillMs = 0;
     return true;
@@ -219,7 +234,7 @@ export class Rules {
 
   // Touched by an Enemigo or a Planta con espinas.
   hit() {
-    if (this.invulnerable || this.showMs > 0 || this.over || this.inCaja || this.susto || this.limpia) return 'ignored';
+    if (this.modoSecretos || this.invulnerable || this.showMs > 0 || this.over || this.inCaja || this.susto || this.limpia) return 'ignored';
     this.stillMs = 0;
     if (this.wings) {
       this.wings = false;
@@ -238,7 +253,7 @@ export class Rules {
 
   // Fell into a Pozo: invulnerability does not save her.
   fall() {
-    if (this.over || this.inCaja || this.inShow || this.limpia) return 'ignored';
+    if (this.modoSecretos || this.over || this.inCaja || this.inShow || this.limpia) return 'ignored';
     this.stillMs = 0;
     this.wings = false;
     return this.loseHeart() ? 'respawn' : 'restart';
@@ -252,7 +267,7 @@ export class Rules {
   }
 
   eatAtun(can: number) {
-    if (!this.over) this.eaten.push(can);
+    if (!this.modoSecretos && !this.over) this.eaten.push(can);
   }
 
   // Returns whether Panda flapped.
@@ -273,7 +288,7 @@ export class Rules {
 
   // Returns whether Panda gets in: only the first time at each Caja.
   reachCaja(x: number) {
-    if (this.over || (this.caja && x <= this.caja.x)) return false;
+    if (this.modoSecretos || this.over || (this.caja && x <= this.caja.x)) return false;
     this.caja = { x, eaten: [...this.eaten] };
     this.hearts = MAX_HEARTS;
     this.inCaja = true;

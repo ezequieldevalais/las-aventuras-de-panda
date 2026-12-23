@@ -348,6 +348,28 @@ test('sin Corazones Panda sale de la última Caja, con tres Corazones, sin Alas 
   expect(back.inCaja).toBe(true);
 });
 
+test('volver a la Caja antes de la segunda lleva al comienzo, y el Tiempo sigue', () => {
+  const rules = outside();
+  rules.tick(5000);
+  const { levelIndex, previousAtunes, caja, secretoUsed, tiempoMs } = rules.retry();
+  const back = new Rules(levelIndex, previousAtunes, caja, secretoUsed, tiempoMs);
+  expect([back.puntoDeControlX, back.tiempoMs]).toEqual([START_X, 5000]);
+});
+
+test('volver a empezar deja el nivel desde cero, con los Atunes de los niveles anteriores', () => {
+  const rules = new Rules(1, 4);
+  rules.reachCaja(9000);
+  rules.leaveCaja();
+  rules.startShow();
+  rules.tick(5000);
+  expect(rules.empezar()).toEqual({ levelIndex: 1, previousAtunes: 4 });
+});
+
+test('volver a empezar en la Supervivencia vuelve a la Pantalla 1', () => {
+  const rules = new Rules(0, 0, undefined, false, 5000, { pantalla: 7, hearts: 1, wings: true });
+  expect(rules.empezar()).toEqual({ jugada: INICIO });
+});
+
 test('se puede volver desde la Caja todas las veces, y la animación es solo la primera', () => {
   const rules = outside();
   rules.reachCaja(9000);
@@ -781,4 +803,24 @@ test('un Chimango de la Supervivencia entra cuando se cumple su espera, y no enc
   expect(chimangoEntra(0, entrada, { x: 100, y: 438 })).toBe(true);
   expect(chimangoEntra(500, entrada, { x: 100, y: 438 })).toBe(false);
   expect(chimangoEntra(0, entrada, { x: 900, y: 318 })).toBe(false);
+});
+
+const mirar = (levelIndex = 0) => new Rules(levelIndex, 0, undefined, false, 0, undefined, true);
+
+test('en el modo Secretos se empieza fuera de la Caja, sin control, y el Show avisa cuando terminó', () => {
+  const rules = mirar(3);
+  expect([rules.inCaja, rules.controllable, rules.mirado]).toEqual([false, false, false]);
+  expect([rules.startShow(), rules.inShow, rules.mirado]).toEqual([true, true, false]);
+  rules.tick(9999);
+  expect(rules.mirado).toBe(false);
+  rules.tick(1);
+  expect(rules.mirado).toBe(true);
+});
+
+test('mirar un Secreto no cuenta Tiempo ni Atunes, no gasta Corazones y no entra en una Caja', () => {
+  const rules = mirar();
+  rules.tick(3000);
+  rules.eatAtun(0);
+  expect([rules.hit(), rules.fall(), rules.swipe(), rules.reachCaja(9999)]).toEqual(['ignored', 'ignored', false, false]);
+  expect([rules.tiempoMs, rules.atunes, rules.hearts]).toEqual([0, 0, 3]);
 });

@@ -580,6 +580,14 @@ function animations(alas: boolean, puffed: boolean): Record<string, Anim> {
   const wing: Wing | undefined = alas ? 'rest' : undefined;
   const draw = (pose: Pose) => frame({ wing, puffed, ...pose });
   const asleep = (body: number) => draw({ lying: true, blink: true, body, head: 9 });
+  const sat = (head: number, paw: string[], at: [number, number], more: Pose = {}) => draw({ sit: { paw, at }, head, ...more });
+  // The Lavado: sits down, licks a paw, rubs it over her face. 18 frames at 6 a second: 3 s.
+  const lick = [sat(-1, LICK_PAW, [31, 17], { blink: true }), sat(0, LICK_PAW, [31, 17], { blink: true, tongue: true })];
+  const rub = ([[33, 10], [32, 8], [33, 10], [34, 13]] as [number, number][]).map((at, i) =>
+    sat(i === 1 ? -2 : -1, RUB_PAW, at, { blink: true }),
+  );
+  const down = draw({ crouch: 3, sway: 2 });
+  const wash = [down, ...lick, ...lick, ...lick, ...rub, ...rub, ...lick, down];
 
   return {
     // Breathing, a slow tail and one blink per loop.
@@ -605,20 +613,11 @@ function animations(alas: boolean, puffed: boolean): Record<string, Anim> {
         draw({ paw, sway: -1 }),
       ),
     },
-    // The Lavado: sits down, licks a paw, rubs it over her face. 18 frames at 6 a second: 3 s.
-    wash: {
-      rate: 6,
-      frames: (() => {
-        const sat = (head: number, paw: string[], at: [number, number], more: Pose = {}) =>
-          draw({ sit: { paw, at }, head, ...more });
-        const lick = [sat(-1, LICK_PAW, [31, 17], { blink: true }), sat(0, LICK_PAW, [31, 17], { blink: true, tongue: true })];
-        const rub = ([[33, 10], [32, 8], [33, 10], [34, 13]] as [number, number][]).map((at, i) =>
-          sat(i === 1 ? -2 : -1, RUB_PAW, at, { blink: true }),
-        );
-        const down = draw({ crouch: 3, sway: 2 });
-        return [down, ...lick, ...lick, ...lick, ...rub, ...rub, ...lick, down];
-      })(),
-    },
+    wash: { rate: 6, frames: wash },
+    // For the Inicio, where she stays sat: the rest between two Lavados, and a Lavado without getting up. Its first
+    // frame is her sitting down, which only the first one plays.
+    sit: { rate: 1, frames: [sat(0, [], [0, 0])] },
+    'wash-sat': { rate: 6, repeat: 0, frames: wash.slice(0, -1) },
     hurt: {
       rate: 10,
       frames: [-3, 2].map((sway) => draw({ sway, blink: true, crouch: 1, head: 2, legs: DROP })),

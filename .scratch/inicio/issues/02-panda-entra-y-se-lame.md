@@ -4,10 +4,10 @@
 
 **Blocked by:** 01.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Al abrir, Panda camina hasta el medio, se sienta y se lame
-- [ ] El Lavado se repite mientras se siga en el Inicio
-- [ ] Se puede elegir desde el primer instante, sin que Panda tape botones
-- [ ] Al volver al Inicio ya está sentada en el medio, sin caminar de nuevo
-- [ ] Probado en Chrome, también a 844×390 con `?touch`
+- [x] Al abrir, Panda camina hasta el medio, se sienta y se lame
+- [x] El Lavado se repite mientras se siga en el Inicio
+- [x] Se puede elegir desde el primer instante, sin que Panda tape botones
+- [x] Al volver al Inicio ya está sentada en el medio, sin caminar de nuevo
+- [x] Probado en Chrome, también a 844×390 con `?touch`

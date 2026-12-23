@@ -6,8 +6,9 @@ import { califica, tiempoRazonable } from '../tabla';
 export default function screens(level: LevelScene) {
   const pause = (event: KeyboardEvent) => {
     if (event.repeat) return;
-    level.scene.pause();
-    level.scene.launch('pause');
+    // The list of Secretos must not read this same key.
+    if (level.rules.modoSecretos) event.stopPropagation();
+    level.pausar();
   };
   for (const key of PAUSE_KEYS) level.input.keyboard!.on(`keydown-${key}`, pause);
 

@@ -2,6 +2,7 @@ import { PAISAJES } from '../art/paisaje';
 import { BACK, PALETTE, RIM } from '../art/camita';
 import { pixelText } from '../art/text';
 import { animate } from '../art/texture';
+import { ganados } from '../ganados';
 import { alturaEn } from '../level';
 import type { LevelScene } from '../scenes/LevelScene';
 import { ronroneo } from '../sounds';
@@ -27,6 +28,8 @@ export default function bed(level: LevelScene) {
   addGate(level, bedX, 60, () => {
     if (level.rules.won) return;
     level.rules.reachBed();
+    // Right now, not at the end screen: leaving in between does not lose it.
+    ganados.ganar(level.rules.levelIndex);
     ronroneo(level);
     level.panda.sleepAt(bedX, ground - 40);
     const zzz = pixelText(level, bedX + 50, ground - 80, 'Zzz', 1, PAISAJES[level.layout.name].text).setDepth(12);

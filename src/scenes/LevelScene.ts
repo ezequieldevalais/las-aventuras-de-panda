@@ -48,8 +48,8 @@ export class LevelScene extends Phaser.Scene {
     for (const fn of this.respawners) fn();
   }
 
-  create({ levelIndex, previousAtunes, caja, secretoUsed, tiempoMs, jugada }: Partial<ReturnType<Rules['retry']>> & { jugada?: Jugada }) {
-    this.rules = new Rules(levelIndex, previousAtunes, caja, secretoUsed, tiempoMs, jugada);
+  create({ levelIndex, previousAtunes, caja, secretoUsed, tiempoMs, jugada, modoSecretos }: Partial<ReturnType<Rules['retry']>> & { jugada?: Jugada; modoSecretos?: boolean }) {
+    this.rules = new Rules(levelIndex, previousAtunes, caja, secretoUsed, tiempoMs, jugada, modoSecretos);
     this.layout = this.rules.level;
     this.updaters = [];
     this.respawners = [];
@@ -73,9 +73,16 @@ export class LevelScene extends Phaser.Scene {
     this.physics.add.collider(this.panda, this.solids);
     this.apoyo = alturaEn(this.layout, startX)!;
     // A Pantalla is seen whole: the camera stays put.
-    if (!this.rules.pantalla) this.followPanda();
+    if (!this.rules.pantalla && !this.rules.modoSecretos) this.followPanda();
 
     for (const feature of features) feature(this);
+  }
+
+  // Also what turning the phone does. Watching a Secreto there is no Pausa: back to the list.
+  pausar() {
+    if (this.rules.modoSecretos) return void this.scene.start('secretos');
+    this.scene.pause();
+    this.scene.launch('pause');
   }
 
   update(time: number, delta: number) {

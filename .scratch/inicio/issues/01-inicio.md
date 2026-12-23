@@ -4,11 +4,11 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] El juego abre en el Inicio; desde ahí se entra a cada uno de los cuatro niveles y a la Supervivencia
-- [ ] Cada nivel muestra una captura reconocible de ese nivel
-- [ ] Volver en las Tablas de tiempos, e Inicio al final de la Supervivencia, llevan al Inicio
-- [ ] Teclas: 1 a 4 los niveles, Enter el primero, S la Supervivencia, T las Tablas
-- [ ] A 844×390 con `?touch` todo entra, se toca sin errar, y elegir qué jugar pide pantalla completa
-- [ ] Probado en Chrome
+- [x] El juego abre en el Inicio; desde ahí se entra a cada uno de los cuatro niveles y a la Supervivencia
+- [x] Cada nivel muestra una captura reconocible de ese nivel
+- [x] Volver en las Tablas de tiempos, e Inicio al final de la Supervivencia, llevan al Inicio
+- [x] Teclas: 1 a 4 los niveles, Enter el primero, S la Supervivencia, T las Tablas
+- [x] A 844×390 con `?touch` todo entra, se toca sin errar, y elegir qué jugar pide pantalla completa
+- [x] Probado en Chrome
