@@ -4,7 +4,7 @@
 
 **Blocked by:** 02.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] Armadura de placas azul oscuro con cordones rojos, casco con cuernos dorados y orejas asomando, máscara que tapa el hocico y deja los ojos, katana enfundada en la espalda que nunca desenvaina
 - [x] Versiones con Alas de vampiro
