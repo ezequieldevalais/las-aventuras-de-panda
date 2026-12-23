@@ -55,6 +55,18 @@ La montaña del fondo que el rayo láser rompe; queda así en todos los niveles 
 **Partida**:
 Una jugada de un nivel desde su comienzo, incluidas las vueltas desde una Caja; cada Secreto se activa una sola vez en ella.
 
+**Supervivencia**:
+El modo de juego en el que Panda pasa de Pantalla en Pantalla, cada vez más difíciles, hasta quedarse sin Corazones; no tiene final, ni Cajas, ni Camita.
+_Avoid_: survival, modo infinito
+
+**Pantalla**:
+Cada escenario cerrado de la Supervivencia, con sus propios apoyos, que se pasa al vencer a todos sus Enemigos.
+_Avoid_: nivel, ronda, oleada
+
+**Vuelta**:
+Cada pasada por las 12 Pantallas de la Supervivencia; desde la segunda se repiten con más Enemigos y más rápidos.
+_Avoid_: ronda, ciclo
+
 **Atún**:
 La latita que Panda junta por el camino; cada una vale un punto y no da nada más.
 _Avoid_: moneda, pez
@@ -68,6 +80,10 @@ _Avoid_: puntaje, récord
 **Tabla de tiempos**:
 Los 10 mejores Tiempos de un nivel, con el nombre de quien los hizo, compartidos entre todos los jugadores; solo entra quien junta más del 95% de los Atunes del nivel, y empieza vacía solo cuando cambia el nivel.
 _Avoid_: leaderboard, ranking
+
+**Tabla de Supervivencia**:
+Las 10 mejores jugadas de la Supervivencia, con el nombre de quien las hizo, compartidas entre todos los jugadores; gana quien llegó a la Pantalla más alta y, si empatan, quien tardó menos.
+_Avoid_: leaderboard, ranking, Tabla de tiempos
 
 ### Ataques
 

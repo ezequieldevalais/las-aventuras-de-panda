@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Bocetos de Supervivencia</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16181a);--ink:light-dark(#1b1d1f,#eceef0);--soft:light-dark(#676c72,#a3a9b0);--air:light-dark(#f1f2f3,#22262a);--solid:light-dark(#50565d,#a3a9b0);--foe:light-dark(#b3303f,#ff8591);--cat:light-dark(#1b1d1f,#fff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;padding:32px max(4vw,16px);background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+h1{margin:0 0 8px;font-size:32px;line-height:1.1}
+p{margin:0;max-width:68ch}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:36px 28px;margin-top:32px}
+h2{margin:0 0 6px;font-size:19px}
+svg{display:block;width:100%;background:var(--air);margin-bottom:8px}
+text{font:20px system-ui,sans-serif;text-anchor:middle;fill:var(--ink)}
+.soft{color:var(--soft)}
+</style>
+</head>
+<body>
+<h1>Supervivencia: 12 Pantallas</h1>
+<p>Bocetos a escala (960 × 540). Gris: suelo y apoyos, que Panda atraviesa desde abajo. Rojo: Enemigos en su lugar inicial; la línea punteada es por donde caminan. Borde cortado: Rama floja. Flechas: Plataforma móvil.</p>
+<main></main>
+<script>
+{
+// apoyos: [x, y, ancho, 'floja' | hasta qué x se mueve]. enemigos: [tipo, x, y, desde, hasta]; y son los pies, salvo en los que vuelan o cuelgan.
+const PANTALLAS = [
+  { nombre: 'El claro', idea: 'Para aprender: tres Gatitos, cada uno en su piso.', panda: 100,
+    apoyos: [[100,350,260],[600,350,260],[350,230,260]],
+    enemigos: [['Gatito',320,350,120,340],['Gatito',820,350,620,840],['Gatito',560,230,370,590]] },
+  { nombre: 'La escalera', idea: 'Se sube en diagonal. Arriba espera el primer Niño, que corre hacia Panda.', panda: 100,
+    apoyos: [[60,350,300],[330,230,300],[600,110,300]],
+    enemigos: [['Gatito',800,470,500,900],['Gatito',320,350,80,340],['Gatito',590,230,350,610],['Niño',850,110,620,880]] },
+  { nombre: 'El puente', idea: 'Los primeros Topos salen abajo; por el puente se los evita, pero ahí corre un Niño.', panda: 100,
+    apoyos: [[0,350,280],[680,350,280],[240,230,480]],
+    enemigos: [['Topo',400,470],['Topo',700,470],['Gatito',240,350,20,260],['Gatito',920,350,700,940],['Niño',600,230,260,700]] },
+  { nombre: 'El nido', idea: 'Aparecen los Teros, que bajan en semicírculo. Al limpiarla se recupera un Corazón.', panda: 100, corazon: true,
+    apoyos: [[360,350,240],[80,230,240],[640,230,240],[360,110,240]],
+    enemigos: [['Tero',400,190],['Tero',860,120],['Gatito',300,230,100,300],['Gatito',860,230,660,860],['Topo',620,470]] },
+  { nombre: 'Las dos torres', idea: 'Hay que bajar de una torre para subir a la otra, con las Chaquetas en el medio.', panda: 480,
+    apoyos: [[60,350,220],[60,230,220],[60,110,220],[680,350,220],[680,230,220],[680,110,220]],
+    enemigos: [['Chaqueta',400,250],['Chaqueta',560,170],['Gatito',240,350,80,260],['Gatito',860,350,700,880],['Niño',170,110,80,260],['Niño',790,110,700,880]] },
+  { nombre: 'La pista', idea: 'Pisos largos para las Liebres, que cruzan a los saltos y vuelven a entrar.', panda: 100,
+    apoyos: [[0,350,740],[220,230,740],[0,110,740]],
+    enemigos: [['Liebre',900,470],['Liebre',920,230],['Gatito',600,350,300,720],['Gatito',500,110,200,720],['Chaqueta',850,130],['Niño',150,110,20,300]] },
+  { nombre: 'Los Murciélagos', idea: 'Cuelgan del techo y de un apoyo. Muchas islas chicas para esquivar.', panda: 100,
+    apoyos: [[100,350,180],[390,350,180],[680,350,180],[245,230,180],[535,230,180]],
+    enemigos: [['Murciélago',335,254],['Murciélago',625,0],['Murciélago',160,0],['Topo',480,470],['Topo',800,470],['Niño',800,350,700,840]] },
+  { nombre: 'Ramas flojas', idea: 'El centro se cae al pisarlo: no se puede esperar quieto. Recupera un Corazón.', panda: 100, corazon: true,
+    apoyos: [[60,350,240],[360,350,240,'floja'],[660,350,240],[210,230,240,'floja'],[510,230,240,'floja'],[360,110,240]],
+    enemigos: [['Tero',130,170],['Tero',830,170],['Chaqueta',480,302],['Gatito',260,350,80,280],['Gatito',860,350,680,880],['Niño',560,110,380,580],['Topo',620,470]] },
+  { nombre: 'El Pozo', idea: 'El primer Pozo: caer cuesta un Corazón. El apoyo del medio es el cruce.', panda: 80,
+    suelo: [[0,340],[620,960]],
+    apoyos: [[390,350,180],[100,230,240],[620,230,240],[360,110,240]],
+    enemigos: [['Niño',900,470,640,940],['Topo',720,470],['Gatito',310,230,120,320],['Gatito',820,230,640,840],['Tero',480,290],['Murciélago',480,0],['Chaqueta',200,130]] },
+  { nombre: 'La losa', idea: 'Para llegar arriba hay que viajar en la losa, con las Chaquetas cerca.', panda: 100,
+    apoyos: [[0,350,220],[740,350,220],[240,230,140,580],[300,110,360]],
+    enemigos: [['Chaqueta',200,182],['Chaqueta',770,182],['Murciélago',430,134],['Gatito',600,110,320,640],['Niño',900,350,760,940],['Liebre',920,470],['Topo',480,470]] },
+  { nombre: 'Las piedritas', idea: 'Once apoyos chicos: casi todo pasa en el aire.', panda: 100,
+    apoyos: [[60,350,120],[300,350,120],[540,350,120],[780,350,120],[180,230,120],[420,230,120],[660,230,120],[60,110,120],[300,110,120],[540,110,120],[780,110,120]],
+    enemigos: [['Tero',120,190],['Tero',850,190],['Chaqueta',360,302],['Chaqueta',600,180],['Murciélago',480,0],['Topo',400,470],['Topo',740,470],['Liebre',920,470]] },
+  { nombre: 'Todos juntos', idea: 'Los siete Enemigos y un Pozo en cada punta. Recupera un Corazón y empieza la segunda vuelta.', panda: 230, corazon: true,
+    suelo: [[180,780]],
+    apoyos: [[0,350,200],[320,350,320],[760,350,200],[130,230,240],[590,230,240],[330,110,300]],
+    enemigos: [['Gatito',600,350,340,620],['Gatito',350,230,150,350],['Niño',800,230,610,810],['Topo',620,470],['Liebre',740,470],['Tero',860,170],['Chaqueta',480,190],['Murciélago',240,0],['Murciélago',355,134]] },
+];
+const TAM = { Gatito:[36,30], Tero:[36,24], Niño:[28,46], Chaqueta:[28,20], Liebre:[30,20], Topo:[24,28], Murciélago:[24,20] };
+const enemigo = ([tipo, x, y, desde, hasta]) => {
+  const [w, h] = TAM[tipo];
+  const cuelga = tipo === 'Murciélago', vuela = tipo === 'Tero' || tipo === 'Chaqueta';
+  const top = cuelga ? y : vuela ? y - h / 2 : y - h;
+  const cx = Math.min(Math.max(x, 52), 908);
+  return `${desde === undefined ? '' : `<path d="M${desde} ${y - 4}H${hasta}" stroke="var(--foe)" stroke-width="3" stroke-dasharray="5 7"/>`}
+    <rect x="${x - w / 2}" y="${top}" width="${w}" height="${h}" rx="6" fill="var(--foe)"/>
+    <text x="${cx}" y="${cuelga ? top + h + 20 : top - 7}">${tipo}</text>`;
+};
+const apoyo = ([x, y, w, extra]) => {
+  if (extra === 'floja') return `<rect x="${x}" y="${y}" width="${w}" height="24" fill="none" stroke="var(--solid)" stroke-width="3" stroke-dasharray="12 7"/>`;
+  const riel = typeof extra === 'number' ? `<path d="M${x} ${y + 36}H${extra + w}m-12 -7 12 7-12 7M${x + 12} ${y + 29}l-12 7 12 7" fill="none" stroke="var(--solid)" stroke-width="3"/>` : '';
+  return `<rect x="${x}" y="${y}" width="${w}" height="24" fill="var(--solid)"/>${riel}`;
+};
+document.querySelector('main').innerHTML = PANTALLAS.map((p, i) => `<section>
+  <h2>${i + 1}. ${p.nombre}</h2>
+  <svg viewBox="0 0 960 540" role="img" aria-label="Boceto de la Pantalla ${i + 1}, ${p.nombre}">
+    ${(p.suelo ?? [[0, 960]]).map(([a, b]) => `<rect x="${a}" y="470" width="${b - a}" height="70" fill="var(--solid)"/>`).join('')}
+    ${p.apoyos.map(apoyo).join('')}${p.enemigos.map(enemigo).join('')}
+    <rect x="${p.panda - 26}" y="418" width="52" height="52" rx="8" fill="var(--cat)"/><text x="${p.panda}" y="410" font-weight="700">Panda</text>
+  </svg>
+  <p>${p.idea}</p><p class="soft">${p.enemigos.length} Enemigos${p.corazon ? ' · +1 Corazón' : ''}</p>
+</section>`).join('');
+}
+</script>
+</body>
+</html>
