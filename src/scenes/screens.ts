@@ -3,7 +3,7 @@ import { pixelText } from '../art/text';
 import { animationKey } from '../entities/panda';
 import { drawCamita } from '../features/bed';
 import { HEIGHT, LEVELS, WIDTH } from '../level';
-import { formatTiempo, type Rules } from '../rules';
+import { formatTiempo, INICIO, type Rules } from '../rules';
 import { faltan } from '../tabla';
 import { isTouch } from '../touch';
 import { mostrarTabla, type TablaConocida } from './tablaView';
@@ -24,7 +24,8 @@ export class StartScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(NIGHT);
     label(this, 110, 'Las aventuras de Panda', 3);
     label(this, 260, CONTROLS, 2);
-    button(this, 430, 'Jugar', ['ENTER', 'SPACE']).on('pointerdown', fullscreen);
+    button(this, 430, 'Jugar', ['ENTER', 'SPACE'], {}, undefined, WIDTH / 2 - 150).on('pointerdown', fullscreen);
+    button(this, 430, 'Supervivencia', ['S'], { jugada: INICIO }, undefined, WIDTH / 2 + 130).on('pointerdown', fullscreen);
     button(this, 500, 'Tablas de tiempos', ['T'], {}, () => this.scene.start('tablas', { levelIndex: 0 }));
   }
 }
@@ -101,6 +102,22 @@ export class EndScene extends Phaser.Scene {
     label(this, 210, 'Zzz', 2).setX(x + 100);
     mostrarTabla(this, WIDTH / 2, 'Tabla de tiempos', rules.levelIndex, conocida);
     button(this, isLastLevel ? 505 : 475, isLastLevel ? 'Jugar de nuevo' : 'Seguir', ['ENTER'], rules.next(), undefined, x);
+  }
+}
+
+// The end of a Supervivencia: the Pantalla that was being played and how long it all took.
+export class FinalScene extends Phaser.Scene {
+  constructor() {
+    super('final');
+  }
+
+  create({ pantalla, tiempoMs }: { pantalla: number; tiempoMs: number }) {
+    this.cameras.main.setBackgroundColor(NIGHT);
+    label(this, 90, 'Fin de la Supervivencia', 3);
+    label(this, 220, `Llegaste a la Pantalla ${pantalla}`, 2);
+    label(this, 270, `Tiempo ${formatTiempo(tiempoMs)}`, 2);
+    button(this, 390, 'Jugar de nuevo', ['ENTER'], { jugada: INICIO });
+    button(this, 470, 'Inicio', ['ESC'], {}, () => this.scene.start('start'));
   }
 }
 

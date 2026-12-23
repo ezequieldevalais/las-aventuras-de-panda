@@ -68,6 +68,9 @@ export function fuegoDe({ x, y, punta }: Fuga) {
 // How far a tronco flotante goes down under Panda.
 export const SINK = 8;
 
+// The stretch an Enemigo walks.
+type Caminante = { fromX: number; toX: number; x?: number; y?: number };
+
 // Everything that changes from one level to the next. Add a field here and its entries to the levels below.
 type LevelData = {
   width: number;
@@ -102,7 +105,8 @@ type LevelData = {
   arena?: { x: number; jefe: 'condor' | 'mochilero' | 'veterinario' | 'perro' };
   churros: { x: number; y: number }[];
   atunes: { x: number; y: number }[];
-  gatitos: { fromX: number; toX: number }[];
+  // x: where it starts, toX unless given. y: the support it walks, the path unless given.
+  gatitos: Caminante[];
   arbustos: { x: number; walk?: number }[];
   bandurrias: { fromX: number; toX: number }[][];
   teros: { x: number; y: number }[];
@@ -111,7 +115,7 @@ type LevelData = {
   estorbos: { kind: keyof typeof ESTORBOS; x: number }[];
   cortadoras: { fromX: number; toX: number }[];
   fogones: number[];
-  ninos: { fromX: number; toX: number }[];
+  ninos: Caminante[];
   // Where each takes off, flying left in a straight line at height y.
   chimangos: { x: number; y: number }[];
   // The middle of the hidden object that starts a Show.
@@ -407,6 +411,19 @@ function reach(start: Step[], steps: Step[], leads: (s: Step, t: Step) => boolea
   // for...of also visits what is added while it runs.
   for (const s of reached) for (const t of steps) if (!reached.has(t) && leads(s, t)) reached.add(t);
   return [...reached];
+}
+
+// The first of `apoyos` that Panda, with no Alas de vampiro, does not get to from x on the ground, or cannot come back
+// from to it.
+export function sinIdaYVuelta(ground: Level['ground'], apoyos: Level['platforms'], x: number) {
+  const floor: Step[] = ground.map(({ fromX, toX, y }) => ({ from: fromX, to: toX, y, firm: true }));
+  const altos: Step[] = apoyos.map((p) => ({ from: p.x, to: p.x + p.width, y: p.y, firm: true }));
+  const steps = [...floor, ...altos].flatMap((s) => uncovered(s, floor));
+  const start = steps.filter((s) => x >= s.from && x <= s.to && floor.some((f) => f.y === s.y));
+  const leads = (s: Step, t: Step) => connects(s, t, floor);
+  const reached = reach(start, steps, leads);
+  const leaves = reach(start, steps, (s, t) => leads(t, s));
+  return apoyos.find((p, i) => !reached.includes(altos[i]) || !leaves.includes(altos[i]));
 }
 
 // The most between two Puntos de control in a Sector de Ramas: 4 or 5 jumps.

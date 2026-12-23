@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { LEVELS, START_X } from './level';
-import { Bandurria, Rules, chaquetaFlight, liebreRun, fogonPhase, fugaPhase, teroAttack, RamaFloja, truchaJump, formatTiempo, topoPhase } from './rules';
+import { Bandurria, Rules, INICIO, PASO_MS, ESPERA_MS, chaquetaFlight, liebreRun, fogonPhase, fugaPhase, teroAttack, RamaFloja, truchaJump, formatTiempo, topoPhase } from './rules';
 
 // A level with Panda already out of the Caja it starts in.
 function outside(...args: ConstructorParameters<typeof Rules>) {
@@ -603,4 +603,65 @@ test('el Tiempo sigue donde estaba al volver desde una Caja y empieza de cero en
 
 test('el Tiempo se lee como minutos, segundos y décimas, sin redondear hacia arriba', () => {
   expect([0, 9950, 83_400, 59_999, 600_000].map(formatTiempo)).toEqual(['0:00.0', '0:09.9', '1:23.4', '0:59.9', '10:00.0']);
+});
+
+// Supervivencia.
+const enPantalla = (pantalla = 1, hearts = 3, wings = false, tiempoMs = 0) =>
+  new Rules(0, 0, undefined, false, tiempoMs, { pantalla, hearts, wings });
+
+// Past the arrival of the view and the second the Enemigos wait.
+function jugando(...args: Parameters<typeof enPantalla>) {
+  const rules = enPantalla(...args);
+  rules.tick(PASO_MS);
+  rules.tick(ESPERA_MS);
+  return rules;
+}
+
+test('la Supervivencia empieza en la Pantalla 1, con tres Corazones, sin Alas y sin Caja', () => {
+  const rules = new Rules(0, 0, undefined, false, 0, INICIO);
+  expect([rules.pantalla, rules.hearts, rules.wings, rules.inCaja, rules.puntoDeControlX, rules.faltan]).toEqual([1, 3, false, false, 100, 3]);
+  expect(rules.controllable).toBe(true);
+});
+
+test('los Enemigos esperan un segundo, y Panda ya se puede mover', () => {
+  const rules = enPantalla();
+  expect([rules.quieto, rules.controllable]).toEqual([true, true]);
+  rules.tick(ESPERA_MS);
+  expect(rules.quieto).toBe(false);
+});
+
+test('vencer al último Enemigo limpia la Pantalla, y desde ahí nada daña a Panda', () => {
+  const rules = jugando();
+  rules.defeat();
+  rules.defeat();
+  expect([rules.limpia, rules.faltan]).toEqual([false, 1]);
+  rules.defeat();
+  expect([rules.limpia, rules.faltan, rules.controllable]).toEqual([true, 0, false]);
+  expect([rules.hit(), rules.fall(), rules.hearts]).toEqual(['ignored', 'ignored', 3]);
+});
+
+test('la Pantalla siguiente sigue con los Corazones, las Alas y el Tiempo', () => {
+  const rules = jugando(1, 2, true, 5000);
+  const siguiente = rules.siguiente();
+  expect(siguiente).toEqual({ jugada: { pantalla: 2, hearts: 2, wings: true }, tiempoMs: rules.tiempoMs });
+  const dos = new Rules(0, 0, undefined, false, siguiente.tiempoMs, siguiente.jugada);
+  expect([dos.pantalla, dos.hearts, dos.wings, dos.faltan]).toEqual([2, 2, true, 4]);
+});
+
+test('el Tiempo no corre en el festejo ni en el paso, y sí durante la espera', () => {
+  const rules = enPantalla(2);
+  expect(rules.controllable).toBe(false);
+  rules.tick(PASO_MS);
+  expect(rules.tiempoMs).toBe(0);
+  rules.tick(1000);
+  expect(rules.tiempoMs).toBe(1000);
+  for (let i = 0; i < 4; i++) rules.defeat();
+  rules.tick(1000);
+  expect(rules.tiempoMs).toBe(1000);
+});
+
+test('sin Corazones se termina la jugada', () => {
+  const rules = jugando(2, 1);
+  expect(rules.hit()).toBe('restart');
+  expect([rules.hit(), rules.hearts, rules.pantalla]).toEqual(['ignored', 0, 2]);
 });

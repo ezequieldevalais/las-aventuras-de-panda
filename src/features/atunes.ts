@@ -11,6 +11,7 @@ import { addZone } from '../zone';
 // Latitas de Atún along the way and how many Panda has.
 export default function atunes(level: LevelScene) {
   const { rules } = level;
+  if (rules.pantalla) return;
   animate(level, 'atun', SHINE, PALETTE, 10);
 
   level.layout.atunes.forEach(({ x, y }, i) => {

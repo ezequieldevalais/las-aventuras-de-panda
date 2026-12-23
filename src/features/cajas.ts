@@ -13,6 +13,7 @@ const OUT = 70;
 // Cajas: Panda starts in one. She gets in the first time she reaches another and hops out; without Corazones
 // she comes out of the last.
 export default function cajas(level: LevelScene) {
+  if (level.rules.pantalla) return;
   animate(level, 'caja', [BACK], PALETTE, 1);
   animate(level, 'caja-frente', [FRONT], PALETTE, 1);
   const { rules, panda } = level;

@@ -9,15 +9,15 @@ const GATITO_SPEED = 60;
 
 // Gatitos bebé: walk the path; defeated, they fall asleep where they are.
 export default function gatitos(level: LevelScene) {
-  for (const { fromX, toX } of level.layout.gatitos) spawnGatito(level, fromX, toX);
+  for (const { fromX, toX, x, y } of level.layout.gatitos) spawnGatito(level, fromX, toX, x, y);
 }
 
-// Starts at toX, walking left.
-export function spawnGatito(level: LevelScene, fromX: number, toX: number) {
+// Starts walking left. y: the height of what it walks on.
+export function spawnGatito(level: LevelScene, fromX: number, toX: number, x = toX, y = alturaEn(level.layout, x)!) {
   animate(level, 'gatito-camina', WALK, PALETTE, 8);
   animate(level, 'gatito-se-duerme', FALL_ASLEEP, PALETTE, 4);
   animate(level, 'gatito-duerme', SLEEP, PALETTE, 2);
-  const gatito = level.physics.add.sprite(toX, alturaEn(level.layout, toX)! - 18, 'gatito-camina-0').setDepth(5).setFlipX(true);
+  const gatito = level.physics.add.sprite(x, y - 18, 'gatito-camina-0').setDepth(5).setFlipX(true);
   gatito.body.setAllowGravity(false).setSize(36, 30).setOffset(6, 6);
   gatito.setVelocityX(-GATITO_SPEED).play('gatito-camina');
 

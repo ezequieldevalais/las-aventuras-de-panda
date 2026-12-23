@@ -20,8 +20,22 @@ export function addEnemy(level: LevelScene, enemy: Phaser.Physics.Arcade.Sprite,
   const body = enemy.body as Phaser.Physics.Arcade.Body;
   const beat = () => {
     body.enable = false;
+    level.rules.defeat();
     defeat();
   };
+
+  // At the start of a Pantalla it waits: with no body it neither moves nor hurts.
+  let waiting = level.rules.quieto;
+  if (waiting) {
+    body.enable = false;
+    enemy.anims.pause();
+  }
+  level.onUpdate(() => {
+    if (!waiting || level.rules.quieto) return;
+    waiting = false;
+    body.enable = true;
+    enemy.anims.resume();
+  });
 
   // Where its top was a step ago. body.prev does not tell: a tween moves the Tero outside the physics step.
   let previousTop = body.top;

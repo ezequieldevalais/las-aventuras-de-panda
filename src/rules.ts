@@ -1,7 +1,8 @@
 // Game rules. No Phaser imports: scenes report what happens to Panda, this decides the outcome.
 import { CONDOR } from './condor';
-import { GROUND_Y, LEVELS, START_X } from './level';
+import { GROUND_Y, LEVELS, START_X, type Level } from './level';
 import { MOCHILERO } from './mochilero';
+import { pantalla } from './pantallas';
 import { Pelea } from './pelea';
 import { PERRO } from './perro';
 import { VETERINARIO } from './veterinario';
@@ -20,6 +21,14 @@ const LAVADO_MS = 3000;
 export const SHOW_MS = 10000;
 // After the Show nothing that touches her hurts for this long: whatever wandered onto her meanwhile.
 const TRAS_SHOW_MS = 1500;
+
+// In the Supervivencia: the view arriving at a new Pantalla, and then how long its Enemigos wait.
+export const PASO_MS = 500;
+export const ESPERA_MS = 1000;
+
+// What a Pantalla starts with.
+export type Jugada = { pantalla: number; hearts: number; wings: boolean };
+export const INICIO: Jugada = { pantalla: 1, hearts: MAX_HEARTS, wings: false };
 
 const JEFES = { condor: CONDOR, mochilero: MOCHILERO, veterinario: VETERINARIO, perro: PERRO };
 // This far into the Arena, the fight starts: all of Panda is inside.
@@ -45,6 +54,12 @@ export class Rules {
   private stillMs = 0;
   // What is left of the Show plus the time after it.
   private showMs = 0;
+  // The level or the Pantalla being played.
+  readonly level: Level;
+  // Enemigos of the Pantalla still to defeat.
+  faltan = 0;
+  private pasoMs = 0;
+  private esperaMs = 0;
 
   // previousAtunes: the ones from the levels already finished.
   constructor(
@@ -55,9 +70,54 @@ export class Rules {
     public secretoUsed = false,
     // How long this Partida has taken so far.
     public tiempoMs = 0,
+    // Only in the Supervivencia, where the level does not count.
+    private jugada?: Jugada,
   ) {
     this.puntoDeControlX = caja?.x ?? START_X;
     this.eaten = [...(caja?.eaten ?? [])];
+    this.level = LEVELS[levelIndex];
+    if (!jugada) return;
+    const p = pantalla(jugada.pantalla);
+    this.level = p;
+    this.hearts = jugada.hearts;
+    this.wings = jugada.wings;
+    this.inCaja = false;
+    this.puntoDeControlX = p.inicio;
+    const { gatitos, ninos, teros, chaquetas, liebres, topos, murcielagos } = p;
+    this.faltan = [gatitos, ninos, teros, chaquetas, liebres, topos, murcielagos].reduce((sum, list) => sum + list.length, 0);
+    // The first one has no view to wait for.
+    this.pasoMs = jugada.pantalla > 1 ? PASO_MS : 0;
+    this.esperaMs = ESPERA_MS;
+  }
+
+  // The number of the Pantalla; none in a level.
+  get pantalla() {
+    return this.jugada?.pantalla;
+  }
+
+  // The view is still arriving.
+  get paso() {
+    return this.pasoMs > 0;
+  }
+
+  // The Enemigos neither move nor hurt yet.
+  get quieto() {
+    return this.pasoMs > 0 || this.esperaMs > 0;
+  }
+
+  get limpia() {
+    return !!this.jugada && this.faltan === 0;
+  }
+
+  // An Enemigo was defeated.
+  defeat() {
+    this.faltan--;
+  }
+
+  // What to start after a Pantalla.
+  siguiente() {
+    const { hearts, wings, tiempoMs } = this;
+    return { jugada: { pantalla: this.jugada!.pantalla + 1, hearts, wings }, tiempoMs };
   }
 
   get atunes() {
@@ -67,10 +127,6 @@ export class Rules {
   // Whether that latita, by its place in the level's list, is already hers.
   ate(can: number) {
     return this.eaten.includes(can);
-  }
-
-  get level() {
-    return LEVELS[this.levelIndex];
   }
 
   get isLastLevel() {
@@ -104,7 +160,7 @@ export class Rules {
 
   // Whether the player moves her.
   get controllable() {
-    return !this.won && !this.inCaja && !this.inShow && !this.susto;
+    return !this.won && !this.inCaja && !this.inShow && !this.susto && !this.paso && !this.limpia;
   }
 
   // Picked up the Secreto. Returns whether the Show started.
@@ -130,7 +186,9 @@ export class Rules {
   // Game time, so a paused scene does not use up invulnerability.
   // still: on a support, with no movement or jump pressed.
   tick(ms: number, still = false) {
-    if (!this.won && !this.inShow) this.tiempoMs += ms;
+    if (!this.won && !this.inShow && !this.paso && !this.limpia) this.tiempoMs += ms;
+    if (this.paso) this.pasoMs -= ms;
+    else this.esperaMs -= ms;
     this.invulnerableMs -= ms;
     this.swipeWaitMs -= ms;
     this.showMs -= ms;
@@ -156,7 +214,7 @@ export class Rules {
 
   // Touched by an Enemigo or a Planta con espinas.
   hit() {
-    if (this.invulnerable || this.showMs > 0 || this.over || this.inCaja || this.susto) return 'ignored';
+    if (this.invulnerable || this.showMs > 0 || this.over || this.inCaja || this.susto || this.limpia) return 'ignored';
     this.stillMs = 0;
     if (this.wings) {
       this.wings = false;
@@ -174,7 +232,7 @@ export class Rules {
 
   // Fell into a Pozo: invulnerability does not save her.
   fall() {
-    if (this.over || this.inCaja || this.inShow) return 'ignored';
+    if (this.over || this.inCaja || this.inShow || this.limpia) return 'ignored';
     this.stillMs = 0;
     this.wings = false;
     return this.loseHeart() ? 'respawn' : 'restart';

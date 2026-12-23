@@ -16,8 +16,8 @@ export default function ninos(level: LevelScene) {
   animate(level, 'nino-puchero', SIT, PALETTE, 2);
   const { panda } = level;
 
-  for (const { fromX, toX } of level.layout.ninos) {
-    const nino = level.physics.add.sprite(toX, alturaEn(level.layout, toX)! - 28, 'nino-espera-0').setDepth(5).setFlipX(true);
+  for (const { fromX, toX, x = toX, y = alturaEn(level.layout, x)! } of level.layout.ninos) {
+    const nino = level.physics.add.sprite(x, y - 28, 'nino-espera-0').setDepth(5).setFlipX(true);
     nino.body.setAllowGravity(false).setSize(28, 46).setOffset(6, 10);
 
     addEnemy(level, nino, () => {
