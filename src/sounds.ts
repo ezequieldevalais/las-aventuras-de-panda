@@ -138,6 +138,12 @@ export function tin(scene: Phaser.Scene) {
   tone(ctx, 'sine', [1900, 1900], 0.15).connect(envelope(ctx, 0.15, 0.2, 0.005));
 }
 
+// A bubble popping: "plop".
+export function plop(scene: Phaser.Scene, volume = 0.25) {
+  const ctx = audio(scene);
+  tone(ctx, 'sine', [320, 1100], 0.09).connect(envelope(ctx, 0.09, volume, 0.008));
+}
+
 // Eating a Churro: "ñam", then a shimmer going up.
 export function nam(scene: Phaser.Scene) {
   const ctx = audio(scene);
