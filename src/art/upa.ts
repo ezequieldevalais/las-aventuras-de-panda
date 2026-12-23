@@ -205,7 +205,7 @@ function aldi({ ancho, alto, cabeza: [cx, cy], pecho, cadera, brazos, piernas, g
   const [px, py] = pecho;
   const [hx, hy] = pelo ?? [cx, cy + 34];
   // Very long and straight; its strands follow it.
-  const melena = tubo([[cx, cy], [hx, hy]], 10, hy < cy || despeinado ? 4 : 5);
+  const melena = tubo([[cx, cy], [hx, hy]], 10, hy < cy || despeinado ? 4 : 8);
   const across = (x: number, y: number) => Math.round(((x - cx) * (hy - cy) - (y - cy) * (hx - cx)) / Math.hypot(hx - cx, hy - cy));
   // How far below the hip, along her body.
   const tronco = Math.hypot(cadera[0] - px, cadera[1] - py);
@@ -213,8 +213,8 @@ function aldi({ ancho, alto, cabeza: [cx, cy], pecho, cadera, brazos, piernas, g
   const bajoCadera = (x: number, y: number) => (x - cadera[0]) * dx + (y - cadera[1]) * dy;
   const manga = (brazo: Point[]) => {
     const mano = punta(brazo);
-    const tela = tubo([[px + Math.sign(brazo[0][0] - px) * dy * 5, py + 2 - dx * 3], ...brazo], 3.6, 3.2);
-    return capa((x, y) => (oval(...mano, 2.6, 2.6)(x, y) ? 'S' : pintar(tela, 'O', 'o')(x, y)));
+    const tela = tubo([[px + Math.sign(brazo[0][0] - px) * dy * 5, py + 2 - dx * 3], ...brazo], 2.8, 2.4);
+    return capa((x, y) => (oval(...mano, 2.3, 2.3)(x, y) ? 'S' : pintar(tela, 'O', 'o')(x, y)));
   };
   const pata = (pierna: Point[], far: boolean) => {
     const foot = punta(pierna);
@@ -222,14 +222,14 @@ function aldi({ ancho, alto, cabeza: [cx, cy], pecho, cadera, brazos, piernas, g
     const largo = Math.hypot(foot[0] - rodilla[0], foot[1] - rodilla[1]);
     // Down to the ankle.
     const bajo: Point = [foot[0] + ((rodilla[0] - foot[0]) * 6) / largo, foot[1] + ((rodilla[1] - foot[1]) * 6) / largo];
-    const tela = junto(tubo([cadera, rodilla, bajo], 5.6, 3), oval(cadera[0] + dx * 4, cadera[1] + dy * 4, 8.6, 7));
+    const tela = junto(tubo([cadera, rodilla, bajo], 4.4, 2.3), oval(cadera[0] + dx * 4, cadera[1] + dy * 4, 6.8, 6));
     const zapatilla = pie(pierna);
     return capa((x, y) => (tela(x, y) ? (far ? 'j' : pintar(tela, 'J', 'j')(x, y)) : zapatilla(x, y) ? (y > foot[1] + 1 ? 'g' : 'W') : '.'));
   };
   // Fitted: in at the waist and out again at the hip.
   const cintura: Point = [px + (cadera[0] - px) * 0.6, py + (cadera[1] - py) * 0.6];
-  const busto = oval(px + dy * 3.5 + dx * 7, py - dx * 3.5 + dy * 7, 8, 5.5);
-  const entero = junto(tubo([[px, py + 4], cintura], 7.6, 4.6), tubo([cintura, cadera], 4.6, 8), busto);
+  const busto = oval(px + dy * 3.5 + dx * 7, py - dx * 3.5 + dy * 7, 6.5, 5);
+  const entero = junto(tubo([[px, py + 4], cintura], 6, 3.6), tubo([cintura, cadera], 3.6, 6.6), busto);
   const buzo: Forma = (x, y) => entero(x, y) && bajoCadera(x, y) <= 3;
   return stamp(ancho, alto, [
     capa((x, y) => (melena(x, y) ? (across(x, y) % 4 === 0 ? 'I' : 'H') : '.')),
@@ -354,8 +354,8 @@ const ALDI_PARADA: Cuerpo = {
   cabeza: [25, 14],
   pecho: [25, 27],
   cadera: [25, 41],
-  brazos: [[[37, 34], [46, 31]], [[12, 35], [10, 45]]],
-  piernas: [[[21, 54], [20, 64]], [[29, 54], [30, 64]]],
+  brazos: [[[36, 34], [45, 31]], [[14, 36], [12, 46]]],
+  piernas: [[[22, 54], [20, 64]], [[28, 54], [29, 64]]],
   delante: [[CARTERA[0], 38, 32]],
 };
 const EZE_PARADO: Cuerpo = {
@@ -373,7 +373,7 @@ const conPanda = (grado: number, more: Partial<Cuerpo> = {}) =>
 
 export const ALDI = {
   parada: [aldi(ALDI_PARADA)],
-  beso: [aldi({ ...ALDI_PARADA, cabeza: [32, 17], pecho: [28, 29], brazos: [[[40, 36], [49, 33]], [[14, 37], [11, 46]]], pelo: [25, 50], gesto: 'beso', delante: [[CARTERA[0], 41, 34]] })],
+  beso: [aldi({ ...ALDI_PARADA, cabeza: [32, 17], pecho: [28, 29], brazos: [[[40, 36], [49, 33]], [[16, 37], [14, 47]]], pelo: [25, 50], gesto: 'beso', delante: [[CARTERA[0], 41, 34]] })],
   volando: [
     aldi({
       ancho: 84,
