@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import { pixelText } from '../art/text';
 import { animationKey } from '../entities/panda';
 import { WIDTH } from '../level';
-import { CAMBIO_MS, GOLPES_POR_FASE, type Pelea } from '../pelea';
+import { GOLPES_POR_FASE, type Pelea } from '../pelea';
 import type { LevelScene } from '../scenes/LevelScene';
 import { bufido } from '../sounds';
 import { isTouch } from '../touch';
@@ -10,7 +10,8 @@ import condor from './jefeCondor';
 import mochilero from './jefeMochilero';
 import veterinario from './jefeVeterinario';
 
-// Each Jefe: its name on the marker, and what builds it on screen.
+// Each Jefe: its name on the marker, and what builds it on screen. That returns how to draw it, called each frame
+// from the presentación to the end of the cierre, and once more already 'vencido': what it does not destroy then, stays.
 const JEFES = {
   condor: { nombre: 'Cóndor', crear: condor },
   mochilero: { nombre: 'Mochilero', crear: mochilero },
@@ -43,15 +44,10 @@ export default function jefe(level: LevelScene) {
     let fase = pelea.fase;
     return () => {
       if (left === pelea.golpes) return;
-      // A new Fase: all of them come back, with its name in the middle of the screen.
+      // A new Fase: all of them come back.
       const nueva = fase !== pelea.fase;
       fase = pelea.fase;
-      if (nueva) {
-        const cartel = pixelText(level, WIDTH / 2, 150, `Fase ${fase + 1}`, 5).setScrollFactor(0).setDepth(100);
-        level.tweens.add({ targets: cartel, alpha: 0.2, duration: CAMBIO_MS / 10, yoyo: true, repeat: -1 });
-        level.time.delayedCall(CAMBIO_MS, () => cartel.destroy());
-        bufido(level);
-      }
+      if (nueva) bufido(level);
       const targets = nueva ? squares : left >= 0 && squares[pelea.golpes];
       if (targets) level.tweens.add({ targets, scale: 1.8, duration: 120, yoyo: true });
       left = pelea.golpes;

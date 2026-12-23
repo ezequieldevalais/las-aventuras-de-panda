@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { LEVELS, WIDTH } from './level';
-import { caeMochila, cosasEn, mochilaEn, VUELTA_MS } from './mochilero';
+import { aSalvo, caeMochila, cierreEn, cosasEn, dialogo, mochilaEn, tocarSenor, trozosEn, VUELTA_MS } from './mochilero';
 import { Rules } from './rules';
 
 const { x: ARENA } = LEVELS[1].arena!;
@@ -42,7 +42,7 @@ test('de frente no se le hace nada, y tocarlo daña', () => {
   const frente = pelea.x - 40;
   expect(pelea.golpear('zarpazo', frente)).toBe(false);
   expect(pelea.golpear('pisoton', frente)).toBe(false);
-  expect([pelea.contacto(true, frente), pelea.contacto(false, frente), pelea.golpes]).toEqual(['dano', 'dano', 3]);
+  expect([tocarSenor(pelea, false, frente), pelea.golpes]).toEqual(['dano', 3]);
 });
 
 test('saltado, tarda un momento en darse vuelta: por la espalda cuenta el Golpe de gatito', () => {
@@ -52,21 +52,27 @@ test('saltado, tarda un momento en darse vuelta: por la espalda cuenta el Golpe 
   pasar(pelea, VUELTA_MS - 100, espalda);
   // Still with his back to her, standing.
   expect([pelea.mira, pelea.x]).toEqual([-1, x]);
-  expect(pelea.contacto(false, espalda)).toBe('nada');
+  expect(tocarSenor(pelea, false, espalda)).toBe('nada');
   expect(pelea.golpear('zarpazo', espalda)).toBe(true);
   expect(pelea.golpes).toBe(2);
   // One golpe per turn.
-  expect([pelea.golpear('zarpazo', espalda), pelea.contacto(true, espalda)]).toEqual([false, 'nada']);
+  expect([pelea.golpear('zarpazo', espalda), tocarSenor(pelea, false, espalda)]).toEqual([false, 'nada']);
   pasar(pelea, 300, espalda);
   expect(pelea.mira).toBe(1);
   // Facing her again: the front.
-  expect(pelea.contacto(false, pelea.x + 40)).toBe('dano');
+  expect(tocarSenor(pelea, false, pelea.x + 40)).toBe('dano');
 });
 
-test('caerle encima por la espalda también cuenta', () => {
+test('caerle encima rebota en el bastón, de frente o por la espalda, sin golpe', () => {
   const { pelea } = pelear();
-  expect(pelea.contacto(true, pelea.x + 20)).toBe('golpe');
-  expect(pelea.golpes).toBe(2);
+  for (const dx of [-20, 0, 20]) {
+    expect(tocarSenor(pelea, true, pelea.x + dx)).toBe('rebote');
+    expect(pelea.golpear('pisoton', pelea.x + dx)).toBe(false);
+  }
+  expect(pelea.golpes).toBe(3);
+  // Also while he has yet to turn around after a golpe.
+  expect(pelea.golpear('zarpazo', pelea.x + 20)).toBe(true);
+  expect(tocarSenor(pelea, true, pelea.x + 20)).toBe('rebote');
 });
 
 // Three golpes from behind: he changes to the Fase 2.
@@ -109,7 +115,75 @@ test('en la Fase 2 solo cuenta mientras la mochila está en el suelo, uno por re
   hasta(pelea, 'aviso');
   hasta(pelea, 'suelo');
   expect(pelea.golpear('zarpazo')).toBe(true);
-  expect([pelea.golpes, pelea.paso]).toEqual([0, 'vencido']);
+  expect([pelea.golpes, pelea.paso]).toEqual([0, 'cierre']);
+});
+
+test('en la Fase 2 caerle encima también rebota, y de costado daña siempre', () => {
+  const { pelea } = fase2();
+  // Already while he changes, when touching him does nothing.
+  expect([pelea.paso, tocarSenor(pelea, true, pelea.x), tocarSenor(pelea, false, pelea.x)]).toEqual(['cambio', 'rebote', 'nada']);
+  for (const paso of ['aviso', 'revoleo', 'suelo', 'recoge']) {
+    hasta(pelea, paso);
+    expect([tocarSenor(pelea, true, pelea.x), tocarSenor(pelea, false, pelea.x + 20)]).toEqual(['rebote', 'dano']);
+  }
+  expect(pelea.golpes).toBe(3);
+});
+
+test('en la presentación y en el cierre no hay bastón que valga', () => {
+  const rules = new Rules(1);
+  rules.leaveCaja();
+  rules.enterArena(ARENA + 100);
+  const pelea = rules.pelea!;
+  expect([pelea.paso, tocarSenor(pelea, true, pelea.x)]).toEqual(['presentacion', 'nada']);
+  pelea.vencer();
+  expect([pelea.paso, tocarSenor(pelea, true, pelea.x)]).toEqual(['cierre', 'nada']);
+});
+
+test('desde el rebote nada suyo la daña, hasta que está en el suelo y fuera de él', () => {
+  // On the way up, out of him in the air, back inside him, standing inside him.
+  for (const [dentro, enElSuelo] of [[true, false], [false, false], [true, true]]) expect(aSalvo(true, 'revoleo', dentro, enElSuelo)).toBe(true);
+  expect(aSalvo(true, 'revoleo', false, true)).toBe(false);
+  // Without a rebote, being in the air or inside him is no excuse.
+  for (const dentro of [true, false]) expect(aSalvo(false, 'revoleo', dentro, false)).toBe(false);
+});
+
+test('si el cambio la agarra adentro de él, no la daña hasta que sale', () => {
+  let salvo = aSalvo(false, 'cambio', true, true);
+  for (const paso of ['cambio', 'aviso', 'revoleo']) expect((salvo = aSalvo(salvo, paso, true, true))).toBe(true);
+  salvo = aSalvo(salvo, 'revoleo', false, true);
+  expect(aSalvo(salvo, 'revoleo', true, true)).toBe(false);
+  // Out before it ends: as always.
+  expect(aSalvo(aSalvo(true, 'cambio', false, true), 'aviso', true, true)).toBe(false);
+});
+
+test('el diálogo de la presentación dura para leerlo, y ya no está cuando ataca', () => {
+  const rules = new Rules(1);
+  rules.leaveCaja();
+  rules.enterArena(ARENA + 100);
+  const pelea = rules.pelea!;
+  let ms = 0;
+  for (; pelea.paso === 'presentacion'; pelea.tick(16, ARENA + 100)) if (dialogo(pelea)) ms += 16;
+  expect(ms).toBeGreaterThan(3000);
+  expect(dialogo(pelea)).toBe(false);
+});
+
+test.each([90, 400, 700, 870])('vencido en %i, primero explota la mochila y después se va, entero fuera de la pantalla', (dx) => {
+  const x = ARENA + dx;
+  expect(cierreEn(0, x, ARENA)).toMatchObject({ x, seVa: false });
+  expect(cierreEn(0, x, ARENA).explosionMs).toBeLessThan(0);
+  const alIrse = Array.from({ length: 101 }, (_, i) => cierreEn(i / 100, x, ARENA)).find((c) => c.seVa)!;
+  expect(alIrse.explosionMs).toBeGreaterThan(600);
+  // He is 80 wide.
+  const fin = cierreEn(1, x, ARENA).x;
+  expect(fin < ARENA - 40 || fin > ARENA + WIDTH + 40).toBe(true);
+});
+
+test('los pedazos de la mochila salen de ella y terminan quietos en el suelo', () => {
+  for (const { x, y } of trozosEn(0, { x: 500, y: 440 }, 470)) expect([x, y]).toEqual([500, 440]);
+  const fin = trozosEn(3000, { x: 500, y: 440 }, 470);
+  expect(new Set(fin.map((t) => t.x)).size).toBe(fin.length);
+  for (const { y } of fin) expect(y).toBeCloseTo(464);
+  expect(trozosEn(4000, { x: 500, y: 440 }, 470)).toEqual(fin);
 });
 
 test.each([100, 480, 860])('la mochila cae en la Arena y lejos de él, con Panda en %i', (dx) => {

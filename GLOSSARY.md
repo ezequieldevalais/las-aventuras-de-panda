@@ -79,7 +79,7 @@ _Avoid_: piña, ataque
 Vencer a un enemigo cayéndole encima.
 
 **Rebote**:
-Saltar sobre una Bandurria o un Chimango cayéndole encima, sin recibir daño y sin vencerlo.
+Saltar sobre una Bandurria, un Chimango o el Bastón del Mochilero cayéndole encima, sin recibir daño y sin vencerlo.
 _Avoid_: pisotón
 
 ### Mundo
@@ -213,7 +213,7 @@ _Avoid_: checkpoint, mitad
 ### Jefes
 
 **Jefe**:
-El rival que cierra cada nivel, antes de la Camita, y que se ve más grande que cualquier Enemigo; se le gana en dos Fases y, vencido, se va.
+El rival que cierra cada nivel, antes de la Camita, y que se ve más grande que cualquier Enemigo; se le gana en dos Fases y, vencido, se va; salvo el Veterinario, que queda tirado.
 _Avoid_: boss, enemigo final
 
 **Fase**:
@@ -229,15 +229,26 @@ El Jefe del primer nivel: el pájaro grande que planea entre las montañas y baj
 **Mochilero**:
 El Jefe del segundo nivel: un señor con una mochila, que a Panda le da miedo.
 
+**Bastón**:
+El bastón de trekking con el que el Mochilero se tapa la cabeza; en la Fase 2 tiene dos. No es el Báculo.
+
 **Veterinario**:
-El Jefe del tercer nivel, que también le da miedo a Panda; ataca con una red y tirando vacunas.
+El Jefe del tercer nivel, que también le da miedo a Panda; tiene dos cuernitos y ataca con una red y tirando vacunas, derecho o al cielo.
 
 **Perro**:
 El Jefe de la Cueva: un perro callejero.
 _Avoid_: lobo
 
+**Presentación**:
+La aparición del Jefe al empezar la pelea, antes de su primer ataque; cada uno tiene la suya, con su duración.
+_Avoid_: entrada, intro
+
+**Cierre**:
+Lo que hace el Jefe desde el último Golpe hasta quedar vencido, distinto en cada uno; ya no daña, y al terminar se abre la Arena.
+_Avoid_: salida, muerte
+
 **Susto**:
-Los primeros 2 segundos de la pelea, cuando aparece el Jefe: Panda se pone Pompuda, sin perder ningún Corazón, y no tiene control ni puede ser dañada.
+El comienzo de la pelea, mientras dura la Presentación del Jefe: Panda se pone Pompuda, sin perder ningún Corazón, y no tiene control ni puede ser dañada.
 
 **Golpe** (a un Jefe):
 Cada acierto de Panda contra un Jefe; con 3 se termina la Fase. Cuenta uno por ocasión y solo cuando el Jefe es vulnerable: con un Pisotón, un Golpe de gatito o una vacuna devuelta, según la Fase.

@@ -1,6 +1,6 @@
 // The Cóndor on screen: what jefe.ts needs from each Jefe is its name and a function that builds it.
 import Phaser from 'phaser';
-import { CLAVADO, PALETTE, PICADA, VUELA } from '../art/condor';
+import { CLAVADO, PALETTE, PASEA, PICADA, VUELA } from '../art/condor';
 import { animate } from '../art/texture';
 import { condorEn, VUELO_Y } from '../condor';
 import { hurt } from '../damage';
@@ -12,6 +12,7 @@ import { alcanza, flechaRoja, golpeado, pisando, rebotar } from './jefeComun';
 // Returns how to draw it each frame.
 export default function condor(level: LevelScene, pelea: Pelea) {
   animate(level, 'condor-vuela', VUELA, PALETTE, 4);
+  animate(level, 'condor-pasea', PASEA, PALETTE, 4);
   animate(level, 'condor-picada', PICADA, PALETTE, 1);
   animate(level, 'condor-clavado', CLAVADO, PALETTE, 1);
   const { rules, panda } = level;
@@ -41,24 +42,30 @@ export default function condor(level: LevelScene, pelea: Pelea) {
     }
   });
 
+  const camera = level.cameras.main;
+  // Where it leaves from in the cierre.
+  let vencidoEn: { x: number; y: number } | undefined;
   return () => {
     const { paso, t } = pelea;
-    if (paso === 'vencido') {
-      for (const aviso of [sombra, franja, flecha]) aviso.destroy();
-      sprite.body.enable = false;
-      sprite.setAlpha(1).play('condor-vuela');
-      level.tweens.add({ targets: sprite, x: arena.x + WIDTH + 200, y: -100, duration: 2200, ease: 'Sine.easeIn', onComplete: () => sprite.destroy() });
-      return;
+    if (paso === 'vencido') return [sprite, sombra, franja, flecha].forEach((cosa) => cosa.destroy());
+    if (paso === 'cierre') vencidoEn ??= { x: sprite.x, y: sprite.y };
+    const at = condorEn(paso, t, pelea, suelo, vencidoEn ?? cielo);
+    if (paso === 'presentacion') {
+      // Fixed to the screen, like the one in the sky, while the camera settles on the Arena.
+      at.x += camera.scrollX - arena.x;
+      at.y += camera.scrollY;
     }
-    const at = condorEn(paso, t, pelea, suelo, cielo);
+    // Looking where it goes.
+    const pasea = paso === 'presentacion' || paso === 'cierre';
+    if (pasea && at.x !== sprite.x) sprite.setFlipX(at.x < sprite.x);
     // It shakes before taking off, and with rage before the Fase 2.
     const sacude = (paso === 'clavado' && t > 0.7) || (paso === 'cambio' && t < 0.4) ? Math.sin(t * 150) * 3 : 0;
     sprite
       .setPosition(at.x + sacude, at.y)
       // Small while still far.
-      .setScale(paso === 'entrada' ? 0.6 + 0.4 * t : 1)
-      .setAlpha(pelea.tocado && Math.floor(t * 40) % 2 ? 0.4 : 1)
-      .play(paso === 'picada' || paso === 'clavado' ? `condor-${paso}` : 'condor-vuela', true);
+      .setScale(paso === 'presentacion' ? 0.6 + 0.4 * t : 1)
+      .setAlpha(pelea.tocado && !vencidoEn && Math.floor(t * 40) % 2 ? 0.4 : 1)
+      .play(paso === 'picada' || paso === 'clavado' ? `condor-${paso}` : pasea ? 'condor-pasea' : 'condor-vuela', true);
     sombra
       .setVisible(paso === 'aviso' || paso === 'picada')
       .setX(pelea.blanco)

@@ -1,9 +1,9 @@
 // Game rules. No Phaser imports: scenes report what happens to Panda, this decides the outcome.
-import { PICADA, VUELO } from './condor';
+import { CONDOR } from './condor';
 import { GROUND_Y, LEVELS, START_X } from './level';
-import { CAMINATA, REVOLEO } from './mochilero';
+import { MOCHILERO } from './mochilero';
 import { Pelea } from './pelea';
-import { EMBESTIDA, VACUNAS } from './veterinario';
+import { VETERINARIO } from './veterinario';
 
 export const MAX_HEARTS = 3;
 const INVULNERABLE_MS = 1500;
@@ -20,8 +20,7 @@ export const SHOW_MS = 10000;
 // After the Show nothing that touches her hurts for this long: whatever wandered onto her meanwhile.
 const TRAS_SHOW_MS = 1500;
 
-// The Fases of each Jefe.
-const JEFES = { condor: [PICADA, VUELO], mochilero: [CAMINATA, REVOLEO], veterinario: [EMBESTIDA, VACUNAS] };
+const JEFES = { condor: CONDOR, mochilero: MOCHILERO, veterinario: VETERINARIO };
 // This far into the Arena, the fight starts: all of Panda is inside.
 const ENTRAR = 60;
 
@@ -99,7 +98,7 @@ export class Rules {
 
   // Panda is startled by the Jefe that just showed up: no control and nothing hurts her.
   get susto() {
-    return this.pelea?.paso === 'entrada';
+    return this.pelea?.paso === 'presentacion';
   }
 
   // Whether the player moves her.
