@@ -23,9 +23,16 @@ export function rebotar(level: LevelScene) {
   level.panda.setVelocityY(-420);
 }
 
+type Caja = { x: number; y: number; width: number; height: number };
+
+// Whether that area and that box overlap.
+export function toca(area: Phaser.Geom.Rectangle, { x, y, width, height }: Caja) {
+  return Phaser.Geom.Intersects.RectangleToRectangle(area, new Phaser.Geom.Rectangle(x, y, width, height));
+}
+
 // Whether the Golpe de gatito is out and reaches that box.
-export function alcanza({ rules, panda }: LevelScene, { x, y, width, height }: { x: number; y: number; width: number; height: number }) {
-  return rules.swiping && Phaser.Geom.Intersects.RectangleToRectangle(swipeArea(panda), new Phaser.Geom.Rectangle(x, y, width, height));
+export function alcanza({ rules, panda }: LevelScene, caja: Caja) {
+  return rules.swiping && toca(swipeArea(panda), caja);
 }
 
 // The red arrow that warns of an attack. It points to the left until scaled by -1.

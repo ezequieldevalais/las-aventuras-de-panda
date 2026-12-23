@@ -44,27 +44,27 @@ export default function condor(level: LevelScene, pelea: Pelea) {
 
   const camera = level.cameras.main;
   // Where it leaves from in the cierre.
-  let salida: { x: number; y: number } | undefined;
+  let vencidoEn: { x: number; y: number } | undefined;
   return () => {
     const { paso, t } = pelea;
     if (paso === 'vencido') return [sprite, sombra, franja, flecha].forEach((cosa) => cosa.destroy());
-    if (paso === 'cierre') salida ??= { x: sprite.x, y: sprite.y };
-    const at = condorEn(paso, t, pelea, suelo, salida ?? cielo);
-    if (paso === 'entrada') {
+    if (paso === 'cierre') vencidoEn ??= { x: sprite.x, y: sprite.y };
+    const at = condorEn(paso, t, pelea, suelo, vencidoEn ?? cielo);
+    if (paso === 'presentacion') {
       // Fixed to the screen, like the one in the sky, while the camera settles on the Arena.
       at.x += camera.scrollX - arena.x;
       at.y += camera.scrollY;
     }
     // Looking where it goes.
-    const pasea = paso === 'entrada' || paso === 'cierre';
+    const pasea = paso === 'presentacion' || paso === 'cierre';
     if (pasea && at.x !== sprite.x) sprite.setFlipX(at.x < sprite.x);
     // It shakes before taking off, and with rage before the Fase 2.
     const sacude = (paso === 'clavado' && t > 0.7) || (paso === 'cambio' && t < 0.4) ? Math.sin(t * 150) * 3 : 0;
     sprite
       .setPosition(at.x + sacude, at.y)
       // Small while still far.
-      .setScale(paso === 'entrada' ? 0.6 + 0.4 * t : 1)
-      .setAlpha(pelea.tocado && !salida && Math.floor(t * 40) % 2 ? 0.4 : 1)
+      .setScale(paso === 'presentacion' ? 0.6 + 0.4 * t : 1)
+      .setAlpha(pelea.tocado && !vencidoEn && Math.floor(t * 40) % 2 ? 0.4 : 1)
       .play(paso === 'picada' || paso === 'clavado' ? `condor-${paso}` : pasea ? 'condor-pasea' : 'condor-vuela', true);
     sombra
       .setVisible(paso === 'aviso' || paso === 'picada')

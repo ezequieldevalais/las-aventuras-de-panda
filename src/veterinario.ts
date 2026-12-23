@@ -10,9 +10,11 @@ export const EMBESTIDA: Fase = {
   retirada: 'sale',
 };
 
+const TIRADA_MS = 3400;
+
 // Fase 2: from the right end he aims and throws a vacuna. Only that one, sent back, counts.
 export const VACUNAS: Fase = {
-  ataque: [['apunta', 900], ['tirada', 3400], ['guarda', 500]],
+  ataque: [['apunta', 900], ['tirada', TIRADA_MS], ['guarda', 500]],
   abierto: 'tirada',
   con: ['vacuna'],
   retirada: 'guarda',
@@ -90,17 +92,22 @@ export const alCielo = (turno: number) => turno % 2 === 1;
 // From one point to the next: Panda fits between two with room to spare.
 const ENTRE_PUNTOS = 160;
 
+// Half of Panda, and how close to his middle hers can get: half of his body and half of her.
+export const MEDIA_PANDA = 26;
+export const CONTRA_EL = 40 + MEDIA_PANDA;
+
 // Where the three to the sky come down: one on Panda, the others at her sides, or both at one if there is no room.
 export function lluvia(pandaX: number, arenaX: number) {
   // Where the middle of Panda can be, between the wall and his body.
-  const [min, max] = [arenaX + 26, arenaX + WIDTH - EXTREMO - 66];
+  const [min, max] = [arenaX + MEDIA_PANDA, arenaX + WIDTH - EXTREMO - CONTRA_EL];
   const x = Math.min(Math.max(pandaX, min), max);
   const primero = x - ENTRE_PUNTOS < min ? 0 : x + ENTRE_PUNTOS > max ? -2 : -1;
   return [0, 1, 2].map((i) => x + (primero + i) * ENTRE_PUNTOS);
 }
 
-// The `i`th of the three, `ms` after throwing them: it goes up, its point is warned, and it comes down.
-export function caidaEn(i: number, ms: number) {
+// The `i`th of the three, `t` (0 to 1) through the tirada: it goes up, its point is warned, and it comes down.
+export function caidaEn(i: number, t: number) {
+  let ms = t * TIRADA_MS;
   for (const [paso, dura] of [['sube', 500], ['aviso', 800 + i * 250], ['cae', 450], ['clavada', 300]] as const) {
     if (ms < dura) return { paso, t: ms / dura };
     ms -= dura;

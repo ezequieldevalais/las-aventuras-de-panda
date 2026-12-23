@@ -29,7 +29,7 @@ export type Fase = {
 // What each Jefe brings to the fight.
 export type Jefe = {
   fases: readonly Fase[];
-  // From the moment Panda walks in to the first attack: the paso 'entrada', and her susto.
+  // From the moment Panda walks in to the first attack: the paso 'presentacion', and her susto.
   presentacionMs: number;
   // From the last golpe until it is 'vencido' and the Arena opens: the paso 'cierre'.
   cierreMs: number;
@@ -50,7 +50,7 @@ export class Pelea {
   x: number;
   mira: -1 | 1 = -1;
   girando = 0;
-  // Into the current attack; negative during the entrance, the change of Fase and the cierre.
+  // Into the current attack; negative during the presentación, the change of Fase and the cierre.
   private ms: number;
   private golpeado = false;
 
@@ -62,7 +62,7 @@ export class Pelea {
     this.blanco = this.desde = this.x = arenaX + WIDTH - 260;
   }
 
-  // 'entrada', a step of the attack, 'cambio', 'cierre' or 'vencido'.
+  // 'presentacion', a step of the attack, 'cambio', 'cierre' or 'vencido'.
   get paso() {
     return this.donde().paso;
   }
@@ -79,7 +79,7 @@ export class Pelea {
 
   // Not fighting: nothing of the Jefe hurts and no golpe counts.
   get tregua() {
-    return ['entrada', 'cambio', 'cierre', 'vencido'].includes(this.paso);
+    return ['presentacion', 'cambio', 'cierre', 'vencido'].includes(this.paso);
   }
 
   tick(ms: number, pandaX: number) {
@@ -163,7 +163,7 @@ export class Pelea {
     const { presentacionMs, cierreMs } = this.jefe;
     if (!this.golpes) return this.ms < 0 ? { paso: 'cierre', t: 1 + this.ms / cierreMs } : { paso: 'vencido', t: 0 };
     if (this.ms < 0)
-      return this.fase ? { paso: 'cambio', t: 1 + this.ms / CAMBIO_MS } : { paso: 'entrada', t: 1 + this.ms / presentacionMs };
+      return this.fase ? { paso: 'cambio', t: 1 + this.ms / CAMBIO_MS } : { paso: 'presentacion', t: 1 + this.ms / presentacionMs };
     let ms = this.ms;
     for (const [paso, dura] of this.actual.ataque) {
       if (ms < dura) return { paso, t: ms / dura };

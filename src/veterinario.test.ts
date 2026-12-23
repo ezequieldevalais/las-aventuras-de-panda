@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { VACUNA } from './art/veterinario';
 import { LEVELS, WIDTH } from './level';
 import { Rules } from './rules';
-import { alCielo, aparecio, caidaEn, lluvia, relampago, truenos, Vacuna, VETERINARIO, veterinarioEn } from './veterinario';
+import { alCielo, aparecio, caidaEn, CONTRA_EL, lluvia, MEDIA_PANDA, relampago, truenos, Vacuna, VETERINARIO, veterinarioEn } from './veterinario';
 
 const { x: ARENA } = LEVELS[2].arena!;
 
@@ -60,7 +60,7 @@ test('si la red le acierta a Panda, no se traba', () => {
 
 test('cada embestida cruza la Arena hacia el otro lado, desde donde quedó', () => {
   const en = (paso: string, t: number, turno = 0) => veterinarioEn(paso, t, turno, 0);
-  expect([en('entrada', 0), en('entrada', 1)]).toEqual([en('aviso', 0), en('aviso', 0)]);
+  expect([en('presentacion', 0), en('presentacion', 1)]).toEqual([en('aviso', 0), en('aviso', 0)]);
   expect(en('aviso', 0)).toBeGreaterThan(WIDTH - 100);
   expect(en('embestida', 0)).toBe(en('aviso', 0));
   expect(en('embestida', 1)).toBeLessThan(100);
@@ -158,11 +158,10 @@ test('el Veterinario aparece con el último destello, no antes, y queda más de 
   expect(VETERINARIO.presentacionMs - visto * 10).toBeGreaterThan(1000);
 });
 
-// Half of Panda's body, and half of a vacuna coming down.
-const PANDA = 52 / 2;
+// Half of a vacuna coming down.
 const ANCHO = VACUNA[0].length * 2 / 2;
 // From the wall to the Veterinario's body, at his end: where the middle of Panda can stand.
-const PARADA = [ARENA + PANDA, veterinarioEn('tirada', 0, 1, ARENA) - 40 - PANDA];
+const PARADA = [ARENA + MEDIA_PANDA, veterinarioEn('tirada', 0, 1, ARENA) - CONTRA_EL];
 
 test('las tres del cielo: una cae donde estaba Panda, y siempre hay cerca un lugar con aire donde pararse', () => {
   for (let x = PARADA[0]; x <= PARADA[1]; x++) {
@@ -171,7 +170,7 @@ test('las tres del cielo: una cae donde estaba Panda, y siempre hay cerca un lug
     expect(puntos).toContain(x);
     for (const punto of puntos) expect(punto >= PARADA[0] && punto <= PARADA[1]).toBe(true);
     // Not touched by any, with 10 to spare, and a short step away: 60 is a quarter of a second.
-    const salvo = (p: number) => p >= PARADA[0] && p <= PARADA[1] && puntos.every((punto) => Math.abs(p - punto) > PANDA + ANCHO + 10);
+    const salvo = (p: number) => p >= PARADA[0] && p <= PARADA[1] && puntos.every((punto) => Math.abs(p - punto) > MEDIA_PANDA + ANCHO + 10);
     expect([x - 60, x - 45, x + 45, x + 60].some(salvo), `Panda at ${x - ARENA}`).toBe(true);
   }
 });
@@ -183,7 +182,7 @@ test('desde el aire encima de él tampoco apuntan afuera de donde se puede estar
 test('cada punto se avisa casi un segundo antes de que caiga, y la última cae antes de que termine el tiro', () => {
   const [, dura] = VETERINARIO.fases[1].ataque.find(([paso]) => paso === 'tirada')!;
   for (const i of [0, 1, 2]) {
-    const pasos = Array.from({ length: dura / 10 }, (_, k) => caidaEn(i, k * 10).paso);
+    const pasos = Array.from({ length: dura / 10 }, (_, k) => caidaEn(i, (k * 10) / dura).paso);
     expect([...new Set(pasos)]).toEqual(['sube', 'aviso', 'cae', 'clavada', 'fin']);
     expect(pasos.filter((paso) => paso === 'aviso').length * 10).toBeGreaterThanOrEqual(800);
   }

@@ -98,7 +98,7 @@ export class Rules {
 
   // Panda is startled by the Jefe that just showed up: no control and nothing hurts her.
   get susto() {
-    return this.pelea?.paso === 'entrada';
+    return this.pelea?.paso === 'presentacion';
   }
 
   // Whether the player moves her.

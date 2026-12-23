@@ -6,7 +6,7 @@ import { animate } from '../art/texture';
 import { hurt } from '../damage';
 import { animationKey } from '../entities/panda';
 import { alturaEn, WIDTH } from '../level';
-import { caeMochila, cierreEn, cosasEn, dialogo, EXPLOTA_MS, MOCHILA_ALTO, mochilaEn, tocarSenor, trozosEn } from '../mochilero';
+import { aSalvo, caeMochila, cierreEn, cosasEn, dialogo, EXPLOTA_MS, MOCHILA_ALTO, mochilaEn, tocarSenor, trozosEn } from '../mochilero';
 import type { Pelea } from '../pelea';
 import type { LevelScene } from '../scenes/LevelScene';
 import { bufido, clac, fogonazo, pum } from '../sounds';
@@ -62,15 +62,18 @@ export default function mochilero(level: LevelScene, pelea: Pelea) {
 
   // In the Fase 2 the mochila is what can be hit, apart from him.
   const blanco = () => (pelea.fase ? mochila : senor);
-  // Panda is bouncing off a bastón: still overlapping him, but it does not hurt.
-  let rebotando = false;
+  // Nothing of his hurts her: she bounced off a bastón, or was inside him.
+  let salvo = false;
+  const danar = () => {
+    if (!salvo) hurt(level);
+  };
   level.physics.add.overlap(panda, senor, () => {
     const resultado = tocarSenor(pelea, pisando(level, senor), panda.x);
     if (resultado === 'rebote') {
-      rebotando = true;
+      salvo = true;
       rebotar(level);
       clac(level);
-    } else if (resultado === 'dano' && !rebotando) hurt(level);
+    } else if (resultado === 'dano') danar();
   });
   level.physics.add.overlap(panda, mochila, () => {
     if (!mochila.visible) return;
@@ -78,11 +81,11 @@ export default function mochilero(level: LevelScene, pelea: Pelea) {
     if (resultado === 'golpe') {
       rebotar(level);
       golpeado(level, mochila);
-    } else if (resultado === 'dano') hurt(level);
+    } else if (resultado === 'dano') danar();
   });
   for (const cosa of cosas)
     level.physics.add.overlap(panda, cosa, () => {
-      if (cosa.visible) hurt(level);
+      if (cosa.visible) danar();
     });
 
   let antes = '';
@@ -134,19 +137,20 @@ export default function mochilero(level: LevelScene, pelea: Pelea) {
     const hablando = dialogo(pelea);
     for (const parte of dicho) parte.setVisible(hablando);
     if (paso === 'cierre') return cerrar(t);
-    if (rebotando) rebotando = level.physics.overlap(panda, senor);
+    const enElSuelo = panda.body!.blocked.down;
+    salvo = aSalvo(salvo, paso, level.physics.overlap(panda, senor), enElSuelo);
     if (paso !== antes && paso === 'revoleo') bufido(level);
     antes = paso;
     const afuera = paso === 'revoleo' || paso === 'suelo' || paso === 'recoge';
     // Walking in from the right.
-    const x = paso === 'entrada' ? Phaser.Math.Linear(arena.x + WIDTH + 60, pelea.x, t) : pelea.x;
+    const x = paso === 'presentacion' ? Phaser.Math.Linear(arena.x + WIDTH + 60, pelea.x, t) : pelea.x;
     // In the Fase 2 he faces where he throws.
     const mira = pelea.fase && paso !== 'cambio' ? (caeMochila(pelea) < pelea.x ? -1 : 1) : pelea.mira;
     // He shakes with rage before the Fase 2, and with the mochila going round before swinging it.
     const sacude = paso === 'cambio' || paso === 'aviso' ? Math.sin(t * 90) * 4 : 0;
     const parpadea = pelea.tocado && Math.floor(level.time.now / 80) % 2 ? 0.4 : 1;
     // He covers his head as soon as Panda is in the air, so there is always a bastón where she lands.
-    const tapado = !pelea.tregua && !panda.body!.blocked.down;
+    const tapado = (!pelea.tregua || paso === 'cambio') && !enElSuelo;
     senor
       .setPosition(x + sacude, suelo - 56)
       .setFlipX(mira < 0)
