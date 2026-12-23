@@ -8,7 +8,7 @@ Spec: `../spec.md`
 
 **What to build:** `scripts/show.js` juega un Secreto de verdad en la página de `npm run dev`: lleva a Panda al lado, lo agarra caminando y espera a que termine el Show. `scripts/film.js` filma el Show sin jugarlo. En el Burbujero samurái, cuatro agentes escribieron esto a mano y el corte a 844×390 casi se cierra sin verlo.
 
-El tamaño de teléfono sale del helper del 05, sin otro iframe. Las peleas quedan en su propio script (02).
+El tamaño de teléfono sale del helper del 05, sin otro iframe. Las peleas quedan en `scripts/fight.js`.
 
 - [ ] Juega el Secreto de cualquier nivel, agarrado desde el lado pedido, con o sin Alas de vampiro, también a 844×390 con `?touch`
 - [ ] Puede poner la Pausa en un momento dado del Show y dejarla para la captura; otra llamada sigue hasta el final
