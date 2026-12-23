@@ -5,7 +5,7 @@
 //   await film(3, { fuga: 0, zoom: [480, 270] })
 // `murcielago: 0` films the picada of that Murciélago, by its place in the level's list, from when it opens its eyes,
 // at a Panda that stands still below it:
-//   await film(3, { murcielago: 0, zoom: [480, 270] })
+//   await film(3, { murcielago: 0, zoom: [640, 360] })
 // Returns how long the Show took, where she was before and after, and what the level was left with.
 // Reload the page to play again: the game's own loop stays asleep.
 //
@@ -86,7 +86,7 @@ window.film = async (levelIndex, { fuga, murcielago, times = fuga !== undefined 
   for (let shot = 0; shot < times.length || !ended; ) {
     if (now - start < (times[shot] ?? Infinity)) step();
     else {
-      const puppet = boca ?? (percha && { x: x - 75, y: panda.y }) ?? children.list.find((o) => o !== panda && o.depth === 10 && o.texture?.key.startsWith('panda')) ?? panda;
+      const puppet = boca ?? (percha && { x: x - 75, y }) ?? children.list.find((o) => o !== panda && o.depth === 10 && o.texture?.key.startsWith('panda')) ?? panda;
       const image = await snapshot();
       const view = cameras.main.worldView;
       const clamp = (value, max) => Math.max(0, Math.min(max, value));
