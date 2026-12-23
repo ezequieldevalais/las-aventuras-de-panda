@@ -17,6 +17,9 @@ export const PALETTE: Record<string, number> = {
   R: 0x8e1f35, // its mask
 };
 
+// Both halves of a drawing, from its left one.
+const mirrored = (row: string) => row + [...row].reverse().join('');
+
 const HEAD = [
   '..KK..........KK..',
   '..KKK........KKK..',
@@ -76,7 +79,7 @@ const HELMET = [
   '......KRWKWKW',
   '.......KKRRRR',
   '.........KKRR',
-].map((row) => row + [...row].reverse().join(''));
+].map(mirrored);
 
 const TURNED_HELMET = [
   'KYK..................KYK..',
@@ -219,11 +222,11 @@ const UP_ARMOUR = [
   '.KNnKNnn',
   '..KsnKsn',
   '...KKKKK',
-].map((row) => row + [...row].reverse().join(''));
+].map(mirrored);
 const SHOULDER = ['.KKKK.', 'KNNnnK', 'KsnsnK', 'KNnnnK', 'KsnsnK', 'KnnnnK', '.KKKK.'];
 
 // Her katana, always in its sheath: from the pommel, up on the left, to the tip.
-const KATANA = (long: number) =>
+const katana = (long: number) =>
   outlined(long + 5, long + 5, (x, y) => {
     const along = Math.min(x, y) - 1;
     const off = Math.abs(x - y);
@@ -245,11 +248,13 @@ const BALL = outlined(26, 26, (x, y) => {
 
 // Her body in the air, from the haunch up to the shoulders, with the heart on it.
 const leapBody = (armour: boolean) => outlined(24, 18, (x, y) => {
-  const t = Math.max(0, Math.min(1, ((x - 7) * 9 - (y - 10) * 4) / 97));
+  // Along her back, from the haunch.
+  const along = (x - 7) * 9 - (y - 10) * 4;
+  const t = Math.max(0, Math.min(1, along / 97));
   const d = Math.hypot(x - 7 - 9 * t, y - 10 + 4 * t);
   if (d > 6.4) return '.';
   if (armour) {
-    const band = Math.floor(((x - 7) * 9 - (y - 10) * 4) / 9.85 + 20) % 5;
+    const band = Math.floor(along / 9.85 + 20) % 5;
     return band === 0 ? 'K' : band === 2 && y % 3 ? 's' : d > 4 && y < 10 ? 'N' : 'n';
   }
   const heart = ['.KK.KK.', 'KhKKKKK', 'KKKKKKK', '.KKKKK.', '..KKK..', '...K...'][y - 6]?.[x - 5] ?? '.';
@@ -476,7 +481,7 @@ function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lyin
       stamp(WING_REST.map((row) => [...row].reverse().join('')), 28, 11 + body);
     }
     stamp(TAIL, 17 - TAIL[0].length, 26 - TAIL.length + body, (row) => Math.round((sway * (TAIL.length - 1 - row)) / (TAIL.length - 1)));
-    if (samurai) stamp(KATANA(23), 3, 4 + body);
+    if (samurai) stamp(katana(23), 3, 4 + body);
     limb([18, 24 + body], up.feet[0]);
     limb([25, 24 + body], up.feet[1]);
     stamp(samurai ? UP_ARMOUR : UP_BODY, 14, 15 + body);
@@ -494,7 +499,7 @@ function frame({ sway = 0, blink = false, legs = [], wing, crouch = 0, paw, lyin
     limb([25, 18], far, 'g');
     stamp(leapBody(samurai), 5, 12);
     limb([9, 24], hind[1]);
-    if (samurai) stamp(KATANA(14), 1, 6);
+    if (samurai) stamp(katana(14), 1, 6);
     stamp(blink ? TURNED_HEAD.map((row, j) => TURNED_BLINK[j - 7] ?? row) : TURNED_HEAD, 16, 1);
     // With her eyes closed the mask goes over their lower edge too.
     if (samurai) stamp(blink ? TURNED_HELMET.map((row) => row.replace(/RY+(?=R)/g, (gold) => 'R'.repeat(gold.length))) : TURNED_HELMET, 12, 1);

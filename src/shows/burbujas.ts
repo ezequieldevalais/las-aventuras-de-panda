@@ -12,7 +12,7 @@ const MELODY: Melody = {
   notes: [65, 69, 72, 77, 0, 72, 70, 74, 77, 82, 0, 77, 69, 72, 76, 81, 0, 76, 67, 70, 74, 79, 77, 0],
 };
 
-// What a bubble leaves when it pops.
+// What a bubble leaves when it pops, and the colours of her trail and her sparks.
 const DROPS = [0xffffff, 0xbfeaff, 0x9fe8ff];
 // The bubbles come to rest one in each cell of this grid over the view, so that they cover it all.
 const COLS = 9;
@@ -25,14 +25,15 @@ const PAWS = { x: 37, y: 5 };
 const EYES = [-10, 10];
 const FIRST_MS = 1500;
 const EVERY_MS = 560;
-// The rest of each turn she stays on the bubble.
+// How much of each EVERY_MS is the jump: the rest she stays on the bubble.
 const JUMP_MS = 420;
-// The cut: the armour, the screen going dark, the glint in her eyes, the dash, the bubbles splitting, their pop
-// and the armour gone.
+// The cut: the armour, the screen going dark, the glint in her eyes, the dash, its two claws, the bubbles splitting,
+// their pop and the armour gone.
 const ARMOUR_MS = 6400;
 const DARK_MS = 6800;
 const GLINT_MS = 7150;
 const DASH_MS = 7600;
+const CLAWS_MS = [7770, 7860];
 const SPLIT_MS = 8500;
 const POP_MS = 8850;
 const BACK_MS = 9500;
@@ -129,8 +130,6 @@ const burbujas: Show = (level, puppet) => {
 
   const left = bubbles.filter((_, cell) => !squashed.includes(cell)).map(({ bubble }) => bubble);
   at(DARK_MS, () => {
-    // Without a note until the bubbles split.
-    melody.paused = true;
     const dark = dim(0.75);
     // In the dark too, and no longer in front of her.
     for (const bubble of left) bubble.setDepth(7);
@@ -139,7 +138,7 @@ const burbujas: Show = (level, puppet) => {
   at(GLINT_MS, () => {
     tin(level);
     for (const eye of EYES) {
-      const glint = level.add.image(x + eye * dir, floor - 14, 'estrella-0').setDepth(12).setScale(0.3);
+      const glint = level.add.image(x + eye, floor - 14, 'estrella-0').setDepth(12).setScale(0.3);
       fade(glint, { scale: 1.3, angle: 90, duration: 200, yoyo: true });
     }
   });
@@ -147,26 +146,33 @@ const burbujas: Show = (level, puppet) => {
   // Out by the side with less screen and back in by the other one, so that she crosses it all and ends where she
   // was with the cut behind her.
   const cut = { x: x + dir * 235, y: Phaser.Math.Clamp(floor, view.y + 220, view.bottom - 220) };
+  const [out, back] = dir > 0 ? [view.x - 60, view.right + 60] : [view.right + 60, view.x - 60];
   const slash = (toX: number, ms: number, more: object = {}) =>
     tween({ targets: puppet, x: toX, duration: ms, onUpdate: () => void ghost(DROPS[1]), ...more });
   at(DASH_MS, () => {
     pose('samurai-leap');
     puppet.setFlipX(dir > 0);
     golpe(level);
-    slash(dir > 0 ? view.x - 60 : view.right + 60, 110, {
+    slash(out, 110, {
       onComplete: () => {
-        puppet.x = dir > 0 ? view.right + 60 : view.x - 60;
-        slash(x, 170, { onComplete: () => pose('samurai-still') });
+        puppet.x = back;
+        slash(x, 170, {
+          onComplete: () => {
+            pose('samurai-still');
+            // Without a note until the bubbles split.
+            melody.paused = true;
+          },
+        });
       },
     });
   });
-  [false, true].forEach((flip, i) =>
-    at(DASH_MS + 170 + i * 90, () => {
+  CLAWS_MS.forEach((ms, i) =>
+    at(ms, () => {
       golpe(level);
       flash(0.5, 120);
-      const claw = keep(level.add.image(cut.x, cut.y, 'garra-0').setFlipX(flip).setDepth(9).setScale(0.6, 0.6));
+      const claw = keep(level.add.image(cut.x, cut.y, 'garra-0').setFlipX(i > 0).setDepth(9).setScale(0.6));
       tween({ targets: claw, scale: 2, duration: 90, ease: 'Quad.easeOut' });
-      fade(claw, { alpha: 0, delay: SPLIT_MS - DASH_MS - 170 - i * 90, duration: 300 });
+      fade(claw, { alpha: 0, delay: SPLIT_MS - ms, duration: 300 });
     }),
   );
 
