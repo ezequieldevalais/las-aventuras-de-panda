@@ -4,14 +4,14 @@
 
 **Blocked by:** 01.
 
-**Status:** claimed
+**Status:** resolved
 
-- [ ] Llegar a la Camita deja el nivel ganado, también si se sale antes de la pantalla final, y sigue así al recargar
-- [ ] Si el navegador rechaza el almacenamiento, se recuerda mientras la página esté abierta
-- [ ] Los cuatro Shows se ven enteros desde Secretos (incluido el Burbujero, en su repisa) y se pueden repetir
-- [ ] En Secretos, al agarrarlo Panda va al centro del piso que se ve (en el Burbujero, al de su repisa; sobre un Pozo o Agua, al piso más cercano) y ahí empieza el Show; jugando un nivel no cambia
-- [ ] Esc, P, el botón de pausa o girar el celular vuelven a la lista, sin abrir la Pausa
-- [ ] Mirar un Secreto no cuenta Tiempo ni Atunes, no entra en una tabla ni gana el nivel
-- [ ] Se entra desde el Inicio también con la tecla E, y se puede volver al Inicio
-- [ ] Tests de las reglas en el modo Secretos y del módulo de Niveles ganados, incluido el almacenamiento que falla
-- [ ] Probado en Chrome, también a 844×390 con `?touch`
+- [x] Llegar a la Camita deja el nivel ganado, también si se sale antes de la pantalla final, y sigue así al recargar
+- [x] Si el navegador rechaza el almacenamiento, se recuerda mientras la página esté abierta
+- [x] Los cuatro Shows se ven enteros desde Secretos (incluido el Burbujero, en su repisa) y se pueden repetir
+- [x] En Secretos, al agarrarlo Panda va al centro del piso que se ve (en el Burbujero, al de su repisa; sobre un Pozo o Agua, al piso más cercano) y ahí empieza el Show; jugando un nivel no cambia
+- [x] Esc, P, el botón de pausa o girar el celular vuelven a la lista, sin abrir la Pausa
+- [x] Mirar un Secreto no cuenta Tiempo ni Atunes, no entra en una tabla ni gana el nivel
+- [x] Se entra desde el Inicio también con la tecla E, y se puede volver al Inicio
+- [x] Tests de las reglas en el modo Secretos y del módulo de Niveles ganados, incluido el almacenamiento que falla
+- [x] Probado en Chrome, también a 844×390 con `?touch`
