@@ -149,7 +149,13 @@
     const swipe = () => {
       // Bandurrias are jumped over, never swiped: that would only anger them.
       const near = (o) => o !== panda && !o.texture?.key.startsWith('bandurria') && o.body?.enable && o.body.moves && o.x > panda.x && o.x - panda.x < 105 && Math.abs(o.y - panda.y) < 70;
-      if (now - lastSwipe > 150 && level.children.list.some(near)) { tap(88); lastSwipe = now; }
+      // A Murciélago dives from either side: she turns to face it.
+      const bat = level.children.list.find((o) => o.texture?.key.startsWith('murcielago-vuela') && o.body?.enable && Math.abs(o.x - panda.x) < 75 && Math.abs(o.y - panda.y) < 50);
+      if (now - lastSwipe > 150 && (bat || level.children.list.some(near))) {
+        if (bat) panda.setFlipX(bat.x < panda.x);
+        tap(88);
+        lastSwipe = now;
+      }
     };
     const feet = panda.body.bottom;
     const climb = climbs.find((c) => panda.x > c.x && panda.x < c.top.from + 26 && feet > c.top.y + 2 && feet < c.floor.y + 60);
