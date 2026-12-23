@@ -1,6 +1,6 @@
 # 06: Tabla de Supervivencia
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Blocked by:** 01.
 
@@ -16,4 +16,4 @@
 - [ ] Sin conexión se termina igual, con el aviso
 - [ ] Las tablas de los cuatro niveles conservan su formato y su ruta
 - [ ] Probado en la lógica de la tabla
-- [ ] Probado en Chrome, también a 844×390 con `?touch`
+- [x] Probado en Chrome, también a 844×390 con `?touch`

@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { Panda } from '../entities/panda';
 import { alturaEn, APOYO_HEIGHT, HEIGHT, miraEn, VISTA_ARRIBA, type Level } from '../level';
-import { Rules } from '../rules';
+import { Rules, type Jugada } from '../rules';
 
 // Every file in src/features is loaded automatically: add a file, don't edit this scene.
 // Except each Jefe's own, jefeX.ts, which jefe.ts builds when its fight starts.
@@ -15,6 +15,8 @@ export class LevelScene extends Phaser.Scene {
   // The layout of the level being played.
   layout!: Level;
   panda!: Panda;
+  // The Corazones on screen, set by health.
+  hearts!: Phaser.GameObjects.Image[];
   solids!: Phaser.Physics.Arcade.StaticGroup;
   // The height of the last support she stood on, and where the camera looks because of it.
   private apoyo = 0;
@@ -47,8 +49,8 @@ export class LevelScene extends Phaser.Scene {
     for (const fn of this.respawners) fn();
   }
 
-  create({ levelIndex, previousAtunes, caja, secretoUsed, tiempoMs }: Partial<ReturnType<Rules['retry']>>) {
-    this.rules = new Rules(levelIndex, previousAtunes, caja, secretoUsed, tiempoMs);
+  create({ levelIndex, previousAtunes, caja, secretoUsed, tiempoMs, jugada }: Partial<ReturnType<Rules['retry']>> & { jugada?: Jugada }) {
+    this.rules = new Rules(levelIndex, previousAtunes, caja, secretoUsed, tiempoMs, jugada);
     this.layout = this.rules.level;
     this.updaters = [];
     this.respawners = [];
@@ -67,9 +69,12 @@ export class LevelScene extends Phaser.Scene {
 
     const startX = this.rules.puntoDeControlX;
     this.panda = new Panda(this, startX, alturaEn(this.layout, startX)! - 40);
+    // In a mirrored Pantalla she looks the other way.
+    this.panda.setFlipX(!!this.layout.espejada);
     this.physics.add.collider(this.panda, this.solids);
     this.apoyo = alturaEn(this.layout, startX)!;
-    this.followPanda();
+    // A Pantalla is seen whole: the camera stays put.
+    if (!this.rules.pantalla) this.followPanda();
 
     for (const feature of features) feature(this);
   }

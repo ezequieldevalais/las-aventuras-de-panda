@@ -1,6 +1,6 @@
 # 04: Segunda Vuelta en adelante
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Blocked by:** 03.
 
@@ -15,4 +15,4 @@
 - [ ] La velocidad no acorta los avisos ni el rato que el Topo está afuera
 - [ ] Con +60% Panda todavía le escapa corriendo al Niño
 - [ ] Los cuatro niveles usan la velocidad normal
-- [ ] Probado en Chrome, también a 844×390 con `?touch`
+- [x] Probado en Chrome, también a 844×390 con `?touch`

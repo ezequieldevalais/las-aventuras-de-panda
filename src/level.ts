@@ -17,6 +17,8 @@ export const CHIMANGO_SIGHT = 600;
 // A Liebre shows its ears when Panda is this close behind its x (on screen), and runs this far.
 export const LIEBRE_SIGHT = 450;
 export const LIEBRE_RUN = 900;
+// Slower than Panda, so she can get away.
+export const NINO_RUN = 140;
 // A Murciélago on screen wakes when Panda is below it and this close to either side.
 export const MURCIELAGO_SIGHT = 380;
 // From the rock down to its middle.
@@ -68,6 +70,9 @@ export function fuegoDe({ x, y, punta }: Fuga) {
 // How far a tronco flotante goes down under Panda.
 export const SINK = 8;
 
+// The stretch an Enemigo walks.
+type Caminante = { fromX: number; toX: number; x?: number; y?: number };
+
 // Everything that changes from one level to the next. Add a field here and its entries to the levels below.
 type LevelData = {
   width: number;
@@ -102,7 +107,8 @@ type LevelData = {
   arena?: { x: number; jefe: 'condor' | 'mochilero' | 'veterinario' | 'perro' };
   churros: { x: number; y: number }[];
   atunes: { x: number; y: number }[];
-  gatitos: { fromX: number; toX: number }[];
+  // x: where it starts, toX unless given. y: the support it walks, the path unless given.
+  gatitos: Caminante[];
   arbustos: { x: number; walk?: number }[];
   bandurrias: { fromX: number; toX: number }[][];
   teros: { x: number; y: number }[];
@@ -111,13 +117,18 @@ type LevelData = {
   estorbos: { kind: keyof typeof ESTORBOS; x: number }[];
   cortadoras: { fromX: number; toX: number }[];
   fogones: number[];
-  ninos: { fromX: number; toX: number }[];
+  ninos: Caminante[];
   // Where each takes off, flying left in a straight line at height y.
   chimangos: { x: number; y: number }[];
   // The middle of the hidden object that starts a Show.
   secreto?: { x: number; y: number; kind: 'lentes' | 'mate' | 'baculo' | 'burbujero' };
   // Where each Liebre hides, on the path; it runs to the left.
   liebres: number[];
+  // Those of a Pantalla instead: x, y is where it hides, on any support, and hasta the end of it, where its run ends.
+  liebresDePantalla?: { x: number; y: number; hasta: number }[];
+  // Only in a Pantalla: how much faster than usual the Enemigos move, and whether it is mirrored.
+  velocidad?: number;
+  espejada?: boolean;
   // Where each Topo comes out of the ground, on the path.
   topos: number[];
   // In the Agua: x is where each Trucha jumps, y how high its arc gets.
@@ -407,6 +418,21 @@ function reach(start: Step[], steps: Step[], leads: (s: Step, t: Step) => boolea
   // for...of also visits what is added while it runs.
   for (const s of reached) for (const t of steps) if (!reached.has(t) && leads(s, t)) reached.add(t);
   return [...reached];
+}
+
+// The first of `apoyos` that Panda, with no Alas de vampiro, does not get to from x on the ground, or cannot come back
+// from to it.
+export function sinIdaYVuelta(ground: Level['ground'], apoyos: Level['platforms'], x: number, losas: PlataformaMovil[] = []) {
+  const floor: Step[] = ground.map(({ fromX, toX, y }) => ({ from: fromX, to: toX, y, firm: true }));
+  const altos: Step[] = apoyos.map((p) => ({ from: p.x, to: p.x + p.width, y: p.y, firm: true }));
+  const moviles: Step[] = losas.map((p) => ({ from: p.x, to: p.x + p.width + (p.dx ?? 0), y: p.y, firm: false, movil: p }));
+  const steps = [...[...floor, ...altos].flatMap((s) => uncovered(s, floor)), ...moviles];
+  const start = steps.filter((s) => x >= s.from && x <= s.to && floor.some((f) => f.y === s.y));
+  const leads = (s: Step, t: Step) => connects(s, t, floor);
+  const reached = reach(start, steps, leads);
+  const leaves = reach(start, steps, (s, t) => leads(t, s));
+  const todos = [...altos, ...moviles];
+  return [...apoyos, ...losas].find((_, i) => !reached.includes(todos[i]) || !leaves.includes(todos[i]));
 }
 
 // The most between two Puntos de control in a Sector de Ramas: 4 or 5 jumps.

@@ -12,7 +12,11 @@ export default function topos(level: LevelScene) {
   // The playtest looks for this texture.
   animate(level, 'topo-tiembla', TIEMBLA, PALETTE, 12);
   let ms = 0;
-  level.onUpdate((_time, delta) => (ms += delta));
+  const { velocidad = 1 } = level.layout;
+  // Not while the Enemigos of a Pantalla wait.
+  level.onUpdate((_time, delta) => {
+    if (!level.rules.quieto) ms += delta;
+  });
 
   for (const x of level.layout.topos) {
     const y = alturaEn(level.layout, x)!;
@@ -22,7 +26,7 @@ export default function topos(level: LevelScene) {
     topo.body.setAllowGravity(false).setSize(24, 28).setOffset(6, 2);
     topo.disableBody(true, true);
     let defeated = false;
-    let was = topoPhase(0);
+    let was = topoPhase(0, velocidad);
 
     addEnemy(level, topo, () => {
       defeated = true;
@@ -31,7 +35,7 @@ export default function topos(level: LevelScene) {
     });
 
     level.onUpdate(() => {
-      const now = topoPhase(ms);
+      const now = topoPhase(ms, velocidad);
       if (defeated || now === was) return;
       was = now;
       mound.play(now === 'aviso' ? 'topo-tiembla' : 'topo-monticulo');

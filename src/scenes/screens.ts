@@ -3,7 +3,7 @@ import { pixelText } from '../art/text';
 import { animationKey } from '../entities/panda';
 import { drawCamita } from '../features/bed';
 import { HEIGHT, LEVELS, WIDTH } from '../level';
-import { formatTiempo, type Rules } from '../rules';
+import { formatTiempo, INICIO, type Rules } from '../rules';
 import { faltan } from '../tabla';
 import { isTouch } from '../touch';
 import { mostrarTabla, type TablaConocida } from './tablaView';
@@ -11,6 +11,8 @@ import { mostrarTabla, type TablaConocida } from './tablaView';
 export const PAUSE_KEYS = ['P', 'ESC'];
 const NUMBER_KEYS = ['ONE', 'TWO', 'THREE', 'FOUR'];
 const NIGHT = 0x1d2b36;
+// Where the Tabla de Supervivencia starts: its rows clear the Volver button.
+const SUPERVIVENCIA_X = 220;
 const CONTROLS = isTouch
   ? 'Botones ← →: caminar\nBotón ↑: saltar\nBotón del zarpazo: golpe de gatito\nBotón de la nota: música\nBotón de las barras: pausa'
   : '← → o A / D: caminar\nEspacio o ↑: saltar\nX: golpe de gatito\nM: música\nP o Esc: pausa';
@@ -24,27 +26,30 @@ export class StartScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(NIGHT);
     label(this, 110, 'Las aventuras de Panda', 3);
     label(this, 260, CONTROLS, 2);
-    button(this, 430, 'Jugar', ['ENTER', 'SPACE']).on('pointerdown', fullscreen);
+    button(this, 430, 'Jugar', ['ENTER', 'SPACE'], {}, undefined, WIDTH / 2 - 150).on('pointerdown', fullscreen);
+    button(this, 430, 'Supervivencia', ['S'], { jugada: INICIO }, undefined, WIDTH / 2 + 130).on('pointerdown', fullscreen);
     button(this, 500, 'Tablas de tiempos', ['T'], {}, () => this.scene.start('tablas', { levelIndex: 0 }));
   }
 }
 
-// The Tabla de tiempos of every level, one at a time.
+// The Tabla de tiempos of every level and the Tabla de Supervivencia, one at a time.
 export class TablasScene extends Phaser.Scene {
   constructor() {
     super('tablas');
   }
 
-  create({ levelIndex }: { levelIndex: number }) {
+  create({ levelIndex }: { levelIndex: number | 'supervivencia' }) {
     this.cameras.main.setBackgroundColor(NIGHT);
     label(this, 28, 'Tablas de tiempos', 2);
-    LEVELS.forEach((_, i) => {
-      const x = WIDTH / 2 + (i - (LEVELS.length - 1) / 2) * 232;
-      button(this, 85, `Nivel ${i + 1}`, [NUMBER_KEYS[i]], {}, () => this.scene.restart({ levelIndex: i }), x);
-    });
+    // Small letters, or the five do not fit.
+    const tab = (x: number, text: string, keys: string[], cual: number | 'supervivencia') =>
+      button(this, 85, text, keys, {}, () => this.scene.restart({ levelIndex: cual }), x, 1);
+    LEVELS.forEach((_, i) => tab(130 + i * 156, `Nivel ${i + 1}`, [NUMBER_KEYS[i]], i));
+    tab(790, 'Supervivencia', ['FIVE', 'S'], 'supervivencia');
+    if (levelIndex === 'supervivencia') mostrarTabla(this, SUPERVIVENCIA_X, 145, 'Tabla de Supervivencia', levelIndex);
     // A little right of centre, so the tenth row clears the button.
-    mostrarTabla(this, WIDTH / 4 + 16, `Nivel ${levelIndex + 1}`, levelIndex);
-    button(this, 495, 'Volver', ['ESC'], {}, () => this.scene.start('start'), 110);
+    else mostrarTabla(this, WIDTH / 4 + 16, 145, `Nivel ${levelIndex + 1}`, levelIndex);
+    button(this, 495, 'Volver', ['ESC'], {}, () => this.scene.start('start'), 98);
   }
 }
 
@@ -99,8 +104,25 @@ export class EndScene extends Phaser.Scene {
     for (const part of drawCamita(this, x, 370)) part.setScale(2);
     this.add.sprite(x, 290, 'panda-sleep-0').setScale(2).play(animationKey('sleep', wings));
     label(this, 210, 'Zzz', 2).setX(x + 100);
-    mostrarTabla(this, WIDTH / 2, 'Tabla de tiempos', rules.levelIndex, conocida);
+    mostrarTabla(this, WIDTH / 2, 145, 'Tabla de tiempos', rules.levelIndex, conocida);
     button(this, isLastLevel ? 505 : 475, isLastLevel ? 'Jugar de nuevo' : 'Seguir', ['ENTER'], rules.next(), undefined, x);
+  }
+}
+
+// The end of a Supervivencia: the Pantalla that was being played and how long it all took.
+export class FinalScene extends Phaser.Scene {
+  constructor() {
+    super('final');
+  }
+
+  // The rest comes from NombreScene, as in EndScene.
+  create({ rules, ...conocida }: { rules: Rules } & TablaConocida) {
+    this.cameras.main.setBackgroundColor(NIGHT);
+    label(this, 36, 'Fin de la Supervivencia', 3);
+    label(this, 80, `Llegaste a la Pantalla ${rules.pantalla} en ${formatTiempo(rules.tiempoMs)}`, 2);
+    mostrarTabla(this, SUPERVIVENCIA_X, 120, 'Tabla de Supervivencia', 'supervivencia', conocida);
+    button(this, 500, 'Jugar de nuevo', ['ENTER'], { jugada: INICIO }, undefined, WIDTH / 2 - 130);
+    button(this, 500, 'Inicio', ['ESC'], {}, () => this.scene.start('start'), WIDTH / 2 + 180);
   }
 }
 
@@ -116,8 +138,8 @@ function label(scene: Phaser.Scene, y: number, text: string, scale: number) {
 }
 
 // Starts a fresh level (the day, without `next`): everything LevelScene.create() sets up is built again.
-function button(scene: Phaser.Scene, y: number, text: string, keys: string[], next = {}, play: () => void = () => scene.scene.start('level', next), x = WIDTH / 2) {
-  const caption = label(scene, y, text, 2).setX(x);
+function button(scene: Phaser.Scene, y: number, text: string, keys: string[], next = {}, play: () => void = () => scene.scene.start('level', next), x = WIDTH / 2, scale = 2) {
+  const caption = label(scene, y, text, scale).setX(x);
   const width = caption.displayWidth + 48;
   const height = caption.displayHeight + 24;
   // Two crossed rectangles leave the corners notched, pixel style.

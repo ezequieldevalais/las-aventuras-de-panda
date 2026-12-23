@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { LEVELS, START_X } from './level';
-import { Bandurria, Rules, chaquetaFlight, liebreRun, fogonPhase, fugaPhase, teroAttack, RamaFloja, truchaJump, formatTiempo, topoPhase } from './rules';
+import { Bandurria, Rules, INICIO, PASO_MS, ESPERA_MS, chaquetaFlight, liebreRun, fogonPhase, fugaPhase, teroAttack, RamaFloja, truchaJump, formatTiempo, topoPhase, liebreVuelta, murcielagoPhase, chimangoEntra,
+} from './rules';
 
 // A level with Panda already out of the Caja it starts in.
 function outside(...args: ConstructorParameters<typeof Rules>) {
@@ -320,7 +321,7 @@ test('tres Fugas de gas corridas un tercio de vuelta nunca largan fuego a la vez
 });
 
 test('el Topo está 1,5 s bajo tierra, el montículo avisa 0,6 s, asoma 1,5 s y vuelve a empezar', () => {
-  const phases = [0, 1499, 1500, 2099, 2100, 3599, 3600, 5700].map(topoPhase);
+  const phases = [0, 1499, 1500, 2099, 2100, 3599, 3600, 5700].map((ms) => topoPhase(ms));
   expect(phases).toEqual(['bajo', 'bajo', 'aviso', 'aviso', 'afuera', 'afuera', 'bajo', 'afuera']);
 });
 
@@ -617,4 +618,167 @@ test('el Tiempo sigue donde estaba al volver desde una Caja y empieza de cero en
 
 test('el Tiempo se lee como minutos, segundos y décimas, sin redondear hacia arriba', () => {
   expect([0, 9950, 83_400, 59_999, 600_000].map(formatTiempo)).toEqual(['0:00.0', '0:09.9', '1:23.4', '0:59.9', '10:00.0']);
+});
+
+// Supervivencia.
+const enPantalla = (pantalla = 1, hearts = 3, wings = false, tiempoMs = 0) =>
+  new Rules(0, 0, undefined, false, tiempoMs, { pantalla, hearts, wings });
+
+// Past the arrival of the view and the second the Enemigos wait.
+function jugando(...args: Parameters<typeof enPantalla>) {
+  const rules = enPantalla(...args);
+  rules.tick(PASO_MS);
+  rules.tick(ESPERA_MS);
+  return rules;
+}
+
+test('la Supervivencia empieza en la Pantalla 1, con tres Corazones, sin Alas y sin Caja', () => {
+  const rules = new Rules(0, 0, undefined, false, 0, INICIO);
+  expect([rules.pantalla, rules.hearts, rules.wings, rules.inCaja, rules.puntoDeControlX, rules.faltan]).toEqual([1, 3, false, false, 100, 3]);
+  expect(rules.controllable).toBe(true);
+});
+
+test('los Enemigos esperan un segundo, y Panda ya se puede mover', () => {
+  const rules = enPantalla();
+  expect([rules.quieto, rules.controllable]).toEqual([true, true]);
+  rules.tick(ESPERA_MS);
+  expect(rules.quieto).toBe(false);
+});
+
+test('vencer al último Enemigo limpia la Pantalla, y desde ahí nada daña a Panda', () => {
+  const rules = jugando();
+  rules.defeat();
+  rules.defeat();
+  expect([rules.limpia, rules.faltan]).toEqual([false, 1]);
+  rules.defeat();
+  expect([rules.limpia, rules.faltan, rules.controllable]).toEqual([true, 0, false]);
+  expect([rules.hit(), rules.fall(), rules.hearts]).toEqual(['ignored', 'ignored', 3]);
+});
+
+test('la Pantalla siguiente sigue con los Corazones, las Alas y el Tiempo', () => {
+  const rules = jugando(1, 2, true, 5000);
+  const siguiente = rules.siguiente();
+  expect(siguiente).toEqual({ jugada: { pantalla: 2, hearts: 2, wings: true }, tiempoMs: rules.tiempoMs });
+  const dos = new Rules(0, 0, undefined, false, siguiente.tiempoMs, siguiente.jugada);
+  expect([dos.pantalla, dos.hearts, dos.wings, dos.faltan]).toEqual([2, 2, true, 4]);
+});
+
+test('el Tiempo no corre en el festejo ni en el paso, y sí durante la espera', () => {
+  const rules = enPantalla(2);
+  expect(rules.controllable).toBe(false);
+  rules.tick(PASO_MS);
+  expect(rules.tiempoMs).toBe(0);
+  rules.tick(1000);
+  expect(rules.tiempoMs).toBe(1000);
+  for (let i = 0; i < 4; i++) rules.defeat();
+  rules.tick(1000);
+  expect(rules.tiempoMs).toBe(1000);
+});
+
+test('sin Corazones se termina la jugada', () => {
+  const rules = jugando(2, 1);
+  expect(rules.hit()).toBe('restart');
+  expect([rules.hit(), rules.hearts, rules.pantalla]).toEqual(['ignored', 0, 2]);
+});
+
+const limpiar = (rules: Rules) => {
+  while (rules.faltan) rules.defeat();
+  return rules;
+};
+
+test('al limpiar una Pantalla múltiplo de 4 se recupera un Corazón, y solo ahí', () => {
+  for (const [pantalla, hearts] of [[3, 1], [4, 2], [5, 1], [8, 2], [12, 2]]) {
+    const rules = limpiar(jugando(pantalla, 1));
+    expect([rules.hearts, rules.recuperado]).toEqual([hearts, hearts === 2]);
+  }
+});
+
+test('el Corazón recuperado nunca pasa de tres', () => {
+  const rules = limpiar(jugando(4));
+  expect([rules.hearts, rules.recuperado]).toEqual([3, false]);
+});
+
+test('en la Supervivencia el Churro da las Alas, y con las Alas puestas no da un Corazón', () => {
+  const rules = jugando(3, 2);
+  rules.eatChurro();
+  expect([rules.wings, rules.hearts]).toEqual([true, 2]);
+  rules.eatChurro();
+  expect([rules.wings, rules.hearts]).toEqual([true, 2]);
+});
+
+test('con una Pantalla angosta, el vuelo del Tero se recorta para terminar adentro', () => {
+  const izquierda = teroAttack({ x: 300, y: 160 }, { x: 100, y: 460 }, 960)!;
+  expect(izquierda(0.5).x).toBeCloseTo(100);
+  expect(izquierda(1).x).toBe(30);
+  expect(izquierda(1).y).toBeCloseTo(160);
+  const derecha = teroAttack({ x: 700, y: 160 }, { x: 930, y: 460 }, 960)!;
+  expect(derecha(1).x).toBe(930);
+});
+
+test('en la Supervivencia la Liebre vuelve a asomar las orejas a los 2 segundos de irse', () => {
+  const casa = { x: 900, y: 470 };
+  // 800 of ears and 2 s running 480 px at 240: gone at 2800, back at 4800.
+  const at = (ms: number) => liebreRun(casa, liebreVuelta(ms, 480));
+  expect(at(2799)).toMatchObject({ orejas: false });
+  expect(at(2799).x).toBeCloseTo(420, 0);
+  expect(900 - at(4799).x).toBeGreaterThanOrEqual(480);
+  expect(at(4800)).toEqual({ x: 900, y: 470, orejas: true });
+});
+
+test('el Murciélago abre los ojos, baja, se va y a los 2 segundos está para volver a colgarse', () => {
+  expect([0, 599, 600, 2580, 2581, 4579, 4580].map((ms) => murcielagoPhase(ms))).toEqual(
+    ['aviso', 'aviso', 'picada', 'picada', 'ido', 'ido', 'vuelve'],
+  );
+});
+
+test('las Liebres y los Murciélagos también cuentan para pasar la Pantalla', () => {
+  const en = (pantalla: number) => new Rules(0, 0, undefined, false, 0, { ...INICIO, pantalla }).faltan;
+  expect([en(6), en(7)]).toEqual([6, 6]);
+});
+
+test('en un Pozo de la Supervivencia se pierden un Corazón y las Alas, y los vencidos siguen vencidos', () => {
+  const rules = new Rules(0, 0, undefined, false, 0, { pantalla: 9, hearts: 3, wings: true });
+  rules.defeat();
+  expect(rules.fall()).toBe('respawn');
+  expect([rules.hearts, rules.wings, rules.pompuda, rules.faltan, rules.puntoDeControlX]).toEqual([2, false, true, 6, 80]);
+});
+
+test('a más velocidad el Topo pasa menos rato bajo tierra, con el mismo aviso y el mismo rato afuera', () => {
+  // With +50% it is 1000 ms under, not 1500.
+  expect([999, 1000, 1599, 1600, 3099, 3100].map((ms) => topoPhase(ms, 1.5))).toEqual(['bajo', 'aviso', 'aviso', 'afuera', 'afuera', 'bajo']);
+});
+
+test('a más velocidad la Liebre corre y salta más rápido, sin acortar las orejas ni la espera', () => {
+  const casa = { x: 1000, y: 470 };
+  expect(liebreRun(casa, 799, 1.5).orejas).toBe(true);
+  expect(liebreRun(casa, 1800, 1.5)).toMatchObject({ x: 640, orejas: false });
+  expect(liebreRun(casa, 800 + 200, 2).y).toBe(470);
+  // 480 px at 360 px/s: gone at 800 + 1333, back 2000 later.
+  expect(liebreVuelta(4133, 480, 1.5)).toBeCloseTo(4133);
+  expect(liebreVuelta(4134, 480, 1.5)).toBeCloseTo(0.67, 1);
+});
+
+test('una Liebre espejada corre hacia la derecha', () => {
+  expect(liebreRun({ x: 100, y: 470 }, 1800, 1, 1).x).toBe(340);
+});
+
+test('a más velocidad el Murciélago baja antes, con el mismo aviso y la misma espera', () => {
+  // Gone 990 ms after the aviso instead of 1980, and back 2000 later.
+  expect([599, 600, 1590, 1591, 3589, 3590].map((ms) => murcielagoPhase(ms, 2))).toEqual(['aviso', 'picada', 'picada', 'ido', 'ido', 'vuelve']);
+});
+
+test('una Chaqueta amarilla espejada arranca hacia la izquierda', () => {
+  expect(chaquetaFlight({ x: 500, y: 200 }, 200, -1)).toEqual({ x: 485, y: 230 });
+});
+
+test('en la Supervivencia los pájaros cuentan como Enemigos por vencer', () => {
+  const rules = new Rules(0, 0, undefined, false, 0, { pantalla: 9, hearts: 3, wings: false });
+  expect(rules.faltan).toBe(7);
+});
+
+test('un Chimango de la Supervivencia entra cuando se cumple su espera, y no encima de Panda', () => {
+  const entrada = { x: 990, y: 290 };
+  expect(chimangoEntra(0, entrada, { x: 100, y: 438 })).toBe(true);
+  expect(chimangoEntra(500, entrada, { x: 100, y: 438 })).toBe(false);
+  expect(chimangoEntra(0, entrada, { x: 900, y: 318 })).toBe(false);
 });

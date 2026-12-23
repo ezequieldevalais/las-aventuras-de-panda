@@ -19,6 +19,7 @@ export function drawCamita(scene: Phaser.Scene, x: number, y: number) {
 
 // The Camita: the goal of the level.
 export default function bed(level: LevelScene) {
+  if (level.rules.pantalla) return;
   const { bedX } = level.layout;
   const ground = alturaEn(level.layout, bedX)!;
   drawCamita(level, bedX, ground);

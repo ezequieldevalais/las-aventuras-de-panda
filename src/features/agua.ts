@@ -126,7 +126,8 @@ function drawCadena(level: LevelScene, { x, y, dy = 0 }: Support) {
     p.rect(4, 2, 4, 10, 0x8d93a8);
     p.rect(4, 14, 4, 10, 0x5c6178);
   }).destroy();
-  const height = y + dy - techoEn(level.layout, x);
+  // With no rock overhead, as in a Pantalla, up to the top.
+  const height = y + dy - Math.max(level.layout.top, techoEn(level.layout, x));
   // Behind the apoyos, or it would cross them.
   return level.add.tileSprite(x, y, 6, height / 2, 'cadena').setOrigin(0, 1).setScale(2).setDepth(-6).setAlpha(0.7);
 }

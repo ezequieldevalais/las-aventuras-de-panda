@@ -7,6 +7,8 @@
 // 2 minutes from the start, so poll `__bot` if the tool times out sooner).
 // The name screen of the Tabla de tiempos is skipped: nothing is saved.
 // Every Corazón lost goes to `__bot.log` with what was near Panda.
+// Supervivencia: set `__pantalla = n` to start in that Pantalla with three Corazones. The bot does not play it:
+// it only leaves `__bot.pantalla`, `__bot.faltan` (Enemigos still to defeat) and `__bot.hearts` to read.
 // State for spot checks: __game.scene.getScene('level') -> .panda, .rules.
 // Teleport: level.panda.body.reset(x, y). The bot ignores platforms and Churros, except to climb a wall by its
 // Salientes and Plataformas móviles (the trepadas of the Cueva): from wherever she is, or falls to, by the fewest jumps
@@ -22,11 +24,20 @@
   const game = window.__game;
   if (window.__bot?.step) game.events.off('step', window.__bot.step);
   const scene = game.scene.getScene('level');
+  const jugada = window.__pantalla && { pantalla: window.__pantalla, hearts: 3, wings: false };
   await new Promise((resolve) => {
     scene.events.once('create', resolve);
     // Explicit data: without it Phaser repeats the last level's.
-    game.scene.getScenes(true)[0].scene.start('level', { levelIndex: window.__level ?? 0 });
+    game.scene.getScenes(true)[0].scene.start('level', jugada ? { jugada } : { levelIndex: window.__level ?? 0 });
   });
+  if (jugada) {
+    window.__bot = {
+      get pantalla() { return scene.rules.pantalla; },
+      get faltan() { return scene.rules.faltan; },
+      get hearts() { return scene.rules.hearts; },
+    };
+    return;
+  }
   // A teleport or a key before she is out of the starting Caja would be undone by the hop.
   while (scene.rules.inCaja) await new Promise((resolve) => setTimeout(resolve, 50));
   const { layout } = scene;

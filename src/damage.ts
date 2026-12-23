@@ -1,10 +1,16 @@
 import type { LevelScene } from './scenes/LevelScene';
 import { boing, bufido } from './sounds';
+import { supervivenciaValida } from './tabla';
 
 // What any damage does: a bufido and, without Corazones, the level starts over.
 function react(level: LevelScene, outcome: 'ignored' | 'hurt' | 'wingsLost' | 'respawn' | 'restart') {
   if (outcome !== 'ignored') bufido(level);
-  if (outcome === 'restart') level.scene.restart(level.rules.retry());
+  if (outcome === 'restart') {
+    const { pantalla, tiempoMs } = level.rules;
+    // The Supervivencia does not start over by itself.
+    if (pantalla) level.scene.start(supervivenciaValida(pantalla, tiempoMs) ? 'nombre' : 'final', { rules: level.rules });
+    else level.scene.restart(level.rules.retry());
+  }
   else if (outcome !== 'ignored') level.panda.act('hurt', 400);
 }
 

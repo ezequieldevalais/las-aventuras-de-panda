@@ -21,14 +21,34 @@ export function swipes(level: LevelScene, enemy: Phaser.Physics.Arcade.Sprite) {
   return Phaser.Geom.Intersects.RectangleToRectangle(swipeArea(level.panda), bounds);
 }
 
+// At the start of a Pantalla an Enemigo waits: with no body it neither moves nor hurts.
+export function espera(level: LevelScene, enemy: Phaser.Physics.Arcade.Sprite) {
+  const body = enemy.body as Phaser.Physics.Arcade.Body;
+  let waiting = level.rules.quieto;
+  if (waiting) {
+    body.enable = false;
+    enemy.anims.pause();
+  }
+  level.onUpdate(() => {
+    if (!waiting || level.rules.quieto) return;
+    waiting = false;
+    // Not one that is away, like a Topo underground: its body comes back with it.
+    body.enable = enemy.active;
+    enemy.anims.resume();
+  });
+}
+
 // What every Enemigo shares: touching hurts, a Golpe de gatito or a Pisotón defeats.
 // defeat() only has to show it: the body is already off, so it no longer moves or hurts.
 export function addEnemy(level: LevelScene, enemy: Phaser.Physics.Arcade.Sprite, defeat: () => void) {
   const body = enemy.body as Phaser.Physics.Arcade.Body;
   const beat = () => {
     body.enable = false;
+    level.rules.defeat();
     defeat();
   };
+
+  espera(level, enemy);
 
   // Where its top was a step ago. body.prev does not tell: a tween moves the Tero outside the physics step.
   let previousTop = body.top;

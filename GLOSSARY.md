@@ -138,7 +138,7 @@ Un peligro que no puede ser vencido, solo esquivado: la Planta con espinas, el P
 _Avoid_: enemigo
 
 **Chimango**:
-Enemigo: un pájaro que cruza volando en línea recta, sin que nada lo frene salvo un Pisotón o un Golpe de gatito.
+Enemigo: un pájaro que cruza volando en línea recta, sin que nada lo frene salvo un Pisotón o un Golpe de gatito. En la Supervivencia vuelve a entrar.
 
 **Trucha**:
 Obstáculo: un pez que salta desde el Agua en arco.

@@ -1,7 +1,8 @@
 // Game rules. No Phaser imports: scenes report what happens to Panda, this decides the outcome.
 import { CONDOR } from './condor';
-import { GROUND_Y, LEVELS, START_X } from './level';
+import { GROUND_Y, LEVELS, START_X, type Level } from './level';
 import { MOCHILERO } from './mochilero';
+import { LEJOS, pantalla } from './pantallas';
 import { Pelea } from './pelea';
 import { PERRO } from './perro';
 import { VETERINARIO } from './veterinario';
@@ -20,6 +21,14 @@ const LAVADO_MS = 3000;
 export const SHOW_MS = 10000;
 // After the Show nothing that touches her hurts for this long: whatever wandered onto her meanwhile.
 const TRAS_SHOW_MS = 1500;
+
+// In the Supervivencia: the view arriving at a new Pantalla, and then how long its Enemigos wait.
+export const PASO_MS = 500;
+export const ESPERA_MS = 1000;
+
+// What a Pantalla starts with.
+export type Jugada = { pantalla: number; hearts: number; wings: boolean };
+export const INICIO: Jugada = { pantalla: 1, hearts: MAX_HEARTS, wings: false };
 
 const JEFES = { condor: CONDOR, mochilero: MOCHILERO, veterinario: VETERINARIO, perro: PERRO };
 // This far into the Arena, the fight starts: all of Panda is inside.
@@ -45,6 +54,14 @@ export class Rules {
   private stillMs = 0;
   // What is left of the Show plus the time after it.
   private showMs = 0;
+  // The level or the Pantalla being played.
+  readonly level: Level;
+  // Enemigos of the Pantalla still to defeat.
+  faltan = 0;
+  // Clearing this Pantalla gave a Corazón back.
+  recuperado = false;
+  private pasoMs = 0;
+  private esperaMs = 0;
 
   // previousAtunes: the ones from the levels already finished.
   constructor(
@@ -55,9 +72,58 @@ export class Rules {
     public secretoUsed = false,
     // How long this Partida has taken so far.
     public tiempoMs = 0,
+    // Only in the Supervivencia, where the level does not count.
+    private jugada?: Jugada,
   ) {
     this.puntoDeControlX = caja?.x ?? START_X;
     this.eaten = [...(caja?.eaten ?? [])];
+    this.level = LEVELS[levelIndex];
+    if (!jugada) return;
+    const p = pantalla(jugada.pantalla);
+    this.level = p;
+    this.hearts = jugada.hearts;
+    this.wings = jugada.wings;
+    this.inCaja = false;
+    this.puntoDeControlX = p.inicio;
+    const { gatitos, ninos, teros, chaquetas, liebresDePantalla = [], topos, murcielagos, chimangos } = p;
+    this.faltan = [gatitos, ninos, teros, chaquetas, liebresDePantalla, topos, murcielagos, p.bandurrias.flat(), chimangos].reduce((sum, list) => sum + list.length, 0);
+    // The first one has no view to wait for.
+    this.pasoMs = jugada.pantalla > 1 ? PASO_MS : 0;
+    this.esperaMs = ESPERA_MS;
+  }
+
+  // The number of the Pantalla; none in a level.
+  get pantalla() {
+    return this.jugada?.pantalla;
+  }
+
+  // The view is still arriving.
+  get paso() {
+    return this.pasoMs > 0;
+  }
+
+  // The Enemigos neither move nor hurt yet.
+  get quieto() {
+    return this.pasoMs > 0 || this.esperaMs > 0;
+  }
+
+  get limpia() {
+    return !!this.jugada && this.faltan === 0;
+  }
+
+  // An Enemigo was defeated.
+  defeat() {
+    this.faltan--;
+    // Every 4th Pantalla gives a Corazón back. Not to who has none left: that jugada is over.
+    if (this.faltan || !this.jugada || this.jugada.pantalla % 4 || this.over || this.hearts === MAX_HEARTS) return;
+    this.hearts++;
+    this.recuperado = true;
+  }
+
+  // What to start after a Pantalla.
+  siguiente() {
+    const { hearts, wings, tiempoMs } = this;
+    return { jugada: { pantalla: this.jugada!.pantalla + 1, hearts, wings }, tiempoMs };
   }
 
   get atunes() {
@@ -67,10 +133,6 @@ export class Rules {
   // Whether that latita, by its place in the level's list, is already hers.
   ate(can: number) {
     return this.eaten.includes(can);
-  }
-
-  get level() {
-    return LEVELS[this.levelIndex];
   }
 
   get isLastLevel() {
@@ -104,7 +166,7 @@ export class Rules {
 
   // Whether the player moves her.
   get controllable() {
-    return !this.won && !this.inCaja && !this.inShow && !this.susto;
+    return !this.won && !this.inCaja && !this.inShow && !this.susto && !this.paso && !this.limpia;
   }
 
   // Picked up the Secreto. Returns whether the Show started.
@@ -130,7 +192,9 @@ export class Rules {
   // Game time, so a paused scene does not use up invulnerability.
   // still: on a support, with no movement or jump pressed.
   tick(ms: number, still = false) {
-    if (!this.won && !this.inShow) this.tiempoMs += ms;
+    if (!this.won && !this.inShow && !this.paso && !this.limpia) this.tiempoMs += ms;
+    if (this.paso) this.pasoMs -= ms;
+    else this.esperaMs -= ms;
     this.invulnerableMs -= ms;
     this.swipeWaitMs -= ms;
     this.showMs -= ms;
@@ -156,7 +220,7 @@ export class Rules {
 
   // Touched by an Enemigo or a Planta con espinas.
   hit() {
-    if (this.invulnerable || this.showMs > 0 || this.over || this.inCaja || this.susto) return 'ignored';
+    if (this.invulnerable || this.showMs > 0 || this.over || this.inCaja || this.susto || this.limpia) return 'ignored';
     this.stillMs = 0;
     if (this.wings) {
       this.wings = false;
@@ -175,7 +239,7 @@ export class Rules {
 
   // Fell into a Pozo: invulnerability does not save her.
   fall() {
-    if (this.over || this.inCaja || this.inShow) return 'ignored';
+    if (this.over || this.inCaja || this.inShow || this.limpia) return 'ignored';
     this.stillMs = 0;
     this.wings = false;
     return this.loseHeart() ? 'respawn' : 'restart';
@@ -183,7 +247,8 @@ export class Rules {
 
   eatChurro() {
     if (this.over) return;
-    if (this.wings) this.hearts = Math.min(MAX_HEARTS, this.hearts + 1);
+    // In the Supervivencia a Churro never gives a Corazón.
+    if (this.wings && !this.jugada) this.hearts = Math.min(MAX_HEARTS, this.hearts + 1);
     this.wings = true;
   }
 
@@ -320,10 +385,12 @@ const TOPO_AVISO_MS = 600;
 const TOPO_AFUERA_MS = 1500;
 
 // The cycle of a Topo, `ms` after the level starts. It only hurts, and can only be defeated, while 'afuera'.
-export function topoPhase(ms: number) {
-  const at = ms % (TOPO_BAJO_MS + TOPO_AVISO_MS + TOPO_AFUERA_MS);
-  if (at < TOPO_BAJO_MS) return 'bajo';
-  return at < TOPO_BAJO_MS + TOPO_AVISO_MS ? 'aviso' : 'afuera';
+// `velocidad`, that of a Pantalla, only shortens its time underground.
+export function topoPhase(ms: number, velocidad = 1) {
+  const bajo = TOPO_BAJO_MS / velocidad;
+  const at = ms % (bajo + TOPO_AVISO_MS + TOPO_AFUERA_MS);
+  if (at < bajo) return 'bajo';
+  return at < bajo + TOPO_AVISO_MS ? 'aviso' : 'afuera';
 }
 
 // From the step on a Rama floja: it shakes, then it is gone, then it is back.
@@ -359,8 +426,9 @@ export class RamaFloja {
 const zigzag = (t: number) => 1 - 4 * Math.abs(((t + 0.25) % 1) - 0.5);
 
 // Where a Chaqueta amarilla is `ms` after it starts at `home`: to and fro, zigzagging up and down.
-export function chaquetaFlight(home: { x: number; y: number }, ms: number) {
-  return { x: home.x + 60 * zigzag(ms / 3200), y: home.y + 30 * zigzag(ms / 800) };
+// `hacia` -1 starts it to the left.
+export function chaquetaFlight(home: { x: number; y: number }, ms: number, hacia = 1) {
+  return { x: home.x + hacia * 60 * zigzag(ms / 3200), y: home.y + 30 * zigzag(ms / 800) };
 }
 
 // A Trucha waits under the Agua, warns there and jumps.
@@ -390,18 +458,21 @@ export function truchaJump(home: { x: number; y: number }, ms: number) {
 // Closer than this it would come down almost vertically.
 const TERO_NEAR = 150;
 const TERO_REACH = 240;
+// Its middle stays this far inside a Pantalla.
+const TERO_MARGEN = 30;
 
 // The attack of a Tero from where it hovers, aimed at where Panda is now: half a turn that bottoms
 // out on her and ends on the other side. Returns where it is from 0 to 1 of the flight, or nothing
-// if she is too close or too far.
-export function teroAttack(from: { x: number; y: number }, panda: { x: number; y: number }) {
+// if she is too close or too far. With a `width`, that of a Pantalla, the flight is cut short not to leave it.
+export function teroAttack(from: { x: number; y: number }, panda: { x: number; y: number }, width?: number) {
   const dx = panda.x - from.x;
   const dy = panda.y - from.y;
   if (Math.abs(dx) < TERO_NEAR || Math.abs(dx) > TERO_REACH) return;
   // Copied: 'from' is the Tero's sprite, which the flight itself moves.
   const { x, y } = from;
+  const [min, max] = width ? [TERO_MARGEN, width - TERO_MARGEN] : [-Infinity, Infinity];
   return (t: number) => ({
-    x: x + dx * (1 - Math.cos(Math.PI * t)),
+    x: Math.max(min, Math.min(max, x + dx * (1 - Math.cos(Math.PI * t)))),
     y: y + dy * Math.sin(Math.PI * t),
   });
 }
@@ -412,14 +483,41 @@ const LIEBRE_SPEED = 240;
 const HOP_MS = 400;
 const HOP_HEIGHT = 40;
 
-// Where a Liebre is `ms` after its ears show at `home`: then it hops to the left and never turns back.
-export function liebreRun(home: { x: number; y: number }, ms: number) {
-  const running = Math.max(0, ms - OREJAS_MS);
+// Where a Liebre is `ms` after its ears show at `home`: then it hops to the left, or to the right with `hacia` 1,
+// and never turns back.
+export function liebreRun(home: { x: number; y: number }, ms: number, velocidad = 1, hacia = -1) {
+  // What it has run, in ms at its usual speed.
+  const running = Math.max(0, ms - OREJAS_MS) * velocidad;
   const t = (running % HOP_MS) / HOP_MS;
-  return { x: home.x - (LIEBRE_SPEED * running) / 1000, y: home.y - HOP_HEIGHT * 4 * t * (1 - t), orejas: ms < OREJAS_MS };
+  return { x: home.x + (hacia * LIEBRE_SPEED * running) / 1000, y: home.y - HOP_HEIGHT * 4 * t * (1 - t), orejas: ms < OREJAS_MS };
+}
+
+// In the Supervivencia, this long after they are gone the Liebre, the Murciélago and the Chimango are back.
+export const VUELVE_MS = 2000;
+
+// There a Chimango comes in from the side, once its wait is over, and never on top of her.
+export function chimangoEntra(espera: number, entrada: { x: number; y: number }, panda: { x: number; y: number }) {
+  return espera <= 0 && Math.hypot(entrada.x - panda.x, entrada.y - panda.y) >= LEJOS;
+}
+
+// The `ms` of a Liebre of the Supervivencia, which after running `run` comes again.
+export function liebreVuelta(ms: number, run: number, velocidad = 1) {
+  return ms % (OREJAS_MS + (run / (LIEBRE_SPEED * velocidad)) * 1000 + VUELVE_MS);
 }
 
 export const MURCIELAGO_PICADA_MS = 900;
+// It opens its eyes this long before it lets go.
+export const MURCIELAGO_AVISO_MS = 600;
+// By then it is far above the screen.
+const HUIDO_MS = 2.2 * MURCIELAGO_PICADA_MS;
+
+// What a Murciélago does `ms` after it wakes. Only in the Supervivencia does it come back.
+export function murcielagoPhase(ms: number, velocidad = 1) {
+  if (ms < MURCIELAGO_AVISO_MS) return 'aviso';
+  const ido = MURCIELAGO_AVISO_MS + HUIDO_MS / velocidad;
+  if (ms <= ido) return 'picada';
+  return ms < ido + VUELVE_MS ? 'ido' : 'vuelve';
+}
 // The least it covers sideways while leaving, and how high it has climbed one picada's time after the bottom.
 const HUIDA_DRIFT = 150;
 const HUIDA_RISE = 600;

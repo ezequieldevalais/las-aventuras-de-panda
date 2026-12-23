@@ -2,7 +2,7 @@ import { ALERT, CHASE, LOOK, PALETTE, PANT, PECK, WALK } from '../art/bandurria'
 import { pixelText } from '../art/text';
 import { animate } from '../art/texture';
 import { rebotes } from '../damage';
-import { swipes, tumble } from '../enemy';
+import { espera, swipes, tumble } from '../enemy';
 import { alturaEn } from '../level';
 import { Bandurria } from '../rules';
 import type { LevelScene } from '../scenes/LevelScene';
@@ -11,6 +11,8 @@ import { graznido, pum } from '../sounds';
 const SPEED = 30;
 // Slower than Panda, so she can get away.
 const CHASE_SPEED = 200;
+// The Vueltas speed her up too, never past Panda (260).
+const MAX_CHASE_SPEED = 240;
 // What a Bandurria does, over and over.
 const ROUTINE = [
   { anim: 'bandurria-walk', ms: 1200, speed: SPEED },
@@ -32,6 +34,8 @@ export default function bandurrias(level: LevelScene) {
 
   const { panda } = level;
   const rebotable = rebotes(level);
+  // Faster in the later Vueltas; its warning is not.
+  const { velocidad = 1 } = level.layout;
 
   let i = 0;
   for (const group of level.layout.bandurrias) {
@@ -53,11 +57,13 @@ export default function bandurrias(level: LevelScene) {
 
       const beat = () => {
         bird.body.enable = false;
+        level.rules.defeat();
         warning.setVisible(false);
         tumble(level, bird);
       };
       const reach = () => (mood.vulnerable ? beat() : bother());
       rebotable(bird, () => mood.vulnerable, reach);
+      espera(level, bird);
 
       let dir = 1;
       // One pum per swipe, though it reaches the bird for several frames.
@@ -104,7 +110,7 @@ export default function bandurrias(level: LevelScene) {
           if ((dir < 0 && bird.x <= path.fromX + 34) || (dir > 0 && bird.x >= path.toX - 34)) speed = 0;
         }
         warning.setX(bird.x).setVisible(mood.mood === 'alert');
-        bird.setVelocityX(dir * speed).setFlipX(dir < 0).play(anim, true);
+        bird.setVelocityX(dir * Math.min(speed * velocidad, MAX_CHASE_SPEED)).setFlipX(dir < 0).play(anim, true);
       });
     });
   }

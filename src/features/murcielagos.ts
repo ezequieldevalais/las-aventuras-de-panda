@@ -2,20 +2,17 @@ import { COLGADO, DESPIERTO, PALETTE, VUELA } from '../art/murcielago';
 import { animate } from '../art/texture';
 import { addEnemy, tumble } from '../enemy';
 import { MURCIELAGO_CUELGA, MURCIELAGO_SIGHT } from '../level';
-import { MURCIELAGO_PICADA_MS, murcielagoPicada } from '../rules';
+import { MURCIELAGO_AVISO_MS, murcielagoPhase, murcielagoPicada } from '../rules';
 import type { LevelScene } from '../scenes/LevelScene';
 
-// It opens its eyes this long before it lets go.
-const AVISO_MS = 600;
-// By then it is far above the screen.
-const GONE_MS = AVISO_MS + 2.2 * MURCIELAGO_PICADA_MS;
-
 // Murciélagos: hang from the rock, open their eyes, swoop at Panda and fly off; defeated, they tumble out of the screen.
+// In the Supervivencia they come back to hang.
 export default function murcielagos(level: LevelScene) {
   animate(level, 'murcielago-colgado', COLGADO, PALETTE, 1);
   animate(level, 'murcielago-despierta', DESPIERTO, PALETTE, 1);
   animate(level, 'murcielago-vuela', VUELA, PALETTE, 12);
   const { panda } = level;
+  const { velocidad = 1 } = level.layout;
 
   for (const { x, y } of level.layout.murcielagos) {
     // The grid is 32 tall: this far down, its feet are on the rock.
@@ -41,7 +38,8 @@ export default function murcielagos(level: LevelScene) {
     });
 
     level.onUpdate((_time, delta) => {
-      if (defeated || !bat.body.enable) return;
+      // Not even after a Pozo does it wake while the Enemigos of a Pantalla wait.
+      if (defeated || level.rules.quieto) return;
       if (ms === undefined) {
         const near = panda.y > home.y + 20 && Math.abs(panda.x - x) <= MURCIELAGO_SIGHT;
         if (!near || !level.cameras.main.worldView.contains(x, home.y)) return;
@@ -49,8 +47,10 @@ export default function murcielagos(level: LevelScene) {
         bat.play('murcielago-despierta');
       }
       ms += delta;
-      if (ms < AVISO_MS) return;
-      if (ms > GONE_MS) {
+      const phase = murcielagoPhase(ms, velocidad);
+      if (phase === 'aviso') return;
+      if (phase === 'vuelve' && level.rules.pantalla) return hang();
+      if (phase !== 'picada') {
         bat.disableBody(true, true);
         return;
       }
@@ -58,7 +58,7 @@ export default function murcielagos(level: LevelScene) {
         target = { x: panda.x, y: panda.y };
         bat.play('murcielago-vuela');
       }
-      const at = murcielagoPicada(home, target, ms - AVISO_MS);
+      const at = murcielagoPicada(home, target, (ms - MURCIELAGO_AVISO_MS) * velocidad);
       bat.setPosition(at.x, at.y);
     });
   }
