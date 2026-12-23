@@ -1,9 +1,8 @@
-import Phaser from 'phaser';
 import { ALERT, CHASE, LOOK, PALETTE, PANT, PECK, WALK } from '../art/bandurria';
 import { pixelText } from '../art/text';
 import { animate } from '../art/texture';
 import { rebotes } from '../damage';
-import { swipeArea } from '../enemy';
+import { swipes, tumble } from '../enemy';
 import { alturaEn } from '../level';
 import { Bandurria } from '../rules';
 import type { LevelScene } from '../scenes/LevelScene';
@@ -20,8 +19,9 @@ const ROUTINE = [
 ];
 const ROUTINE_MS = ROUTINE.reduce((total, step) => total + step.ms, 0);
 
-// Bandurrias mind their own business; touching one hurts and nothing defeats it.
+// Bandurrias mind their own business; touching one hurts.
 // Jumping on one or swiping at it alerts it and its partner: after a warning they chase Panda until tired.
+// Once chasing or panting, another jump or swipe defeats the one it reaches.
 export default function bandurrias(level: LevelScene) {
   animate(level, 'bandurria-walk', WALK, PALETTE, 6);
   animate(level, 'bandurria-peck', PECK, PALETTE, 4);
@@ -51,7 +51,13 @@ export default function bandurrias(level: LevelScene) {
       // The stretch of path it lives on: a chase stops at the edge of a Pozo.
       const path = level.layout.ground.find((g) => fromX >= g.fromX && toX <= g.toX)!;
 
-      rebotable(bird, bother);
+      const beat = () => {
+        bird.body.enable = false;
+        warning.setVisible(false);
+        tumble(level, bird);
+      };
+      const reach = () => (mood.vulnerable ? beat() : bother());
+      rebotable(bird, () => mood.vulnerable, reach);
 
       let dir = 1;
       // One pum per swipe, though it reaches the bird for several frames.
@@ -59,17 +65,19 @@ export default function bandurrias(level: LevelScene) {
       // So that two of them do not move in step.
       let elapsed = i++ * 700;
       level.onRespawn(() => {
+        if (!bird.body.enable) return;
         mood.calm();
         bird.body.reset(fromX, ground - 30);
       });
       level.onUpdate((_time, delta) => {
-        const { x, y, width, height } = bird.body;
-        const bounds = new Phaser.Geom.Rectangle(x, y, width, height);
-        if (level.rules.swiping && Phaser.Geom.Intersects.RectangleToRectangle(swipeArea(panda), bounds)) {
-          if (!swiped) pum(level);
+        if (!bird.body.enable) return;
+        if (!level.rules.swiping) swiped = false;
+        else if (!swiped && swipes(level, bird)) {
           swiped = true;
-          bother();
-        } else if (!level.rules.swiping) swiped = false;
+          pum(level);
+          reach();
+          if (!bird.body.enable) return;
+        }
         mood.tick(delta);
 
         let anim = 'bandurria-pant';

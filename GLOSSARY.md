@@ -47,7 +47,7 @@ El Secreto del tercer nivel: un báculo de mago con el que Panda, con un sombrer
 _Avoid_: varita, bastón
 
 **Burbujero**:
-El Secreto de la Cueva: Panda lo sopla, las burbujas llenan la pantalla y las atrapa con las dos patas.
+El Secreto de la Cueva: Panda lo sopla, las burbujas llenan la pantalla y las aplasta con las dos patas.
 
 **Montaña rota**:
 La montaña del fondo que el rayo láser rompe; queda así en todos los niveles hasta recargar la página.
@@ -95,13 +95,13 @@ _Avoid_: piña, ataque
 Vencer a un enemigo cayéndole encima.
 
 **Rebote**:
-Saltar sobre una Bandurria, un Chimango o el Bastón del Mochilero cayéndole encima, sin recibir daño y sin vencerlo.
+Saltar sobre el Bastón del Mochilero, o sobre una Bandurria que está tranquila o todavía enojándose, cayéndole encima, sin recibir daño y sin vencerlo.
 _Avoid_: pisotón
 
 ### Mundo
 
 **Enemigo**:
-Un personaje que daña a Panda y que puede ser vencido: el Gatito bebé, el Tero, el Niño, la Chaqueta amarilla, la Liebre, el Topo y el Murciélago.
+Un personaje que daña a Panda y que puede ser vencido: el Gatito bebé, el Tero, el Niño, la Chaqueta amarilla, la Liebre, el Topo, el Murciélago, la Bandurria y el Chimango.
 
 **Gatito bebé**:
 Enemigo que camina y molesta; al ser vencido se queda dormido.
@@ -127,18 +127,18 @@ Enemigo de la Cueva: cuelga del techo, abre los ojos como aviso, baja en picada 
 _Avoid_: pájaro
 
 **Bandurria**:
-Pájaro que anda en la suya y no puede ser vencido; tocarlo daña a Panda. Si Panda le salta encima o le da un Golpe de gatito, lo persigue a picotazos hasta cansarse.
-_Avoid_: enemigo, obstáculo
+Enemigo: un pájaro que anda en la suya. Si Panda le salta encima o le da un Golpe de gatito, se enoja y después la persigue a picotazos hasta cansarse. Mientras se está enojando es invulnerable; ya enojada, otro Pisotón o Golpe de gatito la vence.
+_Avoid_: obstáculo
 
 **Arbusto**:
 Mata del camino detrás de la cual puede haber un Gatito bebé escondido.
 
 **Obstáculo**:
-Un peligro que no puede ser vencido, solo esquivado: la Planta con espinas, el Pozo, el Agua, el Chimango, el Fogón, la Cortadora, la Trucha, la Fuga de gas y los Pinchos.
+Un peligro que no puede ser vencido, solo esquivado: la Planta con espinas, el Pozo, el Agua, el Fogón, la Cortadora, la Trucha, la Fuga de gas y los Pinchos.
 _Avoid_: enemigo
 
 **Chimango**:
-Obstáculo: un pájaro que cruza volando en línea recta, sin que nada lo frene. Admite el Rebote.
+Enemigo: un pájaro que cruza volando en línea recta, sin que nada lo frene salvo un Pisotón o un Golpe de gatito.
 
 **Trucha**:
 Obstáculo: un pez que salta desde el Agua en arco.

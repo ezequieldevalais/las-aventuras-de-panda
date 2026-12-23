@@ -14,6 +14,13 @@ export function tumble(level: LevelScene, enemy: Phaser.Physics.Arcade.Sprite) {
   level.tweens.add({ targets: enemy, y: level.cameras.main.worldView.bottom + 60, duration: 700, ease: 'Sine.easeIn' });
 }
 
+export function swipes(level: LevelScene, enemy: Phaser.Physics.Arcade.Sprite) {
+  const body = enemy.body as Phaser.Physics.Arcade.Body;
+  if (!body.enable || !level.rules.swiping) return false;
+  const bounds = new Phaser.Geom.Rectangle(body.x, body.y, body.width, body.height);
+  return Phaser.Geom.Intersects.RectangleToRectangle(swipeArea(level.panda), bounds);
+}
+
 // What every Enemigo shares: touching hurts, a Golpe de gatito or a Pisotón defeats.
 // defeat() only has to show it: the body is already off, so it no longer moves or hurts.
 export function addEnemy(level: LevelScene, enemy: Phaser.Physics.Arcade.Sprite, defeat: () => void) {
@@ -53,9 +60,7 @@ export function addEnemy(level: LevelScene, enemy: Phaser.Physics.Arcade.Sprite,
   });
 
   level.onUpdate(() => {
-    if (!body.enable || !level.rules.swiping) return;
-    const bounds = new Phaser.Geom.Rectangle(body.x, body.y, body.width, body.height);
-    if (Phaser.Geom.Intersects.RectangleToRectangle(swipeArea(level.panda), bounds)) {
+    if (swipes(level, enemy)) {
       beat();
       pum(level);
     }
